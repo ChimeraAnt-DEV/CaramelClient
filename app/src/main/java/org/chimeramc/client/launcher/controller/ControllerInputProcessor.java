@@ -449,19 +449,21 @@ public final class ControllerInputProcessor {
         if (hasNonStickContent(event)) {
             return false;
         }
+        // An event with no stick deflection at all carries nothing to suppress, and it may be
+        // the only event that reports a button release; never swallow it.
+        if (event.getAxisValue(MotionEvent.AXIS_X) == 0f
+                && event.getAxisValue(MotionEvent.AXIS_Y) == 0f
+                && event.getAxisValue(MotionEvent.AXIS_Z) == 0f
+                && event.getAxisValue(MotionEvent.AXIS_RZ) == 0f) {
+            return false;
+        }
         if (response.isAntiDriftEnabled() && event.getPointerCount() == 1) {
             return isDriftSuppressed(response, event);
         }
-        // The radial test, matching the shaping path. Judging each axis separately here would
+        // The radial pair test, matching the shaping path. Judging each axis separately would
         // swallow an event whose diagonal push the radial dead zone legitimately lets through,
         // so the check and the rewrite would disagree about the same event.
-        if (event.getPointerCount() == 1) {
-            return isPairFlattened(response, event);
-        }
-        return isFlattened(response, event, MotionEvent.AXIS_X)
-                || isFlattened(response, event, MotionEvent.AXIS_Y)
-                || isFlattened(response, event, MotionEvent.AXIS_Z)
-                || isFlattened(response, event, MotionEvent.AXIS_RZ);
+        return isPairFlattened(response, event);
     }
 
     /** True when both stick pairs sit inside the radial dead zone, i.e. the event is all drift. */
@@ -522,11 +524,6 @@ public final class ControllerInputProcessor {
         }
         float magnitude = (float) Math.sqrt(x * x + y * y);
         return gate.allow(magnitude, response.driftThreshold(left), time);
-    }
-
-    private static boolean isFlattened(ControllerResponse response, MotionEvent event, int axis) {
-        float value = event.getAxisValue(axis);
-        return value != 0f && !response.isOutsideDeadZone(axis, value);
     }
 
     /**

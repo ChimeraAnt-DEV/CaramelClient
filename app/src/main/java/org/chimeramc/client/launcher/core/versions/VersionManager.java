@@ -1417,6 +1417,11 @@ public class VersionManager {
 
     private void moveDirectory(File source, File dest) throws IOException {
         if (source.isDirectory()) {
+            // Recursion creates nested destinations; without this the first copy into a
+            // subdirectory fails because its parent does not exist yet.
+            if (!dest.isDirectory() && !dest.mkdirs()) {
+                throw new IOException("could not create " + dest.getName());
+            }
             File[] files = source.listFiles();
             if (files != null) {
                 for (File file : files) {

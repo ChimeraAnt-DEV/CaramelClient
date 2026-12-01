@@ -141,7 +141,11 @@ public class ApkInstaller {
                                 } else {
                                     if (!splitsDir.exists()) splitsDir.mkdirs();
                                     String splitName = new File(entryName).getName();
-                                    splitName = splitName.replace(".apk", ".apk.chimera");
+                                    // Only the trailing .apk, not every ".apk" inside the name.
+                                    if (splitName.endsWith(".apk")) {
+                                        splitName = splitName.substring(0, splitName.length() - 4)
+                                                + ".apk.chimera";
+                                    }
                                     outFile = new File(splitsDir, splitName);
                                     outputName = splitName;
                                 }

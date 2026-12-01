@@ -1490,6 +1490,11 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
             try {
                 String name = queryDisplayName(uri);
                 if (name == null || name.isEmpty()) name = "instance.apk";
+                // Keep only the final path segment so a crafted display name such as "../x"
+                // cannot escape the cache directory.
+                int separator = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
+                if (separator >= 0) name = name.substring(separator + 1);
+                if (name.isEmpty() || ".".equals(name) || "..".equals(name)) name = "instance.apk";
                 File dir = new File(getCacheDir(), "instance-import");
                 if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("no cache directory");
                 copied = new File(dir, name);
