@@ -1,88 +1,104 @@
 {
  "schemaVersion": 1,
- "releasedAt": "2026-11-28T20:00:00Z",
- "supportUntil": "2027-05-28T00:00:00Z",
- "headline": "CaramelClient BETA11 - the sign-in stops lying to itself",
- "summary": "Most of this beta is stuff that was quietly wrong in places you cannot see from the home screen. The one that matters: when your Microsoft token refreshed, the launcher updated its own copy and never told the game, so the game kept using the old one until it ran out. Fixed. Also fixed: the launcher told Xbox it was a 1.21 client no matter which version you launched, and it loaded its own older PlayFab libraries in front of the ones 1.26.60 ships. BerryAPI also loads again - the bundled Dobby was missing a symbol it imports, which kept cosmetics and the replay mirrors dark. And the Mod Menu opens on new versions now, which it genuinely could not do before - it was waiting behind a version check that the hook drawing it never needed. What I cannot tell you is whether the \"Connecting...\" loop on 1.26.60 is gone, because that needs a real phone and a real account and I have neither. That is in Known issues, not in the hype.",
+ "releasedAt": "2026-12-02T10:30:00Z",
+ "supportUntil": "2027-06-02T00:00:00Z",
+ "headline": "CaramelClient BETA12 - newer builds get the menu, imports launch, and the name is just CaramelClient",
+ "summary": "This beta is mostly the plumbing that made the last one feel broken. The menu and HUD rules now cover 1.26.60.04 and 1.26.62.01, so the Mod Menu is not dark on those builds. Imported .apks/.xapk/.apkm bundles launch again: the base APK was being chosen by size, so a native-library split was renamed base.apk and the real one overwritten. A controller event that carried a button release was being swallowed as stick drift. The CurseForge browser no longer lets an API-supplied file name escape its cache directory. And the beta channel installs as CaramelClient, not \"Caramel Client Beta\". The sign-in loop is still unproven on a real device, and that is in Known issues.",
  "sections": [
   {
    "title": "Newer game versions",
    "kind": "added",
    "items": [
     {
-     "text": "The in-game Mod Menu opens on Bedrock builds newer than the signature-rule pack covers. The hook that draws it no longer waits behind a check it never needed.",
+     "text": "Menu and HUD rules for 1.26.60.04 and 1.26.62.01 (rule revision 9), derived from each build's own libminecraftpe.so. Each pattern was checked to land on exactly one of the four functions the shipped 1.26.50.04 rule identifies.",
      "url": ""
     },
     {
-     "text": "A module that still needs a rule pack says so on its own row, instead of failing when you tap it.",
+     "text": "1.26.60.28 is a different library from 1.26.60.04, so it stays uncovered rather than being patched at a guessed address.",
+     "url": ""
+    },
+    {
+     "text": "The rule file is signed with a new RSA-3072 key. The app verifies the bundled pair before loading it, and only builds installed from now on accept the re-signed file from the remote refresh.",
      "url": ""
     }
    ]
   },
   {
-   "title": "BerryAPI",
+   "title": "Installing Minecraft",
    "kind": "fixed",
    "items": [
     {
-     "text": "BerryAPI loads again. The bundled libdobby.so never exported DobbyGetVersion, which libBerryAPI.so imports, so dlopen failed with \"cannot locate symbol\" and everything that runs through BerryAPI - cosmetic cape physics, replay mirrors, the governor - was dark on device.",
+     "text": "Imported .apks/.xapk/.apkm bundles launch again. The base APK is chosen by name, with size only as a tie-break, so the native-library split is no longer renamed base.apk over the real one.",
      "url": ""
     },
     {
-     "text": "The runtime is synced to BerryAPI bc4a267: script API 1.1.0 and cosmetic cape physics.",
+     "text": ".apkm is recognised, and the staged bundle is moved into the layout the launcher actually reads.",
      "url": ""
     },
     {
-     "text": "The ABI check now also proves every Dobby symbol libBerryAPI.so imports is exported by the bundled libdobby.so, so a mismatched pair cannot ship quietly again.",
+     "text": "Nested folders in a staged import are created before copying, so they no longer fail with a missing path.",
+     "url": ""
+    },
+    {
+     "text": "Split APK names are renamed only at the trailing .apk, not at every \".apk\" inside the name.",
+     "url": ""
+    },
+    {
+     "text": "A picked display name is reduced to its final path segment, so an import cannot escape its cache directory.",
      "url": ""
     }
    ]
   },
   {
-   "title": "Sign-in",
+   "title": "Controller",
    "kind": "fixed",
    "items": [
     {
-     "text": "A refreshed Microsoft token now actually reaches the game. The launcher was comparing the wrong id, so the re-export silently never ran and the game kept the token that was about to expire.",
+     "text": "An all-zero motion event is no longer treated as inside the dead zone. It can carry a button release, and swallowing it dropped the release.",
      "url": ""
     },
     {
-     "text": "The client tells Xbox the version you are actually launching. It used to say 1.21.110 for every launch, 1.26.60 included.",
-     "url": ""
-    },
-    {
-     "text": "Version labels with a suffix, like 1.26.50.04_RC3, are normalised instead of being passed through as written or dropped.",
+     "text": "The radial pair test is used for every pointer count, so a diagonal stick input is not flattened and swallowed.",
      "url": ""
     }
    ]
   },
   {
-   "title": "Game libraries",
-   "kind": "fixed",
+   "title": "Launcher",
+   "kind": "changed",
    "items": [
     {
-     "text": "1.26.60 ships its own PlayFab and MAE libraries, and the game library asks for them by name, so the launcher's older bundled copies were winning. The build's own copies load first now, and the game library loads last.",
+     "text": "The app is named CaramelClient everywhere. The beta channel no longer installs as \"Caramel Client Beta\".",
      "url": ""
     },
     {
-     "text": "libpairipcore.so is mapped instead of System.load-ed, which is what its integrity check expects.",
+     "text": "The launch screen carries the CaramelClient wordmark, an amber-to-green progress bar with a glowing end knob, and 20dp glass cards for the Discord invite and news.",
+     "url": ""
+    },
+    {
+     "text": "An in-game loading resource pack adds the same wordmark and progress bar; user UI packs still override it.",
+     "url": ""
+    },
+    {
+     "text": "The Discord invite opens in another app instead of resolving back into our own XAL browser handler.",
+     "url": ""
+    },
+    {
+     "text": "Friends show \"unavailable\" when the xuid is missing, refresh an expired XSTS once, and show the status instead of an empty list. Account privacy switches now persist.",
+     "url": ""
+    },
+    {
+     "text": "OptiFine mode is presented as in-game: in-game items are separated from device/process items, and three descriptions that claimed effects the build does not have are corrected.",
      "url": ""
     }
    ]
   },
   {
-   "title": "In-game menu",
+   "title": "Security",
    "kind": "fixed",
    "items": [
     {
-     "text": "The menu no longer answers \"cannot be used on this Minecraft version\" on every build above 1.26.50.99.",
-     "url": ""
-    },
-    {
-     "text": "Category chips filter again: they are built from the groups your mods are actually in, not five labels that matched nothing.",
-     "url": ""
-    },
-    {
-     "text": "\"Reset defaults\" was writing every setting back with the value it already had. It is now a line that says where defaults live, which is the launcher.",
+     "text": "The CurseForge browser keeps only the final path segment of an API-supplied fileName, so a ../ in the name cannot write outside the cache. Empty or traversal-only names fall back to a generated name.",
      "url": ""
     }
    ]
@@ -92,41 +108,15 @@
    "kind": "fixed",
    "items": [
     {
-     "text": "The patch registry, hook removal, the cached Activity reference, the cosmetic matrix and OptiFine's handler table are behind locks now. A mod thread and the launcher thread were racing on all of them.",
+     "text": "The BerryAPI governor contract is the 17-value array the native bridge sends, with float slots bit-cast rather than truncated.",
      "url": ""
     },
     {
-     "text": "A failed engine-bridge lookup is retried instead of being remembered as a failure for the rest of the session.",
+     "text": "The launch path prepares the runtime off the UI thread when no session exists, keeps the loading frame drawn before the game window is revealed, and re-posts fullscreen on every focus gain.",
      "url": ""
     },
     {
-     "text": "Replay trims start at the right frame instead of stacking the pre-roll frames at zero, and the export buffer sizes itself from the track.",
-     "url": ""
-    },
-    {
-     "text": "mods_config.json is written to a temp file and renamed, so a crash mid-write cannot quietly turn every mod back on.",
-     "url": ""
-    },
-    {
-     "text": "A 32-character Android ID no longer crashes device info. The old padding expression formatted as \"%00d\" and threw.",
-     "url": ""
-    },
-    {
-     "text": "Modrinth project ids are URL-encoded and the game-version query is real JSON, not strings glued together.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "Security",
-   "kind": "changed",
-   "items": [
-    {
-     "text": "The CurseForge API key is out of the source. It is read from local.properties or CURSEFORGE_API_KEY at build time; with neither, the tab says it has no key instead of sending unauthenticated calls.",
-     "url": ""
-    },
-    {
-     "text": "The launcher no longer forwards a whole intent from another app, data URI and grant flags included. It builds an explicit one.",
+     "text": "An emergency news post can be published without shipping a build.",
      "url": ""
     }
    ]
@@ -136,19 +126,15 @@
    "kind": "known",
    "items": [
     {
-     "text": "Whether 1.26.60's \"Connecting...\" loop is gone is unproven. Nobody has run this build on a phone with a real Microsoft account yet. If it still loops, a logcat of the XAL/PlayFab exchange is what is needed.",
+     "text": "Whether 1.26.60's \"Connecting...\" loop is gone is still unproven. It needs a phone, a real Microsoft account and a real PlayFab session. If it loops, logcat filtered for XAL and PlayFab is the missing piece.",
      "url": ""
     },
     {
-     "text": "The byte-pattern modules (HUD, hitboxes and the rest of the byte hooks) still stop at 1.26.50.99. Newer builds get the menu, not those modules.",
+     "text": "The byte-pattern modules (hitboxes, HUD and the rest of the byte hooks) still stop at 1.26.50.99. The new rules cover the menu and HUD hooks on 1.26.60.04 and 1.26.62.01.",
      "url": ""
     },
     {
-     "text": "The game's Play Integrity stub still returns a random UUID. Those tokens are signed for the game's package, so a launcher cannot supply one that would be accepted, and this build does not pretend otherwise.",
-     "url": ""
-    },
-    {
-     "text": "The CurseForge key that used to sit in build.gradle is still in older commits. It is being rotated - if you build an old version, do not reuse it.",
+     "text": "The game's Play Integrity stub still returns a random UUID. Those tokens are signed for the game's package, so a launcher cannot supply one that would be accepted.",
      "url": ""
     },
     {

@@ -1,18 +1,29 @@
 {
  "schemaVersion": 1,
  "newest": {
-  "version": "BETA11",
-  "headline": "The sign-in stops lying to itself",
+  "version": "BETA12",
+  "headline": "The menu reaches 1.26.60 and 1.26.62, imports launch, and the name is CaramelClient",
   "items": [
-   "A refreshed Microsoft token actually reaches the game now; before, the re-export silently never ran.",
-   "BerryAPI loads again: the bundled Dobby was missing a symbol libBerryAPI imports, so the whole runtime was dark.",
-   "The client tells Xbox the version you launched instead of always saying 1.21.110.",
-   "1.26.60's own PlayFab and MAE libraries win over the launcher's older bundled copies.",
-   "The Mod Menu opens on versions newer than the rule pack, and says which modules still need one.",
-   "mods_config.json survives a crash, replay trims start at the right frame, and a 32-character Android ID stops crashing device info.",
-   "The CurseForge key is out of the source and the launcher stops forwarding other apps' intents."
+   {
+    "text": "Menu and HUD rules for 1.26.60.04 and 1.26.62.01, derived from each build's own library."
+   },
+   {
+    "text": "Imported .apks/.xapk/.apkm bundles launch again; the base APK is chosen by name, not size."
+   },
+   {
+    "text": "A controller event that carries a button release is no longer swallowed as stick drift."
+   },
+   {
+    "text": "CurseForge download names cannot escape the cache directory."
+   },
+   {
+    "text": "The beta channel installs as CaramelClient, not \"Caramel Client Beta\"."
+   },
+   {
+    "text": "The launch screen and the in-game loading screen carry the CaramelClient wordmark and progress bar."
+   }
   ],
-  "banner": "beta11"
+  "banner": ""
  },
  "upcoming": {
   "headline": "What is being worked on next",
