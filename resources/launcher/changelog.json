@@ -3,7 +3,7 @@
  "releasedAt": "2026-12-02T10:30:00Z",
  "supportUntil": "2027-06-02T00:00:00Z",
  "headline": "CaramelClient BETA12 - newer builds get the menu, imports launch, and the name is just CaramelClient",
- "summary": "This beta is mostly the plumbing that made the last one feel broken. The menu and HUD rules now cover 1.26.60.04 and 1.26.62.01, so the Mod Menu is not dark on those builds. Imported .apks/.xapk/.apkm bundles launch again: the base APK was being chosen by size, so a native-library split was renamed base.apk and the real one overwritten. A controller event that carried a button release was being swallowed as stick drift. The CurseForge browser no longer lets an API-supplied file name escape its cache directory. And the beta channel installs as CaramelClient, not \"Caramel Client Beta\". The sign-in loop is still unproven on a real device, and that is in Known issues.",
+ "summary": "This beta is mostly the plumbing that made the last one feel broken. The menu and HUD rules now cover 1.26.60.04 and 1.26.62.01, so the Mod Menu is not dark on those builds. Imported .apks/.xapk/.apkm bundles launch again: the base APK was being chosen by size, so a native-library split was renamed base.apk and the real one overwritten. A controller event that carried a button release was being swallowed as stick drift. The CurseForge browser no longer lets an API-supplied file name escape its cache directory. And the beta channel installs as CaramelClient, not \"Caramel Client Beta\". This build also moves to a new release key that is now stored and will not change again, so BETA11 users uninstall once and update in place from here on. The sign-in loop is still unproven on a real device, and that is in Known issues.",
  "sections": [
   {
    "title": "Newer game versions",
@@ -125,6 +125,10 @@
    "title": "Known issues",
    "kind": "known",
    "items": [
+    {
+     "text": "This build uses a new release key. If you are on BETA11 or older, uninstall once, install this, and updates will install in place from here on. The key is now stored and will not change again.",
+     "url": ""
+    },
     {
      "text": "Whether 1.26.60's \"Connecting...\" loop is gone is still unproven. It needs a phone, a real Microsoft account and a real PlayFab session. If it loops, logcat filtered for XAL and PlayFab is the missing piece.",
      "url": ""

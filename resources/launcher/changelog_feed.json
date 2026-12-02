@@ -5,6 +5,9 @@
   "headline": "The menu reaches 1.26.60 and 1.26.62, imports launch, and the name is CaramelClient",
   "items": [
    {
+    "text": "New release key: BETA11 users uninstall once; from here on updates install in place."
+   },
+   {
     "text": "Menu and HUD rules for 1.26.60.04 and 1.26.62.01, derived from each build's own library."
    },
    {
