@@ -177,7 +177,7 @@ public class VersionProfileMetadataStore {
             metadata.directoryName = defaults.directoryName;
             changed = true;
         }
-        if (isBlank(metadata.versionName)) {
+        if (isMissingVersionName(metadata.versionName, defaults)) {
             metadata.versionName = defaults.versionName;
             changed = true;
         }
@@ -228,6 +228,21 @@ public class VersionProfileMetadataStore {
         return value == null || value.trim().isEmpty();
     }
 
+    /** A saved "unknown" is the old placeholder for a manifest that could not be read. */
+    private static boolean isMissingVersionName(String value) {
+        return isBlank(value) || "unknown".equalsIgnoreCase(value.trim());
+    }
+
+    /**
+     * As {@link #isMissingVersionName(String)}, but also treats the directory name as missing: a
+     * profile imported before its manifest could be read stores the UUID as its version, and a real
+     * name from the APK should replace it.
+     */
+    private static boolean isMissingVersionName(String value, Defaults defaults) {
+        return isMissingVersionName(value) || (value.trim().equals(defaults.directoryName)
+                && !defaults.versionName.equals(defaults.directoryName));
+    }
+
     public interface Mutator {
         void mutate(VersionProfileMetadata metadata);
     }
@@ -274,7 +289,7 @@ public class VersionProfileMetadataStore {
 
         public static Defaults custom(String directoryName, String versionName) {
             String safeDirectoryName = directoryName == null ? "default" : directoryName;
-            String safeVersionName = isBlank(versionName) ? safeDirectoryName : versionName;
+            String safeVersionName = isMissingVersionName(versionName) ? safeDirectoryName : versionName;
             return new Defaults(
                     LauncherStorage.sanitizeProfileId(safeDirectoryName),
                     safeDirectoryName,
@@ -291,7 +306,7 @@ public class VersionProfileMetadataStore {
             String safePackageName = isBlank(packageName)
                     ? LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID
                     : packageName;
-            String safeVersionName = isBlank(versionName) ? safePackageName : versionName;
+            String safeVersionName = isMissingVersionName(versionName) ? safePackageName : versionName;
             return new Defaults(
                     LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID,
                     LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID,

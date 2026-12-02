@@ -245,11 +245,17 @@ public class VersionManager {
         }
     }
 
+    /**
+     * The version name recorded in an APK's manifest, or null when it cannot be read. Null, not
+     * "unknown": that string was persisted as the instance's version and every version gate reads
+     * it as older than the build it guards, so the package lost PairIP and the signature rules.
+     */
     private String getApkVersionName(File apkFile) {
+        if (apkFile == null || !apkFile.isFile()) return null;
         try {
             PackageManager pm = context.getPackageManager();
             PackageInfo pi = pm.getPackageArchiveInfo(apkFile.getAbsolutePath(), 0);
-            if (pi != null && pi.versionName != null) {
+            if (pi != null && pi.versionName != null && !pi.versionName.trim().isEmpty()) {
                 return pi.versionName;
             }
         } catch (Exception ignored) {
@@ -257,7 +263,16 @@ public class VersionManager {
             // back to the directory name. Logged once so a package that always fails is visible.
             AppLog.warnOnce(TAG, "apk-version-name", "Reading a version name from an APK failed", ignored);
         }
-        return "unknown";
+        return null;
+    }
+
+    /** Reads the version name from every layout an import can leave behind. */
+    private String readVersionName(File versionDir) {
+        for (String name : new String[]{"base.apk.chimera", "apk/base.apk", "base.apk"}) {
+            String versionName = getApkVersionName(new File(versionDir, name));
+            if (versionName != null) return versionName;
+        }
+        return null;
     }
 
     private VersionProfileMetadata loadMetadata(
@@ -301,6 +316,12 @@ public class VersionManager {
 
     private static String safeValue(String value, String fallback) {
         return value == null || value.trim().isEmpty() ? fallback : value;
+    }
+
+    /** As {@link #safeValue}, but also rejects the old persisted "unknown" placeholder. */
+    private static String safeVersionValue(String value, String fallback) {
+        return value == null || value.trim().isEmpty() || "unknown".equalsIgnoreCase(value.trim())
+                ? fallback : value;
     }
 
     public void repairLibsAsync(GameVersion version, LibsRepairCallback callback) {
@@ -460,7 +481,7 @@ public class VersionManager {
                 versionName
         );
         metadataStore.update(metadataDir, defaults, metadata -> {
-            metadata.versionName = versionName;
+            if (versionName != null) metadata.versionName = versionName;
             metadata.installed = version.isInstalled;
             metadata.packageName = version.isInstalled ? version.packageName : null;
         });
@@ -511,7 +532,8 @@ public class VersionManager {
             syncInstalledMetadata(pi.packageName, pi.versionName, metadata);
             String versionName = safeValue(metadata.versionName, pi.versionName);
             String displayBaseName = safeValue(metadata.displayName, appLabel);
-            String displayName = displayBaseName + " (" + versionName + ")";
+            String displayName = ProfileDisplayNames.of(displayBaseName, versionName,
+                    LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID);
 
             GameVersion gv = new GameVersion(
                     metadata.directoryName,
@@ -701,7 +723,7 @@ public class VersionManager {
         File metadataDir = LauncherStorage.getProfileMetadataDir(context, dir.getName());
         VersionProfileMetadata metadata = loadMetadata(
                 metadataDir,
-                VersionProfileMetadataStore.Defaults.custom(dir.getName(), getApkVersionName(new File(dir, "base.apk.chimera")))
+                VersionProfileMetadataStore.Defaults.custom(dir.getName(), readVersionName(dir))
         );
         String directoryName = dir.getName();
         String expectedProfileId = LauncherStorage.sanitizeProfileId(directoryName);
@@ -720,9 +742,9 @@ public class VersionManager {
                         "Could not persist a profile id while loading versions", ignored);
             }
         }
-        String versionCode = safeValue(metadata.versionName, dir.getName());
+        String versionCode = safeVersionValue(metadata.versionName, dir.getName());
         String displayBaseName = safeValue(metadata.displayName, directoryName);
-        String displayName = displayBaseName + " (" + versionCode + ")";
+        String displayName = ProfileDisplayNames.of(displayBaseName, versionCode, directoryName);
 
         GameVersion gv = new GameVersion(
                 directoryName,
@@ -1466,7 +1488,7 @@ public class VersionManager {
 
         // The profile store is what getGameVersion() reads. The old SharedPreferences keys were
         // never read back, so an imported row fell back to its UUID folder name.
-        String versionName = getApkVersionName(layout.base);
+        String versionName = safeVersionValue(getApkVersionName(layout.base), versionId);
         metadataStore.update(
                 LauncherStorage.getProfileMetadataDir(context, versionId),
                 VersionProfileMetadataStore.Defaults.custom(versionId, versionName),
