@@ -63,6 +63,19 @@ updates the app, because the trust anchor is the public key compiled into the AP
 
 Sign the rule file and the signature together, from the same bytes, and commit both.
 
+### Signing in CI
+
+`.github/workflows/sign-rules.yml` (**Sign SweetLoader rules**) does the same job on a runner, using
+the `SWEETLOADER_RULES_SIGNING_KEY` repository secret (the PEM private key, exactly as stored on
+disk). Dispatch it on the branch that carries the edited rule file; it writes the key to
+`$RUNNER_TEMP`, signs, verifies against the committed public key, runs both host test suites, and
+commits only the `.sig` — so a second press is a no-op. A secret holding a different key fails the
+verify step with a message naming the rotation, rather than shipping a pair the client would reject.
+
+The key never reaches the log, and the runner is discarded afterwards; the secret is the only copy in
+CI. It does not derive rules from an APK — `tools/gen-menu-rule` still runs on a machine with the
+package in hand.
+
 The signer writes `resources/sweetloader/sweetloader_signature_rules_source.json.sig` beside the rule
 file. Commit the updated rule file **and** its signature together; a signature made before the last
 edit to the rules will not verify.

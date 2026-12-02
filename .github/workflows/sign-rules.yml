@@ -1,0 +1,83 @@
+name: Sign SweetLoader rules
+
+# Re-signs `resources/sweetloader/sweetloader_signature_rules_source.json` with the key held in the
+# `SWEETLOADER_RULES_SIGNING_KEY` secret and commits the signature.
+#
+# The rule file is the input: edit it (a new entry from tools/gen-menu-rule, a revision bump), push
+# the branch, then run this workflow on that branch. It refuses to run without the secret, refuses
+# to commit a signature that does not verify against the committed public key, and does nothing when
+# the signature is already current — so it is safe to press twice.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sign-sweetloader-rules-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the dispatched branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Check the signing key is configured
+        env:
+          KEY: ${{ secrets.SWEETLOADER_RULES_SIGNING_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::SWEETLOADER_RULES_SIGNING_KEY is not set for this repository. Add the"
+            echo "::error::RSA private key (PEM) as a repository secret, or sign locally with"
+            echo "::error::scripts/sign_sweetloader_rules.py --key <private.pem>."
+            exit 1
+          fi
+
+      - name: Sign the rule file
+        env:
+          KEY: ${{ secrets.SWEETLOADER_RULES_SIGNING_KEY }}
+        run: |
+          umask 077
+          printf '%s' "$KEY" > "$RUNNER_TEMP/rules-key.pem"
+          python3 scripts/sign_sweetloader_rules.py --key "$RUNNER_TEMP/rules-key.pem"
+          rm -f "$RUNNER_TEMP/rules-key.pem"
+
+      - name: Verify the signature against the committed public key
+        # A secret holding a different key than sweetloader_rules_public_key.pem fails here rather
+        # than shipping a pair the client would reject for every user.
+        run: |
+          python3 scripts/sign_sweetloader_rules.py --verify || {
+            echo "::error::The secret's key does not match"
+            echo "::error::resources/sweetloader/sweetloader_rules_public_key.pem. Rotating the key"
+            echo "::error::is a deliberate change: update the public key in the same commit."
+            exit 1
+          }
+
+      - name: Run the rule and signing tests
+        run: |
+          python3 tools/tests/gen_menu_rule_test.py
+          python3 scripts/tests/sign_sweetloader_rules_test.py
+
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/rules-key.pem"
+
+      - name: Commit the signature when it changed
+        run: |
+          SIG=resources/sweetloader/sweetloader_signature_rules_source.json.sig
+          if git diff --quiet -- "$SIG"; then
+            echo "Signature already current; nothing to commit."
+            exit 0
+          fi
+          REVISION=$(python3 -c "import json;print(json.load(open('resources/sweetloader/sweetloader_signature_rules_source.json'))['revision'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$SIG"
+          git commit -m "Re-sign the sweetloader rules (revision ${REVISION})"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
