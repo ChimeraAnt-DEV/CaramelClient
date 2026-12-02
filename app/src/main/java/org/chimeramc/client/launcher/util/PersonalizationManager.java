@@ -48,6 +48,7 @@ public class PersonalizationManager {
     // UI Customization Settings Keys
     private static final String KEY_ANIMATION_SPEED = "animation_speed";
     private static final String KEY_UI_TRANSPARENCY = "ui_transparency";
+    private static final String KEY_UI_TRANSPARENCY_V2 = "ui_transparency_v2";
     private static final String KEY_CARD_ROUNDING = "card_rounding";
     private static final String KEY_ICON_SIZE = "icon_size";
     public static final String KEY_FONT_SCALE = "font_scale";
@@ -71,7 +72,7 @@ public class PersonalizationManager {
     public static final float ANIMATION_SPEED_DEFAULT = 1.0f;
     public static final int UI_TRANSPARENCY_MIN = 0;
     public static final int UI_TRANSPARENCY_MAX = 100;
-    public static final int UI_TRANSPARENCY_DEFAULT = 85;
+    public static final int UI_TRANSPARENCY_DEFAULT = 15;
     public static final int CARD_ROUNDING_MIN = 0;
     public static final int CARD_ROUNDING_MAX = 32;
     public static final int CARD_ROUNDING_DEFAULT = 16;
@@ -104,6 +105,22 @@ public class PersonalizationManager {
     public PersonalizationManager(Context context) {
         this.context = context.getApplicationContext();
         this.prefs = this.context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        migrateTransparencyMeaning();
+    }
+
+    /**
+     * The slider used to be wired as opacity: 85 meant a nearly solid card. It now means 85%
+     * transparent, so every saved value has to be flipped once or the first launch after the fix
+     * turns every glass panel opaque.
+     */
+    private void migrateTransparencyMeaning() {
+        if (prefs.getBoolean(KEY_UI_TRANSPARENCY_V2, false)) return;
+        SharedPreferences.Editor editor = prefs.edit().putBoolean(KEY_UI_TRANSPARENCY_V2, true);
+        if (prefs.contains(KEY_UI_TRANSPARENCY)) {
+            int saved = prefs.getInt(KEY_UI_TRANSPARENCY, UI_TRANSPARENCY_DEFAULT);
+            editor.putInt(KEY_UI_TRANSPARENCY, UI_TRANSPARENCY_MAX - saved);
+        }
+        editor.apply();
     }
 
     /**

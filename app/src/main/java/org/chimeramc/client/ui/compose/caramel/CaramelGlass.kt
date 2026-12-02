@@ -70,9 +70,16 @@ fun GlassPanel(
     // On a light page a white fill has nothing to separate it from the page, so the cool tint is
     // carried a little further there. The card then reads as tinted glass in both palettes.
     val tintWeight = if (C.light) 1.8f else 1f
+    // A platform shadow is drawn behind the outline, so a thin fill lets it show through as a grey
+    // rectangle. It only belongs on a card that is nearly opaque.
+    val shadowModifier = if (fill >= 0.85f && elevation > 0.dp) {
+        Modifier.shadow(elevation, shape, ambientColor = Color.Black, spotColor = Color(0xFF00010F))
+    } else {
+        Modifier
+    }
     Box(
         modifier
-            .shadow(elevation, shape, ambientColor = Color.Black, spotColor = Color(0xFF00010F))
+            .then(shadowModifier)
             .clip(shape)
             .background(C.Glass.copy(alpha = fill))
             .background(tint.copy(alpha = (tint.alpha * tintWeight).coerceAtMost(0.30f) * glass * fill))
@@ -93,14 +100,14 @@ fun GlassPanel(
 }
 
 /**
- * The glass card's base fill for a "UI Transparency" setting in 0..1.
+ * The glass card's base opacity for a "UI Transparency" setting in 0..1.
  *
- * <p>It stops at 0.30 rather than 0: a fully transparent panel puts its label straight on the
- * backdrop and the text stops being readable, so the last part of the slider is where the surface
- * is already as thin as it can go.
+ * <p>100% transparency means the card keeps only a hairline and a faint tint; 0% means a solid
+ * card. The setting used to be wired the other way round (100% = opaque), so the slider read
+ * backwards and its 0.30 floor meant "fully transparent" was unreachable.
  */
 internal fun glassFill(uiTransparency: Float): Float =
-    0.30f + 0.70f * uiTransparency.coerceIn(0f, 1f)
+    0.06f + 0.94f * (1f - uiTransparency.coerceIn(0f, 1f))
 
 /**
  * The navy wallpaper with soft colour pools, ported from the pack's `Backdrop`.
@@ -218,7 +225,9 @@ fun CaramelModal(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color(0xAA030714))
+                // A near-black slab over a light page reads as a different app; dim with the page's
+                // own colour instead.
+                .background(if (C.light) Color(0xCCF2F5FB) else Color(0xAA030714))
                 .clickable(remember { MutableInteractionSource() }, null) {},
             Alignment.Center,
         ) {

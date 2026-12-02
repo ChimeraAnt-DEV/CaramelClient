@@ -36,7 +36,7 @@ public class LocaleConfigTest {
 
     /** Qualifiers that are not languages, so a folder carrying one is not a locale folder. */
     private static final Set<String> NON_LOCALE_QUALIFIERS = new LinkedHashSet<>(java.util.List.of(
-            "night", "sw840dp", "v29", "v31", "v35", "land", "port"));
+            "night", "sw600dp", "sw840dp", "v29", "v31", "v35", "land", "port"));
 
     @Test
     public void everyShippedLocaleIsListedInTheSystemConfig() throws IOException {

@@ -48,10 +48,10 @@ class GlassSurfaceTest {
 
     @Test
     fun theFillStopsShortOfInvisible() {
-        assertEquals(0.30f, glassFill(0f), 0.001f)
-        assertEquals(1.0f, glassFill(1f), 0.001f)
-        assertEquals("above 1 is clamped", 1.0f, glassFill(4f), 0.001f)
-        assertEquals("below 0 is clamped", 0.30f, glassFill(-2f), 0.001f)
-        assertTrue(glassFill(0.5f) > 0.30f)
+        assertEquals("0% transparent is a solid card", 1.0f, glassFill(0f), 0.001f)
+        assertEquals("100% transparent keeps a hairline of tint", 0.06f, glassFill(1f), 0.001f)
+        assertEquals("above 1 is clamped", 0.06f, glassFill(4f), 0.001f)
+        assertEquals("below 0 is clamped", 1.0f, glassFill(-2f), 0.001f)
+        assertTrue(glassFill(0.5f) < 1.0f)
     }
 }

@@ -3,7 +3,6 @@ package org.chimeramc.client.launcher.ui.views;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -31,7 +30,6 @@ public class CaramelWordmarkView extends View {
     private static final float LEAF_TILT_DEGREES = -22f;
 
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Rect textBounds = new Rect();
     private final Drawable leaf;
     private final float baseTextSize;
 
@@ -68,16 +66,18 @@ public class CaramelWordmarkView extends View {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         textPaint.setTextSize(baseTextSize);
-        textPaint.getTextBounds(WORDMARK, 0, WORDMARK.length(), textBounds);
         float leafPx = textPaint.getTextSize() * LEAF_SCALE;
         int desiredWidth = (int) Math.ceil(getPaddingLeft() + textPaint.measureText(WORDMARK)
                 + getPaddingRight() + leafPx * 0.5f);
         int width = resolveSize(desiredWidth, widthMeasureSpec);
         textPaint.setTextSize(fittedTextSize(width));
-        textPaint.getTextBounds(WORDMARK, 0, WORDMARK.length(), textBounds);
         leafPx = textPaint.getTextSize() * LEAF_SCALE;
+        // The baseline is placed from the font's full ascent (fontMetrics.top), so the height must
+        // be the full ascent-to-descent box. Measuring the tight glyph bounds instead cut the
+        // bottom off every letter once the view was smaller than the line box.
+        Paint.FontMetrics fm = textPaint.getFontMetrics();
         int desiredHeight = (int) Math.ceil(getPaddingTop() + getPaddingBottom()
-                + textBounds.height() + leafPx * 0.8f);
+                + leafPx * 0.8f + (fm.descent - fm.top));
         setMeasuredDimension(width, resolveSize(desiredHeight, heightMeasureSpec));
     }
 

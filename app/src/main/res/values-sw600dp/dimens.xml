@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide-screen launch metrics. The launch cards were two half-screen slabs on a tablet; the
+     inset keeps them the size of cards. -->
+<resources>
+    <dimen name="space_launch_cards_inset">48dp</dimen>
+</resources>

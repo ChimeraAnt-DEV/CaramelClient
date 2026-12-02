@@ -270,7 +270,7 @@ class CaramelUiPrefs(
      * scales the glass fills' opacity, which is the only honest reading on Android: the surfaces
      * are already translucent, so this is how much of the backdrop shows through them.
      */
-    val uiTransparency: Float = 0.85f,
+    val uiTransparency: Float = 0.15f,
     /**
      * The chosen font key from [org.chimeramc.client.util.LauncherFonts], or empty for the built-in
      * families. When set, [CaramelTheme] replaces the display/title and body families with the
@@ -281,7 +281,7 @@ class CaramelUiPrefs(
 )
 
 private val LocalCaramelPrefs = staticCompositionLocalOf {
-    CaramelUiPrefs(fontScale = 1f, cardRadiusDp = 20f, motionScale = 1f, glassStrength = 1f, animationSpeed = 1f, uiTransparency = 0.85f)
+    CaramelUiPrefs(fontScale = 1f, cardRadiusDp = 20f, motionScale = 1f, glassStrength = 1f, animationSpeed = 1f, uiTransparency = 0.15f)
 }
 
 /** The user's personalization, as [CaramelTheme] provides it. */
@@ -326,7 +326,7 @@ fun rememberCaramelUiPrefs(): CaramelUiPrefs {
                 fontFamilyKey = pm.fontFamily,
             )
         } catch (t: Throwable) {
-            CaramelUiPrefs(fontScale = 1f, cardRadiusDp = 20f, motionScale = 1f, glassStrength = 1f, animationSpeed = 1f, uiTransparency = 0.85f)
+            CaramelUiPrefs(fontScale = 1f, cardRadiusDp = 20f, motionScale = 1f, glassStrength = 1f, animationSpeed = 1f, uiTransparency = 0.15f)
         }
     }
 }

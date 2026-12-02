@@ -139,4 +139,8 @@
 
     <!-- The 48dp minimum touch target (U6/U9), mirrored from UiTokens.MIN_TOUCH_TARGET. -->
     <dimen name="min_touch_target">48dp</dimen>
+
+    <!-- Extra side inset for the two launch-screen cards on a wide screen. Phones need none;
+         tablets override it so the cards stay cards instead of two half-screen slabs. -->
+    <dimen name="space_launch_cards_inset">0dp</dimen>
 </resources>

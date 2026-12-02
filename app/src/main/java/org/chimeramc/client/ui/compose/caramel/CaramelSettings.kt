@@ -71,7 +71,7 @@ class CaramelSettingsState {
     /** The motion speed multiplier (0.5..3.0) that scales every launcher animation. */
     var animationSpeed by mutableStateOf(1f)
     /** How opaque the glass cards are, 0..100. Lower lets the wallpaper through. */
-    var uiTransparency by mutableStateOf(85)
+    var uiTransparency by mutableStateOf(15)
     /** True when a custom launcher background image is stored. */
     var backgroundImageSelected by mutableStateOf(false)
     var backgroundImageBlur by mutableStateOf(0)

@@ -11,4 +11,5 @@
 <resources>
     <dimen name="nav_rail_width">184dp</dimen>
     <dimen name="nav_rail_tab_drawable_padding">12dp</dimen>
+    <dimen name="space_launch_cards_inset">96dp</dimen>
 </resources>
