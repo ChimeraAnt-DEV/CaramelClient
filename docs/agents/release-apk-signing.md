@@ -48,27 +48,20 @@ What has not been verified here is the CI run itself, since the secrets only exi
 The workflow `name:` changed from "Build Debug APK" to "Build Release APK". If branch protection
 lists the old check name as required, update it, or the new context will sit unrequired.
 
-## What is still open (measured 2026-11-28)
+## Resolved 2026-12-02 (BETA12)
 
-The `Build Release APK` run on `4329c93` logs `HAS_SIGNING_KEY: false`, so the repository secrets
-(`SIGNING_KEY_STORE`, `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_PASSWORD`) are not
-visible to the runner (`gh secret list` from a session token cannot see them either). Consequences:
+The BETA11 key (`CN=Caramel Client`, SHA-256 `C2:32:F5:…:7C:38`) was lost: it was not in the
+workspace, git history, the owner's repos/gists/releases, the repository secrets, or the
+`production` environment. BETA12 was signed with a **new** key instead, and that key is now stored:
 
-- Every CI run builds `beta` with the **debug** key, and that key is generated fresh on each runner
-  (`~/.android/debug.keystore` does not exist until AGP creates it), so **two consecutive CI betas are
-  signed with different keys**. Installing one over the other therefore always demands the
-  data-wiping uninstall — which is the exact symptom the user reported, and it repeats for CI-to-CI
-  updates, not just local-to-CI ones.
-- The job deliberately does not upload an APK in that state (`::warning::No signing key on this run`),
-  so nothing debug-signed is published from here.
+- Keystore `/workspace/keys/CaramelClient-release.jks`, alias `caramelclient`, RSA 4096,
+  SHA256withRSA, valid to 2054-04-19.
+- Certificate SHA-256
+  `2B:63:2B:88:20:7F:07:8E:7A:EC:6B:E3:9D:A3:B0:82:CC:DA:EC:C7:3D:0D:AD:F4:2D:DD:F9:73:41:35:3B:B0`.
+- The four repository secrets are set. `Build Release APK` logs `HAS_SIGNING_KEY: true`, and
+  `apksigner verify --print-certs` on the artifact reports that one certificate.
+- `/workspace/keys/README.md` and `set-github-secrets.sh` restore the secrets on a new machine.
 
-Uploading the key was **not** done: that places a private key in the repository's secrets, which
-needs the owner's explicit go-ahead. The command, once that is given, is
-
-    base64 -w0 /workspace/keys/ci-test.jks | gh secret set SIGNING_KEY_STORE
-    gh secret set SIGNING_KEY_ALIAS --body <alias>
-    gh secret set SIGNING_STORE_PASSWORD --body <store password>
-    gh secret set SIGNING_KEY_PASSWORD --body <key password>
-
-then re-run `Build Release APK` and confirm the run logs `HAS_SIGNING_KEY: true` and that
-`apksigner verify --print-certs` on the artifact reports one fixed `CN`, the same one in every run.
+BETA11 users must uninstall once to install BETA12. From BETA12 onward every build uses this key, so
+updates install in place. **Never rotate this key**: a new key forces every user to uninstall again,
+which wipes their worlds.
