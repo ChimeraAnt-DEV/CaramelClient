@@ -318,22 +318,24 @@ public class PreloaderRulesTest {
     }
 
     @Test
-    public void theShippedRulesCoverOneTwoSixSixtyAndStopThere() throws java.io.IOException {
-        // Pins the shipped ceiling so the gap is a tested fact, not an assumption. 1.26.60.04 and
-        // 1.26.62.01 carry rules derived from their own libminecraftpe.so (tools/gen-menu-rule);
-        // every other build in the 1.26.51..1.26.62 band is uncovered, so the launcher says "newer
-        // than the rules" and the byte-pattern hooks stay off (the RTTI-slot seams still work).
-        // 1.26.60.28 is a different library from 1.26.60.04, so no range may span the two.
+    public void theShippedRulesCoverTheNewestReleaseAndStopThere() throws java.io.IOException {
+        // Pins the shipped ceiling so the gap is a tested fact, not an assumption. 1.26.60.04,
+        // 1.26.62.01 and 1.26.66.01 carry rules derived from their own libminecraftpe.so
+        // (tools/gen-menu-rule); every other build in the 1.26.51..1.26.66 band is uncovered, so the
+        // launcher says "newer than the rules" and the byte-pattern hooks stay off (the RTTI-slot
+        // seams still work). 1.26.60.28 is a different library from 1.26.60.04, so no range may span
+        // the two, and 1.26.63 has no Android package at all.
         String content = new String(java.nio.file.Files.readAllBytes(realRulesPath()),
                 java.nio.charset.StandardCharsets.UTF_8);
-        assertEquals("1.26.62.01", PreloaderRules.highestCoveredVersion(content));
+        assertEquals("1.26.66.01", PreloaderRules.highestCoveredVersion(content));
         assertTrue(PreloaderRules.coversVersion(content, "1.26.60.04"));
         assertTrue(PreloaderRules.coversVersion(content, "1.26.62.01"));
+        assertTrue(PreloaderRules.coversVersion(content, "1.26.66.01"));
         assertFalse(PreloaderRules.coversVersion(content, "1.26.60.28"));
         // 1.26.60.28 sits below the ceiling, so it is a gap (uncovered) rather than "newer than the
-        // rules"; only a build above 1.26.62.01 gets the newer-than copy.
+        // rules"; only a build above 1.26.66.01 gets the newer-than copy.
         assertFalse(PreloaderRules.newerThanRules(content, "1.26.60.28"));
-        assertTrue(PreloaderRules.newerThanRules(content, "1.26.63"));
+        assertTrue(PreloaderRules.newerThanRules(content, "1.26.67"));
         assertFalse(PreloaderRules.coversVersion(content, "1.26.52"));
     }
 

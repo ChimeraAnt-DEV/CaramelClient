@@ -50,17 +50,16 @@ python3 scripts/sign_sweetloader_rules.py --verify      # checks the shipped pai
 `openssl pkey -in <private.pem> -pubout -outform DER | sha256sum` is the key's fingerprint; it must
 match the public key in the repository or the client will refuse everything signed with it.
 
-### Rotation (2026-12-01)
+### Rotation history
 
-The key pair in use before this date had no private half anywhere in the project, so the rules could
-not be re-signed and 1.26.60+ stayed uncovered. A fresh RSA-3072 pair replaced it:
+| Date | Fingerprint (SHA-256 of the SPKI DER) | Why |
+| --- | --- | --- |
+| 2026-12-01 | `e5aa3bd6 296e9007 5e5b9236 d8600482 489e9d45 4d08b226 d4423d75 8b2b3800` | The earlier pair had no private half anywhere in the project, so the rules could not be re-signed and 1.26.60+ stayed uncovered |
+| 2026-12-02 | `049cd917 fbf88b4f f4a0160d 41293278 99445bc3 4e89ddeb 28079047 dfffb4c0` | The 2026-12-01 private half was lost, so the 1.26.66.01 rule could not be signed |
 
-* fingerprint `e5aa3bd6 296e9007 5e5b9236 d8600482 489e9d45 4d08b226 d4423d75 8b2b3800`
-  (SHA-256 of the SPKI DER);
-* the private half lives outside the repository, in the release environment, and is backed up
-  there — losing it means the next rotation, and a rotation means every already-installed build
-  keeps using its bundled rules until it updates the app, because the trust anchor is the public
-  key compiled into the APK.
+The private half lives outside the repository and is backed up there. Losing it means another
+rotation, and a rotation means every already-installed build keeps using its bundled rules until it
+updates the app, because the trust anchor is the public key compiled into the APK.
 
 Sign the rule file and the signature together, from the same bytes, and commit both.
 

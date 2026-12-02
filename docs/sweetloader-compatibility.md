@@ -23,7 +23,7 @@ is a red build rather than a silently stale page.
 
 ## Covered builds
 
-The table is generated from `sweetloader_signature_rules_source.json` (revision 9 at the time of
+The table is generated from `sweetloader_signature_rules_source.json` (revision 10 at the time of
 writing). "Hooks" is the set of native seams the range resolves for; an unresolved seam disables
 only the features that need it.
 
@@ -47,6 +47,7 @@ only the features that need it.
 | 1.26.50.26 - 1.26.50.99 | 1.26.50 signatures |
 | 1.26.60.04 - 1.26.60.04 | per-build signatures, menu slot 150 (derived 2026-12-01) |
 | 1.26.62.01 - 1.26.62.01 | per-build signatures, menu slot 150 (derived 2026-12-01) |
+| 1.26.66.01 - 1.26.66.01 | per-build signatures, menu slot 150 (derived 2026-12-02) |
 <!-- END GENERATED: sweetloader-compatibility -->
 
 ## Adding a build
