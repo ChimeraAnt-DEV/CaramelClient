@@ -1,132 +1,84 @@
 {
  "schemaVersion": 1,
- "releasedAt": "2026-11-28T20:00:00Z",
- "supportUntil": "2027-05-28T00:00:00Z",
- "headline": "CaramelClient BETA11 - the sign-in stops lying to itself",
- "summary": "Most of this beta is stuff that was quietly wrong in places you cannot see from the home screen. The one that matters: when your Microsoft token refreshed, the launcher updated its own copy and never told the game, so the game kept using the old one until it ran out. Fixed. Also fixed: the launcher told Xbox it was a 1.21 client no matter which version you launched, and it loaded its own older PlayFab libraries in front of the ones 1.26.60 ships. BerryAPI also loads again - the bundled Dobby was missing a symbol it imports, which kept cosmetics and the replay mirrors dark. And the Mod Menu opens on new versions now, which it genuinely could not do before - it was waiting behind a version check that the hook drawing it never needed. What I cannot tell you is whether the \"Connecting...\" loop on 1.26.60 is gone, because that needs a real phone and a real account and I have neither. That is in Known issues, not in the hype.",
+ "releasedAt": "2026-12-02T19:00:00Z",
+ "supportUntil": "2027-06-02T00:00:00Z",
+ "headline": "CaramelClient BETA13 - Minecraft 1.26.66 works, a server opens on that server, and the launch screen stops eating its own title",
+ "summary": "The headline is 1.26.66.1. The menu and HUD rules now cover it, derived from that build's own libminecraftpe.so rather than guessed from the previous one, so the Mod Menu is not dark on the newest release. Tapping a server used to launch the game and leave you at the main menu; the address is now handed to the game the way Mojang's own activity does it, so it opens on the server you picked. The black frame between the loading screen and the game window is gone, \"Back to Launcher\" can no longer sit on screen forever, and a profile that could not be read is no longer saved as the word \"unknown\" and left that way. Also: \"UI Transparency\" finally means transparency - at 100% it used to draw a solid white card - and the loading screen's wordmark no longer clips its descenders. The sign-in hand-off is still unproven on a real phone, and that is in Known issues, not in the hype.",
  "sections": [
   {
-   "title": "Newer game versions",
+   "title": "Minecraft 1.26.66",
    "kind": "added",
    "items": [
     {
-     "text": "The in-game Mod Menu opens on Bedrock builds newer than the signature-rule pack covers. The hook that draws it no longer waits behind a check it never needed.",
+     "text": "Menu and HUD rules for 1.26.66.1 (rule revision 10), derived from that build's own libminecraftpe.so. All four patterns land on exactly one site each, and the menu slot is 150, the same as 1.26.60 and 1.26.62.",
      "url": ""
     },
     {
-     "text": "A module that still needs a rule pack says so on its own row, instead of failing when you tap it.",
+     "text": "1.26.60.04 and 1.26.62.01 stay covered. 1.26.63 has no Android package at all, so there is nothing to derive for it, and the 1.26.70 betas stay uncovered on purpose rather than patched at a guessed address.",
+     "url": ""
+    },
+    {
+     "text": "The rule file is signed with a new RSA-3072 key. Re-signing it is now a workflow (Sign SweetLoader rules) instead of a hand-run command, so a new Minecraft build does not have to wait for someone with the key on their laptop.",
      "url": ""
     }
    ]
   },
   {
-   "title": "BerryAPI",
+   "title": "Launching",
    "kind": "fixed",
    "items": [
     {
-     "text": "BerryAPI loads again. The bundled libdobby.so never exported DobbyGetVersion, which libBerryAPI.so imports, so dlopen failed with \"cannot locate symbol\" and everything that runs through BerryAPI - cosmetic cape physics, replay mirrors, the governor - was dark on device.",
+     "text": "The black frame between the Caramel loading screen and the game window is gone. The game window is themed before the activity draws, so there is no unpainted frame in between.",
      "url": ""
     },
     {
-     "text": "The runtime is synced to BerryAPI bc4a267: script API 1.1.0 and cosmetic cape physics.",
+     "text": "Join Server actually joins. The launcher now hands the server address to the game as a connect intent - the same path Mojang's own activity uses - instead of writing the server into a file and launching the game at the main menu.",
      "url": ""
     },
     {
-     "text": "The ABI check now also proves every Dobby symbol libBerryAPI.so imports is exported by the bundled libdobby.so, so a mismatched pair cannot ship quietly again.",
+     "text": "\"Back to Launcher\" can no longer stay on screen. The screen it waits on now sends the first-draw signal it was listening for, and a four-second timeout closes it even if that signal never arrives.",
      "url": ""
     }
    ]
   },
   {
-   "title": "Sign-in",
+   "title": "Instances and versions",
    "kind": "fixed",
    "items": [
     {
-     "text": "A refreshed Microsoft token now actually reaches the game. The launcher was comparing the wrong id, so the re-export silently never ran and the game kept the token that was about to expire.",
+     "text": "A profile whose APK could not be read was saved as the literal version \"unknown\" and stayed that way, which also switched off the signature rules for it. The launcher now reads every layout it imports, never saves \"unknown\", and repairs profiles that already have it.",
      "url": ""
     },
     {
-     "text": "The client tells Xbox the version you are actually launching. It used to say 1.21.110 for every launch, 1.26.60 included.",
-     "url": ""
-    },
-    {
-     "text": "Version labels with a suffix, like 1.26.50.04_RC3, are normalised instead of being passed through as written or dropped.",
+     "text": "Imported profiles show a readable name instead of the raw folder name.",
      "url": ""
     }
    ]
   },
   {
-   "title": "Game libraries",
+   "title": "Look and feel",
    "kind": "fixed",
    "items": [
     {
-     "text": "1.26.60 ships its own PlayFab and MAE libraries, and the game library asks for them by name, so the launcher's older bundled copies were winning. The build's own copies load first now, and the game library loads last.",
+     "text": "\"UI Transparency\" now means what it says. It used to be wired as opacity, so 100% drew a solid white card and 0% was still 30% white. The slider is inverted and existing values are migrated once, so an old 85 becomes the same look it had before.",
      "url": ""
     },
     {
-     "text": "libpairipcore.so is mapped instead of System.load-ed, which is what its integrity check expects.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "In-game menu",
-   "kind": "fixed",
-   "items": [
-    {
-     "text": "The menu no longer answers \"cannot be used on this Minecraft version\" on every build above 1.26.50.99.",
-     "url": ""
-    },
-    {
-     "text": "Category chips filter again: they are built from the groups your mods are actually in, not five labels that matched nothing.",
-     "url": ""
-    },
-    {
-     "text": "\"Reset defaults\" was writing every setting back with the value it already had. It is now a line that says where defaults live, which is the launcher.",
+     "text": "The loading screen wordmark no longer clips the bottom of its letters, the Discord and news cards are corner cards instead of two half-screen rectangles, and the progress bar stops at a readable width on a tablet.",
      "url": ""
     }
    ]
   },
   {
    "title": "Under the hood",
-   "kind": "fixed",
-   "items": [
-    {
-     "text": "The patch registry, hook removal, the cached Activity reference, the cosmetic matrix and OptiFine's handler table are behind locks now. A mod thread and the launcher thread were racing on all of them.",
-     "url": ""
-    },
-    {
-     "text": "A failed engine-bridge lookup is retried instead of being remembered as a failure for the rest of the session.",
-     "url": ""
-    },
-    {
-     "text": "Replay trims start at the right frame instead of stacking the pre-roll frames at zero, and the export buffer sizes itself from the track.",
-     "url": ""
-    },
-    {
-     "text": "mods_config.json is written to a temp file and renamed, so a crash mid-write cannot quietly turn every mod back on.",
-     "url": ""
-    },
-    {
-     "text": "A 32-character Android ID no longer crashes device info. The old padding expression formatted as \"%00d\" and threw.",
-     "url": ""
-    },
-    {
-     "text": "Modrinth project ids are URL-encoded and the game-version query is real JSON, not strings glued together.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "Security",
    "kind": "changed",
    "items": [
     {
-     "text": "The CurseForge API key is out of the source. It is read from local.properties or CURSEFORGE_API_KEY at build time; with neither, the tab says it has no key instead of sending unauthenticated calls.",
+     "text": "The native project is caramelclient, not levi. Same code, same libraries, honest names.",
      "url": ""
     },
     {
-     "text": "The launcher no longer forwards a whole intent from another app, data URI and grant flags included. It builds an explicit one.",
+     "text": "The rule file's signature is checked by the build and by a workflow, so a rule edit cannot be committed without a signature that matches the public key the app ships.",
      "url": ""
     }
    ]
@@ -136,11 +88,11 @@
    "kind": "known",
    "items": [
     {
-     "text": "Whether 1.26.60's \"Connecting...\" loop is gone is unproven. Nobody has run this build on a phone with a real Microsoft account yet. If it still loops, a logcat of the XAL/PlayFab exchange is what is needed.",
+     "text": "Whether the sign-in hand-off works is still unproven. Nobody has run this build on a phone with a real Microsoft account. If the game still shows \"Connecting...\", a logcat of the XAL/PlayFab exchange is what is needed.",
      "url": ""
     },
     {
-     "text": "The byte-pattern modules (HUD, hitboxes and the rest of the byte hooks) still stop at 1.26.50.99. Newer builds get the menu, not those modules.",
+     "text": "The byte-pattern modules (HUD, hitboxes and the rest of the byte hooks) cover 1.26.50.x, 1.26.60.04, 1.26.62.01 and 1.26.66.01 only. Builds in between, such as 1.26.60.28, get the menu and the RTTI seams but not those modules.",
      "url": ""
     },
     {
@@ -148,7 +100,7 @@
      "url": ""
     },
     {
-     "text": "The CurseForge key that used to sit in build.gradle is still in older commits. It is being rotated - if you build an old version, do not reuse it.",
+     "text": "Installs from before this build keep their bundled rule revision and cannot verify a re-signed file served from the remote refresh until they update the app. The APK you download here already carries the new key and revision 10.",
      "url": ""
     },
     {

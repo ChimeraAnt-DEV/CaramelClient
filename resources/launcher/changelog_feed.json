@@ -1,27 +1,28 @@
 {
  "schemaVersion": 1,
  "newest": {
-  "version": "BETA11",
-  "headline": "The sign-in stops lying to itself",
+  "version": "BETA13",
+  "headline": "Minecraft 1.26.66 gets the menu, and a server opens on that server",
   "items": [
-   "A refreshed Microsoft token actually reaches the game now; before, the re-export silently never ran.",
-   "BerryAPI loads again: the bundled Dobby was missing a symbol libBerryAPI imports, so the whole runtime was dark.",
-   "The client tells Xbox the version you launched instead of always saying 1.21.110.",
-   "1.26.60's own PlayFab and MAE libraries win over the launcher's older bundled copies.",
-   "The Mod Menu opens on versions newer than the rule pack, and says which modules still need one.",
-   "mods_config.json survives a crash, replay trims start at the right frame, and a 32-character Android ID stops crashing device info.",
-   "The CurseForge key is out of the source and the launcher stops forwarding other apps' intents."
+   "Menu and HUD rules for 1.26.66.1 (rule revision 10), derived from that build's own libminecraftpe.so.",
+   "Tapping a server now opens the game on that server instead of leaving you at the main menu.",
+   "The black frame between the loading screen and the game window is gone.",
+   "\"Back to Launcher\" can no longer stay on screen forever.",
+   "A profile that could not be read is no longer saved as \"unknown\" and left that way.",
+   "\"UI Transparency\" finally means transparency; the slider is inverted and old values are migrated once.",
+   "The loading screen wordmark stops clipping its letters, and the Discord and news cards sit in the corners.",
+   "The rule file is signed with a new key and can be re-signed from a workflow instead of by hand."
   ],
-  "banner": "beta11"
+  "banner": "berryapi"
  },
  "upcoming": {
   "headline": "What is being worked on next",
   "items": [
    {
-    "text": "Proving the 1.26.60 sign-in hand-off on a real device, which is the only way to close it out."
+    "text": "Proving the sign-in hand-off on a real device, which is the only way to close it out."
    },
    {
-    "text": "A rule pack for 1.26.51 to 1.26.70, so the byte-pattern modules come back on current builds."
+    "text": "Rules for the 1.26.70 betas once they ship as a release, so the byte-pattern modules follow the game."
    },
    {
     "text": "The replay recorder capturing the full world from BerryAPI's native world feed, not only the local player and voice peers."
