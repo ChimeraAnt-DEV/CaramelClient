@@ -7,6 +7,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.net.Uri;
 import android.os.Build;
 
 import org.chimeramc.client.R;
@@ -227,10 +228,41 @@ public class MinecraftLauncher {
         launchIntent.putExtra("LAUNCH_VERTICALLY", version.launchVertically);
         launchIntent.putExtra("VERSION_ISOLATION", version.versionIsolation);
         launchIntent.removeExtra("LAUNCH_WITH_URI");
+        applyPendingGameUri(sourceIntent, launchIntent);
 
         activity.startActivity(launchIntent);
         activity.overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
         trace.mark("MinecraftLoadingActivity startActivity called");
+    }
+
+    /**
+     * Hands the game the {@code minecraft://} URI this launch was asked to open.
+     *
+     * <p>Bedrock's launcher activity reads {@code ACTION_VIEW} data in {@code processIntent()} and
+     * turns {@code minecraft://connect/?serverUrl=...&serverPort=...} into
+     * {@code nativeProcessIntentUriQuery("connect", ...)}. The launcher never set the action or the
+     * data, so Join Server only opened the game.
+     */
+    private void applyPendingGameUri(Intent sourceIntent, Intent launchIntent) {
+        String uri = PendingGameUri.take(context);
+        if (uri == null && sourceIntent != null) {
+            uri = sourceIntent.getStringExtra("MINECRAFT_URI");
+            if (uri == null && sourceIntent.getBooleanExtra("LAUNCH_WITH_URI", false)
+                    && sourceIntent.getData() != null) {
+                uri = sourceIntent.getData().toString();
+            }
+        }
+        launchIntent.removeExtra("MINECRAFT_URI");
+        if (sourceIntent != null) {
+            sourceIntent.removeExtra("MINECRAFT_URI");
+            sourceIntent.removeExtra("LAUNCH_WITH_URI");
+            sourceIntent.setData(null);
+        }
+        if (uri == null) return;
+        Uri parsed = Uri.parse(uri);
+        if (!"minecraft".equalsIgnoreCase(parsed.getScheme())) return;
+        launchIntent.setAction(Intent.ACTION_VIEW);
+        launchIntent.setData(parsed);
     }
 
     private void showLaunchErrorOnUi(String message) {

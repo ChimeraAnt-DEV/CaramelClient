@@ -338,7 +338,8 @@ public class MinecraftUriHandler {
 
     @NonNull
     public static Uri buildConnectServer(@NonNull String serverUrl, int port) {
-        return Uri.parse(SCHEME + "://" + ACTION_CONNECT + "/?serverUrl=" + serverUrl + "&serverPort=" + port);
+        return Uri.parse(SCHEME + "://" + ACTION_CONNECT + "/?serverUrl="
+                + Uri.encode(serverUrl) + "&serverPort=" + port);
     }
 
     public static boolean isMinecraftUri(@Nullable Uri uri) {

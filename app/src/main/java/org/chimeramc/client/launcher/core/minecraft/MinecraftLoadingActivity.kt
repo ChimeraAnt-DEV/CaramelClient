@@ -382,31 +382,25 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
     }
 
     /**
-     * Shows the newest and upcoming changelog headlines on the launch screen.
+     * Shows the build and ABI this launch is starting, under the status line.
      *
-     * <p>The launch screen is the one place every player passes through on every launch, so it is
-     * where "what changed" and "what is next" actually get read. The line is the two headlines
-     * joined; the full changelog screen is still reachable from Settings. The read is off the UI
-     * thread, and an absent feed simply leaves the line hidden.
+     * <p>The line used to join two changelog headlines, which read as marketing prose on a status
+     * screen. The full changelog stays in Settings and the What's New dialog.
      */
     private fun renderChangelogLine(view: android.widget.TextView?) {
         if (view == null) return
-        Thread({
-            val line = try {
-                assets.open("launcher/changelog_feed.json").use { input ->
-                    val text = input.readBytes().toString(Charsets.UTF_8)
-                    org.chimeramc.client.core.changelog.ChangelogFeed.parse(text).headlineLine()
-                }
-            } catch (t: Throwable) {
-                ""
-            }
-            if (line.isEmpty()) return@Thread
-            mainHandler.post {
-                if (isFinishing || isDestroyed) return@post
-                view.text = line
-                view.visibility = android.view.View.VISIBLE
-            }
-        }, "changelog-line").apply { isDaemon = true }.start()
+        // Facts about this launch, not release prose: the build and ABI the player is starting.
+        val version = MinecraftRuntimePreparer.resolveGameVersion(intent)
+        val parts = listOfNotNull(
+            version?.versionCode?.takeIf { it.isNotBlank() && !it.equals("unknown", true) },
+            version?.abiList?.takeIf { it.isNotBlank() && !it.equals("unknown", true) },
+        )
+        if (parts.isEmpty()) {
+            view.visibility = android.view.View.GONE
+            return
+        }
+        view.text = parts.joinToString("  ·  ")
+        view.visibility = android.view.View.VISIBLE
     }
 
     private fun updateProgress(progress: Int, status: String, detail: String?) {
@@ -752,7 +746,9 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
             showFailure(throwable)
             return
         }
-        finish()
+        // Not finished here: the game window keeps this one behind it until its first frame, so
+        // the handover never exposes an empty (black) screen. onStop/onGameWindowReady close it.
+        waitingForGameWindow = java.lang.ref.WeakReference(this)
         overridePendingTransition(0, 0)
     }
 
@@ -806,6 +802,7 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
 
     override fun onDestroy() {
         mainHandler.removeCallbacksAndMessages(null)
+        if (waitingForGameWindow?.get() === this) waitingForGameWindow = null
         // The first-frame fallback is posted through the decor view's handler, so it has to be
         // cancelled explicitly or it fires into a destroyed screen.
         firstFrameFallback?.let { window.decorView.removeCallbacks(it) }
@@ -820,7 +817,38 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
         super.onDestroy()
     }
 
-    private companion object {
+    override fun onStop() {
+        super.onStop()
+        // The game window is on top now, so the launch screen must not stay in the back stack.
+        if (enteringGame && !isFinishing) {
+            overridePendingTransition(0, 0)
+            finish()
+        }
+    }
+
+    internal companion object {
+        /**
+         * The launch screen whose window is still standing in for the game's.
+         *
+         * <p>Finishing it as soon as the game activity was started left a black frame: the game's
+         * starting window is disabled, so the system had nothing to paint until the engine's first
+         * frame. It is finished when that frame arrives instead.
+         */
+        private var waitingForGameWindow: java.lang.ref.WeakReference<MinecraftLoadingActivity>? = null
+
+        /** Called by the game activity once its window is up (first frame or teardown). */
+        @JvmStatic
+        internal fun onGameWindowReady() {
+            val activity = waitingForGameWindow?.get()
+            waitingForGameWindow = null
+            activity?.runOnUiThread {
+                if (!activity.isFinishing) {
+                    activity.overridePendingTransition(0, 0)
+                    activity.finish()
+                }
+            }
+        }
+
         private const val FIRST_FRAME_FALLBACK_MS = 240L
         private const val LOG_RENDER_DEBOUNCE_MS = 200L
         private const val STATUS_RENDER_DEBOUNCE_MS = 100L

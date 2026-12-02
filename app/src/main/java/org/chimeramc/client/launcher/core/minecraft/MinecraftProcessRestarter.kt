@@ -41,6 +41,7 @@ const val EXTRA_CLOSE_RESTART_ACTIVITY_ON_FIRST_DRAW =
     "org.chimeramc.client.extra.CLOSE_RESTART_ACTIVITY_ON_FIRST_DRAW"
 const val ACTION_MAIN_ACTIVITY_FIRST_DRAWN =
     "org.chimeramc.client.action.MAIN_ACTIVITY_FIRST_DRAWN"
+private const val CLOSE_AFTER_RELAUNCH_TIMEOUT_MS = 4000L
 private const val LEGACY_LAUNCHER_RESTART_REQUEST_CODE = 0x1E72
 private const val KILL_OLD_PROCESS_DELAY_MS = 300L
 private const val RELAUNCH_AFTER_KILL_DELAY_MS = 700L
@@ -184,14 +185,26 @@ class LauncherRestartActivity : BaseActivity() {
         mainHandler.postDelayed({
             if (isFinishingOrGone()) return@postDelayed
             hideSystemUI()
-            startActivity(Intent(this, MainActivity::class.java).apply {
-                addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_NO_ANIMATION
-                )
-                putExtra(EXTRA_CLOSE_RESTART_ACTIVITY_ON_FIRST_DRAW, true)
-            })
+            try {
+                startActivity(Intent(this, MainActivity::class.java).apply {
+                    addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_NO_ANIMATION
+                    )
+                    putExtra(EXTRA_CLOSE_RESTART_ACTIVITY_ON_FIRST_DRAW, true)
+                })
+            } catch (t: Throwable) {
+                // Nothing else will close this screen if the launcher cannot be started.
+                android.util.Log.w(TAG, "Could not restart the launcher", t)
+                finish()
+                return@postDelayed
+            }
             overridePendingTransition(0, 0)
+            // The close broadcast is the fast path; this is the guarantee that the restart screen
+            // can never outlive the launcher it handed over to.
+            mainHandler.postDelayed({
+                if (!isFinishingOrGone()) finish()
+            }, CLOSE_AFTER_RELAUNCH_TIMEOUT_MS)
         }, RELAUNCH_AFTER_KILL_DELAY_MS)
     }
 
@@ -199,13 +212,17 @@ class LauncherRestartActivity : BaseActivity() {
 
     private fun registerCloseReceiver() {
         if (closeReceiverRegistered) return
-        closeReceiverRegistered = true
-        ContextCompat.registerReceiver(
-            this,
-            closeReceiver,
-            IntentFilter(ACTION_MAIN_ACTIVITY_FIRST_DRAWN),
-            RECEIVER_NOT_EXPORTED
-        )
+        try {
+            ContextCompat.registerReceiver(
+                this,
+                closeReceiver,
+                IntentFilter(ACTION_MAIN_ACTIVITY_FIRST_DRAWN),
+                RECEIVER_NOT_EXPORTED
+            )
+            closeReceiverRegistered = true
+        } catch (t: Throwable) {
+            android.util.Log.w(TAG, "Could not register the close receiver; the timeout will close", t)
+        }
     }
 
     private fun setupRestartUi() {
@@ -395,7 +412,11 @@ class LauncherRestartActivity : BaseActivity() {
 
     override fun onDestroy() {
         if (closeReceiverRegistered) {
-            unregisterReceiver(closeReceiver)
+            try {
+                unregisterReceiver(closeReceiver)
+            } catch (t: IllegalArgumentException) {
+                android.util.Log.w(TAG, "Close receiver was already unregistered", t)
+            }
             closeReceiverRegistered = false
         }
         super.onDestroy()

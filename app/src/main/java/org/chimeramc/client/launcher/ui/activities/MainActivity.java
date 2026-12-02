@@ -3,6 +3,8 @@ package org.chimeramc.client.ui.activities;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewTreeObserver;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -46,6 +48,7 @@ import org.chimeramc.client.core.versions.GameVersion;
 import org.chimeramc.client.core.versions.VersionManager;
 import org.chimeramc.client.settings.FeatureSettings;
 import org.chimeramc.client.launcher.util.LauncherSettingsController;
+import org.chimeramc.client.util.MinecraftUriHandler;
 import org.chimeramc.client.util.LauncherStorage;
 import org.chimeramc.client.launcher.core.mods.ModsFolderListing;
 import org.chimeramc.client.launcher.settings.OptionsText;
@@ -217,6 +220,37 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         loadReleaseNotes();
         refreshState();
         announcePendingLaunchFailure();
+        closeRestartScreenOnFirstDraw();
+    }
+
+    /**
+     * Closes the "Back to Launcher" screen once this launcher has actually drawn.
+     *
+     * <p>The restart activity finishes only when it hears this broadcast, and nothing ever sent it,
+     * so the restart screen stayed on the back stack under the launcher.
+     */
+    private void closeRestartScreenOnFirstDraw() {
+        Intent source = getIntent();
+        if (source == null || !source.getBooleanExtra(
+                org.chimeramc.client.core.minecraft.MinecraftProcessRestarterKt
+                        .EXTRA_CLOSE_RESTART_ACTIVITY_ON_FIRST_DRAW, false)) {
+            return;
+        }
+        source.removeExtra(org.chimeramc.client.core.minecraft.MinecraftProcessRestarterKt
+                .EXTRA_CLOSE_RESTART_ACTIVITY_ON_FIRST_DRAW);
+        final View root = getWindow().getDecorView();
+        root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                root.getViewTreeObserver().removeOnPreDrawListener(this);
+                // After the traversal, so the launcher frame is on screen before the restart
+                // screen is removed; broadcasting from pre-draw could expose a blank frame.
+                root.post(() -> sendBroadcast(new Intent(org.chimeramc.client.core.minecraft
+                        .MinecraftProcessRestarterKt.ACTION_MAIN_ACTIVITY_FIRST_DRAWN)
+                        .setPackage(getPackageName())));
+                return true;
+            }
+        });
     }
 
     /**
@@ -778,11 +812,20 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
 
     @Override
     public void joinServer(CaramelServerInfo server) {
-        // Bedrock has no launcher-side "join server" intent; the saved server reaches the game
-        // through external_servers.txt, so the honest action is to launch the instance. A featured
-        // server the user has not saved is written to that file first, so the game can see it.
-        if (server != null && server.getFeatured()) {
+        if (server == null) {
+            launch();
+            return;
+        }
+        // A featured server the user has not saved is written to external_servers.txt first, so the
+        // game's own list still shows it if the auto-join is not honoured.
+        if (server.getFeatured()) {
             saveServerIfAbsent(server);
+        }
+        String address = server.getAddress();
+        if (address != null && !address.trim().isEmpty()) {
+            int port = server.getPort() > 0 ? server.getPort() : FeaturedServers.DEFAULT_PORT;
+            org.chimeramc.client.core.minecraft.PendingGameUri.put(this,
+                    MinecraftUriHandler.buildConnectServer(address.trim(), port).toString());
         }
         launch();
     }

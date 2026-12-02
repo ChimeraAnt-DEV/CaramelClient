@@ -45,8 +45,12 @@ public final class GameLibraryOpener {
         // its JNI_OnLoad then returned a version the VM rejects ("Bad JNI version ... : 28"). It
         // must be mapped before the first open; once it is in the global namespace, later opens
         // find it without another dlopen.
-        if (NativeLibraryVersionGate.shouldLoadPairIp(versionCode)) {
-            mapDependencyOnce(new File(nativeDir, PAIRIP_LIBRARY));
+        // The file being on disk is the truth; the version string is only a hint. A package whose
+        // manifest could not be read used to report "unknown", the gate then said no, and the
+        // library was never mapped even when it was sitting in the same directory.
+        File pairIp = new File(nativeDir, PAIRIP_LIBRARY);
+        if (pairIp.isFile() || NativeLibraryVersionGate.shouldLoadPairIp(versionCode)) {
+            mapDependencyOnce(pairIp);
         }
         System.load(library.getAbsolutePath());
     }

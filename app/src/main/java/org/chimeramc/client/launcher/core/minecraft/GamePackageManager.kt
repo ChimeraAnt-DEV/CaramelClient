@@ -726,13 +726,6 @@ class GamePackageManager private constructor(
     }
 
     /**
-     * G3: SONAME/ABI validation. Reads each extracted ELF header and reports any library whose
-     * architecture cannot load in this process *before* a launch attempt, instead of the raw
-     * "dlopen failed: is 32-bit instead of 64-bit" surfacing mid-launch. A mismatched library is
-     * not removed here — the launch preflight decides what to do — but every mismatch is logged
-     * so the diagnostics report and logcat agree about the failure cause.
-     */
-    /**
      * Fails with the specific cause when a required library is absent from the extracted cache.
      *
      * <p>A zero-length file is what an interrupted extraction leaves behind, and it is not loadable,
@@ -747,13 +740,21 @@ class GamePackageManager private constructor(
             File(outputDir, lib).let { it.exists() && it.length() > 0L }
         }
         if (missingLibs.isNotEmpty()) {
+            val hint = if (missingLibs.contains("libpairipcore.so")) " (import the full APK or XAPK; a split-only bundle has no PairIP runtime)" else ""
             throw IllegalStateException(
                 "Required native libraries for ABI $abi are missing from this version's APK/splits: "
-                    + missingLibs.joinToString()
+                    + missingLibs.joinToString() + hint
             )
         }
     }
 
+    /**
+     * G3: SONAME/ABI validation. Reads each extracted ELF header and reports any library whose
+     * architecture cannot load in this process *before* a launch attempt, instead of the raw
+     * "dlopen failed: is 32-bit instead of 64-bit" surfacing mid-launch. A mismatched library is
+     * not removed here — the launch preflight decides what to do — but every mismatch is logged
+     * so the diagnostics report and logcat agree about the failure cause.
+     */
     private fun verifyLibraryAbi(dir: File) {
         val processIs64Bit = is64BitProcess()
         val libs = getCacheRequiredLibs().plus(systemLoadedLibs)

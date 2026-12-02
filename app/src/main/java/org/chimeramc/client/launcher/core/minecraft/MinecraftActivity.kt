@@ -64,6 +64,7 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     private lateinit var gameManager: GamePackageManager
     private lateinit var trace: LaunchTrace
     private var overlayManager: InbuiltOverlayManager? = null
+    private var startOverlay: android.view.View? = null
 
     /** Scaled touch slop, resolved once; used to tell an attack tap from a camera drag. */
     private val touchSlopPx by lazy {
@@ -133,6 +134,9 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
         trace = LaunchTrace.ensure(intent)
         trace.mark("MinecraftActivity onCreate entered")
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(resolveLaunchBackgroundColor()))
+        // The engine takes seconds to map its libraries before the first frame; without this the
+        // handover window is plain black.
+        startOverlay = GameStartOverlay.show(this)
         cleanupStaleImportedDocuments()
 
         if (savedInstanceState != null) {
@@ -183,6 +187,8 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
             return
         }
         trace.mark("Mojang MainActivity super.onCreate finished")
+        // The game may have attached its own surface view; keep the cover above it until tick().
+        startOverlay?.bringToFront()
         // The native mod enable and the engine-package load are dispatched only now, after the game
         // activity exists, and both are fire-and-forget. The native side dlopens every enabled mod
         // and runs its initialiser, which can block indefinitely and cannot be interrupted; waiting
@@ -892,6 +898,10 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun onDestroy() {
+        GameStartOverlay.hide(startOverlay)
+        startOverlay = null
+        // A game that never reached a frame must still release the launch screen behind it.
+        MinecraftLoadingActivity.onGameWindowReady()
         detachControllerMonitor()
         PreloaderInput.cancelDocumentRequest("Minecraft closed")
         ModManager.disableAndUnloadLoadedMods()
@@ -952,6 +962,11 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun tick() {
+        // The game loop reached a frame: the engine owns the window now, so drop the start cover
+        // and let the launch screen behind it close.
+        GameStartOverlay.hide(startOverlay)
+        startOverlay = null
+        MinecraftLoadingActivity.onGameWindowReady()
         // The game loop reached a frame, so the main thread is not blocked: settle the launch-stall
         // watchdog. Without this the watchdog would tear down a launch that is simply slow to tick
         // once.
