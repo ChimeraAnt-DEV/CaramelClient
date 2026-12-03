@@ -75,16 +75,12 @@ fun GlassPanel(
     // On a light page a white fill has nothing to separate it from the page, so the cool tint is
     // carried a little further there. The card then reads as tinted glass in both palettes.
     val tintWeight = if (C.light) 1.8f else 1f
-    // A platform shadow is drawn behind the outline, so a thin fill lets it show through as a grey
-    // rectangle. It only belongs on a card that is nearly opaque.
-    val shadowModifier = if (fill >= 0.85f && elevation > 0.dp) {
-        Modifier.shadow(elevation, shape, ambientColor = Color.Black, spotColor = Color(0xFF00010F))
-    } else {
-        Modifier
-    }
+    // A platform shadow behind a translucent card shows through the fill as a grey rectangle, so
+    // separation comes from the hairline and the sheen instead. `elevation` stays in the signature
+    // because call sites use it as a depth hint for the border.
+    val edge = if (elevation > 12.dp) 0.38f else 0.30f
     Box(
         modifier
-            .then(shadowModifier)
             .clip(shape)
             .background(C.Glass.copy(alpha = fill))
             .background(tint.copy(alpha = (tint.alpha * tintWeight).coerceAtMost(0.30f) * glass * fill))
@@ -96,7 +92,7 @@ fun GlassPanel(
             .border(
                 1.dp,
                 Brush.linearGradient(
-                    listOf(C.sheen(0.30f), C.sheen(0.05f)),
+                    listOf(C.sheen(edge), C.sheen(0.05f)),
                 ),
                 shape,
             ),
