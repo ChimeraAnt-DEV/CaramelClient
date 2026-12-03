@@ -56,6 +56,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelCosmeticKind
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.FilterChip
 import org.chimeramc.client.ui.compose.caramel.GlassButton
+import org.chimeramc.client.ui.compose.caramel.SearchField
 import org.chimeramc.client.ui.compose.caramel.GlassPanel
 import org.chimeramc.client.ui.compose.caramel.PrimaryButton
 import org.chimeramc.client.ui.compose.caramel.StatusLabel
@@ -101,6 +102,7 @@ fun CaramelCosmeticsScreen(
     skinViewer: @Composable (Modifier) -> Unit = { EmptySkinSlot(it) },
 ) {
     var chip by remember { mutableStateOf(0) }
+    var query by remember { mutableStateOf("") }
     val signedIn = state.signedIn
     CaramelPage(stringResource(R.string.mod_menu_tab_cosmetics), stringResource(R.string.caramel_cosmetics_sub)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -132,7 +134,20 @@ fun CaramelCosmeticsScreen(
                     }
                     FilterChip("${stringResource(R.string.caramel_filter_favorites)} ${counts[5]}", chip == 5, { chip = 5 })
                 }
-                val shown = remember(state.cosmetics, chip) { filterCosmetics(state.cosmetics, chip) }
+                SearchField(
+                    query,
+                    { query = it },
+                    stringResource(R.string.caramel_search),
+                    Modifier.fillMaxWidth(),
+                )
+                val shown = remember(state.cosmetics, chip, query) {
+                    val filtered = filterCosmetics(state.cosmetics, chip)
+                    if (query.isBlank()) {
+                        filtered
+                    } else {
+                        filtered.filter { it.name.contains(query.trim(), ignoreCase = true) }
+                    }
+                }
                 if (!signedIn) {
                     // A signed-out user has no account skin to wear, so the wardrobe is not usable.
                     // The grid is dimmed rather than hidden, so the catalogue is still discoverable
