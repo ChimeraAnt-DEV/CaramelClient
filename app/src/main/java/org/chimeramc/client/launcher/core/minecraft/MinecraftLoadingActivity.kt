@@ -134,6 +134,8 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
         } catch (ignored: Throwable) {
             true
         }
+        // Extraction can take minutes; the screen must not sleep under it and cut the launch.
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         logContainer = binding.minecraftLaunchLogContainer
         // The raw log is opt-in; the default launch screen is the wordmark, the cards and the ring.
         // The log owns the screen when it is on, so the branded lockup steps aside instead of
@@ -813,6 +815,7 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
     }
 
     override fun onDestroy() {
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         mainHandler.removeCallbacksAndMessages(null)
         if (waitingForGameWindow?.get() === this) waitingForGameWindow = null
         // The first-frame fallback is posted through the decor view's handler, so it has to be
@@ -855,6 +858,9 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
             waitingForGameWindow = null
             activity?.runOnUiThread {
                 if (!activity.isFinishing) {
+                    activity.window.clearFlags(
+                        android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    )
                     activity.overridePendingTransition(0, 0)
                     activity.finish()
                 }
