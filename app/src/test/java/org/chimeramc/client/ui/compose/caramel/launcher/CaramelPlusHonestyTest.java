@@ -18,23 +18,27 @@ import java.nio.file.Paths;
  * payment method attached and no payment system behind it, so the honest rendering is a greyed
  * button that still answers a tap with a notice saying exactly that — not a control that swallows
  * the press. This pins the greyed tone, the warning notice, and the one string both buttons share.
+ *
+ * <p>Home no longer carries a Caramel+ card at all: a disabled purchase card on the first screen of
+ * a free client reads as unfinished, so it stays out until payments work. The store still shows the
+ * muted button with the notice.
  */
 public class CaramelPlusHonestyTest {
 
     @Test
-    public void bothButtonsAreGreyedAndRaiseTheSameNotice() throws IOException {
+    public void theStoreButtonIsGreyedAndHomeShowsNoPurchaseControl() throws IOException {
         String home = read("app/src/main/java/org/chimeramc/client/ui/compose/caramel/launcher/"
                 + "CaramelHome.kt");
         String store = read("app/src/main/java/org/chimeramc/client/ui/compose/caramel/launcher/"
                 + "CaramelCosmeticsStore.kt");
-        for (String source : new String[]{home, store}) {
-            assertTrue("the button must be drawn muted", source.contains("muted = true"));
-            assertTrue("a tap must raise a warning notice",
-                    source.contains("CaramelNotice(noPayment, warning = true)"));
-            assertTrue("the notice text comes from the shared string",
-                    source.contains("caramel_plus_no_payment"));
-            assertFalse("an empty click handler is the bug", source.contains("caramel_get_plus), {}"));
-        }
+        assertTrue("the button must be drawn muted", store.contains("muted = true"));
+        assertTrue("a tap must raise a warning notice",
+                store.contains("CaramelNotice(noPayment, warning = true)"));
+        assertTrue("the notice text comes from the shared string",
+                store.contains("caramel_plus_no_payment"));
+        assertFalse("an empty click handler is the bug", store.contains("caramel_get_plus), {}"));
+        assertFalse("Home must not show a purchase control until payments work",
+                home.contains("PromoCard("));
     }
 
     @Test

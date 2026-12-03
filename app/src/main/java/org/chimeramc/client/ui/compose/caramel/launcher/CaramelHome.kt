@@ -1,5 +1,11 @@
 package org.chimeramc.client.ui.compose.caramel.launcher
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -54,7 +60,6 @@ import androidx.compose.foundation.verticalScroll
 import org.chimeramc.client.R
 import org.chimeramc.client.ui.compose.caramel.C
 import org.chimeramc.client.ui.compose.caramel.CaramelLayoutRule
-import org.chimeramc.client.ui.compose.caramel.CaramelFriendRelation
 import org.chimeramc.client.ui.compose.caramel.CaramelFriendRow
 import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
@@ -64,13 +69,17 @@ import org.chimeramc.client.ui.compose.caramel.GlassPanel
 import org.chimeramc.client.ui.compose.caramel.PrimaryButton
 import org.chimeramc.client.ui.compose.caramel.T
 import org.chimeramc.client.ui.compose.caramel.Tone
+import org.chimeramc.client.ui.compose.caramel.caramelPrefs
+import org.chimeramc.client.ui.compose.caramel.forHomeCard
 import org.chimeramc.client.ui.compose.caramel.sp_
 
 /**
  * The Home screen, ported from the pack's `launcher/Home.kt`.
  *
- * <p>The pack's hero, launch split button, latest-news row, friends card and Caramel+ promo are all
- * here. The two cards whose content is data (news, the version line) read [CaramelLauncherState]
+ * <p>The pack's hero, launch split button, latest-news row and friends card are here. The Caramel+
+ * promo is not: a disabled purchase card on the first screen of a free client reads as unfinished,
+ * so it stays in the store until payments work. The two cards whose content is data (news, the
+ * version line) read [CaramelLauncherState]
  * rather than the pack's literals, so nothing drawn is a value the client did not measure.
  */
 @Composable
@@ -109,7 +118,8 @@ fun CaramelHomeScreen(
                             Modifier.fillMaxWidth().weight(1f)
                         },
                     )
-                    if (tallSideColumn) PromoCard(state, Modifier.fillMaxWidth().weight(1f))
+                    // The Caramel+ card is hidden until purchases work. A disabled purchase card on
+                    // the Home page of a free client reads as unfinished.
                 }
             }
         } else {
@@ -123,7 +133,6 @@ fun CaramelHomeScreen(
                 NewsHeader(state)
                 NewsStrip(state, CaramelLayoutRule.newsColumns(widthDp), Modifier.fillMaxWidth(), gutter)
                 FriendsCard(state, Modifier.fillMaxWidth().height(320.dp))
-                PromoCard(state, Modifier.fillMaxWidth().height(220.dp))
             }
         }
     }
@@ -176,11 +185,24 @@ private fun newsArt(i: Int): List<Color> = when (i % 3) {
 
 @Composable
 private fun Hero(state: CaramelLauncherState, onLaunch: () -> Unit, onOpenScreenshots: () -> Unit, modifier: Modifier) {
+    // A still glow reads as a painted image. A slow breath keeps the hero alive without drawing
+    // attention, and it is skipped entirely when the user turned motion off.
+    val idle = if (caramelPrefs.motionScale <= 0f) null
+        else rememberInfiniteTransition(label = "hero-idle")
+    val glow = idle?.animateFloat(
+        initialValue = 0.16f,
+        targetValue = 0.32f,
+        animationSpec = infiniteRepeatable(
+            tween(4800, easing = FastOutSlowInEasing),
+            RepeatMode.Reverse,
+        ),
+        label = "hero-glow",
+    )
     GlassPanel(modifier, RoundedCornerShape(24.dp)) {
         Canvas(Modifier.matchParentSize()) {
             drawCircle(
                 Brush.radialGradient(
-                    listOf(C.Blue.copy(0.28f), Color.Transparent),
+                    listOf(C.Blue.copy(glow?.value ?: 0.28f), Color.Transparent),
                     Offset(size.width * 0.25f, size.height * 0.5f),
                     size.width * 0.5f,
                 ),
@@ -381,13 +403,22 @@ private fun FriendsCard(state: CaramelLauncherState, modifier: Modifier) {
                         Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        // Friends first, then the requests, so the card is not filled by people who
-                        // have not accepted yet; the row's own label says which is which.
-                        val shown = (state.friends.filter { it.relation == CaramelFriendRelation.FRIEND }
-                                + state.friends.filter { it.relation != CaramelFriendRelation.FRIEND })
-                            .take(4)
+                        // Friends first (online before offline), then the requests, so the card is
+                        // not filled by people who have not accepted yet.
+                        val shown = state.friends.forHomeCard()
                         shown.forEach { friend ->
                             CaramelFriendRow(friend)
+                        }
+                        val hidden = state.friends.size - shown.size
+                        if (hidden > 0) {
+                            Text(
+                                "+$hidden",
+                                style = T.Label.copy(color = C.Text2, fontSize = 11.5.sp_),
+                                modifier = Modifier.clickable(
+                                    remember { MutableInteractionSource() },
+                                    null,
+                                ) { state.friendsAll = true },
+                            )
                         }
                     }
                 } else {
@@ -413,34 +444,3 @@ private fun FriendsCard(state: CaramelLauncherState, modifier: Modifier) {
     }
 }
 
-@Composable
-private fun PromoCard(state: CaramelLauncherState, modifier: Modifier) {
-    GlassPanel(modifier, RoundedCornerShape(24.dp)) {
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(C.Caramel.copy(0.26f), Color.Transparent))))
-        Column(
-            Modifier.fillMaxSize().padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Image(painterResource(R.drawable.ic_caramel_logo), null, Modifier.size(130.dp))
-            Text(stringResource(R.string.caramel_become_a), style = T.Title.copy(fontSize = 19.sp_))
-            Text(stringResource(R.string.caramel_plus), style = T.Display.copy(fontSize = 25.sp_, color = C.Caramel))
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.caramel_plus_blurb),
-                style = T.Body.copy(fontSize = 12.5.sp_, textAlign = TextAlign.Center),
-                modifier = Modifier.width(310.dp),
-            )
-            Spacer(Modifier.weight(1f))
-            // No payment method is attached yet, so the button is drawn unavailable: greyed, and a
-            // tap explains why rather than silently doing nothing.
-            val noPayment = stringResource(R.string.caramel_plus_no_payment)
-            PrimaryButton(
-                stringResource(R.string.caramel_get_plus),
-                { state.notice = CaramelNotice(noPayment, warning = true) },
-                Modifier.fillMaxWidth(),
-                Tone.Caramel,
-                muted = true,
-            )
-        }
-    }
-}
