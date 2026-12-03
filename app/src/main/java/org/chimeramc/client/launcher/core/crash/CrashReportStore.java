@@ -58,6 +58,24 @@ public final class CrashReportStore {
         return newest;
     }
 
+    /**
+     * The newest regular files in {@code dir}, newest first, at most {@code max}.
+     *
+     * <p>Used by the crash list: "the last three crashes" is a question the newest file alone
+     * cannot answer, and a crash that repeats is usually the same mod three times.
+     */
+    public static java.util.List<File> recentReportFiles(File dir, int max) {
+        java.util.List<File> files = new java.util.ArrayList<>();
+        if (dir == null || !dir.isDirectory() || max <= 0) return files;
+        File[] children = dir.listFiles();
+        if (children == null) return files;
+        for (File child : children) {
+            if (child != null && child.isFile()) files.add(child);
+        }
+        files.sort((a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+        return files.size() > max ? new java.util.ArrayList<>(files.subList(0, max)) : files;
+    }
+
     /** Reads the newest report in {@code dir}, or an empty report when there is none. */
     public static Report readDir(File dir) {
         return read(newestReportFile(dir));

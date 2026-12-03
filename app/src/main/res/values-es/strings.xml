@@ -1570,6 +1570,9 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="caramel_diagnostics_build">Compilación</string>
     <string name="caramel_diagnostics_device">Dispositivo</string>
     <string name="caramel_diagnostics_storage">Almacenamiento</string>
+    <string name="caramel_diagnostics_crashes">Fallos</string>
+    <string name="caramel_diagnostics_no_crashes">No hay informes de fallos</string>
+    <string name="caramel_diagnostics_newest_crash">Informe de fallo más reciente</string>
     <string name="caramel_diagnostics_instances">Instancias</string>
     <string name="caramel_diagnostics_copy">Copiar</string>
     <string name="caramel_diagnostics_copied">Copiado</string>

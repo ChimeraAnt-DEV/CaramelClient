@@ -1591,6 +1591,9 @@
     <string name="caramel_diagnostics_build">构建</string>
     <string name="caramel_diagnostics_device">设备</string>
     <string name="caramel_diagnostics_storage">存储</string>
+    <string name="caramel_diagnostics_crashes">崩溃</string>
+    <string name="caramel_diagnostics_no_crashes">没有崩溃报告</string>
+    <string name="caramel_diagnostics_newest_crash">最新的崩溃报告</string>
     <string name="caramel_diagnostics_instances">实例</string>
     <string name="caramel_diagnostics_copy">复制</string>
     <string name="caramel_diagnostics_copied">已复制</string>

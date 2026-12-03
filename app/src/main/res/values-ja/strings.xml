@@ -1567,6 +1567,9 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_diagnostics_build">ビルド</string>
     <string name="caramel_diagnostics_device">端末</string>
     <string name="caramel_diagnostics_storage">ストレージ</string>
+    <string name="caramel_diagnostics_crashes">クラッシュ</string>
+    <string name="caramel_diagnostics_no_crashes">クラッシュレポートはありません</string>
+    <string name="caramel_diagnostics_newest_crash">最新のクラッシュレポート</string>
     <string name="caramel_diagnostics_instances">インスタンス</string>
     <string name="caramel_diagnostics_copy">コピー</string>
     <string name="caramel_diagnostics_copied">コピーしました</string>

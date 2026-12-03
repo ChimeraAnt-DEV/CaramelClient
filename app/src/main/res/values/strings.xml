@@ -2948,6 +2948,9 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_diagnostics_sub">The build, the device and the instance store, as text you can share</string>
     <string name="caramel_diagnostics_build">Build</string>
     <string name="caramel_diagnostics_device">Device</string>
+    <string name="caramel_diagnostics_crashes">Crashes</string>
+    <string name="caramel_diagnostics_no_crashes">No crash reports</string>
+    <string name="caramel_diagnostics_newest_crash">Newest crash report</string>
     <string name="caramel_diagnostics_storage">Storage</string>
     <string name="caramel_diagnostics_instances">Instances</string>
     <string name="caramel_diagnostics_copy">Copy</string>

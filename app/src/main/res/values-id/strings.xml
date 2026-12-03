@@ -1594,6 +1594,9 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_diagnostics_build">Build</string>
     <string name="caramel_diagnostics_device">Perangkat</string>
     <string name="caramel_diagnostics_storage">Penyimpanan</string>
+    <string name="caramel_diagnostics_crashes">Crash</string>
+    <string name="caramel_diagnostics_no_crashes">Tidak ada laporan crash</string>
+    <string name="caramel_diagnostics_newest_crash">Laporan crash terbaru</string>
     <string name="caramel_diagnostics_instances">Instans</string>
     <string name="caramel_diagnostics_copy">Salin</string>
     <string name="caramel_diagnostics_copied">Disalin</string>

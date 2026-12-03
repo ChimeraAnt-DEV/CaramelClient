@@ -20,6 +20,8 @@ import androidx.annotation.Nullable;
 import org.chimeramc.client.BuildConfig;
 import org.chimeramc.client.R;
 import org.chimeramc.client.core.versions.GameVersion;
+import org.chimeramc.client.core.crash.CrashReportStore;
+import org.chimeramc.client.util.LauncherStorage;
 import org.chimeramc.client.core.versions.VersionManager;
 import org.chimeramc.client.ui.activities.BaseActivity;
 import org.chimeramc.client.util.AppLog;
@@ -67,6 +69,39 @@ public class DiagnosticsActivity extends BaseActivity {
         append(getString(R.string.caramel_diagnostics_storage));
         append(storageLine(getFilesDir()));
         append(storageLine(getCacheDir()));
+        appendCrashes();
+    }
+
+    /**
+     * The last three crash reports, each one line, plus the newest report's body.
+     *
+     * <p>The report used to be silent about crashes, so a user asked to "send the crash log" had to
+     * find a directory they had never been shown. The bodies are capped so the sheet stays
+     * scrollable.
+     */
+    private void appendCrashes() {
+        append("");
+        append(getString(R.string.caramel_diagnostics_crashes));
+        List<File> reports = CrashReportStore.recentReportFiles(
+                LauncherStorage.getCrashLogsDir(this), 3);
+        if (reports.isEmpty()) {
+            append(getString(R.string.caramel_diagnostics_no_crashes));
+            return;
+        }
+        java.text.SimpleDateFormat format =
+                new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+        for (File file : reports) {
+            CrashReportStore.Report report = CrashReportStore.read(file);
+            String summary = CrashReportStore.firstExceptionLine(report.text);
+            append("- " + format.format(new java.util.Date(file.lastModified())) + "  "
+                    + (summary.isEmpty() ? file.getName() : summary));
+        }
+        String newest = CrashReportStore.read(reports.get(0)).text;
+        if (!newest.isEmpty()) {
+            append("");
+            append(getString(R.string.caramel_diagnostics_newest_crash));
+            append(newest.length() > 8000 ? newest.substring(0, 8000) + "\n…" : newest);
+        }
     }
 
     /** Free and total space for the volume {@code dir} lives on, in whole megabytes. */

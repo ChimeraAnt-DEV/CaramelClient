@@ -1609,6 +1609,9 @@
     <string name="caramel_diagnostics_build">Сборка</string>
     <string name="caramel_diagnostics_device">Устройство</string>
     <string name="caramel_diagnostics_storage">Хранилище</string>
+    <string name="caramel_diagnostics_crashes">Сбои</string>
+    <string name="caramel_diagnostics_no_crashes">Нет отчётов о сбоях</string>
+    <string name="caramel_diagnostics_newest_crash">Последний отчёт о сбое</string>
     <string name="caramel_diagnostics_instances">Сборки</string>
     <string name="caramel_diagnostics_copy">Копировать</string>
     <string name="caramel_diagnostics_copied">Скопировано</string>

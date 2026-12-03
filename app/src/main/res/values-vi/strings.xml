@@ -1600,6 +1600,9 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_diagnostics_build">Bản dựng</string>
     <string name="caramel_diagnostics_device">Thiết bị</string>
     <string name="caramel_diagnostics_storage">Lưu trữ</string>
+    <string name="caramel_diagnostics_crashes">Sự cố</string>
+    <string name="caramel_diagnostics_no_crashes">Không có báo cáo sự cố</string>
+    <string name="caramel_diagnostics_newest_crash">Báo cáo sự cố mới nhất</string>
     <string name="caramel_diagnostics_instances">Bản cài</string>
     <string name="caramel_diagnostics_copy">Sao chép</string>
     <string name="caramel_diagnostics_copied">Đã sao chép</string>

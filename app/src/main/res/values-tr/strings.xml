@@ -1597,6 +1597,9 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_diagnostics_build">Sürüm</string>
     <string name="caramel_diagnostics_device">Cihaz</string>
     <string name="caramel_diagnostics_storage">Depolama</string>
+    <string name="caramel_diagnostics_crashes">Çökmeler</string>
+    <string name="caramel_diagnostics_no_crashes">Çökme raporu yok</string>
+    <string name="caramel_diagnostics_newest_crash">En yeni çökme raporu</string>
     <string name="caramel_diagnostics_instances">Örnekler</string>
     <string name="caramel_diagnostics_copy">Kopyala</string>
     <string name="caramel_diagnostics_copied">Kopyalandı</string>

@@ -1598,6 +1598,9 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_diagnostics_build">बिल्ड</string>
     <string name="caramel_diagnostics_device">डिवाइस</string>
     <string name="caramel_diagnostics_storage">स्टोरेज</string>
+    <string name="caramel_diagnostics_crashes">क्रैश</string>
+    <string name="caramel_diagnostics_no_crashes">कोई क्रैश रिपोर्ट नहीं</string>
+    <string name="caramel_diagnostics_newest_crash">नवीनतम क्रैश रिपोर्ट</string>
     <string name="caramel_diagnostics_instances">इंस्टेंस</string>
     <string name="caramel_diagnostics_copy">कॉपी करें</string>
     <string name="caramel_diagnostics_copied">कॉपी हुआ</string>
