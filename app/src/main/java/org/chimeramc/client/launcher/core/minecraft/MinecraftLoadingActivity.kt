@@ -520,6 +520,7 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
      */
     private fun showReturnButton() {
         if (isFinishing || isDestroyed) return
+        // The same control was "Cancel" during launch and "Back" once the launch failed.
         returnButton.setText(R.string.back)
         returnButton.visibility = View.VISIBLE
         DynamicAnim.overshootScaleIn(returnButton, 0L)

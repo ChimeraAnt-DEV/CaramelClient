@@ -289,8 +289,7 @@
         android:layout_marginBottom="@dimen/space_6"
         android:fontFamily="@font/misans"
         android:minHeight="44dp"
-        android:text="@string/back"
-        android:visibility="gone"
-        tools:visibility="visible" />
+        android:text="@string/cancel"
+        android:visibility="visible" />
 
 </FrameLayout>
