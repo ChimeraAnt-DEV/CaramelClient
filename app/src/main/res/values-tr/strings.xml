@@ -209,6 +209,10 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
 
     <string name="settings_high_contrast">Yüksek kontrast</string>
     <string name="settings_high_contrast_desc">Daha yüksek kontrastlı metin ve opak yüzeyler.</string>
+    <string name="settings_density">Arayüz yoğunluğu</string>
+    <string name="settings_density_desc">Kompakt, ekran başına daha fazla içerik gösterir.</string>
+    <string name="settings_density_comfortable">Rahat</string>
+    <string name="settings_density_compact">Kompakt</string>
     <string name="theme_title">Tema Modu</string>
     <string name="theme_follow_system">Sistemi Takip Et</string>
     <string name="theme_light">Açık Mod</string>

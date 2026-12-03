@@ -161,6 +161,7 @@ interface CaramelSettingsActions {
     fun setCardRounding(dp: Int)
     fun setIconSize(percent: Int)
     fun setHighContrast(enabled: Boolean)
+    fun setUiDensity(compact: Boolean)
     fun setReduceMotion(reduce: Boolean)
     fun setHaptics(enabled: Boolean)
     fun setBlurIntensity(percent: Int)
@@ -299,6 +300,14 @@ fun CaramelSettingsPanel(
                 stringResource(R.string.settings_high_contrast_desc),
                 caramelPrefs.highContrast,
             ) { actions.setHighContrast(it) }
+        }
+        if (matches(stringResource(R.string.settings_density), stringResource(R.string.settings_density_desc))) {
+            SettingRow(stringResource(R.string.settings_density), stringResource(R.string.settings_density_desc)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(stringResource(R.string.settings_density_comfortable), caramelPrefs.densityScale >= 1f, { actions.setUiDensity(false) })
+                    FilterChip(stringResource(R.string.settings_density_compact), caramelPrefs.densityScale < 1f, { actions.setUiDensity(true) })
+                }
+            }
         }
         if (matches(stringResource(R.string.theme_title), stringResource(R.string.theme_title))) {
             SettingRow(stringResource(R.string.theme_title), null) {

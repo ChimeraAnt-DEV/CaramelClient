@@ -60,6 +60,7 @@ public class PersonalizationManager {
     private static final String KEY_HAPTIC_FEEDBACK = "haptic_feedback";
     public static final String KEY_DYNAMIC_COLOR = "dynamic_color";
     public static final String KEY_HIGH_CONTRAST = "high_contrast";
+    public static final String KEY_UI_DENSITY = "ui_density";
 
     public static final int BG_BLUR_MIN = 0;
     public static final int BG_BLUR_MAX = 25;
@@ -390,6 +391,24 @@ public class PersonalizationManager {
     public void setHighContrast(boolean enabled) {
         if (isHighContrast() == enabled) return;
         prefs.edit().putBoolean(KEY_HIGH_CONTRAST, enabled).apply();
+        notifyChanged();
+    }
+
+    /**
+     * 0 for the comfortable spacing, 1 for the compact one.
+     *
+     * <p>Compact is not a smaller font (that is the font scale) and not a different layout: it
+     * scales the dp grid, so the same cards fit more per screen for users who would rather see
+     * more at once than have bigger targets.
+     */
+    public int getUiDensity() {
+        return prefs.getInt(KEY_UI_DENSITY, 0);
+    }
+
+    public void setUiDensity(int density) {
+        int clamped = density == 1 ? 1 : 0;
+        if (getUiDensity() == clamped) return;
+        prefs.edit().putInt(KEY_UI_DENSITY, clamped).apply();
         notifyChanged();
     }
 

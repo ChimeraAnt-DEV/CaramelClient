@@ -209,6 +209,10 @@ CaramelClient を続行するには移行を完了する必要があります。
 
     <string name="settings_high_contrast">ハイコントラスト</string>
     <string name="settings_high_contrast_desc">テキストのコントラストを上げ、面を不透明にします。</string>
+    <string name="settings_density">UI の密度</string>
+    <string name="settings_density_desc">コンパクトにすると画面あたりの表示量が増えます。</string>
+    <string name="settings_density_comfortable">ゆったり</string>
+    <string name="settings_density_compact">コンパクト</string>
     <string name="theme_title">テーマモード</string>
     <string name="theme_follow_system">システムに従う</string>
     <string name="theme_light">ライトモード</string>

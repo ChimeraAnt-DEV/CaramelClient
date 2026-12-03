@@ -192,6 +192,10 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
 
     <string name="settings_high_contrast">Kontras tinggi</string>
     <string name="settings_high_contrast_desc">Teks lebih kontras dan permukaan buram.</string>
+    <string name="settings_density">Kerapatan antarmuka</string>
+    <string name="settings_density_desc">Ringkas menampilkan lebih banyak per layar.</string>
+    <string name="settings_density_comfortable">Nyaman</string>
+    <string name="settings_density_compact">Ringkas</string>
     <string name="theme_title">Mode Tema</string>
     <string name="theme_follow_system">Ikuti Sistem</string>
     <string name="theme_light">Mode Siang</string>

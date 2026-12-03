@@ -273,6 +273,10 @@ CaramelClient must complete the migration before continuing.</string>
 
     <string name="settings_high_contrast">High contrast</string>
     <string name="settings_high_contrast_desc">Raises caption text and makes card surfaces opaque.</string>
+    <string name="settings_density">Interface density</string>
+    <string name="settings_density_desc">Compact fits more on screen at the same font size.</string>
+    <string name="settings_density_comfortable">Comfortable</string>
+    <string name="settings_density_compact">Compact</string>
     <string name="theme_title">Theme Mode</string>
     <string name="theme_follow_system">Follow System</string>
     <string name="theme_light">Light Mode</string>

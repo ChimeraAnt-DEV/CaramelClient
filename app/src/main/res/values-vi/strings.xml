@@ -195,6 +195,10 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
 
     <string name="settings_high_contrast">Độ tương phản cao</string>
     <string name="settings_high_contrast_desc">Chữ tương phản hơn và bề mặt đục.</string>
+    <string name="settings_density">Mật độ giao diện</string>
+    <string name="settings_density_desc">Gọn hiển thị nhiều nội dung hơn mỗi màn hình.</string>
+    <string name="settings_density_comfortable">Thoải mái</string>
+    <string name="settings_density_compact">Gọn</string>
     <string name="theme_title">Chế độ chủ đề</string>
     <string name="theme_follow_system">Theo hệ thống</string>
     <string name="theme_light">Sáng</string>

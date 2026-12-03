@@ -242,6 +242,11 @@ public final class LauncherSettingsController implements CaramelSettingsActions,
     }
 
     @Override
+    public void setUiDensity(boolean compact) {
+        personalization.setUiDensity(compact ? 1 : 0);
+    }
+
+    @Override
     public void setHighContrast(boolean enabled) {
         personalization.setHighContrast(enabled);
     }

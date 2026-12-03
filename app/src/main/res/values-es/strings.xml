@@ -209,6 +209,10 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
 
     <string name="settings_high_contrast">Alto contraste</string>
     <string name="settings_high_contrast_desc">Texto de mayor contraste y superficies opacas.</string>
+    <string name="settings_density">Densidad de la interfaz</string>
+    <string name="settings_density_desc">Compacta ajusta más contenido por pantalla.</string>
+    <string name="settings_density_comfortable">Cómoda</string>
+    <string name="settings_density_compact">Compacta</string>
     <string name="theme_title">Modo de Tema</string>
     <string name="theme_follow_system">Seguir Sistema</string>
     <string name="theme_light">Modo Claro</string>

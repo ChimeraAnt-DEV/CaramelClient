@@ -196,6 +196,10 @@
 
     <string name="settings_high_contrast">Высокий контраст</string>
     <string name="settings_high_contrast_desc">Более контрастный текст и непрозрачные поверхности.</string>
+    <string name="settings_density">Плотность интерфейса</string>
+    <string name="settings_density_desc">Компактный режим вмещает больше на экране.</string>
+    <string name="settings_density_comfortable">Свободная</string>
+    <string name="settings_density_compact">Компактная</string>
     <string name="theme_title">Тема</string>
     <string name="theme_follow_system">Как в системе</string>
     <string name="theme_light">Светлая тема</string>

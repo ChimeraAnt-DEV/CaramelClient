@@ -226,7 +226,7 @@ fun CaramelTheme(prefs: CaramelUiPrefs = rememberCaramelUiPrefs(), content: @Com
         LocalCaramelPrefs provides prefs,
         LocalCaramelFamily provides family,
         LocalDensity provides Density(
-            density.density * resize,
+            density.density * resize * prefs.densityScale,
             CaramelLayoutRule.fontScale(density.fontScale, prefs.fontScale),
         ),
     ) {
@@ -310,6 +310,8 @@ class CaramelUiPrefs(
     val fontFamilyKey: String = "",
     /** Raises caption text and glass fills for users who need more contrast. */
     val highContrast: Boolean = false,
+    /** 1.0 for the comfortable grid, 0.88 for compact. */
+    val densityScale: Float = 1f,
 )
 
 private val LocalCaramelPrefs = staticCompositionLocalOf {
@@ -357,6 +359,7 @@ fun rememberCaramelUiPrefs(): CaramelUiPrefs {
                 uiTransparency = (pm.uiTransparency / 100f).coerceIn(0f, 1f),
                 fontFamilyKey = pm.fontFamily,
                 highContrast = pm.isHighContrast,
+                densityScale = if (pm.uiDensity == 1) 0.88f else 1f,
             )
         } catch (t: Throwable) {
             CaramelUiPrefs(fontScale = 1f, cardRadiusDp = 20f, motionScale = 1f, glassStrength = 1f, animationSpeed = 1f, uiTransparency = 0.15f)
