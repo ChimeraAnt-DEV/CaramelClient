@@ -119,6 +119,7 @@ private fun CaramelAboutIdentity() {
                 BuildConfig.VERSION_NAME.takeIf { it.isNotEmpty() },
                 BuildConfig.VERSION_CODE.takeIf { it > 0 }?.let { "($it)" },
                 Build.SUPPORTED_ABIS.firstOrNull(),
+                BuildConfig.GIT_COMMIT.takeIf { it.isNotEmpty() && it != "unknown" }?.take(7),
             ).joinToString(" · ")
             if (buildLine.isNotEmpty()) Text(buildLine, style = T.Caption)
             Text(stringResource(R.string.caramel_about_made_on, AboutFacts.MADE_ON), style = T.Body)
@@ -184,8 +185,10 @@ private fun CaramelAboutBuildActions() {
 
 /** The one-line build description a bug report needs, on the clipboard. */
 private fun copyBuildFacts(context: Context) {
-    val text = "Caramel Client ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · " +
-        "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} " +
+    val commit = BuildConfig.GIT_COMMIT.takeIf { it.isNotEmpty() && it != "unknown" }?.take(7)
+    val text = "Caramel Client ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})" +
+        (commit?.let { " @ $it" } ?: "") +
+        " · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} " +
         "(SDK ${Build.VERSION.SDK_INT})"
     try {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
