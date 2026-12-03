@@ -308,7 +308,7 @@ private fun CaramelNavSlot(
             Modifier.size(44.dp).clip(RoundedCornerShape(13.dp))
                 .background(if (active) C.sheen(0.12f) else Color.Transparent)
                 .then(
-                    if (focused) Modifier.border(2.dp, C.Blue.copy(0.9f), RoundedCornerShape(13.dp))
+                    if (focused) Modifier.border(2.dp, C.FocusRing, RoundedCornerShape(13.dp))
                     else if (active) Modifier.border(1.dp, C.sheen(0.2f), RoundedCornerShape(13.dp))
                     else Modifier,
                 )

@@ -68,6 +68,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.CaramelServerInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelSkeleton
 import org.chimeramc.client.ui.compose.caramel.CaramelPullRefresh
+import org.chimeramc.client.ui.compose.caramel.caramelFocusRing
 import org.chimeramc.client.ui.compose.caramel.CaramelTextField
 import org.chimeramc.client.ui.compose.caramel.CaramelToggle
 import org.chimeramc.client.ui.compose.caramel.FilterChip
@@ -158,6 +159,7 @@ fun CaramelModsScreen(
                 items(list) { m ->
                     GlassPanel(
                         Modifier.fillMaxWidth().height(218.dp)
+                            .caramelFocusRing(RoundedCornerShape(20.dp))
                             .clickable(remember { MutableInteractionSource() }, null) { state.selectedMod = m },
                         RoundedCornerShape(20.dp),
                         elevation = 8.dp,

@@ -77,6 +77,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelNewsInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelSkeleton
 import org.chimeramc.client.ui.compose.caramel.CaramelServerInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelPill
+import org.chimeramc.client.ui.compose.caramel.caramelFocusRing
 import org.chimeramc.client.ui.compose.caramel.DebugRecomposition
 import org.chimeramc.client.ui.compose.caramel.caramelDebugBounds
 import org.chimeramc.client.ui.compose.caramel.GlassButton
@@ -426,6 +427,7 @@ private fun LaunchSplitButton(state: CaramelLauncherState, onLaunch: () -> Unit,
     ) {
         Box(
             Modifier.weight(1f).fillMaxHeight()
+                .caramelFocusRing(RoundedCornerShape(18.dp))
                 .clickable(enabled = state.launchEnabled && !state.launching, onClick = onLaunch),
             Alignment.Center,
         ) {

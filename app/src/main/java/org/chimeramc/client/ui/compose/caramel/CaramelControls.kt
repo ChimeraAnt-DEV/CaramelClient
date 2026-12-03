@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -53,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -92,6 +94,7 @@ fun PrimaryButton(
 ) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
+    val focused by src.collectIsFocusedAsState()
     // A press that only changes colour is easy to miss under a thumb; a short scale makes the
     // button feel physical. Reduce-motion snaps the scale instead of animating it.
     val scale by animateFloatAsState(
@@ -114,7 +117,11 @@ fun PrimaryButton(
                     listOf(Color.White.copy(if (pressed) 0.28f else 0.20f), Color.Transparent, Color.Transparent),
                 ),
             )
-            .border(1.dp, Color.White.copy(0.28f), shape)
+            .border(
+                if (focused) 2.dp else 1.dp,
+                if (focused) C.FocusRing else Color.White.copy(0.28f),
+                shape,
+            )
             .clickable(src, null, onClick = onClick),
         Alignment.Center,
     ) {
@@ -181,7 +188,7 @@ fun GlassButton(
             .background(tint.copy((if (danger || active) 0.16f else if (pressed) 0.14f else 0.08f) * alpha))
             .border(
                 if (focused) 2.dp else 1.dp,
-                if (focused) C.Blue.copy(0.9f) else
+                if (focused) C.FocusRing else
                     tint.copy((if (danger || active) 0.45f else if (pressed) 0.28f else 0.17f) * alpha),
                 shape,
             )
@@ -458,6 +465,21 @@ val Int.sp_: androidx.compose.ui.unit.TextUnit
 
 val Double.sp_: androidx.compose.ui.unit.TextUnit
     get() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)
+
+/**
+ * The shared focus ring, for a clickable surface that does not own an interaction source.
+ *
+ * <p>A launcher driven by a controller has no hover and no cursor: the ring is the only thing that
+ * says where the D-pad is. It is applied before the clickable in the chain so it observes that
+ * clickable's focus target.
+ */
+@Composable
+fun Modifier.caramelFocusRing(shape: Shape = RoundedCornerShape(14.dp)): Modifier {
+    var focused by remember { mutableStateOf(false) }
+    return this
+        .onFocusChanged { focused = it.isFocused }
+        .then(if (focused) Modifier.border(2.dp, C.FocusRing, shape) else Modifier)
+}
 
 /**
  * A pull-to-refresh container in the Caramel palette.

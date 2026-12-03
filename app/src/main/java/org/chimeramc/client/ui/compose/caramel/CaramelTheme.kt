@@ -103,6 +103,15 @@ object CaramelColors {
      * this is the name the UI draws with.
      */
     val Caption: Color get() = if (highContrast) Text2 else Text3
+
+    /**
+     * The ring drawn on the element holding keyboard or D-pad focus.
+     *
+     * <p>One colour for every focusable surface: the buttons, the tab bar and the list rows used
+     * to each pick their own (blue here, nothing there), so a D-pad user could not tell what was
+     * selected. The accent carries it because it is the one colour that reads on both palettes.
+     */
+    val FocusRing: Color get() = if (light) Color(0xFFB96A10) else Color(0xFFF5A742)
     val OnGreen: Color get() = if (light) Color.White else Color(0xFF062412)
     val Hairline: Color get() = sheen(0.14f)
     val Fill: Color get() = sheen(0.07f)
