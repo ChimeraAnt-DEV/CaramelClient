@@ -161,12 +161,16 @@ private fun displayFamily(): FontFamily = caramelFamily ?: Poppins
 private fun bodyFamily(): FontFamily = caramelFamily ?: Inter
 
 /** One family carrying the four weights the roles use, all from a single bundled variable font. */
-private fun familyFor(fontRes: Int): FontFamily = FontFamily(
-    Font(fontRes, FontWeight.Normal),
-    Font(fontRes, FontWeight.Medium),
-    Font(fontRes, FontWeight.SemiBold),
-    Font(fontRes, FontWeight.Bold),
-)
+private val familyCache = java.util.concurrent.ConcurrentHashMap<Int, FontFamily>()
+
+private fun familyFor(fontRes: Int): FontFamily = familyCache.getOrPut(fontRes) {
+    FontFamily(
+        Font(fontRes, FontWeight.Normal),
+        Font(fontRes, FontWeight.Medium),
+        Font(fontRes, FontWeight.SemiBold),
+        Font(fontRes, FontWeight.Bold),
+    )
+}
 
 /**
  * Installs the Caramel palette into Material so `Text`, `Icon` and the Material defaults resolve to
