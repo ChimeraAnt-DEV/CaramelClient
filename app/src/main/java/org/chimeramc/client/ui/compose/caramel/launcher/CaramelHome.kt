@@ -31,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.Refresh
@@ -195,7 +196,12 @@ private fun NewsHeader(state: CaramelLauncherState) {
 private fun NewsStrip(state: CaramelLauncherState, columns: Int, modifier: Modifier, gutter: androidx.compose.ui.unit.Dp) {
     val cards = state.news.take(3)
     if (cards.isEmpty()) {
-        EmptyCard(stringResource(R.string.caramel_no_news_title), stringResource(R.string.caramel_no_news_body), modifier)
+        EmptyState(
+            stringResource(R.string.caramel_no_news_title),
+            stringResource(R.string.caramel_no_news_body),
+            modifier,
+            icon = Icons.Rounded.Article,
+        )
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gutter)) {
@@ -394,22 +400,6 @@ private fun NewsCard(state: CaramelLauncherState, post: CaramelNewsInfo, art: Li
                     )
                 }
             }
-        }
-    }
-}
-
-/** The empty state a card shows when its data has not loaded, instead of a fabricated row. */
-@Composable
-private fun EmptyCard(title: String, body: String, modifier: Modifier) {
-    GlassPanel(modifier, RoundedCornerShape(18.dp), elevation = 10.dp) {
-        Column(
-            Modifier.fillMaxSize().padding(18.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(title, style = T.Subtitle.copy(fontSize = 13.5.sp_))
-            Spacer(Modifier.height(6.dp))
-            Text(body, style = T.Body, textAlign = TextAlign.Center)
         }
     }
 }

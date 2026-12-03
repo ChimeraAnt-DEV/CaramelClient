@@ -401,18 +401,38 @@ fun CaramelAddServerModal(state: CaramelLauncherState, actions: CaramelLauncherH
     }
 }
 
-/** The shared empty state, so a screen never draws a fabricated row in place of real data. */
+/**
+ * The shared empty state: an icon, one sentence and at most one action.
+ *
+ * <p>Every screen used to draw its own variant, so "nothing here" looked like a different product
+ * on each tab. The optional action is what turns a dead end into a next step.
+ */
 @Composable
-internal fun EmptyState(title: String, body: String, modifier: Modifier = Modifier) {
+internal fun EmptyState(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
     GlassPanel(modifier, RoundedCornerShape(20.dp), elevation = 6.dp) {
         Column(
             Modifier.fillMaxSize().padding(28.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(title, style = T.Subtitle)
+            if (icon != null) {
+                Icon(icon, null, Modifier.size(30.dp), C.Text3)
+                Spacer(Modifier.height(10.dp))
+            }
+            Text(title, style = T.Subtitle, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
             Text(body, style = T.Body, textAlign = TextAlign.Center)
+            if (actionLabel != null && onAction != null) {
+                Spacer(Modifier.height(14.dp))
+                GlassButton(actionLabel, onAction, height = 36)
+            }
         }
     }
 }
