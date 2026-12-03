@@ -58,7 +58,13 @@ internal fun CaramelModalHeader(
             if (sub != null) Text(sub, style = T.Body)
         }
         actions()
-        GlassButton(null, onClose, icon = Icons.Rounded.Close, height = 32)
+        GlassButton(
+            null,
+            onClose,
+            icon = Icons.Rounded.Close,
+            height = 32,
+            description = stringResource(R.string.close),
+        )
     }
 }
 
