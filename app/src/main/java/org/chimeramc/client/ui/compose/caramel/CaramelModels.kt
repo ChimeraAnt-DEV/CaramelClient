@@ -235,6 +235,7 @@ data class CaramelFriendInfo(
  * <p>Every list defaults to empty and every count to zero: the screens then draw their empty state
  * rather than a fabricated row. The activity fills them from the live managers.
  */
+@androidx.compose.runtime.Stable
 class CaramelLauncherState {
     var tab by mutableStateOf(CaramelTab.Home)
 

@@ -8,6 +8,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -123,7 +124,7 @@ internal fun glassFill(uiTransparency: Float): Float =
 @Composable
 fun CaramelBackdrop(modifier: Modifier = Modifier) {
     val light = C.light
-    Canvas(
+    Box(
         modifier
             .fillMaxSize()
             .background(
@@ -131,23 +132,29 @@ fun CaramelBackdrop(modifier: Modifier = Modifier) {
                     if (light) listOf(Color(0xFFF8FAFE), Color(0xFFE9EEF9))
                     else listOf(Color(0xFF070D22), Color(0xFF050918)),
                 ),
-            ),
-    ) {
-        fun pool(x: Float, y: Float, r: Float, c: Color) = drawCircle(
-            Brush.radialGradient(
-                listOf(c, Color.Transparent),
-                Offset(size.width * x, size.height * y),
-                size.width * r,
-            ),
-            radius = size.width * r,
-            center = Offset(size.width * x, size.height * y),
-        )
-        val strength = if (light) 0.30f else 1f
-        pool(0.18f, 0.20f, 0.42f, Color(0xFF3660FF).copy(0.55f * strength))
-        pool(0.82f, 0.10f, 0.32f, Color(0xFF28AAFF).copy(0.32f * strength))
-        pool(0.62f, 0.92f, 0.40f, Color(0xFF563CFF).copy(0.38f * strength))
-        pool(0.06f, 0.95f, 0.26f, Color(0xFFF5A742).copy(0.20f * strength))
-    }
+            )
+            // The four radial pools are static; caching their brushes and centres keeps a
+            // recomposition from rebuilding them for a frame that did not move.
+            .drawWithCache {
+                val strength = if (light) 0.30f else 1f
+                val pools = listOf(
+                    Triple(0.18f, 0.20f, Color(0xFF3660FF).copy(0.55f * strength)),
+                    Triple(0.82f, 0.10f, Color(0xFF28AAFF).copy(0.32f * strength)),
+                    Triple(0.62f, 0.92f, Color(0xFF563CFF).copy(0.38f * strength)),
+                    Triple(0.06f, 0.95f, Color(0xFFF5A742).copy(0.20f * strength)),
+                )
+                val brushes = pools.map { (x, y, c) ->
+                    val centre = Offset(size.width * x, size.height * y)
+                    val radius = size.width * 0.42f
+                    Brush.radialGradient(listOf(c, Color.Transparent), centre, radius) to centre
+                }
+                onDrawBehind {
+                    brushes.forEach { (brush, centre) ->
+                        drawCircle(brush, radius = size.width * 0.42f, center = centre)
+                    }
+                }
+            },
+    )
 }
 
 /**
