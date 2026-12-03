@@ -145,6 +145,7 @@ fun CaramelLauncherScreen(
         CaramelAddServerModal(state, actions)
         CaramelInstanceSettingsModal(state, actions)
         CaramelWebModal(state)
+        CaramelSearchModal(state, actions)
         CaramelImportProgressModal(state)
         CaramelToast(state)
     }

@@ -297,7 +297,7 @@ class CaramelLauncherState {
     val anyModalOpen: Boolean
         get() = launchMenu || instanceSettings || launcherSettings || screenshotsModal || friendsAll ||
             newsAll || aboutOpen || releaseNotesOpen || addFriend || addAccount || accountSettings ||
-            modsFolderOpen || signInWebOpen || webUrl.isNotEmpty()
+            modsFolderOpen || signInWebOpen || webUrl.isNotEmpty() || searchOpen
 
     var launchMenu by mutableStateOf(false)
     var instanceSettings by mutableStateOf(false)
@@ -306,6 +306,10 @@ class CaramelLauncherState {
     var launcherSettings by mutableStateOf(false)
     var appMenu by mutableStateOf(false)
     var screenshotsModal by mutableStateOf(false)
+
+    /** Whether the search palette is open, and what has been typed into it. */
+    var searchOpen by mutableStateOf(false)
+    var searchQuery by mutableStateOf("")
     var friendsAll by mutableStateOf(false)
 
     /** Whether the "View all news" modal is open. */

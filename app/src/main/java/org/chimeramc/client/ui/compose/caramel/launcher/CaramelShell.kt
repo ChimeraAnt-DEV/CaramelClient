@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.SportsEsports
@@ -59,6 +60,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelBackgroundImage
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.CaramelLayoutRule
 import org.chimeramc.client.ui.compose.caramel.CaramelPill
+import org.chimeramc.client.ui.compose.caramel.caramelFocusRing
 import org.chimeramc.client.ui.compose.caramel.CaramelServerInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelTab
 import org.chimeramc.client.ui.compose.caramel.GlassPanel
@@ -175,6 +177,16 @@ private fun CaramelTitleBar(state: CaramelLauncherState, onJoinServer: (CaramelS
             Spacer(Modifier.width(6.dp))
         }
         Spacer(Modifier.weight(1f))
+        Box(
+            Modifier.size(24.dp).clip(RoundedCornerShape(8.dp))
+                .background(C.sheen(0.06f))
+                .border(1.dp, C.sheen(0.18f), RoundedCornerShape(8.dp))
+                .caramelFocusRing(RoundedCornerShape(8.dp))
+                .clickable(remember { MutableInteractionSource() }, null) { state.searchOpen = true },
+            Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Search, stringResource(R.string.caramel_search), Modifier.size(14.dp), C.Text2)
+        }
         // The bar used to name only a count. The active instance and its build are what the next
         // launch will use, so they belong here; the count is the fallback before anything is picked.
         val active = state.instanceName.takeIf { it.isNotBlank() }?.let { name ->
