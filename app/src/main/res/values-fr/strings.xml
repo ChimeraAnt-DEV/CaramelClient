@@ -1367,6 +1367,13 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="caramel_instance_name">Nom de l\'instance</string>
     <string name="caramel_instance_notes">Note</string>
     <string name="caramel_safe_mode_title">Mode sans échec</string>
+    <string name="caramel_tips_title">Astuce</string>
+    <string name="caramel_tip_next">Astuce suivante</string>
+    <string name="caramel_tip_star_server">Ajoutez une étoile à un serveur : il remonte en haut de la liste.</string>
+    <string name="caramel_tip_safe_mode">Le mode sans échec désactive tous les mods après un plantage. La bannière de l\'accueil les réactive.</string>
+    <string name="caramel_tip_diagnostics">Diagnostic dans les réglages copie la version, l\'appareil et les derniers plantages dans un rapport.</string>
+    <string name="caramel_tip_favourites">Mettez un cosmétique en favori : le filtre Favoris ne garde que ceux-là.</string>
+    <string name="caramel_tip_instance_note">Une instance peut porter une note. Ouvrez-la, puis Général.</string>
     <string name="caramel_about_copy_build">Copier les infos de build</string>
     <string name="caramel_safe_mode_body">Le dernier lancement a planté, donc tous les mods ont été désactivés. Réactivez-les quand vous voulez.</string>
     <string name="caramel_safe_mode_resume">Réactiver les mods</string>

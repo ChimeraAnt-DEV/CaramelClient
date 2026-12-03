@@ -2977,6 +2977,13 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_section_mods">Mods</string>
     <string name="caramel_section_advanced">Advanced</string>
     <string name="caramel_instance_name">Instance name</string>
+    <string name="caramel_tips_title">Tip</string>
+    <string name="caramel_tip_next">Next tip</string>
+    <string name="caramel_tip_star_server">Star a server and it moves to the top of the list.</string>
+    <string name="caramel_tip_safe_mode">Safe mode turns every mod off after a crash. The banner on Home turns them back on.</string>
+    <string name="caramel_tip_diagnostics">Diagnostics in Settings copies the build, the device and the last crashes in one report.</string>
+    <string name="caramel_tip_favourites">Favourite a cosmetic and the Favourites filter keeps only those.</string>
+    <string name="caramel_tip_instance_note">An instance can carry a note. Open it, then General.</string>
     <string name="caramel_about_copy_build">Copy build info</string>
     <string name="caramel_safe_mode_title">Safe mode</string>
     <string name="caramel_safe_mode_body">The last launch crashed, so every mod was disabled. Turn them back on when you are ready.</string>

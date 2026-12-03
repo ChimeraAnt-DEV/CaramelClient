@@ -1397,6 +1397,13 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_instance_name">Tên phiên bản</string>
     <string name="caramel_instance_notes">Ghi chú</string>
     <string name="caramel_safe_mode_title">Chế độ an toàn</string>
+    <string name="caramel_tips_title">Mẹo</string>
+    <string name="caramel_tip_next">Mẹo tiếp theo</string>
+    <string name="caramel_tip_star_server">Gắn sao cho máy chủ và nó sẽ lên đầu danh sách.</string>
+    <string name="caramel_tip_safe_mode">Chế độ an toàn tắt mọi mod sau khi gặp sự cố. Biểu ngữ ở Trang chủ bật lại chúng.</string>
+    <string name="caramel_tip_diagnostics">Chẩn đoán trong Cài đặt sao chép bản dựng, thiết bị và các sự cố gần đây vào một báo cáo.</string>
+    <string name="caramel_tip_favourites">Đánh dấu yêu thích một vật phẩm và bộ lọc Yêu thích chỉ giữ lại chúng.</string>
+    <string name="caramel_tip_instance_note">Mỗi phiên bản có thể có ghi chú. Mở nó rồi vào Cài đặt chung.</string>
     <string name="caramel_about_copy_build">Sao chép thông tin bản dựng</string>
     <string name="caramel_safe_mode_body">Lần khởi chạy trước bị lỗi nên mọi mod đã bị tắt. Bật lại khi bạn sẵn sàng.</string>
     <string name="caramel_safe_mode_resume">Bật lại mod</string>

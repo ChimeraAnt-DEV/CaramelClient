@@ -1394,6 +1394,13 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_instance_name">Örnek adı</string>
     <string name="caramel_instance_notes">Not</string>
     <string name="caramel_safe_mode_title">Güvenli mod</string>
+    <string name="caramel_tips_title">İpucu</string>
+    <string name="caramel_tip_next">Sonraki ipucu</string>
+    <string name="caramel_tip_star_server">Bir sunucuyu yıldızlayın, listenin en üstüne taşınır.</string>
+    <string name="caramel_tip_safe_mode">Güvenli mod çökmeden sonra tüm modları kapatır. Ana sayfadaki şerit onları geri açar.</string>
+    <string name="caramel_tip_diagnostics">Ayarlar\'daki Tanılama derlemeyi, cihazı ve son çökmeleri tek raporda kopyalar.</string>
+    <string name="caramel_tip_favourites">Bir kozmetiği favorileyin, Favoriler filtresi yalnızca onları gösterir.</string>
+    <string name="caramel_tip_instance_note">Her örneğe not eklenebilir. Örneği açın, sonra Genel.</string>
     <string name="caramel_about_copy_build">Derleme bilgisini kopyala</string>
     <string name="caramel_safe_mode_body">Son başlatma çöktüğü için tüm modlar devre dışı bırakıldı. Hazır olduğunuzda yeniden açın.</string>
     <string name="caramel_safe_mode_resume">Modları yeniden aç</string>

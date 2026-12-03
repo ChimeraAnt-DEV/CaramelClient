@@ -1395,6 +1395,13 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_instance_name">इंस्टेंस नाम</string>
     <string name="caramel_instance_notes">नोट</string>
     <string name="caramel_safe_mode_title">सेफ मोड</string>
+    <string name="caramel_tips_title">सुझाव</string>
+    <string name="caramel_tip_next">अगला सुझाव</string>
+    <string name="caramel_tip_star_server">किसी सर्वर को स्टार करें और वह सूची में सबसे ऊपर आ जाएगा।</string>
+    <string name="caramel_tip_safe_mode">क्रैश के बाद सेफ़ मोड सभी मॉड बंद कर देता है। होम का बैनर उन्हें फिर चालू करता है।</string>
+    <string name="caramel_tip_diagnostics">सेटिंग्स में डायग्नोस्टिक्स बिल्ड, डिवाइस और हाल के क्रैश एक रिपोर्ट में कॉपी करता है।</string>
+    <string name="caramel_tip_favourites">किसी कॉस्मेटिक को पसंदीदा बनाएँ, पसंदीदा फ़िल्टर सिर्फ़ वही दिखाएगा।</string>
+    <string name="caramel_tip_instance_note">हर इंस्टेंस पर एक नोट रखा जा सकता है। उसे खोलें, फिर सामान्य।</string>
     <string name="caramel_about_copy_build">बिल्ड जानकारी कॉपी करें</string>
     <string name="caramel_safe_mode_body">पिछला लॉन्च क्रैश हुआ, इसलिए सभी मॉड बंद कर दिए गए। तैयार होने पर इन्हें फिर चालू करें।</string>
     <string name="caramel_safe_mode_resume">मॉड फिर चालू करें</string>

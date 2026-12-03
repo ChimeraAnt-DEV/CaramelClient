@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Article
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.Refresh
@@ -48,6 +49,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -126,8 +130,9 @@ fun CaramelHomeScreen(
                             Modifier.fillMaxWidth().weight(1f)
                         },
                     )
-                    // The Caramel+ card is hidden until purchases work. A disabled purchase card on
-                    // the Home page of a free client reads as unfinished.
+                    if (tallSideColumn) {
+                        TipsCard(Modifier.fillMaxWidth().height(196.dp))
+                    }
                 }
             }
         } else {
@@ -142,6 +147,53 @@ fun CaramelHomeScreen(
                 NewsHeader(state)
                 NewsStrip(state, CaramelLayoutRule.newsColumns(widthDp), Modifier.fillMaxWidth(), gutter)
                 FriendsCard(state, onRefreshFriends, Modifier.fillMaxWidth().height(320.dp))
+                TipsCard(Modifier.fillMaxWidth().height(180.dp))
+            }
+        }
+    }
+}
+
+/**
+ * The tile that replaced the muted Caramel+ card.
+ *
+ * <p>The purchase card was hidden rather than left disabled, which left a hole in the side column.
+ * A rotating tip uses the space and points at features people otherwise never find.
+ */
+@Composable
+private fun TipsCard(modifier: Modifier) {
+    val tips = listOf(
+        R.string.caramel_tip_star_server,
+        R.string.caramel_tip_safe_mode,
+        R.string.caramel_tip_diagnostics,
+        R.string.caramel_tip_favourites,
+        R.string.caramel_tip_instance_note,
+    )
+    var index by remember { mutableIntStateOf(0) }
+    GlassPanel(modifier, RoundedCornerShape(24.dp)) {
+        Column(
+            Modifier.fillMaxSize().padding(22.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Rounded.Lightbulb, null, Modifier.size(16.dp), C.Caramel)
+                    Text(stringResource(R.string.caramel_tips_title), style = T.Subtitle)
+                }
+                Text(stringResource(tips[index]), style = T.Body)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Text(
+                    stringResource(R.string.caramel_tip_next),
+                    style = T.Label.copy(color = C.Blue),
+                    modifier = Modifier
+                        .clickable(remember { MutableInteractionSource() }, null) {
+                            index = (index + 1) % tips.size
+                        }
+                        .padding(6.dp),
+                )
             }
         }
     }

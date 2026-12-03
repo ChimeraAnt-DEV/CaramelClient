@@ -1367,6 +1367,13 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="caramel_instance_name">Nombre de la instancia</string>
     <string name="caramel_instance_notes">Nota</string>
     <string name="caramel_safe_mode_title">Modo seguro</string>
+    <string name="caramel_tips_title">Consejo</string>
+    <string name="caramel_tip_next">Siguiente consejo</string>
+    <string name="caramel_tip_star_server">Marca un servidor con estrella y sube al principio de la lista.</string>
+    <string name="caramel_tip_safe_mode">El modo seguro desactiva todos los mods tras un fallo. El aviso de Inicio los vuelve a activar.</string>
+    <string name="caramel_tip_diagnostics">Diagnóstico en Ajustes copia la compilación, el dispositivo y los últimos fallos en un solo informe.</string>
+    <string name="caramel_tip_favourites">Marca un cosmético como favorito y el filtro Favoritos muestra solo esos.</string>
+    <string name="caramel_tip_instance_note">Cada instancia puede llevar una nota. Ábrela y ve a General.</string>
     <string name="caramel_about_copy_build">Copiar datos de compilación</string>
     <string name="caramel_safe_mode_body">La última partida falló, así que se desactivaron todos los mods. Vuelve a activarlos cuando quieras.</string>
     <string name="caramel_safe_mode_resume">Volver a activar mods</string>

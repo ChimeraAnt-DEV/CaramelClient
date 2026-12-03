@@ -1364,6 +1364,13 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_instance_name">インスタンス名</string>
     <string name="caramel_instance_notes">メモ</string>
     <string name="caramel_safe_mode_title">セーフモード</string>
+    <string name="caramel_tips_title">ヒント</string>
+    <string name="caramel_tip_next">次のヒント</string>
+    <string name="caramel_tip_star_server">サーバーにスターを付けると一覧の先頭に移動します。</string>
+    <string name="caramel_tip_safe_mode">セーフモードはクラッシュ後にすべてのMODを無効にします。ホームのバナーで元に戻せます。</string>
+    <string name="caramel_tip_diagnostics">設定の診断でビルド・端末・直近のクラッシュを1つのレポートにコピーできます。</string>
+    <string name="caramel_tip_favourites">コスメをお気に入りにすると、お気に入りフィルターにはそれだけが残ります。</string>
+    <string name="caramel_tip_instance_note">インスタンスにはメモを付けられます。開いて「一般」へ。</string>
     <string name="caramel_about_copy_build">ビルド情報をコピー</string>
     <string name="caramel_safe_mode_body">前回の起動がクラッシュしたため、すべての MOD を無効にしました。準備ができたら再度有効にしてください。</string>
     <string name="caramel_safe_mode_resume">MOD を再度有効にする</string>

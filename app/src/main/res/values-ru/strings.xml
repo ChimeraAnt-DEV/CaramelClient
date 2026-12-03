@@ -1406,6 +1406,13 @@
     <string name="caramel_instance_name">Название экземпляра</string>
     <string name="caramel_instance_notes">Заметка</string>
     <string name="caramel_safe_mode_title">Безопасный режим</string>
+    <string name="caramel_tips_title">Совет</string>
+    <string name="caramel_tip_next">Следующий совет</string>
+    <string name="caramel_tip_star_server">Отметьте сервер звездой — он поднимется в начало списка.</string>
+    <string name="caramel_tip_safe_mode">Безопасный режим отключает все моды после сбоя. Баннер на главной включает их обратно.</string>
+    <string name="caramel_tip_diagnostics">Диагностика в настройках копирует сборку, устройство и последние сбои одним отчётом.</string>
+    <string name="caramel_tip_favourites">Добавьте косметику в избранное — фильтр «Избранное» оставит только её.</string>
+    <string name="caramel_tip_instance_note">У каждого экземпляра может быть заметка. Откройте его и раздел «Общие».</string>
     <string name="caramel_about_copy_build">Скопировать данные сборки</string>
     <string name="caramel_safe_mode_body">Прошлый запуск завершился сбоем, поэтому все моды были отключены. Включите их снова, когда будете готовы.</string>
     <string name="caramel_safe_mode_resume">Снова включить моды</string>

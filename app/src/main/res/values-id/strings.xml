@@ -1391,6 +1391,13 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_instance_name">Nama instans</string>
     <string name="caramel_instance_notes">Catatan</string>
     <string name="caramel_safe_mode_title">Mode aman</string>
+    <string name="caramel_tips_title">Tips</string>
+    <string name="caramel_tip_next">Tips berikutnya</string>
+    <string name="caramel_tip_star_server">Bintangi server dan server itu naik ke atas daftar.</string>
+    <string name="caramel_tip_safe_mode">Mode aman mematikan semua mod setelah crash. Spanduk di Beranda menyalakannya lagi.</string>
+    <string name="caramel_tip_diagnostics">Diagnostik di Pengaturan menyalin build, perangkat, dan crash terakhir dalam satu laporan.</string>
+    <string name="caramel_tip_favourites">Favoritkan kosmetik dan filter Favorit hanya menampilkan itu.</string>
+    <string name="caramel_tip_instance_note">Setiap instance bisa menyimpan catatan. Buka instance, lalu Umum.</string>
     <string name="caramel_about_copy_build">Salin info build</string>
     <string name="caramel_safe_mode_body">Peluncuran terakhir gagal, jadi semua mod dinonaktifkan. Aktifkan lagi saat siap.</string>
     <string name="caramel_safe_mode_resume">Aktifkan mod lagi</string>

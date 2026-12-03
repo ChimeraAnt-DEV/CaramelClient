@@ -1388,6 +1388,13 @@
     <string name="caramel_instance_name">实例名称</string>
     <string name="caramel_instance_notes">备注</string>
     <string name="caramel_safe_mode_title">安全模式</string>
+    <string name="caramel_tips_title">提示</string>
+    <string name="caramel_tip_next">下一条提示</string>
+    <string name="caramel_tip_star_server">给服务器加星标，它就会排到列表最前面。</string>
+    <string name="caramel_tip_safe_mode">安全模式会在崩溃后关闭所有模组，主屏幕的横幅可以重新开启。</string>
+    <string name="caramel_tip_diagnostics">设置中的诊断会把构建、设备和最近崩溃复制成一份报告。</string>
+    <string name="caramel_tip_favourites">收藏一个外观后，收藏筛选只会显示这些。</string>
+    <string name="caramel_tip_instance_note">每个实例都可以写备注。打开实例后进入“通用”。</string>
     <string name="caramel_about_copy_build">复制构建信息</string>
     <string name="caramel_safe_mode_body">上次启动崩溃，所有模组已被禁用。准备好后请重新开启。</string>
     <string name="caramel_safe_mode_resume">重新开启模组</string>
