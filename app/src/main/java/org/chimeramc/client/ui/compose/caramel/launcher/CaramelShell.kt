@@ -146,7 +146,17 @@ private fun CaramelTitleBar(state: CaramelLauncherState, onJoinServer: (CaramelS
             Spacer(Modifier.width(6.dp))
         }
         Spacer(Modifier.weight(1f))
-        Text(stringResource(R.string.caramel_instances_running, state.instancesCount), style = T.Caption)
+        // The bar used to name only a count. The active instance and its build are what the next
+        // launch will use, so they belong here; the count is the fallback before anything is picked.
+        val active = state.instanceName.takeIf { it.isNotBlank() }?.let { name ->
+            state.version?.id?.takeIf { it.isNotBlank() }?.let { "$name · $it" } ?: name
+        } ?: stringResource(R.string.caramel_instances_running, state.instancesCount)
+        Text(
+            active,
+            style = T.Caption,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
         CaramelPill(onClick = { state.accountMenu = !state.accountMenu }) {
             if (state.signedIn) {
                 CaramelAvatarPicture(state.accountAvatarUrl, 20, online = true)
