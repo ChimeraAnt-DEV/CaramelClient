@@ -1421,6 +1421,7 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
     <string name="caramel_no_version_installed">Nenhuma versão instalada</string>
     <string name="caramel_instance_launch_sub">CaramelClient %1$s</string>
     <string name="caramel_repair">Reparar</string>
+    <string name="caramel_delete_instance_confirm">Toque novamente para excluir %1$s</string>
     <string name="caramel_busy_repair">Reparando a instância…</string>
     <string name="caramel_profile_open">Perfil de instância aberto</string>
     <string name="caramel_profile_open_desc">Compartilha mundos e configurações</string>

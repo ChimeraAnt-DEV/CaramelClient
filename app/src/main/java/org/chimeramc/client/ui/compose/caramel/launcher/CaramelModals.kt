@@ -55,6 +55,7 @@ import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -779,6 +780,14 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
     CaramelModal(state.instanceSettings, { state.instanceSettings = false }, Modifier.size(900.dp, 670.dp)) {
         var section by remember { mutableStateOf(0) }
         var name by remember(state.instanceName) { mutableStateOf(state.instanceName) }
+        // Deleting an instance removes its worlds, so the first tap only arms the button.
+        var confirmDelete by remember { mutableStateOf(false) }
+        LaunchedEffect(confirmDelete) {
+            if (confirmDelete) {
+                kotlinx.coroutines.delay(4000)
+                confirmDelete = false
+            }
+        }
         val sections = listOf(
             R.string.caramel_section_general to Icons.Rounded.Tune,
             R.string.caramel_section_game to Icons.Rounded.SportsEsports,
@@ -920,7 +929,18 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                 GlassButton(stringResource(R.string.caramel_open_folder), actions::openInstanceFolder, icon = Icons.Rounded.Folder)
                 if (state.instanceEditable) {
                     GlassButton(stringResource(R.string.caramel_repair), actions::repairInstance, icon = Icons.Rounded.Build)
-                    GlassButton(stringResource(R.string.delete), actions::deleteInstance, icon = Icons.Rounded.Delete, danger = true)
+                    GlassButton(
+                        if (confirmDelete) {
+                            stringResource(R.string.caramel_delete_instance_confirm, state.instanceName)
+                        } else {
+                            stringResource(R.string.delete)
+                        },
+                        {
+                            if (confirmDelete) actions.deleteInstance() else confirmDelete = true
+                        },
+                        icon = Icons.Rounded.Delete,
+                        danger = true,
+                    )
                 }
                 Spacer(Modifier.weight(1f))
                 PrimaryButton(stringResource(R.string.caramel_save_changes), {

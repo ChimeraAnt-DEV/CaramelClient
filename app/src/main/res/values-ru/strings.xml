@@ -1460,6 +1460,7 @@
     <string name="caramel_no_version_installed">Версия не установлена</string>
     <string name="caramel_instance_launch_sub">CaramelClient %1$s</string>
     <string name="caramel_repair">Восстановить</string>
+    <string name="caramel_delete_instance_confirm">Нажмите ещё раз, чтобы удалить %1$s</string>
     <string name="caramel_busy_repair">Восстановление экземпляра…</string>
     <string name="caramel_profile_open">Открытый профиль экземпляра</string>
     <string name="caramel_profile_open_desc">Общие миры и настройки</string>
