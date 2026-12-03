@@ -185,7 +185,8 @@ private fun CosmeticGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(shown, key = { it.name }) { c -> CosmeticTile(c, { onFav(c) }, { onEquip(c) }) }
+        // Kind + id: two cosmetics may share a display name across slots.
+        items(shown, key = { "${it.kind}:${it.id}" }) { c -> CosmeticTile(c, { onFav(c) }, { onEquip(c) }) }
     }
 }
 
