@@ -142,7 +142,7 @@ fun CaramelCosmeticsScreen(
                 )
                 val shown = remember(state.cosmetics, chip, query) {
                     val filtered = filterCosmetics(state.cosmetics, chip)
-                    if (query.isBlank()) {
+                    if (query.trim().isEmpty()) {
                         filtered
                     } else {
                         filtered.filter { it.name.contains(query.trim(), ignoreCase = true) }
