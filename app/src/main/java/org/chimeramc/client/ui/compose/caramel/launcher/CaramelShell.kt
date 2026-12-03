@@ -242,7 +242,15 @@ private val nav = listOf(
 
 @Composable
 private fun CaramelSidebar(state: CaramelLauncherState) {
-    GlassPanel(Modifier.width(56.dp).fillMaxHeight(), RoundedCornerShape(18.dp), elevation = 12.dp) {
+    // An icon-only rail is the right shape for a phone, where the rail would otherwise eat a
+    // quarter of the width. On a tablet the same rail has room for the words, and a first-time
+    // user should not have to learn seven glyphs to find Settings.
+    val labels = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
+    GlassPanel(
+        Modifier.width(if (labels) 148.dp else 56.dp).fillMaxHeight(),
+        RoundedCornerShape(18.dp),
+        elevation = 12.dp,
+    ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val slot = 44.dp
             val gap = 10.dp
@@ -269,14 +277,19 @@ private fun CaramelSidebar(state: CaramelLauncherState) {
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
                 nav.forEach { (tab, icon) ->
+                    val label = if (labels) tabLabel(tab) else null
                     if (tab == CaramelTab.CurseForge) {
-                        CaramelCurseForgeNavItem(state.tab == tab) { state.tab = tab }
+                        CaramelCurseForgeNavItem(state.tab == tab, label) { state.tab = tab }
                     } else {
-                        CaramelNavItem(icon, state.tab == tab) { state.tab = tab }
+                        CaramelNavItem(icon, state.tab == tab, label) { state.tab = tab }
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                CaramelNavItem(Icons.Rounded.Settings, state.tab == CaramelTab.Settings) { state.tab = CaramelTab.Settings }
+                CaramelNavItem(
+                    Icons.Rounded.Settings,
+                    state.tab == CaramelTab.Settings,
+                    if (labels) tabLabel(CaramelTab.Settings) else null,
+                ) { state.tab = CaramelTab.Settings }
             }
             Box(
                 Modifier.align(Alignment.TopStart).offset(y = y).size(3.dp, 22.dp)
@@ -286,9 +299,24 @@ private fun CaramelSidebar(state: CaramelLauncherState) {
     }
 }
 
+/** The page's own name, for the wide rail. */
 @Composable
-private fun CaramelNavItem(icon: ImageVector, active: Boolean, onClick: () -> Unit) {
-    CaramelNavSlot(active, onClick) { tint ->
+private fun tabLabel(tab: CaramelTab): String = stringResource(
+    when (tab) {
+        CaramelTab.Home -> R.string.caramel_tab_home
+        CaramelTab.Mods -> R.string.caramel_tab_mods
+        CaramelTab.Servers -> R.string.caramel_tab_servers
+        CaramelTab.Cosmetics -> R.string.caramel_tab_cosmetics
+        CaramelTab.News -> R.string.caramel_tab_news
+        CaramelTab.Store -> R.string.caramel_tab_store
+        CaramelTab.CurseForge -> R.string.caramel_tab_curseforge
+        CaramelTab.Settings -> R.string.caramel_tab_settings
+    },
+)
+
+@Composable
+private fun CaramelNavItem(icon: ImageVector, active: Boolean, label: String?, onClick: () -> Unit) {
+    CaramelNavSlot(active, label, onClick) { tint ->
         Icon(icon, null, Modifier.size(22.dp), tint)
     }
 }
@@ -301,7 +329,7 @@ private fun CaramelNavItem(icon: ImageVector, active: Boolean, onClick: () -> Un
  * accent bar under it is orange, the tab's own colour.
  */
 @Composable
-private fun CaramelCurseForgeNavItem(active: Boolean, onClick: () -> Unit) {
+private fun CaramelCurseForgeNavItem(active: Boolean, label: String?, onClick: () -> Unit) {
     val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "curseforge")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -316,7 +344,7 @@ private fun CaramelCurseForgeNavItem(active: Boolean, onClick: () -> Unit) {
         !active -> C.Caption
         else -> androidx.compose.ui.graphics.lerp(C.Orange, C.Red, (swing + 1f) / 2f)
     }
-    CaramelNavSlot(active, onClick) {
+    CaramelNavSlot(active, label, onClick) {
         Image(
             painterResource(R.drawable.ic_brand_curseforge),
             contentDescription = null,
@@ -330,15 +358,18 @@ private fun CaramelCurseForgeNavItem(active: Boolean, onClick: () -> Unit) {
 @Composable
 private fun CaramelNavSlot(
     active: Boolean,
+    label: String?,
     onClick: () -> Unit,
     content: @Composable (Color) -> Unit,
 ) {
     val haptic = rememberHaptics()
     val src = remember { MutableInteractionSource() }
     val focused by src.collectIsFocusedAsState()
-    Box(Modifier.size(44.dp), Alignment.Center) {
+    Box(Modifier.height(44.dp).then(if (label == null) Modifier.width(44.dp) else Modifier.fillMaxWidth()), Alignment.Center) {
         Box(
-            Modifier.size(44.dp).clip(RoundedCornerShape(13.dp))
+            Modifier.height(44.dp)
+                .then(if (label == null) Modifier.width(44.dp) else Modifier.fillMaxWidth().padding(horizontal = 6.dp))
+                .clip(RoundedCornerShape(13.dp))
                 .background(if (active) C.sheen(0.12f) else Color.Transparent)
                 .then(
                     if (focused) Modifier.border(2.dp, C.FocusRing, RoundedCornerShape(13.dp))
@@ -350,6 +381,20 @@ private fun CaramelNavSlot(
                     onClick()
                 },
             Alignment.Center,
-        ) { content(if (active) C.Text else C.Caption) }
+        ) {
+            val tint = if (active) C.Text else C.Caption
+            if (label == null) {
+                content(tint)
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    content(tint)
+                    Text(label, style = T.Label.copy(color = tint), maxLines = 1)
+                }
+            }
+        }
     }
 }
