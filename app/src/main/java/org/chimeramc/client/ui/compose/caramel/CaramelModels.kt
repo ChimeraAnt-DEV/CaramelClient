@@ -478,6 +478,16 @@ data class CaramelFileEntry(
     val sizeLabel: String,
 )
 
+/**
+ * The rows the Home friends card shows: accepted friends first, online before offline, then
+ * pending requests, capped at [limit]. A request must not push an online friend off a four-row
+ * preview, and the cap is what keeps the card from scrolling on a phone.
+ */
+fun List<CaramelFriendInfo>.forHomeCard(limit: Int = 4): List<CaramelFriendInfo> {
+    val (friends, requests) = partition { it.relation == CaramelFriendRelation.FRIEND }
+    return (friends.sortedByDescending { it.online } + requests).take(limit)
+}
+
 /** One account the Add friend modal resolved from a typed gamertag. */
 data class CaramelFoundUser(
     val xuid: String,
