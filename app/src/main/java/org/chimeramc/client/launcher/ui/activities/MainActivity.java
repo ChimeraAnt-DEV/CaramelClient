@@ -1059,23 +1059,9 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         }
     }
 
-    @Override
-    public void openSettings() {
-        // Settings is a sidebar tab now, not a separate activity: selecting it keeps the launcher
-        // frame (backdrop, title bar, sidebar) around the panel, so it reads as a destination rather
-        // than a window that covers the app. The full-screen SettingsActivity remains for the
-        // manifest's own entry point but is no longer where the gear sends the user.
-        mutateState(s -> s.setTab(org.chimeramc.client.ui.compose.caramel.CaramelTab.Settings));
-    }
-
     /** Rebuilds the settings panel from the stores after the settings screen changed them. */
     private void refreshSettingsPanel() {
         if (settingsController != null) settingsController.refresh();
-    }
-
-    @Override
-    public void openAccounts() {
-        // Accounts are managed through the account modal; there is no separate screen.
     }
 
     @Override

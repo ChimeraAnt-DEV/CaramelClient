@@ -48,8 +48,6 @@ object CaramelLauncherHost {
         fun openModsFolder()
         fun openModsFolderEntry(entry: CaramelFileEntry)
         fun openModsFolderUp()
-        fun openSettings()
-        fun openAccounts()
         fun openScreenshots()
         fun openScreenshotsFolder()
         fun openScreenshot(screenshot: CaramelScreenshotInfo)
