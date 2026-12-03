@@ -129,7 +129,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_2"
-                        android:background="@drawable/bg_discord_click_meh"
+                        android:background="@drawable/bg_discord_join"
                         android:backgroundTint="@null"
                         android:fontFamily="@font/misans"
                         android:minHeight="40dp"
