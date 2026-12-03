@@ -285,6 +285,9 @@ class CaramelLauncherState {
     /** True while the PeopleHub read is in flight, so the card can draw placeholders. */
     var friendsLoading by mutableStateOf(false)
 
+    /** True while a pull-to-refresh ping sweep is in flight. */
+    var serversRefreshing by mutableStateOf(false)
+
     /**
      * True while a modal is over the page.
      *

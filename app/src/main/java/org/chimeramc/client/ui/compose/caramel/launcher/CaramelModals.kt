@@ -75,6 +75,7 @@ import org.chimeramc.client.R
 import org.chimeramc.client.ui.compose.caramel.C
 import org.chimeramc.client.ui.compose.caramel.CaramelAvatarPicture
 import org.chimeramc.client.ui.compose.caramel.CaramelFriendRow
+import org.chimeramc.client.ui.compose.caramel.CaramelPullRefresh
 import org.chimeramc.client.ui.compose.caramel.CaramelUserChip
 import org.chimeramc.client.ui.compose.caramel.CaramelFoundUser
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
@@ -467,16 +468,22 @@ fun CaramelFriendsModal(state: CaramelLauncherState, actions: CaramelLauncherHos
                         Modifier.fillMaxWidth().weight(1f).padding(horizontal = 24.dp),
                     )
                 } else {
-                    LazyColumn(
-                        Modifier.weight(1f).padding(horizontal = 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    CaramelPullRefresh(
+                        refreshing = state.friendsLoading,
+                        onRefresh = { actions.refreshFriends() },
+                        modifier = Modifier.weight(1f).padding(horizontal = 24.dp),
                     ) {
-                        if (state.friendsStatus.isNotEmpty()) {
-                            item {
-                                Text(state.friendsStatus, style = T.Body, modifier = Modifier.padding(start = 8.dp, top = 6.dp))
+                        LazyColumn(
+                            Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (state.friendsStatus.isNotEmpty()) {
+                                item {
+                                    Text(state.friendsStatus, style = T.Body, modifier = Modifier.padding(start = 8.dp, top = 6.dp))
+                                }
                             }
+                            items(visible) { friend -> CaramelFriendRow(friend) }
                         }
-                        items(visible) { friend -> CaramelFriendRow(friend) }
                     }
                 }
             }

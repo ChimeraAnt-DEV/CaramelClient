@@ -458,3 +458,37 @@ val Int.sp_: androidx.compose.ui.unit.TextUnit
 
 val Double.sp_: androidx.compose.ui.unit.TextUnit
     get() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)
+
+/**
+ * A pull-to-refresh container in the Caramel palette.
+ *
+ * <p>Material's box, with the indicator restyled: the default one is a Material surface and a
+ * Material accent, which on the navy page reads as a grey circle from another app. The list inside
+ * keeps its own scrolling; this only adds the gesture.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun CaramelPullRefresh(
+    refreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
+) {
+    val refreshState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = onRefresh,
+        modifier = modifier,
+        state = refreshState,
+        indicator = {
+            androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
+                state = refreshState,
+                isRefreshing = refreshing,
+                containerColor = C.Navy,
+                color = C.Caramel,
+                modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter),
+            )
+        },
+        content = content,
+    )
+}

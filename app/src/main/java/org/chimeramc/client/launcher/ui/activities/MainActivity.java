@@ -163,7 +163,10 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
             out.add(new CaramelServerInfo(r.name, r.address, r.port, r.online, r.ping, r.version,
                     r.favourite, r.iconKey, r.featured, r.checked));
         }
-        mutateState(s -> s.setServers(out));
+        mutateState(s -> {
+            s.setServers(out);
+            s.setServersRefreshing(false);
+        });
     }
 
     /**
@@ -1341,6 +1344,13 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         if (friendsLoading) return;
         friendsLoaded = false;
         loadFriends();
+    }
+
+    @Override
+    public void refreshServers() {
+        if (serverPingRunning) return;
+        mutateState(s -> s.setServersRefreshing(true));
+        refreshServerStatuses();
     }
 
     @Override

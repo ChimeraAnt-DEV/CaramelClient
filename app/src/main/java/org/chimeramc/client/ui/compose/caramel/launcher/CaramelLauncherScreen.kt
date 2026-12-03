@@ -102,6 +102,7 @@ fun CaramelLauncherScreen(
                             onFavourite = actions::toggleServerFavourite,
                             onAddServer = actions::addServer,
                             onDeleteServer = actions::deleteServer,
+                            onRefresh = actions::refreshServers,
                         )
                         CaramelTab.Cosmetics -> CaramelCosmeticsScreen(
                             state,

@@ -67,6 +67,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelModInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.CaramelServerInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelSkeleton
+import org.chimeramc.client.ui.compose.caramel.CaramelPullRefresh
 import org.chimeramc.client.ui.compose.caramel.CaramelTextField
 import org.chimeramc.client.ui.compose.caramel.CaramelToggle
 import org.chimeramc.client.ui.compose.caramel.FilterChip
@@ -202,6 +203,7 @@ fun CaramelServersScreen(
     onFavourite: (CaramelServerInfo) -> Unit,
     onAddServer: () -> Unit,
     onDeleteServer: (CaramelServerInfo) -> Unit,
+    onRefresh: () -> Unit = {},
 ) {
     val saved = state.servers.filter { !it.featured }
     val defaults = state.servers.filter { it.featured }
@@ -248,17 +250,23 @@ fun CaramelServersScreen(
         if (state.servers.isEmpty()) {
             EmptyState(stringResource(R.string.caramel_no_servers_title), stringResource(R.string.caramel_no_servers_body), Modifier.fillMaxWidth().weight(1f))
         } else {
-            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (saved.isNotEmpty()) {
-                    item { ServerSectionHeader(stringResource(R.string.caramel_saved_servers), saved.size) }
-                    items(saved, key = { it.address + ":" + it.port + ":saved" }) { s ->
-                        ServerRow(s, accents[0], onJoin, onFavourite, onDeleteServer, copy, Modifier.animateItem())
+            CaramelPullRefresh(
+                refreshing = state.serversRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            ) {
+                LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (saved.isNotEmpty()) {
+                        item { ServerSectionHeader(stringResource(R.string.caramel_saved_servers), saved.size) }
+                        items(saved, key = { it.address + ":" + it.port + ":saved" }) { s ->
+                            ServerRow(s, accents[0], onJoin, onFavourite, onDeleteServer, copy, Modifier.animateItem())
+                        }
                     }
-                }
-                if (defaults.isNotEmpty()) {
-                    item { ServerSectionHeader(stringResource(R.string.caramel_default_servers), defaults.size) }
-                    items(defaults, key = { it.address + ":" + it.port + ":default" }) { s ->
-                        ServerRow(s, accents[1], onJoin, onFavourite, onDeleteServer, copy, Modifier.animateItem())
+                    if (defaults.isNotEmpty()) {
+                        item { ServerSectionHeader(stringResource(R.string.caramel_default_servers), defaults.size) }
+                        items(defaults, key = { it.address + ":" + it.port + ":default" }) { s ->
+                            ServerRow(s, accents[1], onJoin, onFavourite, onDeleteServer, copy, Modifier.animateItem())
+                        }
                     }
                 }
             }
