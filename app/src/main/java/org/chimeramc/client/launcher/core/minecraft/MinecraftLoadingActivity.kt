@@ -639,7 +639,10 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
         newsTask?.let { mainHandler.removeCallbacks(it) }
         val task = Runnable {
             if (isFinishing || isDestroyed || newsItems.isEmpty()) return@Runnable
-            newsIndex = (newsIndex + 1) % newsItems.size
+            // One pass through the carousel, then stop: re-animating banners costs frames while
+            // the extractor is working, and the player has already seen them.
+            if (newsIndex >= newsItems.lastIndex) return@Runnable
+            newsIndex += 1
             showNews(newsIndex, animate = true)
             scheduleNewsTick()
         }
