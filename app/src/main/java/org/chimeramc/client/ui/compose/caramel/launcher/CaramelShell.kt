@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -161,20 +162,45 @@ private val nav = listOf(
 @Composable
 private fun CaramelSidebar(state: CaramelLauncherState) {
     GlassPanel(Modifier.width(56.dp).fillMaxHeight(), RoundedCornerShape(18.dp), elevation = 12.dp) {
-        Column(
-            Modifier.fillMaxSize().padding(vertical = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            nav.forEach { (tab, icon) ->
-                if (tab == CaramelTab.CurseForge) {
-                    CaramelCurseForgeNavItem(state.tab == tab) { state.tab = tab }
-                } else {
-                    CaramelNavItem(icon, state.tab == tab) { state.tab = tab }
-                }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val slot = 44.dp
+            val gap = 10.dp
+            val navIndex = nav.indexOfFirst { it.first == state.tab }
+            // The rail's last item is pinned to the bottom by a weight, so its offset comes from
+            // the measured height rather than from the list index.
+            val target = if (navIndex >= 0) {
+                (slot + gap) * navIndex + (slot - 22.dp) / 2
+            } else {
+                maxHeight - 14.dp - slot + (slot - 22.dp) / 2
             }
-            Spacer(Modifier.weight(1f))
-            CaramelNavItem(Icons.Rounded.Settings, state.tab == CaramelTab.Settings) { state.tab = CaramelTab.Settings }
+            val y by androidx.compose.animation.core.animateDpAsState(
+                target,
+                androidx.compose.animation.core.tween(220),
+                label = "nav-indicator",
+            )
+            val accent by androidx.compose.animation.animateColorAsState(
+                if (state.tab == CaramelTab.CurseForge) C.Orange else C.Caramel,
+                label = "nav-accent",
+            )
+            Column(
+                Modifier.fillMaxSize().padding(vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                nav.forEach { (tab, icon) ->
+                    if (tab == CaramelTab.CurseForge) {
+                        CaramelCurseForgeNavItem(state.tab == tab) { state.tab = tab }
+                    } else {
+                        CaramelNavItem(icon, state.tab == tab) { state.tab = tab }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                CaramelNavItem(Icons.Rounded.Settings, state.tab == CaramelTab.Settings) { state.tab = CaramelTab.Settings }
+            }
+            Box(
+                Modifier.align(Alignment.TopStart).offset(y = y).size(3.dp, 22.dp)
+                    .background(accent, RoundedCornerShape(2.dp)),
+            )
         }
     }
 }
@@ -209,7 +235,7 @@ private fun CaramelCurseForgeNavItem(active: Boolean, onClick: () -> Unit) {
         !active -> C.Text3
         else -> androidx.compose.ui.graphics.lerp(C.Orange, C.Red, (swing + 1f) / 2f)
     }
-    CaramelNavSlot(active, onClick, accent = C.Orange) {
+    CaramelNavSlot(active, onClick) {
         Image(
             painterResource(R.drawable.ic_brand_curseforge),
             contentDescription = null,
@@ -224,7 +250,6 @@ private fun CaramelCurseForgeNavItem(active: Boolean, onClick: () -> Unit) {
 private fun CaramelNavSlot(
     active: Boolean,
     onClick: () -> Unit,
-    accent: Color = C.Caramel,
     content: @Composable (Color) -> Unit,
 ) {
     Box(Modifier.size(44.dp), Alignment.Center) {
@@ -235,11 +260,5 @@ private fun CaramelNavSlot(
                 .clickable(remember { MutableInteractionSource() }, null, onClick = onClick),
             Alignment.Center,
         ) { content(if (active) C.Text else C.Text3) }
-        if (active) {
-            Box(
-                Modifier.align(Alignment.CenterStart).offset((-14).dp).size(3.dp, 22.dp)
-                    .background(accent, RoundedCornerShape(2.dp)),
-            )
-        }
     }
 }
