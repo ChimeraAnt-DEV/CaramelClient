@@ -99,6 +99,7 @@ import org.chimeramc.client.ui.compose.caramel.SettingRow
 import org.chimeramc.client.ui.compose.caramel.SliderRow
 import org.chimeramc.client.ui.compose.caramel.StatusLabel
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.TSize
 import org.chimeramc.client.ui.compose.caramel.Tone
 import org.chimeramc.client.ui.compose.caramel.sp_
 
@@ -322,7 +323,7 @@ fun CaramelNewsModal(state: CaramelLauncherState, actions: CaramelLauncherHost.A
                                     } else if (post.featured) {
                                         StatusLabel(stringResource(R.string.caramel_featured), C.Caramel)
                                     }
-                                    Text(post.title, style = T.Subtitle.copy(fontSize = 15.sp_), maxLines = 2)
+                                    Text(post.title, style = T.Subtitle.copy(fontSize = TSize.Title), maxLines = 2)
                                     Text(post.summary, style = T.Body, maxLines = 3)
                                     Text(post.meta, style = T.Caption)
                                     if (post.actionLabel.isNotEmpty() && post.actionUrl.isNotEmpty()) {
@@ -572,7 +573,7 @@ fun CaramelAddAccountModal(state: CaramelLauncherState, actions: CaramelLauncher
                 }
                 Text(
                     stringResource(R.string.caramel_device_code_hint),
-                    style = T.Body.copy(fontSize = 12.5.sp_, textAlign = TextAlign.Center),
+                    style = T.Body.copy(fontSize = TSize.Small, textAlign = TextAlign.Center),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 // The page Microsoft issued for this code, hosted in the app so the user never
@@ -770,7 +771,7 @@ private fun ResultBanner(text: String, tint: Color, icon: ImageVector) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(icon, null, Modifier.size(15.dp), tint)
-        Text(text, style = T.Label.copy(fontWeight = FontWeight.Medium, fontSize = 12.5.sp_))
+        Text(text, style = T.Label.copy(fontWeight = FontWeight.Medium, fontSize = TSize.Small))
     }
 }
 
@@ -811,7 +812,7 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.caramel_menu_instance_settings), style = T.Display.copy(fontSize = 20.sp_, fontWeight = FontWeight.Medium))
+                    Text(stringResource(R.string.caramel_menu_instance_settings), style = T.Display.copy(fontSize = TSize.Head, fontWeight = FontWeight.Medium))
                     Text(
                         stringResource(R.string.caramel_instance_settings_sub, state.instanceName, state.profile.title),
                         style = T.Body,

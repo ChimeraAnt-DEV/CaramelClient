@@ -42,6 +42,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelLoaderPicker
 import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.PrimaryButton
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.TSize
 import org.chimeramc.client.ui.compose.caramel.sp_
 
 /**
@@ -71,7 +72,7 @@ fun CaramelLaunchMenuOverlay(
         GlassPanel(Modifier.width(372.dp), RoundedCornerShape(22.dp), popup = true, elevation = 40.dp) {
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.caramel_version), style = T.Title.copy(fontSize = 15.sp_), modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.caramel_version), style = T.Title.copy(fontSize = TSize.Title), modifier = Modifier.weight(1f))
                     CaramelVersionDropdown(
                         state.versions,
                         state.version,
@@ -87,7 +88,7 @@ fun CaramelLaunchMenuOverlay(
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
                         stringResource(R.string.caramel_loaders),
-                        style = T.Title.copy(fontSize = 15.sp_),
+                        style = T.Title.copy(fontSize = TSize.Title),
                         modifier = Modifier.weight(1f).padding(top = 13.dp),
                     )
                     Box(Modifier.width(240.dp)) {
@@ -126,12 +127,12 @@ fun CaramelModDetailModal(state: CaramelLauncherState, onToggle: (CaramelModInfo
         Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(mod.name, style = T.Display.copy(fontSize = 20.sp_, fontWeight = FontWeight.Medium))
+                    Text(mod.name, style = T.Display.copy(fontSize = TSize.Head, fontWeight = FontWeight.Medium))
                     Text(stringResource(R.string.caramel_mod_by, mod.author) + " \u00b7 " + stringResource(R.string.caramel_mod_version, mod.version), style = T.Body)
                 }
                 GlassButton(null, { state.selectedMod = null }, icon = Icons.Rounded.Close, height = 32, description = stringResource(R.string.close))
             }
-            Text(mod.description, style = T.Body.copy(fontSize = 13.sp_))
+            Text(mod.description, style = T.Body.copy(fontSize = TSize.Base))
             if (!mod.runnable) {
                 Text(stringResource(R.string.caramel_state_preview_only_note), style = T.Body.copy(fontSize = 12.sp_, color = C.Orange))
             }

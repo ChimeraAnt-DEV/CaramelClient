@@ -64,6 +64,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelTab
 import org.chimeramc.client.ui.compose.caramel.GlassPanel
 import org.chimeramc.client.ui.compose.caramel.ServerIcon
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.TSize
 import org.chimeramc.client.ui.compose.caramel.rememberHaptics
 import org.chimeramc.client.ui.compose.caramel.sp_
 
@@ -158,7 +159,7 @@ private fun CaramelTitleBar(state: CaramelLauncherState, onJoinServer: (CaramelS
         }
         CaramelPill {
             Icon(Icons.Rounded.RocketLaunch, null, Modifier.size(13.dp), C.Text2)
-            Text(stringResource(R.string.caramel_launchpad), style = T.Label.copy(fontSize = 11.5.sp_, color = C.Text2))
+            Text(stringResource(R.string.caramel_launchpad), style = T.Label.copy(fontSize = TSize.Meta, color = C.Text2))
         }
         Spacer(Modifier.width(12.dp))
         Text(stringResource(R.string.caramel_quick_play), style = T.Caption)
@@ -189,9 +190,9 @@ private fun CaramelTitleBar(state: CaramelLauncherState, onJoinServer: (CaramelS
         CaramelPill(onClick = { state.accountMenu = !state.accountMenu }) {
             if (state.signedIn) {
                 CaramelAvatarPicture(state.accountAvatarUrl, 20, online = true)
-                Text(state.accountName, style = T.Label.copy(fontSize = 11.5.sp_))
+                Text(state.accountName, style = T.Label.copy(fontSize = TSize.Meta))
             } else {
-                Text(stringResource(R.string.sign_in), style = T.Label.copy(fontSize = 11.5.sp_))
+                Text(stringResource(R.string.sign_in), style = T.Label.copy(fontSize = TSize.Meta))
             }
             Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(14.dp), C.Caption)
         }

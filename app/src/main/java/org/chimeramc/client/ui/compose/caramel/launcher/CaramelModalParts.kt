@@ -33,6 +33,7 @@ import org.chimeramc.client.R
 import org.chimeramc.client.ui.compose.caramel.C
 import org.chimeramc.client.ui.compose.caramel.GlassButton
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.TSize
 import org.chimeramc.client.ui.compose.caramel.sp_
 
 /**
@@ -54,7 +55,7 @@ internal fun CaramelModalHeader(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = T.Title.copy(fontSize = 20.sp_))
+            Text(title, style = T.Title.copy(fontSize = TSize.Head))
             if (sub != null) Text(sub, style = T.Body)
         }
         actions()

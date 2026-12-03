@@ -63,6 +63,7 @@ import org.chimeramc.client.ui.compose.caramel.PrimaryButton
 import org.chimeramc.client.ui.compose.caramel.StaggeredAppear
 import org.chimeramc.client.ui.compose.caramel.StatusLabel
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.TSize
 import org.chimeramc.client.ui.compose.caramel.sp_
 
 private val cosAccents = listOf(C.Blue, C.Caramel, C.Green, Color(0xFF966EFF))
@@ -265,7 +266,7 @@ internal fun EmptySkinSlot(modifier: Modifier) {
     Box(modifier, Alignment.Center) {
         Text(
             stringResource(R.string.caramel_skin_preview),
-            style = T.Title.copy(color = C.Caption, fontSize = 15.sp_, textAlign = TextAlign.Center),
+            style = T.Title.copy(color = C.Caption, fontSize = TSize.Title, textAlign = TextAlign.Center),
             modifier = Modifier.width(190.dp),
         )
     }
@@ -354,7 +355,7 @@ fun CaramelNewsScreen(state: CaramelLauncherState) {
                         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             StatusLabel(stringResource(R.string.caramel_featured), C.Caramel)
                             Text(featured.title, style = T.Display)
-                            Text(featured.summary, style = T.Body.copy(fontSize = 13.sp_))
+                            Text(featured.summary, style = T.Body.copy(fontSize = TSize.Base))
                             Text(featured.meta, style = T.Label.copy(color = C.Caramel))
                             if (featured.actionLabel.isNotEmpty() && featured.actionUrl.isNotEmpty()) {
                                 PrimaryButton(
@@ -404,7 +405,7 @@ fun CaramelNewsScreen(state: CaramelLauncherState) {
                                     }
                                 }
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(n.title, style = T.Subtitle.copy(fontSize = 15.sp_), maxLines = 2)
+                                    Text(n.title, style = T.Subtitle.copy(fontSize = TSize.Title), maxLines = 2)
                                     Text(n.summary, style = T.Body, maxLines = 2)
                                     Text(n.meta, style = T.Caption)
                                 }

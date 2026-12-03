@@ -107,7 +107,7 @@ fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: M
             .padding(horizontal = 13.dp),
         Alignment.Center,
     ) {
-        Text(text, style = T.Chip.copy(fontSize = 11.5.sp_, color = if (selected) Color.White else C.Text2))
+        Text(text, style = T.Chip.copy(fontSize = TSize.Meta, color = if (selected) Color.White else C.Text2))
     }
 }
 

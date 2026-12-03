@@ -18,6 +18,7 @@ import org.chimeramc.client.ui.compose.caramel.C
 import org.chimeramc.client.ui.compose.caramel.CaramelModal
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.TSize
 import org.chimeramc.client.ui.compose.caramel.sp_
 
 /**
@@ -52,7 +53,7 @@ fun CaramelImportProgressModal(state: CaramelLauncherState) {
                 "$percent%",
                 style = T.Display.copy(
                     fontFamily = FontFamily(Font(R.font.pressstart2p)),
-                    fontSize = 26.sp_,
+                    fontSize = TSize.Hero,
                 ),
             )
             Text(

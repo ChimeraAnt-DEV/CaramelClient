@@ -180,6 +180,32 @@ object CaramelType {
 typealias T = CaramelType
 
 /**
+ * The size steps the roles are built on, named so a call site does not invent a number.
+ *
+ * <p>Twenty-five call sites wrote `fontSize = TSize.Meta` or `15.sp_` inline, so the same "small
+ * label" was three different sizes depending on who wrote it. The values are unchanged — this is
+ * a naming pass, not a redesign — but a new step now has one place to be added.
+ */
+object CaramelTypeSize {
+    /** The chip label. */
+    val Micro = 10.5.sp
+    /** Captions inside a card, the tag row. */
+    val Meta = 11.5.sp
+    /** Dense body text in lists. */
+    val Small = 12.5.sp
+    /** The default body and label. */
+    val Base = 13.sp
+    /** A row title. */
+    val Title = 15.sp
+    /** A modal or panel heading. */
+    val Head = 20.sp
+    /** The hero's instance name. */
+    val Hero = 26.sp
+}
+
+typealias TSize = CaramelTypeSize
+
+/**
  * The font the user picked, or null for the built-in families.
  *
  * <p>The "Font family" setting persists a [org.chimeramc.client.util.LauncherFonts] key, but the

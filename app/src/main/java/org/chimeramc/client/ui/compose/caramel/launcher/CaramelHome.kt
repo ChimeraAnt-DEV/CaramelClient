@@ -84,6 +84,7 @@ import org.chimeramc.client.ui.compose.caramel.GlassButton
 import org.chimeramc.client.ui.compose.caramel.GlassPanel
 import org.chimeramc.client.ui.compose.caramel.PrimaryButton
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.TSize
 import org.chimeramc.client.ui.compose.caramel.Tone
 import org.chimeramc.client.ui.compose.caramel.caramelPrefs
 import org.chimeramc.client.ui.compose.caramel.forHomeCard
@@ -213,7 +214,7 @@ private fun RecentRow(
 private fun RecentChip(icon: ImageVector, label: String, onClick: () -> Unit) {
     CaramelPill(onClick = onClick) {
         Icon(icon, null, Modifier.size(13.dp), C.Text2)
-        Text(label, style = T.Label.copy(fontSize = 11.5.sp_), maxLines = 1)
+        Text(label, style = T.Label.copy(fontSize = TSize.Meta), maxLines = 1)
     }
 }
 
@@ -296,7 +297,7 @@ private fun NewsHeader(state: CaramelLauncherState) {
         Text(stringResource(R.string.caramel_latest_news), style = T.Title, modifier = Modifier.weight(1f))
         Text(
             stringResource(R.string.caramel_view_all_news),
-            style = T.Label.copy(color = C.Text2, fontSize = 11.5.sp_),
+            style = T.Label.copy(color = C.Text2, fontSize = TSize.Meta),
             modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) { state.newsAll = true },
         )
     }
@@ -532,7 +533,7 @@ private fun FriendsCard(state: CaramelLauncherState, onRefresh: () -> Unit, modi
                 Text(stringResource(R.string.caramel_friends), style = T.Title, modifier = Modifier.weight(1f))
                 Text(
                     stringResource(R.string.caramel_view_all),
-                    style = T.Label.copy(color = C.Text2, fontSize = 11.5.sp_),
+                    style = T.Label.copy(color = C.Text2, fontSize = TSize.Meta),
                     modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) { state.friendsAll = true },
                 )
             }
@@ -563,7 +564,7 @@ private fun FriendsCard(state: CaramelLauncherState, onRefresh: () -> Unit, modi
                         if (hidden > 0) {
                             Text(
                                 "+$hidden",
-                                style = T.Label.copy(color = C.Text2, fontSize = 11.5.sp_),
+                                style = T.Label.copy(color = C.Text2, fontSize = TSize.Meta),
                                 modifier = Modifier.clickable(
                                     remember { MutableInteractionSource() },
                                     null,
@@ -583,7 +584,7 @@ private fun FriendsCard(state: CaramelLauncherState, onRefresh: () -> Unit, modi
                         // card is empty, so show that reason instead of the "add your first friend"
                         // copy, which reads as "this account has no friends".
                         state.friendsStatus.ifEmpty { stringResource(R.string.caramel_friends_sub) },
-                        style = T.Body.copy(fontSize = 12.5.sp_, textAlign = TextAlign.Center),
+                        style = T.Body.copy(fontSize = TSize.Small, textAlign = TextAlign.Center),
                         modifier = Modifier.width(200.dp),
                     )
                     Spacer(Modifier.height(16.dp))

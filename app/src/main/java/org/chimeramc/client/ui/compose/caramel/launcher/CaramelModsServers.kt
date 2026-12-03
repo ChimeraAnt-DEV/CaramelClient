@@ -79,6 +79,7 @@ import org.chimeramc.client.ui.compose.caramel.SearchField
 import org.chimeramc.client.ui.compose.caramel.ServerIcon
 import org.chimeramc.client.ui.compose.caramel.StatusLabel
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.TSize
 import org.chimeramc.client.ui.compose.caramel.VersionLabel
 import org.chimeramc.client.ui.compose.caramel.sp_
 
@@ -96,7 +97,7 @@ internal fun CaramelPage(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = T.Display)
-                Text(sub, style = T.Body.copy(fontSize = 12.5.sp_))
+                Text(sub, style = T.Body.copy(fontSize = TSize.Small))
             }
             actions()
         }
@@ -237,8 +238,8 @@ fun CaramelServersScreen(
                     ServerIcon(accents[0], 74, iconKey = featured.iconKey)
                     Spacer(Modifier.width(22.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(featured.name, style = T.Display.copy(fontSize = 26.sp_))
-                        Text(featured.address, style = T.Body.copy(fontSize = 13.sp_))
+                        Text(featured.name, style = T.Display.copy(fontSize = TSize.Hero))
+                        Text(featured.address, style = T.Body.copy(fontSize = TSize.Base))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (featured.featured) StatusLabel(stringResource(R.string.caramel_featured), C.Caramel)
                             featured.online?.let { StatusLabel(stringResource(R.string.caramel_players_online, it), C.Green) }
@@ -308,7 +309,7 @@ private fun ServerRow(
         ) {
             ServerIcon(accent, 52, iconKey = s.iconKey)
             Column(Modifier.weight(1f)) {
-                Text(s.name, style = T.Subtitle.copy(fontSize = 15.sp_))
+                Text(s.name, style = T.Subtitle.copy(fontSize = TSize.Title))
                 Row(
                     Modifier.clickable(remember { MutableInteractionSource() }, null) { onCopy(s) },
                     verticalAlignment = Alignment.CenterVertically,
@@ -393,7 +394,7 @@ fun CaramelAddServerModal(state: CaramelLauncherState, actions: CaramelLauncherH
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Icon(Icons.Rounded.Close, null, Modifier.size(15.dp), C.Red)
-                    Text(state.addServerError, style = T.Label.copy(fontWeight = FontWeight.Medium, fontSize = 12.5.sp_))
+                    Text(state.addServerError, style = T.Label.copy(fontWeight = FontWeight.Medium, fontSize = TSize.Small))
                 }
             }
             Spacer(Modifier.weight(1f))

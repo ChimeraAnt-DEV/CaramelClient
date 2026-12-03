@@ -39,6 +39,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.CaramelModal
 import org.chimeramc.client.ui.compose.caramel.GlassButton
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.TSize
 import org.chimeramc.client.ui.compose.caramel.sp_
 
 /**
@@ -80,7 +81,7 @@ fun CaramelModsFolderModal(state: CaramelLauncherState, actions: CaramelLauncher
                 )
                 Text(
                     "mods/" + state.modsFolderPath.trimStart('/'),
-                    style = T.Body.copy(fontSize = 12.5.sp_),
+                    style = T.Body.copy(fontSize = TSize.Small),
                     modifier = Modifier.weight(1f),
                 )
             }
