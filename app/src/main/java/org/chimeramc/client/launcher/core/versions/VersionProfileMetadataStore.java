@@ -239,8 +239,13 @@ public class VersionProfileMetadataStore {
      * name from the APK should replace it.
      */
     private static boolean isMissingVersionName(String value, Defaults defaults) {
-        return isMissingVersionName(value) || (value.trim().equals(defaults.directoryName)
-                && !defaults.versionName.equals(defaults.directoryName));
+        if (isMissingVersionName(value)) {
+            // Do not "fill" a missing value with another missing value: that rewrote profile.json
+            // on every load for an instance whose build could not be resolved yet.
+            return !isMissingVersionName(defaults.versionName);
+        }
+        return value.trim().equals(defaults.directoryName)
+                && !defaults.versionName.equals(defaults.directoryName);
     }
 
     public interface Mutator {
@@ -289,7 +294,10 @@ public class VersionProfileMetadataStore {
 
         public static Defaults custom(String directoryName, String versionName) {
             String safeDirectoryName = directoryName == null ? "default" : directoryName;
-            String safeVersionName = isMissingVersionName(versionName) ? safeDirectoryName : versionName;
+            // Never default the version to the directory name: for an import that name is a UUID,
+            // and a UUID fails every version gate, which is what dropped the Microsoft libraries
+            // from the launch. An unresolved build stays blank until the resolver can fill it.
+            String safeVersionName = isMissingVersionName(versionName) ? "" : versionName;
             return new Defaults(
                     LauncherStorage.sanitizeProfileId(safeDirectoryName),
                     safeDirectoryName,

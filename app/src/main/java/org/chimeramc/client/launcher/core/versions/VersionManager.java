@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 
 import org.chimeramc.client.R;
 import org.chimeramc.client.core.minecraft.AbiBitness;
+import org.chimeramc.client.core.minecraft.ApkBuildResolver;
 import org.chimeramc.client.core.minecraft.ExtractedLibraryState;
 import org.chimeramc.client.core.minecraft.GamePackageManager;
 import org.chimeramc.client.core.minecraft.RequiredNativeLibraries;
@@ -58,6 +59,7 @@ public class VersionManager {
     private GameVersion selectedVersion;
     private final SharedPreferences prefs;
     private final VersionProfileMetadataStore metadataStore = new VersionProfileMetadataStore();
+    private final ApkBuildResolver apkBuildResolver;
 
     public interface LibsRepairCallback {
         void onRepairStarted();
@@ -144,6 +146,7 @@ public class VersionManager {
     private VersionManager(Context ctx) {
         this.context = ctx;
         this.prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        this.apkBuildResolver = new ApkBuildResolver(ctx);
         loadAllVersions();
     }
 
@@ -245,36 +248,6 @@ public class VersionManager {
         }
     }
 
-    /**
-     * The version name recorded in an APK's manifest, or null when it cannot be read. Null, not
-     * "unknown": that string was persisted as the instance's version and every version gate reads
-     * it as older than the build it guards, so the package lost PairIP and the signature rules.
-     */
-    private String getApkVersionName(File apkFile) {
-        if (apkFile == null || !apkFile.isFile()) return null;
-        try {
-            PackageManager pm = context.getPackageManager();
-            PackageInfo pi = pm.getPackageArchiveInfo(apkFile.getAbsolutePath(), 0);
-            if (pi != null && pi.versionName != null && !pi.versionName.trim().isEmpty()) {
-                return pi.versionName;
-            }
-        } catch (Exception ignored) {
-            // An APK whose manifest cannot be read has no readable version name; the caller falls
-            // back to the directory name. Logged once so a package that always fails is visible.
-            AppLog.warnOnce(TAG, "apk-version-name", "Reading a version name from an APK failed", ignored);
-        }
-        return null;
-    }
-
-    /** Reads the version name from every layout an import can leave behind. */
-    private String readVersionName(File versionDir) {
-        for (String name : new String[]{"base.apk.chimera", "apk/base.apk", "base.apk"}) {
-            String versionName = getApkVersionName(new File(versionDir, name));
-            if (versionName != null) return versionName;
-        }
-        return null;
-    }
-
     private VersionProfileMetadata loadMetadata(
             String profileId,
             VersionProfileMetadataStore.Defaults defaults
@@ -316,12 +289,6 @@ public class VersionManager {
 
     private static String safeValue(String value, String fallback) {
         return value == null || value.trim().isEmpty() ? fallback : value;
-    }
-
-    /** As {@link #safeValue}, but also rejects the old persisted "unknown" placeholder. */
-    private static String safeVersionValue(String value, String fallback) {
-        return value == null || value.trim().isEmpty() || "unknown".equalsIgnoreCase(value.trim())
-                ? fallback : value;
     }
 
     public void repairLibsAsync(GameVersion version, LibsRepairCallback callback) {
@@ -472,7 +439,8 @@ public class VersionManager {
     }
 
     private void writeVersionMetadata(File apkFile, GameVersion version, String directoryName) throws IOException {
-        String versionName = getApkVersionName(apkFile);
+        String resolved = apkBuildResolver.resolveApk(apkFile, version.displayName, directoryName);
+        String versionName = resolved != null ? resolved : "";
         File metadataDir = LauncherStorage.getProfileMetadataDir(context, directoryName);
         VersionProfileMetadataStore.Defaults defaults = metadataDefaults(
                 version.isInstalled,
@@ -481,7 +449,7 @@ public class VersionManager {
                 versionName
         );
         metadataStore.update(metadataDir, defaults, metadata -> {
-            if (versionName != null) metadata.versionName = versionName;
+            if (!versionName.isEmpty()) metadata.versionName = versionName;
             metadata.installed = version.isInstalled;
             metadata.packageName = version.isInstalled ? version.packageName : null;
         });
@@ -723,7 +691,7 @@ public class VersionManager {
         File metadataDir = LauncherStorage.getProfileMetadataDir(context, dir.getName());
         VersionProfileMetadata metadata = loadMetadata(
                 metadataDir,
-                VersionProfileMetadataStore.Defaults.custom(dir.getName(), readVersionName(dir))
+                VersionProfileMetadataStore.Defaults.custom(dir.getName(), apkBuildResolver.versionNameIn(dir))
         );
         String directoryName = dir.getName();
         String expectedProfileId = LauncherStorage.sanitizeProfileId(directoryName);
@@ -742,7 +710,23 @@ public class VersionManager {
                         "Could not persist a profile id while loading versions", ignored);
             }
         }
-        String versionCode = safeVersionValue(metadata.versionName, dir.getName());
+        // Heal an instance imported before its manifest could be read: the saved version is a UUID,
+        // which fails every gate. Resolve the real build from the package code or the display name
+        // and persist it, so the next launch's library gates and signature rules match the build.
+        String resolved = apkBuildResolver.resolve(dir, metadata.displayName, directoryName);
+        if (resolved != null && !resolved.equals(metadata.versionName)) {
+            try {
+                metadataStore.update(
+                        metadataDir,
+                        VersionProfileMetadataStore.Defaults.custom(directoryName, resolved),
+                        current -> current.versionName = resolved);
+                metadata.versionName = resolved;
+            } catch (IOException e) {
+                AppLog.warnOnce(TAG, "heal-version",
+                        "Could not persist a resolved version for an instance", e);
+            }
+        }
+        String versionCode = resolved != null ? resolved : "";
         String displayBaseName = safeValue(metadata.displayName, directoryName);
         String displayName = ProfileDisplayNames.of(displayBaseName, versionCode, directoryName);
 
@@ -1486,9 +1470,11 @@ public class VersionManager {
             throw new IOException("the imported package has no base APK");
         }
 
-        // The profile store is what getGameVersion() reads. The old SharedPreferences keys were
-        // never read back, so an imported row fell back to its UUID folder name.
-        String versionName = safeVersionValue(getApkVersionName(layout.base), versionId);
+        // The profile store is what getGameVersion() reads. Resolve the real build from the
+        // manifest, the package version code, then the picked file name, so a package whose
+        // manifest read fails is not saved under its UUID folder name (which fails every gate).
+        String resolvedVersion = apkBuildResolver.resolveApk(layout.base, pickedName, versionId);
+        String versionName = resolvedVersion != null ? resolvedVersion : "";
         metadataStore.update(
                 LauncherStorage.getProfileMetadataDir(context, versionId),
                 VersionProfileMetadataStore.Defaults.custom(versionId, versionName),
