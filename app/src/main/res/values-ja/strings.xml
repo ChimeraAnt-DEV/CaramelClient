@@ -1432,7 +1432,8 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_no_version_installed">バージョンが導入されていません</string>
     <string name="caramel_instance_launch_sub">CaramelClient %1$s</string>
     <string name="caramel_repair">修復</string>
-    <string name="caramel_delete_instance_confirm">%1$s を削除するにはもう一度タップ</string>
+    <string name="caramel_delete_instance_confirm">%1$s を削除</string>
+    <string name="caramel_delete_instance_hint">確認のため名前を入力</string>
     <string name="caramel_busy_repair">インスタンスを修復中…</string>
     <string name="caramel_profile_open">オープンインスタンスプロファイル</string>
     <string name="caramel_profile_open_desc">ワールドと設定を共有します</string>

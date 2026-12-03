@@ -3097,7 +3097,8 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_no_version_installed">No version installed</string>
     <string name="caramel_instance_launch_sub" translatable="false">CaramelClient %1$s</string>
     <string name="caramel_repair">Repair</string>
-    <string name="caramel_delete_instance_confirm">Tap again to delete %1$s</string>
+    <string name="caramel_delete_instance_confirm">Delete %1$s</string>
+    <string name="caramel_delete_instance_hint">Type the name to confirm</string>
     <string name="caramel_busy_repair">Repairing the instance…</string>
     <string name="caramel_profile_open">Open Instance Profile</string>
     <string name="caramel_profile_open_desc">Shares worlds and settings</string>

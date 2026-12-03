@@ -781,8 +781,10 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
         var section by remember { mutableStateOf(0) }
         var name by remember(state.instanceName) { mutableStateOf(state.instanceName) }
         var notes by remember(state.instanceNotes) { mutableStateOf(state.instanceNotes) }
-        // Deleting an instance removes its worlds, so the first tap only arms the button.
+        // Deleting an instance removes its worlds, so the first tap only arms the button and the
+        // second has to match the instance's name exactly: a mis-aimed tap cannot do it.
         var confirmDelete by remember { mutableStateOf(false) }
+        var deleteTyped by remember { mutableStateOf("") }
         LaunchedEffect(confirmDelete) {
             if (confirmDelete) {
                 kotlinx.coroutines.delay(4000)
@@ -938,18 +940,29 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                 GlassButton(stringResource(R.string.caramel_open_folder), actions::openInstanceFolder, icon = Icons.Rounded.Folder)
                 if (state.instanceEditable) {
                     GlassButton(stringResource(R.string.caramel_repair), actions::repairInstance, icon = Icons.Rounded.Build)
-                    GlassButton(
-                        if (confirmDelete) {
-                            stringResource(R.string.caramel_delete_instance_confirm, state.instanceName)
-                        } else {
-                            stringResource(R.string.delete)
-                        },
-                        {
-                            if (confirmDelete) actions.deleteInstance() else confirmDelete = true
-                        },
-                        icon = Icons.Rounded.Delete,
-                        danger = true,
-                    )
+                    if (!confirmDelete) {
+                        GlassButton(
+                            stringResource(R.string.delete),
+                            { confirmDelete = true },
+                            icon = Icons.Rounded.Delete,
+                            danger = true,
+                        )
+                    } else {
+                        CaramelTextField(
+                            deleteTyped,
+                            { deleteTyped = it },
+                            Modifier.width(190.dp),
+                            placeholder = stringResource(R.string.caramel_delete_instance_hint),
+                        )
+                        GlassButton(
+                            stringResource(R.string.caramel_delete_instance_confirm, state.instanceName),
+                            {
+                                if (deleteTyped.trim() == state.instanceName) actions.deleteInstance()
+                            },
+                            icon = Icons.Rounded.Delete,
+                            danger = true,
+                        )
+                    }
                 }
                 Spacer(Modifier.weight(1f))
                 PrimaryButton(stringResource(R.string.caramel_save_changes), {

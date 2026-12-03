@@ -1463,7 +1463,8 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_no_version_installed">कोई संस्करण इंस्टॉल नहीं</string>
     <string name="caramel_instance_launch_sub">CaramelClient %1$s</string>
     <string name="caramel_repair">मरम्मत</string>
-    <string name="caramel_delete_instance_confirm">%1$s को हटाने के लिए फिर से टैप करें</string>
+    <string name="caramel_delete_instance_confirm">%1$s हटाएँ</string>
+    <string name="caramel_delete_instance_hint">पुष्टि के लिए नाम लिखें</string>
     <string name="caramel_busy_repair">इंस्टेंस की मरम्मत…</string>
     <string name="caramel_profile_open">खुला इंस्टेंस प्रोफ़ाइल</string>
     <string name="caramel_profile_open_desc">विश्व और सेटिंग्स साझा करता है</string>

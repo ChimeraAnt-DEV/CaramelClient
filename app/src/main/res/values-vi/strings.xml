@@ -1465,7 +1465,8 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_no_version_installed">Chưa cài phiên bản nào</string>
     <string name="caramel_instance_launch_sub">CaramelClient %1$s</string>
     <string name="caramel_repair">Sửa chữa</string>
-    <string name="caramel_delete_instance_confirm">Nhấn lại để xóa %1$s</string>
+    <string name="caramel_delete_instance_confirm">Xóa %1$s</string>
+    <string name="caramel_delete_instance_hint">Nhập tên để xác nhận</string>
     <string name="caramel_busy_repair">Đang sửa phiên bản…</string>
     <string name="caramel_profile_open">Hồ sơ phiên bản mở</string>
     <string name="caramel_profile_open_desc">Chia sẻ thế giới và cài đặt</string>

@@ -1462,7 +1462,8 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_no_version_installed">Kurulu sürüm yok</string>
     <string name="caramel_instance_launch_sub">CaramelClient %1$s</string>
     <string name="caramel_repair">Onar</string>
-    <string name="caramel_delete_instance_confirm">%1$s öğesini silmek için tekrar dokunun</string>
+    <string name="caramel_delete_instance_confirm">%1$s öğesini sil</string>
+    <string name="caramel_delete_instance_hint">Onaylamak için adı yazın</string>
     <string name="caramel_busy_repair">Örnek onarılıyor…</string>
     <string name="caramel_profile_open">Açık örnek profili</string>
     <string name="caramel_profile_open_desc">Dünyaları ve ayarları paylaşır</string>

@@ -1459,7 +1459,8 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_no_version_installed">Tidak ada versi terpasang</string>
     <string name="caramel_instance_launch_sub">CaramelClient %1$s</string>
     <string name="caramel_repair">Perbaiki</string>
-    <string name="caramel_delete_instance_confirm">Ketuk lagi untuk menghapus %1$s</string>
+    <string name="caramel_delete_instance_confirm">Hapus %1$s</string>
+    <string name="caramel_delete_instance_hint">Ketik nama untuk konfirmasi</string>
     <string name="caramel_busy_repair">Memperbaiki instans…</string>
     <string name="caramel_profile_open">Profil instans terbuka</string>
     <string name="caramel_profile_open_desc">Berbagi dunia dan pengaturan</string>

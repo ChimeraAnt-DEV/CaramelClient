@@ -1456,7 +1456,8 @@
     <string name="caramel_no_version_installed">未安装版本</string>
     <string name="caramel_instance_launch_sub">CaramelClient %1$s</string>
     <string name="caramel_repair">修复</string>
-    <string name="caramel_delete_instance_confirm">再次点击以删除 %1$s</string>
+    <string name="caramel_delete_instance_confirm">删除 %1$s</string>
+    <string name="caramel_delete_instance_hint">输入名称以确认</string>
     <string name="caramel_busy_repair">正在修复实例…</string>
     <string name="caramel_profile_open">开放实例配置文件</string>
     <string name="caramel_profile_open_desc">共享世界和设置</string>
