@@ -1611,6 +1611,8 @@
     <string name="caramel_update_latest">最新版本：%1$s</string>
     <string name="settings_debug_overlay">显示布局边界</string>
     <string name="settings_debug_overlay_desc">绘制每张卡片的轮廓并统计重组次数。</string>
+    <string name="caramel_recent_instance">继续 %1$s</string>
+    <string name="caramel_recent_server">加入 %1$s</string>
     <string name="settings_developer_mode">开发者模式</string>
     <string name="settings_developer_mode_desc">显示高级选项，包括 CurseForge API 密钥。</string>
     <string name="caramel_curseforge_section_all">全部</string>

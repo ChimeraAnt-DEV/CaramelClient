@@ -1614,6 +1614,8 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_update_latest">Rilis terbaru: %1$s</string>
     <string name="settings_debug_overlay">Tampilkan batas tata letak</string>
     <string name="settings_debug_overlay_desc">Gambar garis tepi setiap kartu dan hitung komposisi ulangnya.</string>
+    <string name="caramel_recent_instance">Lanjutkan %1$s</string>
+    <string name="caramel_recent_server">Gabung %1$s</string>
     <string name="settings_developer_mode">Mode pengembang</string>
     <string name="settings_developer_mode_desc">Menampilkan opsi lanjutan, termasuk kunci API CurseForge.</string>
     <string name="caramel_curseforge_section_all">Semua</string>

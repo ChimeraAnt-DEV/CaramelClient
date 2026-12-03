@@ -90,6 +90,7 @@ fun CaramelLauncherScreen(
                             actions::openScreenshots,
                             actions::refreshFriends,
                             actions::resumeFromSafeMode,
+                            onJoinServer = actions::joinServer,
                         )
                         CaramelTab.Mods -> CaramelModsScreen(
                             state,

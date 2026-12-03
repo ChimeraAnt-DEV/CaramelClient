@@ -1629,6 +1629,8 @@
     <string name="caramel_update_latest">Последняя версия: %1$s</string>
     <string name="settings_debug_overlay">Показывать границы вёрстки</string>
     <string name="settings_debug_overlay_desc">Обводит каждую карточку и считает перерисовки.</string>
+    <string name="caramel_recent_instance">Продолжить %1$s</string>
+    <string name="caramel_recent_server">Подключиться к %1$s</string>
     <string name="settings_developer_mode">Режим разработчика</string>
     <string name="settings_developer_mode_desc">Показывает дополнительные параметры, включая ключ API CurseForge.</string>
     <string name="caramel_curseforge_section_all">Все</string>

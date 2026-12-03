@@ -1618,6 +1618,8 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_update_latest">नवीनतम रिलीज़: %1$s</string>
     <string name="settings_debug_overlay">लेआउट सीमाएँ दिखाएँ</string>
     <string name="settings_debug_overlay_desc">हर कार्ड की रूपरेखा बनाएँ और उसके पुनर्संयोजन गिनें।</string>
+    <string name="caramel_recent_instance">%1$s जारी रखें</string>
+    <string name="caramel_recent_server">%1$s में शामिल हों</string>
     <string name="settings_developer_mode">डेवलपर मोड</string>
     <string name="settings_developer_mode_desc">उन्नत विकल्प दिखाता है, जिसमें CurseForge API कुंजी भी शामिल है।</string>
     <string name="caramel_curseforge_section_all">सभी</string>

@@ -2960,6 +2960,8 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_update_latest">Newest release: %1$s</string>
     <string name="settings_debug_overlay">Show layout bounds</string>
     <string name="settings_debug_overlay_desc">Outlines each card and counts its recompositions in the title bar.</string>
+    <string name="caramel_recent_instance">Continue %1$s</string>
+    <string name="caramel_recent_server">Join %1$s</string>
     <string name="settings_developer_mode">Developer mode</string>
     <string name="settings_developer_mode_desc">Shows advanced options, including the CurseForge API key.</string>
     <string name="caramel_loaders_note">Only SweetLoader is built. RustyLoader and LightningLoader are not ready yet.</string>

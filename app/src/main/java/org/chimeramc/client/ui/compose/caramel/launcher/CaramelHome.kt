@@ -42,6 +42,8 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
@@ -59,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -72,6 +75,8 @@ import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.CaramelNewsInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelSkeleton
+import org.chimeramc.client.ui.compose.caramel.CaramelServerInfo
+import org.chimeramc.client.ui.compose.caramel.CaramelPill
 import org.chimeramc.client.ui.compose.caramel.DebugRecomposition
 import org.chimeramc.client.ui.compose.caramel.caramelDebugBounds
 import org.chimeramc.client.ui.compose.caramel.GlassButton
@@ -99,6 +104,7 @@ fun CaramelHomeScreen(
     onOpenScreenshots: () -> Unit,
     onRefreshFriends: () -> Unit,
     onResumeSafeMode: () -> Unit,
+    onJoinServer: (CaramelServerInfo) -> Unit = {},
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val widthDp = maxWidth.value.toInt()
@@ -122,6 +128,7 @@ fun CaramelHomeScreen(
                         Modifier.fillMaxWidth()
                             .height(CaramelLayoutRule.heroHeight(widthDp, heightAvailable.value.toInt())),
                     )
+                    RecentRow(state, onLaunch, onJoinServer)
                     NewsHeader(state)
                     NewsStrip(state, CaramelLayoutRule.newsColumns(widthDp), Modifier.fillMaxWidth(), gutter)
                 }
@@ -158,12 +165,54 @@ fun CaramelHomeScreen(
                     Modifier.fillMaxWidth()
                         .height(CaramelLayoutRule.heroHeight(widthDp, heightAvailable.value.toInt())),
                 )
+                RecentRow(state, onLaunch, onJoinServer)
                 NewsHeader(state)
                 NewsStrip(state, CaramelLayoutRule.newsColumns(widthDp), Modifier.fillMaxWidth(), gutter)
                 FriendsCard(state, onRefreshFriends, Modifier.fillMaxWidth().height(320.dp))
                 TipsCard(Modifier.fillMaxWidth().height(180.dp))
             }
         }
+    }
+}
+
+/**
+ * One tap back to what the user was doing: the selected instance, and the server they use most.
+ *
+ * <p>The hero already launches the instance, so this row exists for the server and for the case
+ * where the hero is scrolled off. A world cannot appear here: the launcher never learns a world
+ * name, and inventing one would be a lie.
+ */
+@Composable
+private fun RecentRow(
+    state: CaramelLauncherState,
+    onLaunch: () -> Unit,
+    onJoinServer: (CaramelServerInfo) -> Unit,
+) {
+    val instance = state.instanceName.takeIf { it.isNotBlank() }
+    val server = state.servers.firstOrNull { it.favourite }
+        ?: state.servers.firstOrNull { !it.featured }
+    if (instance == null && server == null) return
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (instance != null) {
+            RecentChip(Icons.Rounded.PlayArrow, stringResource(R.string.caramel_recent_instance, instance), onLaunch)
+        }
+        if (server != null) {
+            RecentChip(Icons.Rounded.Public, stringResource(R.string.caramel_recent_server, server.name)) {
+                onJoinServer(server)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecentChip(icon: ImageVector, label: String, onClick: () -> Unit) {
+    CaramelPill(onClick = onClick) {
+        Icon(icon, null, Modifier.size(13.dp), C.Text2)
+        Text(label, style = T.Label.copy(fontSize = 11.5.sp_), maxLines = 1)
     }
 }
 

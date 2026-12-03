@@ -1620,6 +1620,8 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_update_latest">Bản phát hành mới nhất: %1$s</string>
     <string name="settings_debug_overlay">Hiện ranh giới bố cục</string>
     <string name="settings_debug_overlay_desc">Vẽ viền từng thẻ và đếm số lần dựng lại.</string>
+    <string name="caramel_recent_instance">Tiếp tục %1$s</string>
+    <string name="caramel_recent_server">Tham gia %1$s</string>
     <string name="settings_developer_mode">Chế độ nhà phát triển</string>
     <string name="settings_developer_mode_desc">Hiện các tùy chọn nâng cao, gồm khóa API CurseForge.</string>
     <string name="caramel_curseforge_section_all">Tất cả</string>
