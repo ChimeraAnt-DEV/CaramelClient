@@ -409,6 +409,9 @@ private fun Hero(state: CaramelLauncherState, onLaunch: () -> Unit, onOpenScreen
                     }
                     val line = state.instanceName.ifEmpty { stringResource(R.string.caramel_no_instance) }
                     Text(line, style = T.Caption)
+                    if (state.launchStatsLine.isNotEmpty()) {
+                        Text(state.launchStatsLine, style = T.Caption.copy(fontSize = TSize.Meta))
+                    }
                 }
             }
         }

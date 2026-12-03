@@ -2876,6 +2876,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_search_section_instances">Instances</string>
     <string name="caramel_search_section_mods">Mods</string>
     <string name="caramel_search_section_servers">Servers</string>
+    <string name="caramel_launch_stats">%1$d launches · %2$s reached the game · %3$s to first frame</string>
     <string name="caramel_tab_home">Home</string>
     <string name="caramel_tab_mods">Mods</string>
     <string name="caramel_tab_servers">Servers</string>

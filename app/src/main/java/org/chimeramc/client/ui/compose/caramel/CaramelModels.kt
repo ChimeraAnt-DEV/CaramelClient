@@ -309,6 +309,11 @@ class CaramelLauncherState {
      */
     var instancesCount by mutableStateOf(0)
     var launchEnabled by mutableStateOf(false)
+    /**
+     * The measured launch record — attempts, success rate and average time to first frame — as one
+     * short line, empty when no launch has been recorded yet.
+     */
+    var launchStatsLine by mutableStateOf("")
     var launching by mutableStateOf(false)
 
     var mods by mutableStateOf<List<CaramelModInfo>>(emptyList())

@@ -1357,6 +1357,7 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_search_section_instances">Instance</string>
     <string name="caramel_search_section_mods">Modlar</string>
     <string name="caramel_search_section_servers">Sunucular</string>
+    <string name="caramel_launch_stats">%1$d başlatma · %2$s oyuna ulaştı · ilk kareye %3$s</string>
     <string name="caramel_tab_home">Ana sayfa</string>
     <string name="caramel_tab_mods">Modlar</string>
     <string name="caramel_tab_servers">Sunucular</string>

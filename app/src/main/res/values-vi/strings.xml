@@ -1360,6 +1360,7 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_search_section_instances">Instance</string>
     <string name="caramel_search_section_mods">Mod</string>
     <string name="caramel_search_section_servers">Máy chủ</string>
+    <string name="caramel_launch_stats">%1$d lần chạy · %2$s vào được game · %3$s tới khung hình đầu</string>
     <string name="caramel_tab_home">Trang chủ</string>
     <string name="caramel_tab_mods">Mod</string>
     <string name="caramel_tab_servers">Máy chủ</string>

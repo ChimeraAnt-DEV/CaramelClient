@@ -1354,6 +1354,7 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_search_section_instances">Instance</string>
     <string name="caramel_search_section_mods">Mod</string>
     <string name="caramel_search_section_servers">Server</string>
+    <string name="caramel_launch_stats">%1$d peluncuran · %2$s mencapai game · %3$s ke frame pertama</string>
     <string name="caramel_tab_home">Beranda</string>
     <string name="caramel_tab_mods">Mod</string>
     <string name="caramel_tab_servers">Server</string>

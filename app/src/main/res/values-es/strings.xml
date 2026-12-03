@@ -1330,6 +1330,7 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="caramel_search_section_instances">Instancias</string>
     <string name="caramel_search_section_mods">Mods</string>
     <string name="caramel_search_section_servers">Servidores</string>
+    <string name="caramel_launch_stats">%1$d lanzamientos · %2$s llegaron al juego · %3$s hasta el primer fotograma</string>
     <string name="caramel_tab_home">Inicio</string>
     <string name="caramel_tab_mods">Mods</string>
     <string name="caramel_tab_servers">Servidores</string>

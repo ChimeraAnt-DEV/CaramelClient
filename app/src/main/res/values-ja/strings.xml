@@ -1327,6 +1327,7 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_search_section_instances">インスタンス</string>
     <string name="caramel_search_section_mods">MOD</string>
     <string name="caramel_search_section_servers">サーバー</string>
+    <string name="caramel_launch_stats">%1$d 回の起動 · %2$s がゲームに到達 · 初回フレームまで %3$s</string>
     <string name="caramel_tab_home">ホーム</string>
     <string name="caramel_tab_mods">MOD</string>
     <string name="caramel_tab_servers">サーバー</string>

@@ -1369,6 +1369,7 @@
     <string name="caramel_search_section_instances">Инстансы</string>
     <string name="caramel_search_section_mods">Моды</string>
     <string name="caramel_search_section_servers">Серверы</string>
+    <string name="caramel_launch_stats">Запусков: %1$d · %2$s дошли до игры · %3$s до первого кадра</string>
     <string name="caramel_tab_home">Главная</string>
     <string name="caramel_tab_mods">Моды</string>
     <string name="caramel_tab_servers">Серверы</string>

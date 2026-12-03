@@ -1351,6 +1351,7 @@
     <string name="caramel_search_section_instances">实例</string>
     <string name="caramel_search_section_mods">模组</string>
     <string name="caramel_search_section_servers">服务器</string>
+    <string name="caramel_launch_stats">%1$d 次启动 · %2$s 进入游戏 · 首帧用时 %3$s</string>
     <string name="caramel_tab_home">主页</string>
     <string name="caramel_tab_mods">模组</string>
     <string name="caramel_tab_servers">服务器</string>

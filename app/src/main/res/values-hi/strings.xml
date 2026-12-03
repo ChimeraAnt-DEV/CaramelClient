@@ -1358,6 +1358,7 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_search_section_instances">इंस्टेंस</string>
     <string name="caramel_search_section_mods">मॉड</string>
     <string name="caramel_search_section_servers">सर्वर</string>
+    <string name="caramel_launch_stats">%1$d लॉन्च · %2$s गेम तक पहुँचे · पहला फ़्रेम %3$s में</string>
     <string name="caramel_tab_home">होम</string>
     <string name="caramel_tab_mods">मॉड</string>
     <string name="caramel_tab_servers">सर्वर</string>

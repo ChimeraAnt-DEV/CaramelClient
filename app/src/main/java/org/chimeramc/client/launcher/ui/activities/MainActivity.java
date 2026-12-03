@@ -470,6 +470,23 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     }
 
     /** Rebuilds the launcher state from the live managers and recomposes. */
+    /**
+     * The launch record as one line, e.g. "9 launches · 89% reached the game · 8.4 s average".
+     *
+     * <p>Empty until there is something honest to say: a single launch is not a rate, so the line
+     * would otherwise read "1 launch · 100% · 9 s" after the very first start.
+     */
+    private String launchStatsLine() {
+        org.chimeramc.client.core.stats.LaunchStats stats =
+                org.chimeramc.client.core.stats.LaunchStatsRecorder.load(this);
+        if (stats.launches() < 3) return "";
+        return getString(
+                R.string.caramel_launch_stats,
+                stats.launches(),
+                org.chimeramc.client.core.stats.LaunchStats.formatRate(stats.successRate()),
+                org.chimeramc.client.core.stats.LaunchStats.formatFirstFrame(stats.averageFirstFrameMs()));
+    }
+
     private void refreshState() {
         CaramelLauncherState s = launcherState.getValue();
         GameVersion selected = selectedVersion();
@@ -517,6 +534,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         // the title bar read "0 instances" for a user with a full list of them.
         s.setInstancesCount(s.getVersions().size());
         s.setLaunchEnabled(selected != null);
+        s.setLaunchStatsLine(launchStatsLine());
         s.setMods(buildMods());
         s.setCosmetics(buildCosmetics());
         s.setNews(buildNews());
