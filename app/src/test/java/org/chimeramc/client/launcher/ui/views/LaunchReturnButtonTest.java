@@ -29,8 +29,11 @@ public class LaunchReturnButtonTest {
         int openAt = xml.lastIndexOf("<", idAt);
         int closeAt = xml.indexOf("/>", idAt);
         String block = xml.substring(openAt, closeAt);
+        // During the launch the same control reads "Cancel"; the failure screen switches it to
+        // "Back". Either label is fine here, a blank pill is not.
         assertTrue("the return button must set a label or it renders blank. attrs: " + block,
-                block.contains("android:text=\"@string/back\""));
+                block.contains("android:text=\"@string/cancel\"")
+                        || block.contains("android:text=\"@string/back\""));
     }
 
     @Test
