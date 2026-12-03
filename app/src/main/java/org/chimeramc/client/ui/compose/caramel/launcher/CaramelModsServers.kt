@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Dns
@@ -52,7 +53,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import org.chimeramc.client.R
@@ -61,6 +64,7 @@ import org.chimeramc.client.ui.compose.caramel.C
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.CaramelModal
 import org.chimeramc.client.ui.compose.caramel.CaramelModInfo
+import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.CaramelServerInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelTextField
 import org.chimeramc.client.ui.compose.caramel.CaramelToggle
@@ -200,6 +204,14 @@ fun CaramelServersScreen(
 ) {
     val saved = state.servers.filter { !it.featured }
     val defaults = state.servers.filter { it.featured }
+    // Sharing an address is the one server action that has nowhere else to live: the row already
+    // holds join, favourite and delete, and copying is how players invite each other.
+    val clipboard = LocalClipboardManager.current
+    val copied = stringResource(R.string.caramel_server_address_copied)
+    val copy: (CaramelServerInfo) -> Unit = { s ->
+        clipboard.setText(AnnotatedString("${s.address}:${s.port}"))
+        state.notice = CaramelNotice(copied)
+    }
     CaramelPage(
         stringResource(R.string.servers_category),
         stringResource(R.string.caramel_servers_sub),
@@ -239,13 +251,13 @@ fun CaramelServersScreen(
                 if (saved.isNotEmpty()) {
                     item { ServerSectionHeader(stringResource(R.string.caramel_saved_servers), saved.size) }
                     items(saved, key = { it.address + ":" + it.port + ":saved" }) { s ->
-                        ServerRow(s, accents[0], onJoin, onFavourite, onDeleteServer)
+                        ServerRow(s, accents[0], onJoin, onFavourite, onDeleteServer, copy)
                     }
                 }
                 if (defaults.isNotEmpty()) {
                     item { ServerSectionHeader(stringResource(R.string.caramel_default_servers), defaults.size) }
                     items(defaults, key = { it.address + ":" + it.port + ":default" }) { s ->
-                        ServerRow(s, accents[1], onJoin, onFavourite, onDeleteServer)
+                        ServerRow(s, accents[1], onJoin, onFavourite, onDeleteServer, copy)
                     }
                 }
             }
@@ -274,6 +286,7 @@ private fun ServerRow(
     onJoin: (CaramelServerInfo) -> Unit,
     onFavourite: (CaramelServerInfo) -> Unit,
     onDelete: (CaramelServerInfo) -> Unit,
+    onCopy: (CaramelServerInfo) -> Unit,
 ) {
     GlassPanel(Modifier.fillMaxWidth().height(80.dp), RoundedCornerShape(20.dp), elevation = 6.dp) {
         Row(
@@ -284,7 +297,14 @@ private fun ServerRow(
             ServerIcon(accent, 52, iconKey = s.iconKey)
             Column(Modifier.weight(1f)) {
                 Text(s.name, style = T.Subtitle.copy(fontSize = 15.sp_))
-                Text(s.address, style = T.Body)
+                Row(
+                    Modifier.clickable(remember { MutableInteractionSource() }, null) { onCopy(s) },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(s.address, style = T.Body)
+                    Spacer(Modifier.width(6.dp))
+                    Icon(Icons.Rounded.ContentCopy, null, Modifier.size(12.dp), C.Text3)
+                }
             }
             if (s.featured) StatusLabel(stringResource(R.string.caramel_default), C.Caramel)
             s.online?.let { Text(stringResource(R.string.caramel_players_online, it), style = T.Label) }
@@ -303,6 +323,10 @@ private fun ServerRow(
                 icon = if (s.favourite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                 active = s.favourite,
                 height = 36,
+                description = stringResource(
+                    if (s.favourite) R.string.server_unfavourite else R.string.server_favourite,
+                    s.name,
+                ),
             )
             if (!s.featured) {
                 GlassButton(
@@ -311,6 +335,7 @@ private fun ServerRow(
                     icon = Icons.Rounded.DeleteOutline,
                     danger = true,
                     height = 36,
+                    description = stringResource(R.string.delete),
                 )
             }
             GlassButton(stringResource(R.string.caramel_join), { onJoin(s) }, icon = Icons.Rounded.PlayArrow, height = 36)
