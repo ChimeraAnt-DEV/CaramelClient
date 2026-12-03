@@ -72,6 +72,34 @@ class CaramelLayoutRuleTest {
     }
 
     @Test
+    fun `the window falls into Material's three bands`() {
+        assertEquals(CaramelLayoutRule.SizeClass.Compact, CaramelLayoutRule.sizeClass(411))
+        assertEquals(CaramelLayoutRule.SizeClass.Medium, CaramelLayoutRule.sizeClass(600))
+        assertEquals(CaramelLayoutRule.SizeClass.Medium, CaramelLayoutRule.sizeClass(839))
+        assertEquals(CaramelLayoutRule.SizeClass.Expanded, CaramelLayoutRule.sizeClass(840))
+        assertEquals(CaramelLayoutRule.SizeClass.Expanded, CaramelLayoutRule.sizeClass(1280))
+    }
+
+    @Test
+    fun `the hero keeps its share of the window in every band`() {
+        // The same window must not change proportion when it crosses the split threshold.
+        assertEquals(320.dp, CaramelLayoutRule.heroHeight(800, 900))
+        assertEquals(320.dp, CaramelLayoutRule.heroHeight(1280, 900))
+        // A split-screen phone keeps a usable hero rather than most of the page.
+        assertEquals(180.dp, CaramelLayoutRule.heroHeight(411, 400))
+        assertEquals(275.dp, CaramelLayoutRule.heroHeight(411, 500))
+        assertEquals(180.dp, CaramelLayoutRule.heroHeight(411, 300))
+        assertEquals(240.dp, CaramelLayoutRule.heroHeight(411, 0))
+    }
+
+    @Test
+    fun `the second side-column card needs a 600dp window`() {
+        assertFalse(CaramelLayoutRule.showsSecondaryTile(599))
+        assertTrue(CaramelLayoutRule.showsSecondaryTile(600))
+        assertTrue(CaramelLayoutRule.showsSecondaryTile(800))
+    }
+
+    @Test
     fun `the gutter tightens as the window narrows`() {
         assertEquals(12.dp, CaramelLayoutRule.gutter(360))
         assertEquals(16.dp, CaramelLayoutRule.gutter(411))

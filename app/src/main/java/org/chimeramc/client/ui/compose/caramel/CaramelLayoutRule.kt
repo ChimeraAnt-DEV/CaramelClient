@@ -65,6 +65,45 @@ object CaramelLayoutRule {
     fun fontScale(systemScale: Float, appScale: Float): Float =
         (systemScale * appScale).coerceIn(0.8f, 2.0f)
 
+    /** Material's three window-size bands, in dp. */
+    enum class SizeClass { Compact, Medium, Expanded }
+
+    /** The band [widthDp] falls in, using Material's 600dp and 840dp breaks. */
+    @JvmStatic
+    fun sizeClass(widthDp: Int): SizeClass = when {
+        widthDp < 600 -> SizeClass.Compact
+        widthDp < 840 -> SizeClass.Medium
+        else -> SizeClass.Expanded
+    }
+
+    /**
+     * How tall Home's hero may be in a window [heightDp] tall.
+     *
+     * <p>It used to be a flat `min(320dp, 62% of the window)` in one layout and `55%` in the other,
+     * so the same screen changed proportion when it crossed the split threshold and a short
+     * split-screen window gave the hero most of the page. The share now follows the window band and
+     * the result is clamped, so the hero is never the whole page and never a sliver.
+     */
+    @JvmStatic
+    fun heroHeight(widthDp: Int, heightDp: Int): Dp {
+        if (heightDp <= 0) return 240.dp
+        val share = when (sizeClass(widthDp)) {
+            SizeClass.Compact -> if (heightDp < 480) 0.45f else 0.55f
+            SizeClass.Medium -> 0.52f
+            SizeClass.Expanded -> 0.58f
+        }
+        return (heightDp * share).dp.coerceIn(180.dp, 320.dp)
+    }
+
+    /**
+     * Whether the side column has room for a second card under the friends card.
+     *
+     * <p>320dp of friends plus the tip tile needs 600dp of window; below that the tile is dropped
+     * rather than squashed into a 40dp sliver.
+     */
+    @JvmStatic
+    fun showsSecondaryTile(heightDp: Int): Boolean = heightDp >= 600
+
     /** The gap between cards at [widthDp]: tighter on a phone, looser where there is room. */
     @JvmStatic
     fun gutter(widthDp: Int): Dp = when {

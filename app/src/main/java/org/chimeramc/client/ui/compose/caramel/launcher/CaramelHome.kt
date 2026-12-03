@@ -106,14 +106,20 @@ fun CaramelHomeScreen(
             // A landscape phone is wide and short: the cards keep their proportions, the column that
             // overflows scrolls rather than clipping the bottom of a news card, and the promo card is
             // dropped when the side column cannot hold it instead of being squashed to a sliver.
-            val tallSideColumn = heightAvailable >= 600.dp
+            val tallSideColumn = CaramelLayoutRule.showsSecondaryTile(heightAvailable.value.toInt())
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gutter)) {
                 Column(
                     Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(gutter),
                 ) {
                     SafeModeBanner(state, onResumeSafeMode)
-                    Hero(state, onLaunch, onOpenScreenshots, Modifier.fillMaxWidth().height(minOf(320.dp, heightAvailable * 0.62f)))
+                    Hero(
+                        state,
+                        onLaunch,
+                        onOpenScreenshots,
+                        Modifier.fillMaxWidth()
+                            .height(CaramelLayoutRule.heroHeight(widthDp, heightAvailable.value.toInt())),
+                    )
                     NewsHeader(state)
                     NewsStrip(state, CaramelLayoutRule.newsColumns(widthDp), Modifier.fillMaxWidth(), gutter)
                 }
@@ -143,7 +149,13 @@ fun CaramelHomeScreen(
                 verticalArrangement = Arrangement.spacedBy(gutter),
             ) {
                 SafeModeBanner(state, onResumeSafeMode)
-                Hero(state, onLaunch, onOpenScreenshots, Modifier.fillMaxWidth().height(minOf(320.dp, heightAvailable * 0.55f)))
+                Hero(
+                    state,
+                    onLaunch,
+                    onOpenScreenshots,
+                    Modifier.fillMaxWidth()
+                        .height(CaramelLayoutRule.heroHeight(widthDp, heightAvailable.value.toInt())),
+                )
                 NewsHeader(state)
                 NewsStrip(state, CaramelLayoutRule.newsColumns(widthDp), Modifier.fillMaxWidth(), gutter)
                 FriendsCard(state, onRefreshFriends, Modifier.fillMaxWidth().height(320.dp))
