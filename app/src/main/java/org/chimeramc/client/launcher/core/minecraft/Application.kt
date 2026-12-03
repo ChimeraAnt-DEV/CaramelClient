@@ -68,38 +68,21 @@ class LauncherApplication : Application() {
             }
         }, "usage-stats").apply { isDaemon = true }.start()
         // Mirror the persisted haptics preference into the static feedback layer so the
-        // very first interaction honours it, before Settings is ever opened.
+        // very first interaction honours it, before Settings is ever opened. One manager read for
+        // both values; constructing a second PersonalizationManager re-read preferences on the
+        // first-frame path for no reason.
+        val personalization = org.chimeramc.client.util.PersonalizationManager(applicationContext)
         org.chimeramc.client.ui.animation.UiTouchFeedback.setEnabled(
-            org.chimeramc.client.util.PersonalizationManager(applicationContext)
-                .isHapticFeedbackEnabled()
+            personalization.isHapticFeedbackEnabled()
         )
         // Same for the animation speed: DynamicAnim reads its multiplier on every press, so seeding
         // it at process start is what makes the persisted speed apply to the first dialog too.
         org.chimeramc.client.ui.animation.DynamicAnim.setGlobalSpeedMultiplier(
-            org.chimeramc.client.util.PersonalizationManager(applicationContext).animationSpeed
+            personalization.animationSpeed
         )
-        // A migrated instance whose storage-migration foreground service was killed mid-run leaves
-        // the running flag set; a fresh process is proof the run died, so record the interruption
-        // and clear the flag before the launcher can blind-resume it on the next launch.
-        org.chimeramc.client.util.StorageMigrationService.reconcileOnProcessStart(applicationContext)
 
         val processName = Application.getProcessName()
         if (processName.endsWith(":crash")) return
-
-        LogcatOverlayManager.init(this)
-        PlaytimeManager.init(applicationContext)
-        // The in-game pack changer applies a change by relaunching the running instance; install
-        // the relaunch hook once here so it is present whenever a session is live, independent of
-        // whether any particular overlay has been opened.
-        MinecraftSessionRestarter.install()
-        // The Replay recorder's state lives in a process singleton so a screen opened mid-capture
-        // sees the running state; init here so it exists before any Mod Menu screen asks for it.
-        org.chimeramc.client.core.replay.ReplayManager.init(applicationContext)
-
-        // Boot the native cosmetics system once: publish the equipped set into the native registry
-        // and install the sink that renders a peer's advertised cosmetics. There is no resource pack
-        // path any more, so this is the single initialisation point.
-        org.chimeramc.client.core.cosmetics.NativeCosmeticsRuntime.init(applicationContext)
 
         preferences = PreferenceManager.getDefaultSharedPreferences(this)
 
@@ -133,6 +116,23 @@ class LauncherApplication : Application() {
                     "Application", "deferred:$name", "Deferred startup step failed", t,
                 )
             }
+        }
+        // These used to run on the main thread before the first frame. StartupPhases classifies
+        // every one of them as deferred: each is read only when its own feature is used, so
+        // running them here is invisible while running them early blocked the launcher's first
+        // frame (the "slow app load" report).
+        step("storage_migration") {
+            org.chimeramc.client.util.StorageMigrationService
+                .reconcileOnProcessStart(applicationContext)
+        }
+        step("logcat_overlay") { LogcatOverlayManager.init(this) }
+        step("playtime") { PlaytimeManager.init(applicationContext) }
+        step("session_restarter") { MinecraftSessionRestarter.install() }
+        step("replay") {
+            org.chimeramc.client.core.replay.ReplayManager.init(applicationContext)
+        }
+        step("native_cosmetics") {
+            org.chimeramc.client.core.cosmetics.NativeCosmeticsRuntime.init(applicationContext)
         }
         step("low_latency_network") {
             org.chimeramc.client.settings.LowLatencyNetworkManager
