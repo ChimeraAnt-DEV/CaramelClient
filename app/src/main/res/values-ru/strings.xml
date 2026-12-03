@@ -1536,6 +1536,9 @@
     <string name="animation_speed_value">%1$.1fx</string>
     <string name="ui_transparency">Прозрачность панелей</string>
     <string name="ui_transparency_value">%1$d%% прозрачности</string>
+    <string name="caramel_glass_preview">Предпросмотр стекла</string>
+    <string name="caramel_glass_preview_desc">Как выглядят карточки с этими настройками</string>
+    <string name="caramel_glass_preview_sample">Пример карточки</string>
     <string name="performance_preset_title">Профиль производительности</string>
     <string name="performance_preset_battery">Батарея</string>
     <string name="performance_preset_balanced">Сбалансированный</string>

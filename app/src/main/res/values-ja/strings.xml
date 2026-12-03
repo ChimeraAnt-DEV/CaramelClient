@@ -1494,6 +1494,9 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="animation_speed_value">%1$.1fx</string>
     <string name="ui_transparency">パネルの透明度</string>
     <string name="ui_transparency_value">%1$d%% 透過</string>
+    <string name="caramel_glass_preview">ガラスのプレビュー</string>
+    <string name="caramel_glass_preview_desc">この設定でのカードの見え方</string>
+    <string name="caramel_glass_preview_sample">サンプルカード</string>
     <string name="performance_preset_title">パフォーマンス プリセット</string>
     <string name="performance_preset_battery">バッテリー</string>
     <string name="performance_preset_balanced">バランス</string>

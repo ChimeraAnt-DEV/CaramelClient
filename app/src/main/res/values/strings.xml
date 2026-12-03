@@ -1757,6 +1757,9 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="animation_speed_value">%1$.1fx</string>
     <string name="ui_transparency">Panel transparency</string>
     <string name="ui_transparency_value">%1$d%% see-through</string>
+    <string name="caramel_glass_preview">Glass preview</string>
+    <string name="caramel_glass_preview_desc">How cards look with these settings</string>
+    <string name="caramel_glass_preview_sample">Sample card</string>
     <string name="card_rounding">Card Corner Rounding</string>
     <string name="card_rounding_value">%1$dpx</string>
     <string name="icon_size">Icon Size</string>

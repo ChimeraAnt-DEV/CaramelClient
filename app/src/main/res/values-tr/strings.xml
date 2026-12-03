@@ -1524,6 +1524,9 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="animation_speed_value">%1$.1fx</string>
     <string name="ui_transparency">Panel saydamlığı</string>
     <string name="ui_transparency_value">%1$d%% saydam</string>
+    <string name="caramel_glass_preview">Cam önizlemesi</string>
+    <string name="caramel_glass_preview_desc">Kartların bu ayarlarla görünümü</string>
+    <string name="caramel_glass_preview_sample">Örnek kart</string>
     <string name="performance_preset_title">Performans ön ayarı</string>
     <string name="performance_preset_battery">Pil</string>
     <string name="performance_preset_balanced">Dengeli</string>

@@ -1527,6 +1527,9 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="animation_speed_value">%1$.1fx</string>
     <string name="ui_transparency">Độ trong suốt của bảng</string>
     <string name="ui_transparency_value">%1$d%% trong suốt</string>
+    <string name="caramel_glass_preview">Xem trước kính</string>
+    <string name="caramel_glass_preview_desc">Thẻ trông thế nào với các cài đặt này</string>
+    <string name="caramel_glass_preview_sample">Thẻ mẫu</string>
     <string name="performance_preset_title">Cài đặt sẵn hiệu năng</string>
     <string name="performance_preset_battery">Pin</string>
     <string name="performance_preset_balanced">Cân bằng</string>

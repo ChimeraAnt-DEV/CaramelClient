@@ -1497,6 +1497,9 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="animation_speed_value">%1$.1fx</string>
     <string name="ui_transparency">Transparence des panneaux</string>
     <string name="ui_transparency_value">%1$d%% transparent</string>
+    <string name="caramel_glass_preview">Aperçu du verre</string>
+    <string name="caramel_glass_preview_desc">Rendu des cartes avec ces réglages</string>
+    <string name="caramel_glass_preview_sample">Carte d’exemple</string>
     <string name="performance_preset_title">Profil de performance</string>
     <string name="performance_preset_battery">Batterie</string>
     <string name="performance_preset_balanced">Équilibré</string>

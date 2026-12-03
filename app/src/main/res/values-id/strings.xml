@@ -1521,6 +1521,9 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="animation_speed_value">%1$.1fx</string>
     <string name="ui_transparency">Transparansi panel</string>
     <string name="ui_transparency_value">%1$d%% tembus pandang</string>
+    <string name="caramel_glass_preview">Pratinjau kaca</string>
+    <string name="caramel_glass_preview_desc">Tampilan kartu dengan pengaturan ini</string>
+    <string name="caramel_glass_preview_sample">Kartu contoh</string>
     <string name="performance_preset_title">Preset performa</string>
     <string name="performance_preset_battery">Baterai</string>
     <string name="performance_preset_balanced">Seimbang</string>

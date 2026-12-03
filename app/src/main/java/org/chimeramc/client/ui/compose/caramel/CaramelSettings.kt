@@ -365,6 +365,31 @@ fun CaramelSettingsPanel(
                 { actions.setUiTransparency((it * 100f).toInt()) },
             )
         }
+        // The sliders above are abstractions until the user sees a card change. The preview reads
+        // the same prefs the panels do, so it moves while the slider is dragged.
+        if (matches(stringResource(R.string.caramel_glass_preview), stringResource(R.string.caramel_glass_preview_desc))) {
+            SettingRow(
+                stringResource(R.string.caramel_glass_preview),
+                stringResource(R.string.caramel_glass_preview_desc),
+            ) {
+                GlassPanel(
+                    Modifier.width(220.dp).height(62.dp),
+                    RoundedCornerShape(16.dp),
+                    elevation = 0.dp,
+                ) {
+                    Row(
+                        Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(Modifier.size(24.dp).background(C.Caramel, RoundedCornerShape(8.dp)))
+                        Text(stringResource(R.string.caramel_glass_preview_sample), style = T.Label)
+                        Spacer(Modifier.weight(1f))
+                        Text("Aa", style = T.Subtitle)
+                    }
+                }
+            }
+        }
 
         // Background image: one row to pick or clear, and the two look controls that only apply
         // while an image is set, so the panel never offers a slider that does nothing.
