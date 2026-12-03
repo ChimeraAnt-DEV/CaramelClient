@@ -26,6 +26,13 @@ object CaramelNoticeBus {
     @Volatile
     private var sink: Sink? = null
 
+    /** The last message and when it was raised, for [NoticeDedupe]. */
+    @Volatile
+    private var lastText: String? = null
+
+    @Volatile
+    private var lastAt: Long = 0L
+
     /** Installs the launcher's sink. The launcher calls this from `onStart`. */
     @JvmStatic
     fun attach(sink: Sink) {
@@ -48,6 +55,10 @@ object CaramelNoticeBus {
     @JvmOverloads
     fun post(context: Context?, text: String?, warning: Boolean = false) {
         if (text.isNullOrEmpty()) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (NoticeDedupe.shouldDrop(lastText, lastAt, text, now)) return
+        lastText = text
+        lastAt = now
         val current = sink
         if (current != null) {
             current.post(text, warning)
