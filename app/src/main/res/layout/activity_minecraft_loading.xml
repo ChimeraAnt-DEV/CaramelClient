@@ -32,6 +32,20 @@
             android:contentDescription="@string/minecraft_loading_wordmark_desc" />
 
         <TextView
+            android:id="@+id/minecraftLaunchInstance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:includeFontPadding="false"
+            android:gravity="center"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/text_secondary"
+            android:textAppearance="@style/TextAppearance.Caramel.Caption"
+            android:visibility="gone"
+            tools:text="Survival 1.21 · 1.26.60" />
+
+        <TextView
             android:id="@+id/minecraftLaunchStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

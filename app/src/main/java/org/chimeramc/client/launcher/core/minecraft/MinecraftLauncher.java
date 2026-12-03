@@ -224,6 +224,7 @@ public class MinecraftLauncher {
         launchIntent.putExtra(EXTRA_GAME_VERSION, version);
         launchIntent.putExtra("MODS_ENABLED", modsEnabled);
         launchIntent.putExtra("MINECRAFT_VERSION", version.versionCode);
+        launchIntent.putExtra("INSTANCE_NAME", version.displayName);
         launchIntent.putExtra("MINECRAFT_VERSION_DIR", version.directoryName);
         launchIntent.putExtra("LAUNCH_VERTICALLY", version.launchVertically);
         launchIntent.putExtra("VERSION_ISOLATION", version.versionIsolation);

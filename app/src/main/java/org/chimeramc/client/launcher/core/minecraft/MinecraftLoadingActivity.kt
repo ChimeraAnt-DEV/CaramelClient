@@ -145,6 +145,15 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
                 if (launchLogEnabled) android.view.View.GONE else android.view.View.VISIBLE
         statusView = binding.minecraftLaunchStatus
         detailView = binding.minecraftLaunchDetail
+        // The launch screen used to show only the product wordmark, so a player launching two
+        // instances could not tell which one was starting.
+        val instanceLabel = listOf(
+            intent.getStringExtra("INSTANCE_NAME").orEmpty(),
+            intent.getStringExtra("MINECRAFT_VERSION").orEmpty(),
+        ).filter { it.isNotBlank() }.joinToString(" · ")
+        binding.minecraftLaunchInstance.text = instanceLabel
+        binding.minecraftLaunchInstance.visibility =
+            if (instanceLabel.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
         renderChangelogLine(binding.minecraftLaunchChangelog)
         logView = binding.minecraftLaunchLog
         logScroll = binding.minecraftLaunchLogScroll
