@@ -272,6 +272,9 @@ class CaramelLauncherState {
     /** True when [friendsStatus] is a failure the user can retry, not a loading line. */
     var friendsFailed by mutableStateOf(false)
 
+    /** True while the PeopleHub read is in flight, so the card can draw placeholders. */
+    var friendsLoading by mutableStateOf(false)
+
     var launchMenu by mutableStateOf(false)
     var instanceSettings by mutableStateOf(false)
     var accountMenu by mutableStateOf(false)

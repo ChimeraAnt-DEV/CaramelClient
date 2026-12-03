@@ -341,6 +341,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                 // so rather than leaving the card to fall back to its add-a-friend empty state.
                 s.setFriendsStatus(active == null ? "" : getString(R.string.caramel_friends_unavailable));
                 s.setFriendsFailed(active != null);
+                s.setFriendsLoading(false);
             });
             return;
         }
@@ -348,6 +349,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         friendsLoading = true;
         mutateState(s -> {
             s.setFriendsFailed(false);
+            s.setFriendsLoading(true);
             s.setFriendsStatus(getString(R.string.caramel_friends_loading));
         });
         AppExecutors.run(AppExecutors.Kind.NETWORK, "caramel-friends", () -> {
@@ -375,6 +377,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                     mutateState(s -> {
                         s.setFriends(new ArrayList<>());
                         s.setFriendsFailed(true);
+                        s.setFriendsLoading(false);
                         s.setFriendsStatus(getString(R.string.caramel_friends_unavailable));
                     });
                 });
@@ -400,6 +403,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                 mutateState(s -> {
                     s.setFriends(rows);
                     s.setFriendsFailed(error != null);
+                    s.setFriendsLoading(false);
                     s.setFriendsStatus(error == null ? "" : friendsErrorText(error));
                 });
             }));
@@ -494,6 +498,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
             s.setFriends(new ArrayList<>());
             s.setFriendsStatus("");
             s.setFriendsFailed(false);
+            s.setFriendsLoading(false);
         }
         // A failed read (or one that never ran because the token was not ready yet) is retried on
         // the next foreground; a successful one is not, so a rebuild does not refetch every resume.

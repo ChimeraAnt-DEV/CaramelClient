@@ -1,10 +1,15 @@
 package org.chimeramc.client.ui.compose.caramel
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -205,6 +210,32 @@ internal fun rememberHaptics(): () -> Unit {
     return remember(context) {
         { org.chimeramc.client.ui.animation.UiTouchFeedback.confirm(context) }
     }
+}
+
+/** A shimmering placeholder bar for a row whose data is still loading. */
+@Composable
+fun CaramelSkeleton(modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 44.dp) {
+    val alpha = if (caramelPrefs.motionScale <= 0f) {
+        0.10f
+    } else {
+        val transition = rememberInfiniteTransition(label = "skeleton")
+        val value by transition.animateFloat(
+            initialValue = 0.06f,
+            targetValue = 0.14f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(900),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "skeleton-alpha",
+        )
+        value
+    }
+    Box(
+        modifier
+            .height(height)
+            .clip(RoundedCornerShape(12.dp))
+            .background(C.sheen(alpha)),
+    )
 }
 
 /** The pack's `CaramelToggle`: a gradient track with a sliding thumb. */

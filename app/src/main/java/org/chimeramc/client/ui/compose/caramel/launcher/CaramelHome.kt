@@ -65,6 +65,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelFriendRow
 import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.CaramelNewsInfo
+import org.chimeramc.client.ui.compose.caramel.CaramelSkeleton
 import org.chimeramc.client.ui.compose.caramel.GlassButton
 import org.chimeramc.client.ui.compose.caramel.GlassPanel
 import org.chimeramc.client.ui.compose.caramel.PrimaryButton
@@ -401,7 +402,14 @@ private fun FriendsCard(state: CaramelLauncherState, onRefresh: () -> Unit, modi
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (state.friends.isNotEmpty()) {
+                if (state.friendsLoading && state.friends.isEmpty()) {
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        repeat(3) { CaramelSkeleton(Modifier.fillMaxWidth()) }
+                    }
+                } else if (state.friends.isNotEmpty()) {
                     Column(
                         Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
