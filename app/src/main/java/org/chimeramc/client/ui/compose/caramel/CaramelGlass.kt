@@ -135,6 +135,9 @@ internal fun glassFill(uiTransparency: Float): Float =
 @Composable
 fun CaramelBackdrop(modifier: Modifier = Modifier) {
     val light = C.light
+    // A few dp of drift per axis: enough that a tilt is felt, small enough that the pools never
+    // read as a moving wallpaper.
+    val tilt = rememberTilt()
     Box(
         modifier
             .fillMaxSize()
@@ -159,9 +162,15 @@ fun CaramelBackdrop(modifier: Modifier = Modifier) {
                     val radius = size.width * 0.42f
                     Brush.radialGradient(listOf(c, Color.Transparent), centre, radius) to centre
                 }
+                val drift = 10.dp.toPx()
                 onDrawBehind {
+                    val t = tilt.value
                     brushes.forEach { (brush, centre) ->
-                        drawCircle(brush, radius = size.width * 0.42f, center = centre)
+                        drawCircle(
+                            brush,
+                            radius = size.width * 0.42f,
+                            center = centre + Offset(-t.x * drift, t.y * drift),
+                        )
                     }
                 }
             },
