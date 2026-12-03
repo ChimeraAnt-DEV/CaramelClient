@@ -2974,6 +2974,8 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_section_mods">Mods</string>
     <string name="caramel_section_advanced">Advanced</string>
     <string name="caramel_instance_name">Instance name</string>
+    <string name="caramel_instance_notes">Note</string>
+    <string name="caramel_instance_notes_hint">A reminder for this instance</string>
     <string name="caramel_game_version">Game version</string>
     <string name="caramel_loader">Loader</string>
     <string name="caramel_profile_mode">Profile mode</string>

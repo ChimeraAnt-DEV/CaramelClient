@@ -1362,6 +1362,8 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_section_mods">Mod</string>
     <string name="caramel_section_advanced">詳細設定</string>
     <string name="caramel_instance_name">インスタンス名</string>
+    <string name="caramel_instance_notes">メモ</string>
+    <string name="caramel_instance_notes_hint">このインスタンス用のメモ</string>
     <string name="caramel_game_version">ゲームバージョン</string>
     <string name="caramel_loader">ローダー</string>
     <string name="caramel_profile_mode">プロファイルモード</string>

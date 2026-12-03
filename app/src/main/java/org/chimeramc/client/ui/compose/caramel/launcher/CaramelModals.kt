@@ -780,6 +780,7 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
     CaramelModal(state.instanceSettings, { state.instanceSettings = false }, Modifier.size(900.dp, 670.dp)) {
         var section by remember { mutableStateOf(0) }
         var name by remember(state.instanceName) { mutableStateOf(state.instanceName) }
+        var notes by remember(state.instanceNotes) { mutableStateOf(state.instanceNotes) }
         // Deleting an instance removes its worlds, so the first tap only arms the button.
         var confirmDelete by remember { mutableStateOf(false) }
         LaunchedEffect(confirmDelete) {
@@ -825,6 +826,14 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                         0 -> {
                             CaramelField(stringResource(R.string.caramel_instance_name)) {
                                 CaramelTextField(name, { name = it }, Modifier.fillMaxWidth())
+                            }
+                            CaramelField(stringResource(R.string.caramel_instance_notes)) {
+                                CaramelTextField(
+                                    notes,
+                                    { notes = it.take(280) },
+                                    Modifier.fillMaxWidth(),
+                                    stringResource(R.string.caramel_instance_notes_hint),
+                                )
                             }
                             SettingRow(stringResource(R.string.caramel_game_version)) {
                                 CaramelVersionDropdown(
@@ -945,6 +954,7 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                 Spacer(Modifier.weight(1f))
                 PrimaryButton(stringResource(R.string.caramel_save_changes), {
                     if (name.isNotBlank() && name != state.instanceName) actions.renameInstance(name)
+                    if (notes != state.instanceNotes) actions.saveInstanceNotes(notes)
                     state.instanceSettings = false
                 }, Modifier.width(148.dp), height = 40)
             }

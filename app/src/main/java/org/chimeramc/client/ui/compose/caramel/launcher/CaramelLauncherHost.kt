@@ -64,6 +64,8 @@ object CaramelLauncherHost {
         /** Persists the account-privacy switches from the account settings modal. */
         fun saveAccountPrivacy(showOnline: Boolean, allowRequests: Boolean, shareActivity: Boolean)
         fun renameInstance(name: String)
+        /** Persists the selected instance's free-form note. */
+        fun saveInstanceNotes(notes: String)
         fun repairInstance()
         fun deleteInstance()
         fun openInstanceFolder()

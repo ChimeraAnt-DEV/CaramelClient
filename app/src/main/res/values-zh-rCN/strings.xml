@@ -1386,6 +1386,8 @@
     <string name="caramel_section_mods">模组</string>
     <string name="caramel_section_advanced">高级</string>
     <string name="caramel_instance_name">实例名称</string>
+    <string name="caramel_instance_notes">备注</string>
+    <string name="caramel_instance_notes_hint">此实例的提醒</string>
     <string name="caramel_game_version">游戏版本</string>
     <string name="caramel_loader">加载器</string>
     <string name="caramel_profile_mode">配置文件模式</string>

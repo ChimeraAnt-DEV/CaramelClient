@@ -1404,6 +1404,8 @@
     <string name="caramel_section_mods">Моды</string>
     <string name="caramel_section_advanced">Дополнительно</string>
     <string name="caramel_instance_name">Название экземпляра</string>
+    <string name="caramel_instance_notes">Заметка</string>
+    <string name="caramel_instance_notes_hint">Напоминание для этого экземпляра</string>
     <string name="caramel_game_version">Версия игры</string>
     <string name="caramel_loader">Загрузчик</string>
     <string name="caramel_profile_mode">Режим профиля</string>

@@ -1389,6 +1389,8 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_section_mods">Mod</string>
     <string name="caramel_section_advanced">Lanjutan</string>
     <string name="caramel_instance_name">Nama instans</string>
+    <string name="caramel_instance_notes">Catatan</string>
+    <string name="caramel_instance_notes_hint">Pengingat untuk instans ini</string>
     <string name="caramel_game_version">Versi game</string>
     <string name="caramel_loader">Loader</string>
     <string name="caramel_profile_mode">Mode profil</string>

@@ -475,6 +475,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
             s.setVersion(s.getVersions().get(0));
         }
         s.setInstanceName(selected != null && selected.displayName != null ? selected.displayName : "");
+        s.setInstanceNotes(selected != null && selected.notes != null ? selected.notes : "");
         s.setInstanceEditable(selected != null && !selected.isInstalled);
         MsftAccountStore.MsftAccount active = activeAccount();
         s.setSignedIn(active != null);
@@ -1353,6 +1354,14 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         GameVersion selected = selectedVersion();
         if (selected == null || versionManager == null) return;
         versionManager.setInstanceDisplayName(selected, name);
+        refreshState();
+    }
+
+    @Override
+    public void saveInstanceNotes(String notes) {
+        GameVersion selected = selectedVersion();
+        if (selected == null || versionManager == null) return;
+        versionManager.setInstanceNotes(selected, notes);
         refreshState();
     }
 

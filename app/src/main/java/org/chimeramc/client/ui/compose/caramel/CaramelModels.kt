@@ -245,6 +245,8 @@ class CaramelLauncherState {
     var profile by mutableStateOf(CaramelProfileMode.Isolated)
 
     var instanceName by mutableStateOf("")
+    /** The free-form note the user keeps on the selected instance, empty when none. */
+    var instanceNotes by mutableStateOf("")
     var accountName by mutableStateOf("")
     var signedIn by mutableStateOf(false)
 

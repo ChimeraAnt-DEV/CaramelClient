@@ -1393,6 +1393,8 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_section_mods">मॉड</string>
     <string name="caramel_section_advanced">उन्नत</string>
     <string name="caramel_instance_name">इंस्टेंस नाम</string>
+    <string name="caramel_instance_notes">नोट</string>
+    <string name="caramel_instance_notes_hint">इस इंस्टेंस के लिए एक अनुस्मारक</string>
     <string name="caramel_game_version">गेम संस्करण</string>
     <string name="caramel_loader">लोडर</string>
     <string name="caramel_profile_mode">प्रोफ़ाइल मोड</string>

@@ -1395,6 +1395,8 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_section_mods">Mod</string>
     <string name="caramel_section_advanced">Nâng cao</string>
     <string name="caramel_instance_name">Tên phiên bản</string>
+    <string name="caramel_instance_notes">Ghi chú</string>
+    <string name="caramel_instance_notes_hint">Lời nhắc cho phiên bản này</string>
     <string name="caramel_game_version">Phiên bản game</string>
     <string name="caramel_loader">Trình tải</string>
     <string name="caramel_profile_mode">Chế độ hồ sơ</string>

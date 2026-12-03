@@ -1365,6 +1365,8 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
     <string name="caramel_section_mods">Mods</string>
     <string name="caramel_section_advanced">Avançado</string>
     <string name="caramel_instance_name">Nome da instância</string>
+    <string name="caramel_instance_notes">Nota</string>
+    <string name="caramel_instance_notes_hint">Um lembrete para esta instância</string>
     <string name="caramel_game_version">Versão do jogo</string>
     <string name="caramel_loader">Carregador</string>
     <string name="caramel_profile_mode">Modo de perfil</string>

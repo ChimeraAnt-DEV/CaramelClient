@@ -1392,6 +1392,8 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_section_mods">Modlar</string>
     <string name="caramel_section_advanced">Gelişmiş</string>
     <string name="caramel_instance_name">Örnek adı</string>
+    <string name="caramel_instance_notes">Not</string>
+    <string name="caramel_instance_notes_hint">Bu örnek için bir hatırlatma</string>
     <string name="caramel_game_version">Oyun sürümü</string>
     <string name="caramel_loader">Yükleyici</string>
     <string name="caramel_profile_mode">Profil modu</string>
