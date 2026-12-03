@@ -65,10 +65,10 @@ class CaramelLayoutRuleTest {
 
     @Test
     fun `the system font scale multiplies the app slider`() {
-        assertEquals(1.3f, CaramelLayoutRule.fontScale(1.3f, 1f))
-        assertEquals(1.95f, CaramelLayoutRule.fontScale(1.3f, 1.5f))
-        assertEquals(0.8f, CaramelLayoutRule.fontScale(0.5f, 1f))
-        assertEquals(2f, CaramelLayoutRule.fontScale(1.3f, 1.6f))
+        assertEquals(1.3f, CaramelLayoutRule.fontScale(1.3f, 1f), 0.0001f)
+        assertEquals(1.95f, CaramelLayoutRule.fontScale(1.3f, 1.5f), 0.0001f)
+        assertEquals(0.8f, CaramelLayoutRule.fontScale(0.5f, 1f), 0.0001f)
+        assertEquals(2f, CaramelLayoutRule.fontScale(1.3f, 1.6f), 0.0001f)
     }
 
     @Test

@@ -153,7 +153,7 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
         ).filter { it.isNotBlank() }.joinToString(" · ")
         binding.minecraftLaunchInstance.text = instanceLabel
         binding.minecraftLaunchInstance.visibility =
-            if (instanceLabel.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
+            if (instanceLabel.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
         renderChangelogLine(binding.minecraftLaunchChangelog)
         logView = binding.minecraftLaunchLog
         logScroll = binding.minecraftLaunchLogScroll
