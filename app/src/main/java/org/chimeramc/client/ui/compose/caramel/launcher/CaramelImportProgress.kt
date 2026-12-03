@@ -43,7 +43,7 @@ fun CaramelImportProgressModal(state: CaramelLauncherState) {
         ) {
             CircularProgressIndicator(
                 progress = { percent / 100f },
-                color = C.Caramel,
+                color = C.Accent,
                 trackColor = C.sheen(0.12f),
                 strokeWidth = 6.dp,
                 modifier = Modifier.size(96.dp),

@@ -113,7 +113,7 @@ fun CaramelCurseForgeScreen(
             )
             if (state.curseForgeBusy) {
                 CircularProgressIndicator(
-                    color = C.Caramel,
+                    color = C.Accent,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(20.dp),
                 )
@@ -189,7 +189,7 @@ private fun CurseForgeRow(
             Spacer(Modifier.width(6.dp))
             if (downloading) {
                 CircularProgressIndicator(
-                    color = C.Caramel,
+                    color = C.Accent,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(22.dp),
                 )

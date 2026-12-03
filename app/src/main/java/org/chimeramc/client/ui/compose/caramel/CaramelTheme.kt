@@ -105,6 +105,15 @@ object CaramelColors {
     val Caption: Color get() = if (highContrast) Text2 else Text3
 
     /**
+     * The accent role: progress, focus and the active rail mark.
+     *
+     * <p>It resolves to [Caramel] today. The name exists so the four surfaces that carry the
+     * accent — the buttons, the focus ring, the progress indicators and the launch spinner — move
+     * together when it changes, instead of each call site hard-coding a token and drifting.
+     */
+    val Accent: Color get() = Caramel
+
+    /**
      * The ring drawn on the element holding keyboard or D-pad focus.
      *
      * <p>One colour for every focusable surface: the buttons, the tab bar and the list rows used

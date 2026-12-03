@@ -55,7 +55,7 @@ fun CaramelSignInWebView(url: String, modifier: Modifier = Modifier) {
             LinearProgressIndicator(
                 progress = { progress / 100f },
                 modifier = Modifier.fillMaxWidth(),
-                color = C.Caramel,
+                color = C.Accent,
             )
         }
         AndroidView(
@@ -134,7 +134,7 @@ fun CaramelWebModal(state: CaramelLauncherState) {
                 LinearProgressIndicator(
                     progress = { progress / 100f },
                     modifier = Modifier.fillMaxWidth(),
-                    color = C.Caramel,
+                    color = C.Accent,
                 )
             }
             AndroidView(
