@@ -471,6 +471,28 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
 
     /** Rebuilds the launcher state from the live managers and recomposes. */
     /**
+     * Why Play is off, or empty when it is on.
+     *
+     * <p>Uses the same preflight the launch itself runs, so the sentence on the hero and the state
+     * the launch would fail with can never disagree. Signature rules that do not cover the build
+     * are a warning, not a block, so they are not reported here.
+     */
+    private String launchBlockReason(GameVersion selected) {
+        if (selected == null) return getString(R.string.caramel_no_instance);
+        org.chimeramc.client.launcher.core.minecraft.LaunchReadiness.State readiness =
+                org.chimeramc.client.launcher.core.minecraft.LaunchReadiness.evaluate(
+                        org.chimeramc.client.launcher.core.minecraft.LaunchProbe.gather(
+                                new org.chimeramc.client.launcher.core.minecraft.AndroidLaunchProbe(
+                                        this, selected,
+                                        org.chimeramc.client.core.minecraft.LaunchTrace.fromIntent(null))));
+        if (!org.chimeramc.client.launcher.core.minecraft.LaunchReadiness.blocksLaunch(readiness)) {
+            return "";
+        }
+        return getString(
+                org.chimeramc.client.launcher.core.minecraft.LaunchFailurePresenter.titleRes(readiness));
+    }
+
+    /**
      * The launch record as one line, e.g. "9 launches · 89% reached the game · 8.4 s average".
      *
      * <p>Empty until there is something honest to say: a single launch is not a rate, so the line
@@ -534,6 +556,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         // the title bar read "0 instances" for a user with a full list of them.
         s.setInstancesCount(s.getVersions().size());
         s.setLaunchEnabled(selected != null);
+        s.setLaunchBlockReason(launchBlockReason(selected));
         s.setLaunchStatsLine(launchStatsLine());
         s.setMods(buildMods());
         s.setCosmetics(buildCosmetics());

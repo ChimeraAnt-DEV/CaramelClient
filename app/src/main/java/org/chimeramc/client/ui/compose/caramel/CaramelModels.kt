@@ -314,6 +314,13 @@ class CaramelLauncherState {
      * short line, empty when no launch has been recorded yet.
      */
     var launchStatsLine by mutableStateOf("")
+    /**
+     * Why the Play button is off, in the user's words; empty when it is on.
+     *
+     * <p>A greyed-out button with no sentence beside it reads as a bug. The preflight already
+     * knows the exact reason, so the hero says it instead of leaving the user to guess.
+     */
+    var launchBlockReason by mutableStateOf("")
     var launching by mutableStateOf(false)
 
     var mods by mutableStateOf<List<CaramelModInfo>>(emptyList())
