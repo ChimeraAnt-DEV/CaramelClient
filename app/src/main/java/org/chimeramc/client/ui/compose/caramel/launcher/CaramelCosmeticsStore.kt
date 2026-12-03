@@ -166,7 +166,7 @@ fun CaramelCosmeticsScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.width(280.dp),
                             ) {
-                                Icon(Icons.Rounded.Lock, null, Modifier.size(30.dp), C.Text3)
+                                Icon(Icons.Rounded.Lock, null, Modifier.size(30.dp), C.Caption)
                                 Text(
                                     stringResource(R.string.caramel_cosmetics_signed_out_title),
                                     style = T.Title, textAlign = TextAlign.Center,
@@ -246,7 +246,7 @@ private fun SkinViewport(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.padding(20.dp),
             ) {
-                Icon(Icons.Rounded.PersonOff, null, Modifier.size(40.dp), C.Text3)
+                Icon(Icons.Rounded.PersonOff, null, Modifier.size(40.dp), C.Caption)
                 Text(
                     stringResource(R.string.not_signed_in),
                     style = T.Title.copy(color = C.Text2), textAlign = TextAlign.Center,
@@ -265,7 +265,7 @@ internal fun EmptySkinSlot(modifier: Modifier) {
     Box(modifier, Alignment.Center) {
         Text(
             stringResource(R.string.caramel_skin_preview),
-            style = T.Title.copy(color = C.Text3, fontSize = 15.sp_, textAlign = TextAlign.Center),
+            style = T.Title.copy(color = C.Caption, fontSize = 15.sp_, textAlign = TextAlign.Center),
             modifier = Modifier.width(190.dp),
         )
     }

@@ -277,7 +277,7 @@ fun CaramelFriendRow(friend: CaramelFriendInfo, modifier: Modifier = Modifier) {
                     friend.online -> stringResource(R.string.caramel_account_online)
                     else -> stringResource(R.string.caramel_offline)
                 }
-                Text(presence, style = T.Caption.copy(color = if (friend.online) C.Green else C.Text3))
+                Text(presence, style = T.Caption.copy(color = if (friend.online) C.Green else C.Caption))
             }
         }
     }

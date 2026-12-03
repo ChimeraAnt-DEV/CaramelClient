@@ -207,6 +207,8 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="shared_storage_layout_status">वर्तमान मोड: %1$s\nInternal: %2$s\nExternal: %3$s</string>
     <string name="shared_storage_layout_changed">स्टोरेज डायरेक्टरी चयन अपडेट हो गया। बदलाव पूरी तरह लागू करने के लिए Minecraft को पुनः शुरू करें और content management फिर से खोलें।</string>
 
+    <string name="settings_high_contrast">उच्च कंट्रास्ट</string>
+    <string name="settings_high_contrast_desc">अधिक कंट्रास्ट वाला टेक्स्ट और अपारदर्शी सतहें।</string>
     <string name="theme_title">थीम मोड</string>
     <string name="theme_follow_system">सिस्टम का पालन करें</string>
     <string name="theme_light">लाइट मोड</string>

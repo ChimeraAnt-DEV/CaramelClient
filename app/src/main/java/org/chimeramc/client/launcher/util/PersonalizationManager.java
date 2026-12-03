@@ -59,6 +59,7 @@ public class PersonalizationManager {
     private static final String KEY_ENABLE_GLOW = "enable_glow_effects";
     private static final String KEY_HAPTIC_FEEDBACK = "haptic_feedback";
     public static final String KEY_DYNAMIC_COLOR = "dynamic_color";
+    public static final String KEY_HIGH_CONTRAST = "high_contrast";
 
     public static final int BG_BLUR_MIN = 0;
     public static final int BG_BLUR_MAX = 25;
@@ -375,6 +376,23 @@ public class PersonalizationManager {
      * Material You palette derived from the wallpaper. Off by default, and only ever takes
      * effect on Android 12+ where the platform can produce one.
      */
+    /**
+     * High contrast: body text moves to the secondary colour and glass fills go opaque.
+     *
+     * <p>It exists because {@code Text3} measures below WCAG AA in both palettes and the glass is
+     * translucent by design; a user who needs more contrast gets a mode rather than a re-tuned
+     * palette, which would change the look for everyone.
+     */
+    public boolean isHighContrast() {
+        return prefs.getBoolean(KEY_HIGH_CONTRAST, false);
+    }
+
+    public void setHighContrast(boolean enabled) {
+        if (isHighContrast() == enabled) return;
+        prefs.edit().putBoolean(KEY_HIGH_CONTRAST, enabled).apply();
+        notifyChanged();
+    }
+
     public boolean isDynamicColorEnabled() {
         return prefs.getBoolean(KEY_DYNAMIC_COLOR, false);
     }

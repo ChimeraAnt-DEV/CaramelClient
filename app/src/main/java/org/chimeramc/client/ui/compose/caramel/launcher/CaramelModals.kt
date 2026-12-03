@@ -391,7 +391,7 @@ fun CaramelReleaseNotesModal(state: CaramelLauncherState) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Box(
                                         Modifier.padding(top = 7.dp).size(5.dp)
-                                            .background(C.Text3, CircleShape),
+                                            .background(C.Caption, CircleShape),
                                     )
                                     Text(line, style = T.Body, modifier = Modifier.weight(1f))
                                 }

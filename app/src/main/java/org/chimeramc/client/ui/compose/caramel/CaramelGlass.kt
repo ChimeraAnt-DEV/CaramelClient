@@ -82,7 +82,11 @@ fun GlassPanel(
     // so the only honest knob is how much light the layered fills hold. A low strength reads as a
     // near-flat card, a high one as heavier glass; neither claims a blur the platform cannot do.
     val glass = caramelPrefs.glassStrength
-    val fill = maxOf(glassFill(caramelPrefs.uiTransparency), opacityFloor.coerceIn(0f, 1f))
+    // High contrast makes the card opaque whatever the transparency slider says: a user who needs
+    // contrast cannot be asked to also find the slider and drag it to the other end.
+    val contrast = C.highContrast
+    val fill = if (contrast) 1f
+    else maxOf(glassFill(caramelPrefs.uiTransparency), opacityFloor.coerceIn(0f, 1f))
     // On a light page a white fill has nothing to separate it from the page, so the cool tint is
     // carried a little further there. The card then reads as tinted glass in both palettes.
     val tintWeight = if (C.light) 1.8f else 1f
@@ -101,9 +105,9 @@ fun GlassPanel(
                 ),
             )
             .border(
-                1.dp,
+                if (contrast) 2.dp else 1.dp,
                 Brush.linearGradient(
-                    listOf(C.sheen(edge), C.sheen(0.05f)),
+                    listOf(C.sheen(if (contrast) 0.9f else edge), C.sheen(0.05f)),
                 ),
                 shape,
             ),

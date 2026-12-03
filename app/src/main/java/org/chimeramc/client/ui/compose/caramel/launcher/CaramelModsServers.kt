@@ -313,7 +313,7 @@ private fun ServerRow(
                 ) {
                     Text(s.address, style = T.Body)
                     Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Rounded.ContentCopy, null, Modifier.size(12.dp), C.Text3)
+                    Icon(Icons.Rounded.ContentCopy, null, Modifier.size(12.dp), C.Caption)
                 }
             }
             if (s.featured) StatusLabel(stringResource(R.string.caramel_default), C.Caramel)
@@ -431,7 +431,7 @@ internal fun EmptyState(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (icon != null) {
-                Icon(icon, null, Modifier.size(30.dp), C.Text3)
+                Icon(icon, null, Modifier.size(30.dp), C.Caption)
                 Spacer(Modifier.height(10.dp))
             }
             Text(title, style = T.Subtitle, textAlign = TextAlign.Center)

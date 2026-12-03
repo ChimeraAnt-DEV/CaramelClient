@@ -193,6 +193,8 @@ Thư mục games/org.chimeramc cũ không bị xóa và không còn được s�
 
 Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có thể tiếp tục.</string>
 
+    <string name="settings_high_contrast">Độ tương phản cao</string>
+    <string name="settings_high_contrast_desc">Chữ tương phản hơn và bề mặt đục.</string>
     <string name="theme_title">Chế độ chủ đề</string>
     <string name="theme_follow_system">Theo hệ thống</string>
     <string name="theme_light">Sáng</string>

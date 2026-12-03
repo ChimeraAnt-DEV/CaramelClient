@@ -242,6 +242,11 @@ public final class LauncherSettingsController implements CaramelSettingsActions,
     }
 
     @Override
+    public void setHighContrast(boolean enabled) {
+        personalization.setHighContrast(enabled);
+    }
+
+    @Override
     public void setReduceMotion(boolean reduce) {
         personalization.setReduceMotion(reduce);
         state.setReduceMotion(personalization.isReduceMotion());

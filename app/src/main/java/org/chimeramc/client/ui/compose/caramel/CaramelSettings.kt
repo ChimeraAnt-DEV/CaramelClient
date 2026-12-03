@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -159,6 +160,7 @@ interface CaramelSettingsActions {
     fun setFontScale(scale: Float)
     fun setCardRounding(dp: Int)
     fun setIconSize(percent: Int)
+    fun setHighContrast(enabled: Boolean)
     fun setReduceMotion(reduce: Boolean)
     fun setHaptics(enabled: Boolean)
     fun setBlurIntensity(percent: Int)
@@ -288,6 +290,16 @@ fun CaramelSettingsPanel(
         }
 
         SectionHeader(stringResource(R.string.caramel_appearance))
+        if (matches(
+                stringResource(R.string.settings_high_contrast),
+                stringResource(R.string.settings_high_contrast_desc),
+            )) {
+            ToggleRow(
+                stringResource(R.string.settings_high_contrast),
+                stringResource(R.string.settings_high_contrast_desc),
+                caramelPrefs.highContrast,
+            ) { actions.setHighContrast(it) }
+        }
         if (matches(stringResource(R.string.theme_title), stringResource(R.string.theme_title))) {
             SettingRow(stringResource(R.string.theme_title), null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

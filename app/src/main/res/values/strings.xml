@@ -271,6 +271,8 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="shared_storage_layout_status">Current mode: %1$s\nInternal: %2$s\nExternal: %3$s</string>
     <string name="shared_storage_layout_changed">Storage directory selection updated. Restart Minecraft and reopen content management for the change to fully apply.</string>
 
+    <string name="settings_high_contrast">High contrast</string>
+    <string name="settings_high_contrast_desc">Raises caption text and makes card surfaces opaque.</string>
     <string name="theme_title">Theme Mode</string>
     <string name="theme_follow_system">Follow System</string>
     <string name="theme_light">Light Mode</string>

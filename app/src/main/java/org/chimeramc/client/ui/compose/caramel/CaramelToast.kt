@@ -123,7 +123,7 @@ fun CaramelToast(state: CaramelLauncherState, modifier: Modifier = Modifier, mil
                             Modifier.size(15.dp).clickable(
                                 remember { MutableInteractionSource() }, null, onClick = dismiss,
                             ),
-                            C.Text3,
+                            C.Caption,
                         )
                     }
                 }

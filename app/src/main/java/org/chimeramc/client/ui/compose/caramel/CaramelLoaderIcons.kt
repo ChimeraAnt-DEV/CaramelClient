@@ -200,7 +200,7 @@ fun LoaderTile(
                     Icons.Rounded.Timer,
                     contentDescription = stringResource(R.string.caramel_loader_in_development),
                     modifier = Modifier.size(15.dp),
-                    tint = if (warned) C.Red else C.Text3,
+                    tint = if (warned) C.Red else C.Caption,
                 )
             }
         }

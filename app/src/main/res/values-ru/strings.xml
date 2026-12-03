@@ -194,6 +194,8 @@
     <string name="shared_storage_layout_status">Текущий режим: %1$s\nВнутренний: %2$s\nВнешний: %3$s</string>
     <string name="shared_storage_layout_changed">Выбор каталога хранилища обновлён. Перезапустите Minecraft и снова откройте управление контентом, чтобы изменение полностью применилось.</string>
 
+    <string name="settings_high_contrast">Высокий контраст</string>
+    <string name="settings_high_contrast_desc">Более контрастный текст и непрозрачные поверхности.</string>
     <string name="theme_title">Тема</string>
     <string name="theme_follow_system">Как в системе</string>
     <string name="theme_light">Светлая тема</string>

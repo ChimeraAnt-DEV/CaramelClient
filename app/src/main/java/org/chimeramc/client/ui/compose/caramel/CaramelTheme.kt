@@ -46,14 +46,28 @@ object CaramelColors {
     var light: Boolean = false
 
     /**
+     * Whether the high-contrast palette is in force.
+     *
+     * <p>Set by [CaramelTheme] from the user's setting, like [light]. It only raises what is below
+     * AA — the caption grey and the glass fills — rather than re-tuning the palette, so the look
+     * everybody else sees does not move.
+     */
+    @Volatile
+    var highContrast: Boolean = false
+
+    /**
      * A white sheen in dark mode, a dark one in light mode.
      *
      * <p>The glass recipe is built from translucent white layers. On a light page white layers are
      * invisible, so the same surface would read as a flat rectangle; inverting the sheen keeps the
      * "light falls on glass" cue in both palettes without a second set of constants.
      */
-    fun sheen(alpha: Float): Color =
-        if (light) Color(0xFF0C1430).copy(alpha = alpha) else Color.White.copy(alpha = alpha)
+    fun sheen(alpha: Float): Color {
+        // High contrast pushes every sheen brighter: a 6% white line is invisible to a user who
+        // asked for more contrast, and doubling it is what makes a card edge readable.
+        val a = if (highContrast) (alpha * 2f).coerceAtMost(1f) else alpha
+        return if (light) Color(0xFF0C1430).copy(alpha = a) else Color.White.copy(alpha = a)
+    }
 
     val Abyss: Color get() = if (light) Color(0xFFF2F5FB) else Color(0xFF060B1A)
     val Navy: Color get() = if (light) Color(0xFFFFFFFF) else Color(0xFF0A1330)
@@ -81,6 +95,14 @@ object CaramelColors {
     val Text: Color get() = if (light) Color(0xFF0C1430) else Color(0xFFEAF0FF)
     val Text2: Color get() = if (light) Color(0xFF48567A) else Color(0xFF9AA8D0)
     val Text3: Color get() = if (light) Color(0xFF7784A4) else Color(0xFF66749E)
+
+    /**
+     * What captions actually read: [Text3], or [Text2] when high contrast is on.
+     *
+     * <p>[Text3] stays the measured below-AA token so the contrast audit keeps pointing at it;
+     * this is the name the UI draws with.
+     */
+    val Caption: Color get() = if (highContrast) Text2 else Text3
     val OnGreen: Color get() = if (light) Color.White else Color(0xFF062412)
     val Hairline: Color get() = sheen(0.14f)
     val Fill: Color get() = sheen(0.07f)
@@ -131,7 +153,7 @@ object CaramelType {
             fontFamily = bodyFamily(), fontWeight = FontWeight.Normal, fontSize = 12.sp, color = C.Text2)
     val Caption: TextStyle
         @Composable @ReadOnlyComposable get() = TextStyle(
-            fontFamily = bodyFamily(), fontWeight = FontWeight.Normal, fontSize = 11.sp, color = C.Text3)
+            fontFamily = bodyFamily(), fontWeight = FontWeight.Normal, fontSize = 11.sp, color = C.Caption)
     val Chip: TextStyle
         @Composable @ReadOnlyComposable get() = TextStyle(
             fontFamily = bodyFamily(), fontWeight = FontWeight.SemiBold, fontSize = 10.5.sp)
@@ -194,6 +216,7 @@ fun CaramelTheme(prefs: CaramelUiPrefs = rememberCaramelUiPrefs(), content: @Com
     // choice changes, so resolving it here (rather than observing it) is enough.
     val light = org.chimeramc.client.util.ThemeManager.isLightActive(context)
     CaramelColors.light = light
+    CaramelColors.highContrast = prefs.highContrast
     // The dp layout is drawn for a 360dp-wide phone. Narrow windows (split screen, a small or
     // low-resolution screen) and large tablets get a gentle density scale so the same fixed dp
     // columns neither overflow nor read as a phone app on a big screen.
@@ -285,6 +308,8 @@ class CaramelUiPrefs(
      * View-based screens.
      */
     val fontFamilyKey: String = "",
+    /** Raises caption text and glass fills for users who need more contrast. */
+    val highContrast: Boolean = false,
 )
 
 private val LocalCaramelPrefs = staticCompositionLocalOf {
@@ -331,6 +356,7 @@ fun rememberCaramelUiPrefs(): CaramelUiPrefs {
                 animationSpeed = pm.animationSpeed.coerceIn(0.5f, 3f),
                 uiTransparency = (pm.uiTransparency / 100f).coerceIn(0f, 1f),
                 fontFamilyKey = pm.fontFamily,
+                highContrast = pm.isHighContrast,
             )
         } catch (t: Throwable) {
             CaramelUiPrefs(fontScale = 1f, cardRadiusDp = 20f, motionScale = 1f, glassStrength = 1f, animationSpeed = 1f, uiTransparency = 0.15f)

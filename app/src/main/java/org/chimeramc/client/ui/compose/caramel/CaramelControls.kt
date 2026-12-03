@@ -167,7 +167,7 @@ fun GlassButton(
     }
     val shape = RoundedCornerShape(CaramelDimens.RadiusButton)
     val fg = when {
-        !enabled -> C.Text3
+        !enabled -> C.Caption
         danger -> C.Red
         else -> C.Text
     }
@@ -397,9 +397,9 @@ fun CaramelTextField(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (leading != null) Icon(leading, null, Modifier.size(16.dp), C.Text3)
+                if (leading != null) Icon(leading, null, Modifier.size(16.dp), C.Caption)
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(placeholder, style = T.Label.copy(color = C.Text3, fontWeight = FontWeight.Normal))
+                    if (value.isEmpty()) Text(placeholder, style = T.Label.copy(color = C.Caption, fontWeight = FontWeight.Normal))
                     inner()
                 }
             }

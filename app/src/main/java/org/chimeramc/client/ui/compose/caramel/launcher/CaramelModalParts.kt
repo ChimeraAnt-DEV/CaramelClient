@@ -120,7 +120,7 @@ internal fun CaramelSideItem(text: String, icon: ImageVector, active: Boolean, o
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(icon, null, Modifier.size(17.dp), if (active) C.Text else C.Text3)
+        Icon(icon, null, Modifier.size(17.dp), if (active) C.Text else C.Caption)
         Text(text, style = T.Label.copy(color = if (active) C.Text else C.Text2))
     }
 }

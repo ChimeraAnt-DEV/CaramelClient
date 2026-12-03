@@ -190,6 +190,8 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="shared_storage_layout_status">Mode saat ini: %1$s\nInternal: %2$s\nExternal: %3$s</string>
     <string name="shared_storage_layout_changed">Pilihan direktori penyimpanan diperbarui. Mulai ulang Minecraft dan buka kembali manajemen konten agar perubahan diterapkan sepenuhnya.</string>
 
+    <string name="settings_high_contrast">Kontras tinggi</string>
+    <string name="settings_high_contrast_desc">Teks lebih kontras dan permukaan buram.</string>
     <string name="theme_title">Mode Tema</string>
     <string name="theme_follow_system">Ikuti Sistem</string>
     <string name="theme_light">Mode Siang</string>

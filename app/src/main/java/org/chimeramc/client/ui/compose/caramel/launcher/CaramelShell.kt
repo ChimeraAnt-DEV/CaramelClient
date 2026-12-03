@@ -173,7 +173,7 @@ private fun CaramelTitleBar(state: CaramelLauncherState, onJoinServer: (CaramelS
             } else {
                 Text(stringResource(R.string.sign_in), style = T.Label.copy(fontSize = 11.5.sp_))
             }
-            Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(14.dp), C.Text3)
+            Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(14.dp), C.Caption)
         }
     }
 }
@@ -280,7 +280,7 @@ private fun CaramelCurseForgeNavItem(active: Boolean, onClick: () -> Unit) {
     )
     val swing = kotlin.math.sin(phase * 2.0 * kotlin.math.PI).toFloat()
     val tint = when {
-        !active -> C.Text3
+        !active -> C.Caption
         else -> androidx.compose.ui.graphics.lerp(C.Orange, C.Red, (swing + 1f) / 2f)
     }
     CaramelNavSlot(active, onClick) {
@@ -317,6 +317,6 @@ private fun CaramelNavSlot(
                     onClick()
                 },
             Alignment.Center,
-        ) { content(if (active) C.Text else C.Text3) }
+        ) { content(if (active) C.Text else C.Caption) }
     }
 }

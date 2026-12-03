@@ -120,7 +120,7 @@ fun CaramelCurseForgeScreen(
             }
         }
         if (state.curseForgeStatus.isNotEmpty()) {
-            Text(state.curseForgeStatus, style = T.Body.copy(color = if (state.curseForgeResults.isEmpty()) C.Text2 else C.Text3))
+            Text(state.curseForgeStatus, style = T.Body.copy(color = if (state.curseForgeResults.isEmpty()) C.Text2 else C.Caption))
         }
         if (state.curseForgeResults.isEmpty()) {
             EmptyState(

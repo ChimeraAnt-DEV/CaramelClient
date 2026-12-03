@@ -207,6 +207,8 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="shared_storage_layout_status">Mevcut mod: %1$s\nDahili: %2$s\nHarici: %3$s</string>
     <string name="shared_storage_layout_changed">Depolama dizini seçimi güncellendi. Değişikliğin tam olarak uygulanması için Minecraft\'ı yeniden başlatın ve içerik yönetimini yeniden açın.</string>
 
+    <string name="settings_high_contrast">Yüksek kontrast</string>
+    <string name="settings_high_contrast_desc">Daha yüksek kontrastlı metin ve opak yüzeyler.</string>
     <string name="theme_title">Tema Modu</string>
     <string name="theme_follow_system">Sistemi Takip Et</string>
     <string name="theme_light">Açık Mod</string>

@@ -207,6 +207,8 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="shared_storage_layout_status">現在のモード: %1$s\nInternal: %2$s\nExternal: %3$s</string>
     <string name="shared_storage_layout_changed">ストレージディレクトリの選択を更新しました。変更を完全に反映するには Minecraft を再起動し、コンテンツ管理を開き直してください。</string>
 
+    <string name="settings_high_contrast">ハイコントラスト</string>
+    <string name="settings_high_contrast_desc">テキストのコントラストを上げ、面を不透明にします。</string>
     <string name="theme_title">テーマモード</string>
     <string name="theme_follow_system">システムに従う</string>
     <string name="theme_light">ライトモード</string>

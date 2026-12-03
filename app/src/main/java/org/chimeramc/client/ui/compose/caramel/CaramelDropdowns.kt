@@ -209,7 +209,7 @@ fun CaramelProfileDropdown(
                 style = T.Label.copy(fontWeight = FontWeight.Medium),
                 modifier = Modifier.weight(1f),
             )
-            Icon(Icons.Rounded.SwapHoriz, null, Modifier.size(16.dp), C.Text3)
+            Icon(Icons.Rounded.SwapHoriz, null, Modifier.size(16.dp), C.Caption)
         }
         if (open) {
             Popup(
