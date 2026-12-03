@@ -2,6 +2,7 @@ package org.chimeramc.client.ui.compose.caramel
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -46,6 +47,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -83,12 +85,20 @@ fun PrimaryButton(
 ) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
+    // A press that only changes colour is easy to miss under a thumb; a short scale makes the
+    // button feel physical. Reduce-motion snaps the scale instead of animating it.
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = if (caramelPrefs.motionScale <= 0f) snap() else spring(stiffness = 900f),
+        label = "primary-press-scale",
+    )
     val shape = RoundedCornerShape((height / 2.6).dp)
     val top = if (muted) desaturate(tone.top) else tone.top
     val bottom = if (muted) desaturate(tone.bottom) else tone.bottom
     Box(
         modifier
             .height(height.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .shadow(if (pressed) 16.dp else 10.dp, shape, ambientColor = bottom, spotColor = bottom)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(top, bottom)))
@@ -132,9 +142,16 @@ fun GlassButton(
     active: Boolean = false,
     height: Int = 40,
     enabled: Boolean = true,
+    // The TalkBack label for an icon-only button; a labelled button already reads its text.
+    description: String? = null,
 ) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.95f else 1f,
+        animationSpec = if (caramelPrefs.motionScale <= 0f) snap() else spring(stiffness = 900f),
+        label = "glass-press-scale",
+    )
     val tint = when {
         danger -> C.Red
         active -> C.Blue
@@ -151,6 +168,7 @@ fun GlassButton(
         modifier
             .height(height.dp)
             .then(if (text == null) Modifier.width(height.dp) else Modifier)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(shape)
             .background(tint.copy((if (danger || active) 0.16f else if (pressed) 0.14f else 0.08f) * alpha))
             .border(1.dp, tint.copy((if (danger || active) 0.45f else if (pressed) 0.28f else 0.17f) * alpha), shape)
@@ -162,7 +180,9 @@ fun GlassButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (icon != null) Icon(icon, null, Modifier.size(17.dp), fg)
+            if (icon != null) {
+                Icon(icon, if (text == null) description else null, Modifier.size(17.dp), fg)
+            }
             if (text != null) Text(text, style = T.Label.copy(color = fg))
         }
     }
