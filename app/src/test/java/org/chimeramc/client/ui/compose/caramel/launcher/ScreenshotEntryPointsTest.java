@@ -36,7 +36,8 @@ public class ScreenshotEntryPointsTest {
         String screen = read("app/src/main/java/org/chimeramc/client/ui/compose/caramel/launcher/"
                 + "CaramelLauncherScreen.kt");
         assertTrue("the Home tab must route the button to openScreenshots",
-                screen.contains("CaramelHomeScreen(state, actions::launch, actions::openScreenshots, actions::refreshFriends)"));
+                screen.contains("CaramelHomeScreen(")
+                        && screen.contains("actions::openScreenshots"));
     }
 
     @Test

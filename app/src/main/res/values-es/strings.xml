@@ -1366,6 +1366,10 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="caramel_section_advanced">Avanzado</string>
     <string name="caramel_instance_name">Nombre de la instancia</string>
     <string name="caramel_instance_notes">Nota</string>
+    <string name="caramel_safe_mode_title">Modo seguro</string>
+    <string name="caramel_safe_mode_body">La última partida falló, así que se desactivaron todos los mods. Vuelve a activarlos cuando quieras.</string>
+    <string name="caramel_safe_mode_resume">Volver a activar mods</string>
+    <string name="caramel_safe_mode_resumed">Mods reactivados</string>
     <string name="caramel_instance_notes_hint">Un recordatorio para esta instancia</string>
     <string name="caramel_game_version">Versión del juego</string>
     <string name="caramel_loader">Cargador</string>

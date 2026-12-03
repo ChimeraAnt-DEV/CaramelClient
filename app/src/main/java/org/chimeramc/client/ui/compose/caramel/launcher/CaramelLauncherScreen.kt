@@ -84,7 +84,13 @@ fun CaramelLauncherScreen(
                     label = "tab",
                 ) { tab ->
                     when (tab) {
-                        CaramelTab.Home -> CaramelHomeScreen(state, actions::launch, actions::openScreenshots, actions::refreshFriends)
+                        CaramelTab.Home -> CaramelHomeScreen(
+                            state,
+                            actions::launch,
+                            actions::openScreenshots,
+                            actions::refreshFriends,
+                            actions::resumeFromSafeMode,
+                        )
                         CaramelTab.Mods -> CaramelModsScreen(
                             state,
                             onToggle = actions::toggleMod,

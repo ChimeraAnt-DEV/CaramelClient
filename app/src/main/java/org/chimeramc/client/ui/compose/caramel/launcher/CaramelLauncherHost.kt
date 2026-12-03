@@ -66,6 +66,8 @@ object CaramelLauncherHost {
         fun renameInstance(name: String)
         /** Persists the selected instance's free-form note. */
         fun saveInstanceNotes(notes: String)
+        /** Leaves crash-loop safe mode and turns the mods it disabled back on. */
+        fun resumeFromSafeMode()
         fun repairInstance()
         fun deleteInstance()
         fun openInstanceFolder()

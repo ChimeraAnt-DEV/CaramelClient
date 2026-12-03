@@ -247,6 +247,13 @@ class CaramelLauncherState {
     var instanceName by mutableStateOf("")
     /** The free-form note the user keeps on the selected instance, empty when none. */
     var instanceNotes by mutableStateOf("")
+    /**
+     * True when the last crash left the mods disabled and the user has not re-enabled them yet.
+     *
+     * <p>The Home screen shows a banner while this is set: without it, a launch with every mod off
+     * looks like the mods silently vanished.
+     */
+    var safeModeActive by mutableStateOf(false)
     var accountName by mutableStateOf("")
     var signedIn by mutableStateOf(false)
 

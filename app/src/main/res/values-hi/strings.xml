@@ -1394,6 +1394,10 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_section_advanced">उन्नत</string>
     <string name="caramel_instance_name">इंस्टेंस नाम</string>
     <string name="caramel_instance_notes">नोट</string>
+    <string name="caramel_safe_mode_title">सेफ मोड</string>
+    <string name="caramel_safe_mode_body">पिछला लॉन्च क्रैश हुआ, इसलिए सभी मॉड बंद कर दिए गए। तैयार होने पर इन्हें फिर चालू करें।</string>
+    <string name="caramel_safe_mode_resume">मॉड फिर चालू करें</string>
+    <string name="caramel_safe_mode_resumed">मॉड फिर चालू</string>
     <string name="caramel_instance_notes_hint">इस इंस्टेंस के लिए एक अनुस्मारक</string>
     <string name="caramel_game_version">गेम संस्करण</string>
     <string name="caramel_loader">लोडर</string>

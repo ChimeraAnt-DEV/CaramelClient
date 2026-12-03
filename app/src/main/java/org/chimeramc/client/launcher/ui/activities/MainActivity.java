@@ -51,6 +51,8 @@ import org.chimeramc.client.launcher.util.LauncherSettingsController;
 import org.chimeramc.client.util.MinecraftUriHandler;
 import org.chimeramc.client.util.LauncherStorage;
 import org.chimeramc.client.launcher.core.mods.ModsFolderListing;
+import org.chimeramc.client.core.mods.ModManager;
+import org.chimeramc.client.core.mods.ModSafeMode;
 import org.chimeramc.client.launcher.settings.OptionsText;
 import org.chimeramc.client.ui.compose.caramel.CaramelCosmeticInfo;
 import org.chimeramc.client.ui.compose.caramel.CaramelCosmeticKind;
@@ -476,6 +478,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         }
         s.setInstanceName(selected != null && selected.displayName != null ? selected.displayName : "");
         s.setInstanceNotes(selected != null && selected.notes != null ? selected.notes : "");
+        s.setSafeModeActive(ModSafeMode.isSafeModeActive(this));
         s.setInstanceEditable(selected != null && !selected.isInstalled);
         MsftAccountStore.MsftAccount active = activeAccount();
         s.setSignedIn(active != null);
@@ -1355,6 +1358,21 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         if (selected == null || versionManager == null) return;
         versionManager.setInstanceDisplayName(selected, name);
         refreshState();
+    }
+
+    @Override
+    public void resumeFromSafeMode() {
+        try {
+            ModManager manager = ModManager.getInstance();
+            for (CaramelModInfo mod : launcherState.getValue().getMods()) {
+                manager.setModEnabled(mod.getName(), true);
+            }
+        } catch (Throwable t) {
+            AppLog.warnOnce(TAG, "resumeSafeMode", "Could not re-enable the mods", t);
+        }
+        ModSafeMode.exitSafeMode(this);
+        refreshState();
+        toast(R.string.caramel_safe_mode_resumed);
     }
 
     @Override

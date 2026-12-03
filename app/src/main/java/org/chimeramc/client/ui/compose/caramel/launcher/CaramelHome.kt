@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Group
@@ -90,6 +91,7 @@ fun CaramelHomeScreen(
     onLaunch: () -> Unit,
     onOpenScreenshots: () -> Unit,
     onRefreshFriends: () -> Unit,
+    onResumeSafeMode: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val widthDp = maxWidth.value.toInt()
@@ -105,6 +107,7 @@ fun CaramelHomeScreen(
                     Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(gutter),
                 ) {
+                    SafeModeBanner(state, onResumeSafeMode)
                     Hero(state, onLaunch, onOpenScreenshots, Modifier.fillMaxWidth().height(minOf(320.dp, heightAvailable * 0.62f)))
                     NewsHeader(state)
                     NewsStrip(state, CaramelLayoutRule.newsColumns(widthDp), Modifier.fillMaxWidth(), gutter)
@@ -133,11 +136,37 @@ fun CaramelHomeScreen(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(gutter),
             ) {
+                SafeModeBanner(state, onResumeSafeMode)
                 Hero(state, onLaunch, onOpenScreenshots, Modifier.fillMaxWidth().height(minOf(320.dp, heightAvailable * 0.55f)))
                 NewsHeader(state)
                 NewsStrip(state, CaramelLayoutRule.newsColumns(widthDp), Modifier.fillMaxWidth(), gutter)
                 FriendsCard(state, onRefreshFriends, Modifier.fillMaxWidth().height(320.dp))
             }
+        }
+    }
+}
+
+/**
+ * The crash-loop banner: every mod is off because the last launch crashed.
+ *
+ * <p>Safe mode persisted silently before, so the mods simply looked gone. The banner names the
+ * reason and gives the one action that reverses it.
+ */
+@Composable
+private fun SafeModeBanner(state: CaramelLauncherState, onResume: () -> Unit) {
+    if (!state.safeModeActive) return
+    GlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(16.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(Icons.Rounded.WarningAmber, null, Modifier.size(20.dp), C.Caramel)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.caramel_safe_mode_title), style = T.Label)
+                Text(stringResource(R.string.caramel_safe_mode_body), style = T.Body.copy(fontSize = 12.sp_))
+            }
+            GlassButton(stringResource(R.string.caramel_safe_mode_resume), onResume, height = 32)
         }
     }
 }

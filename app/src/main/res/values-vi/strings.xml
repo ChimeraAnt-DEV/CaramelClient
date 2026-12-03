@@ -1396,6 +1396,10 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_section_advanced">Nâng cao</string>
     <string name="caramel_instance_name">Tên phiên bản</string>
     <string name="caramel_instance_notes">Ghi chú</string>
+    <string name="caramel_safe_mode_title">Chế độ an toàn</string>
+    <string name="caramel_safe_mode_body">Lần khởi chạy trước bị lỗi nên mọi mod đã bị tắt. Bật lại khi bạn sẵn sàng.</string>
+    <string name="caramel_safe_mode_resume">Bật lại mod</string>
+    <string name="caramel_safe_mode_resumed">Đã bật lại mod</string>
     <string name="caramel_instance_notes_hint">Lời nhắc cho phiên bản này</string>
     <string name="caramel_game_version">Phiên bản game</string>
     <string name="caramel_loader">Trình tải</string>

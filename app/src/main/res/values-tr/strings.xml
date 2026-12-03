@@ -1393,6 +1393,10 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_section_advanced">Gelişmiş</string>
     <string name="caramel_instance_name">Örnek adı</string>
     <string name="caramel_instance_notes">Not</string>
+    <string name="caramel_safe_mode_title">Güvenli mod</string>
+    <string name="caramel_safe_mode_body">Son başlatma çöktüğü için tüm modlar devre dışı bırakıldı. Hazır olduğunuzda yeniden açın.</string>
+    <string name="caramel_safe_mode_resume">Modları yeniden aç</string>
+    <string name="caramel_safe_mode_resumed">Modlar yeniden açıldı</string>
     <string name="caramel_instance_notes_hint">Bu örnek için bir hatırlatma</string>
     <string name="caramel_game_version">Oyun sürümü</string>
     <string name="caramel_loader">Yükleyici</string>
