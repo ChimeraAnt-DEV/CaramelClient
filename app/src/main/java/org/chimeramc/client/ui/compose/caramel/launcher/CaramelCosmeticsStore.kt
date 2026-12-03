@@ -122,9 +122,15 @@ fun CaramelCosmeticsScreen(
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                // Each chip carries its own count, so an empty slot is visible before the tap.
+                val counts = remember(state.cosmetics) {
+                    List(6) { filterCosmetics(state.cosmetics, it).size }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    listOf(R.string.caramel_filter_all, R.string.caramel_filter_capes, R.string.caramel_filter_wings, R.string.caramel_filter_hats, R.string.caramel_filter_pets).forEachIndexed { i, t -> FilterChip(stringResource(t), chip == i, { chip = i }) }
-                    FilterChip(stringResource(R.string.caramel_filter_favorites), chip == 5, { chip = 5 })
+                    listOf(R.string.caramel_filter_all, R.string.caramel_filter_capes, R.string.caramel_filter_wings, R.string.caramel_filter_hats, R.string.caramel_filter_pets).forEachIndexed { i, t ->
+                        FilterChip("${stringResource(t)} ${counts[i]}", chip == i, { chip = i })
+                    }
+                    FilterChip("${stringResource(R.string.caramel_filter_favorites)} ${counts[5]}", chip == 5, { chip = 5 })
                 }
                 val shown = remember(state.cosmetics, chip) { filterCosmetics(state.cosmetics, chip) }
                 if (!signedIn) {
