@@ -213,6 +213,10 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="settings_density_desc">Kompakt, ekran başına daha fazla içerik gösterir.</string>
     <string name="settings_density_comfortable">Rahat</string>
     <string name="settings_density_compact">Kompakt</string>
+    <string name="settings_tab_order">Sayfa sırası</string>
+    <string name="settings_tab_order_desc">Rayın sırasını seçin. İlk sayfa başlatıcının açtığı sayfadır.</string>
+    <string name="settings_move_up">Yukarı taşı</string>
+    <string name="settings_move_down">Aşağı taşı</string>
     <string name="theme_title">Tema Modu</string>
     <string name="theme_follow_system">Sistemi Takip Et</string>
     <string name="theme_light">Açık Mod</string>

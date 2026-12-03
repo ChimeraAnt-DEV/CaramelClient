@@ -61,6 +61,7 @@ public class PersonalizationManager {
     public static final String KEY_DYNAMIC_COLOR = "dynamic_color";
     public static final String KEY_HIGH_CONTRAST = "high_contrast";
     public static final String KEY_UI_DENSITY = "ui_density";
+    public static final String KEY_TAB_ORDER = "tab_order";
 
     public static final int BG_BLUR_MIN = 0;
     public static final int BG_BLUR_MAX = 25;
@@ -409,6 +410,33 @@ public class PersonalizationManager {
         int clamped = density == 1 ? 1 : 0;
         if (getUiDensity() == clamped) return;
         prefs.edit().putInt(KEY_UI_DENSITY, clamped).apply();
+        notifyChanged();
+    }
+
+    /**
+     * The user's tab order as stored, comma separated, empty for the built-in order.
+     *
+     * <p>Stored as names rather than indexes so a build that adds a page keeps the user's order:
+     * an unknown name is skipped and a new page appends to the end.
+     */
+    public java.util.List<String> getTabOrder() {
+        String raw = prefs.getString(KEY_TAB_ORDER, "");
+        if (raw == null || raw.isEmpty()) return java.util.Collections.emptyList();
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String part : raw.split(",")) {
+            String name = part.trim();
+            if (!name.isEmpty()) out.add(name);
+        }
+        return out;
+    }
+
+    public void setTabOrder(java.util.List<String> order) {
+        StringBuilder joined = new StringBuilder();
+        for (String name : order) {
+            if (joined.length() > 0) joined.append(',');
+            joined.append(name);
+        }
+        prefs.edit().putString(KEY_TAB_ORDER, joined.toString()).apply();
         notifyChanged();
     }
 

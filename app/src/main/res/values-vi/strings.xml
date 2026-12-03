@@ -199,6 +199,10 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="settings_density_desc">Gọn hiển thị nhiều nội dung hơn mỗi màn hình.</string>
     <string name="settings_density_comfortable">Thoải mái</string>
     <string name="settings_density_compact">Gọn</string>
+    <string name="settings_tab_order">Thứ tự trang</string>
+    <string name="settings_tab_order_desc">Chọn thứ tự thanh bên. Trang đầu tiên là trang launcher mở.</string>
+    <string name="settings_move_up">Di chuyển lên</string>
+    <string name="settings_move_down">Di chuyển xuống</string>
     <string name="theme_title">Chế độ chủ đề</string>
     <string name="theme_follow_system">Theo hệ thống</string>
     <string name="theme_light">Sáng</string>

@@ -16,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -162,6 +164,8 @@ interface CaramelSettingsActions {
     fun setIconSize(percent: Int)
     fun setHighContrast(enabled: Boolean)
     fun setUiDensity(compact: Boolean)
+    /** Moves one page up or down in the rail, and persists the whole order. */
+    fun moveTab(name: String, up: Boolean)
     fun setReduceMotion(reduce: Boolean)
     fun setHaptics(enabled: Boolean)
     fun setBlurIntensity(percent: Int)
@@ -306,6 +310,39 @@ fun CaramelSettingsPanel(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(stringResource(R.string.settings_density_comfortable), caramelPrefs.densityScale >= 1f, { actions.setUiDensity(false) })
                     FilterChip(stringResource(R.string.settings_density_compact), caramelPrefs.densityScale < 1f, { actions.setUiDensity(true) })
+                }
+            }
+        }
+        if (matches(stringResource(R.string.settings_tab_order), stringResource(R.string.settings_tab_order_desc))) {
+            val order = CaramelTabOrder.order(CaramelTab.values().map { it.name }, caramelPrefs.tabOrder)
+            SettingRow(stringResource(R.string.settings_tab_order), stringResource(R.string.settings_tab_order_desc)) {}
+            order.forEachIndexed { index, name ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        caramelTabLabel(CaramelTab.valueOf(name)),
+                        style = T.Label,
+                        modifier = Modifier.weight(1f),
+                    )
+                    GlassButton(
+                        null,
+                        { actions.moveTab(name, true) },
+                        icon = Icons.Rounded.KeyboardArrowUp,
+                        height = 28,
+                        enabled = index > 0,
+                        description = stringResource(R.string.settings_move_up),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    GlassButton(
+                        null,
+                        { actions.moveTab(name, false) },
+                        icon = Icons.Rounded.KeyboardArrowDown,
+                        height = 28,
+                        enabled = index < order.size - 1,
+                        description = stringResource(R.string.settings_move_down),
+                    )
                 }
             }
         }

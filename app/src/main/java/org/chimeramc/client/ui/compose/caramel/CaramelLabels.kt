@@ -88,6 +88,21 @@ fun ProfileLabel(locked: Boolean, modifier: Modifier = Modifier) = StatusLabel(
 )
 
 /** A selectable filter chip; the selected one is a blue gradient. */
+/** The page's own name. The rail shows it on a wide window and the settings list needs it. */
+@Composable
+fun caramelTabLabel(tab: CaramelTab): String = stringResource(
+    when (tab) {
+        CaramelTab.Home -> R.string.caramel_tab_home
+        CaramelTab.Mods -> R.string.caramel_tab_mods
+        CaramelTab.Servers -> R.string.caramel_tab_servers
+        CaramelTab.Cosmetics -> R.string.caramel_tab_cosmetics
+        CaramelTab.News -> R.string.caramel_tab_news
+        CaramelTab.Store -> R.string.caramel_tab_store
+        CaramelTab.CurseForge -> R.string.caramel_tab_curseforge
+        CaramelTab.Settings -> R.string.caramel_tab_settings
+    },
+)
+
 @Composable
 fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(50)

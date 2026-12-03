@@ -55,6 +55,34 @@ enum class CaramelProfileMode(val title: String, val desc: String, val label: St
 enum class CaramelTab { Home, Mods, Servers, Cosmetics, News, Store, CurseForge, Settings }
 
 /**
+ * Applies the user's saved page order to the built-in list.
+ *
+ * <p>Kept as a pure function over names so it can be tested without a composition, and so a build
+ * that adds a page does not need a migration: a saved name that no longer exists is dropped, and a
+ * page the save has never heard of keeps its built-in position at the end.
+ */
+object CaramelTabOrder {
+    fun order(names: List<String>, saved: List<String>): List<String> {
+        if (saved.isEmpty()) return names
+        val known = names.toSet()
+        val ordered = saved.filter { known.contains(it) }.distinct()
+        return ordered + names.filterNot { ordered.contains(it) }
+    }
+
+    /** Moves one page up or down, returning the whole order. */
+    fun move(names: List<String>, name: String, up: Boolean): List<String> {
+        val index = names.indexOf(name)
+        if (index < 0) return names
+        val target = if (up) index - 1 else index + 1
+        if (target < 0 || target >= names.size) return names
+        val out = names.toMutableList()
+        out.removeAt(index)
+        out.add(target, name)
+        return out
+    }
+}
+
+/**
  * A transient in-app notice — the launcher's toast.
  *
  * <p>[text] is already-resolved display text (the caller reads the string resource), and [warning]

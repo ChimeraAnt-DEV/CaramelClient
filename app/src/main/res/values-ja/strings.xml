@@ -213,6 +213,10 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="settings_density_desc">コンパクトにすると画面あたりの表示量が増えます。</string>
     <string name="settings_density_comfortable">ゆったり</string>
     <string name="settings_density_compact">コンパクト</string>
+    <string name="settings_tab_order">ページの順序</string>
+    <string name="settings_tab_order_desc">レールの順序を選びます。最初のページが起動時に開きます。</string>
+    <string name="settings_move_up">上へ</string>
+    <string name="settings_move_down">下へ</string>
     <string name="theme_title">テーマモード</string>
     <string name="theme_follow_system">システムに従う</string>
     <string name="theme_light">ライトモード</string>

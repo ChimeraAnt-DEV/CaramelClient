@@ -356,6 +356,8 @@ class CaramelUiPrefs(
     val highContrast: Boolean = false,
     /** 1.0 for the comfortable grid, 0.88 for compact. */
     val densityScale: Float = 1f,
+    /** The user's page order as names; empty means the built-in order. */
+    val tabOrder: List<String> = emptyList(),
 )
 
 private val LocalCaramelPrefs = staticCompositionLocalOf {
@@ -404,6 +406,7 @@ fun rememberCaramelUiPrefs(): CaramelUiPrefs {
                 fontFamilyKey = pm.fontFamily,
                 highContrast = pm.isHighContrast,
                 densityScale = if (pm.uiDensity == 1) 0.88f else 1f,
+                tabOrder = pm.tabOrder,
             )
         } catch (t: Throwable) {
             CaramelUiPrefs(fontScale = 1f, cardRadiusDp = 20f, motionScale = 1f, glassStrength = 1f, animationSpeed = 1f, uiTransparency = 0.15f)

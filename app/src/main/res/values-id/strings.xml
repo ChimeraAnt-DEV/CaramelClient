@@ -196,6 +196,10 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="settings_density_desc">Ringkas menampilkan lebih banyak per layar.</string>
     <string name="settings_density_comfortable">Nyaman</string>
     <string name="settings_density_compact">Ringkas</string>
+    <string name="settings_tab_order">Urutan halaman</string>
+    <string name="settings_tab_order_desc">Pilih urutan rel. Halaman pertama adalah yang dibuka launcher.</string>
+    <string name="settings_move_up">Naikkan</string>
+    <string name="settings_move_down">Turunkan</string>
     <string name="theme_title">Mode Tema</string>
     <string name="theme_follow_system">Ikuti Sistem</string>
     <string name="theme_light">Mode Siang</string>

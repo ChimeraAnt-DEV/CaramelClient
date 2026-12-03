@@ -277,6 +277,10 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="settings_density_desc">Compact fits more on screen at the same font size.</string>
     <string name="settings_density_comfortable">Comfortable</string>
     <string name="settings_density_compact">Compact</string>
+    <string name="settings_tab_order">Page order</string>
+    <string name="settings_tab_order_desc">Choose the order of the rail. The first page is the one the launcher opens on.</string>
+    <string name="settings_move_up">Move up</string>
+    <string name="settings_move_down">Move down</string>
     <string name="theme_title">Theme Mode</string>
     <string name="theme_follow_system">Follow System</string>
     <string name="theme_light">Light Mode</string>

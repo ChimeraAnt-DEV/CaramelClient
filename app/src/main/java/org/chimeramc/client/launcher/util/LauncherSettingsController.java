@@ -242,6 +242,32 @@ public final class LauncherSettingsController implements CaramelSettingsActions,
     }
 
     @Override
+    public void moveTab(String name, boolean up) {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (org.chimeramc.client.ui.compose.caramel.CaramelTab tab
+                : org.chimeramc.client.ui.compose.caramel.CaramelTab.values()) {
+            names.add(tab.name());
+        }
+        java.util.List<String> saved = personalization.getTabOrder();
+        java.util.List<String> order = new java.util.ArrayList<>(names);
+        if (!saved.isEmpty()) {
+            order.clear();
+            for (String entry : saved) {
+                if (names.contains(entry) && !order.contains(entry)) order.add(entry);
+            }
+            for (String entry : names) {
+                if (!order.contains(entry)) order.add(entry);
+            }
+        }
+        int index = order.indexOf(name);
+        int target = up ? index - 1 : index + 1;
+        if (index < 0 || target < 0 || target >= order.size()) return;
+        order.remove(index);
+        order.add(target, name);
+        personalization.setTabOrder(order);
+    }
+
+    @Override
     public void setUiDensity(boolean compact) {
         personalization.setUiDensity(compact ? 1 : 0);
     }

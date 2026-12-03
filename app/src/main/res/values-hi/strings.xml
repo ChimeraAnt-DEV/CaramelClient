@@ -213,6 +213,10 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="settings_density_desc">कॉम्पैक्ट प्रति स्क्रीन अधिक दिखाता है।</string>
     <string name="settings_density_comfortable">आरामदेह</string>
     <string name="settings_density_compact">कॉम्पैक्ट</string>
+    <string name="settings_tab_order">पेज क्रम</string>
+    <string name="settings_tab_order_desc">रेल का क्रम चुनें। पहला पेज लॉन्चर खोलने पर दिखता है।</string>
+    <string name="settings_move_up">ऊपर ले जाएँ</string>
+    <string name="settings_move_down">नीचे ले जाएँ</string>
     <string name="theme_title">थीम मोड</string>
     <string name="theme_follow_system">सिस्टम का पालन करें</string>
     <string name="theme_light">लाइट मोड</string>

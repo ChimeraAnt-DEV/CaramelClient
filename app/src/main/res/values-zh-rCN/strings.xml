@@ -184,6 +184,10 @@
     <string name="settings_density_desc">紧凑模式可在每屏显示更多内容。</string>
     <string name="settings_density_comfortable">宽松</string>
     <string name="settings_density_compact">紧凑</string>
+    <string name="settings_tab_order">页面顺序</string>
+    <string name="settings_tab_order_desc">选择侧栏顺序。第一页是启动器打开时的页面。</string>
+    <string name="settings_move_up">上移</string>
+    <string name="settings_move_down">下移</string>
     <string name="theme_title">主题模式</string>
     <string name="theme_follow_system">跟随系统</string>
     <string name="theme_light">强制白天</string>

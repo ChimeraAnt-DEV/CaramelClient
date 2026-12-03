@@ -200,6 +200,10 @@
     <string name="settings_density_desc">Компактный режим вмещает больше на экране.</string>
     <string name="settings_density_comfortable">Свободная</string>
     <string name="settings_density_compact">Компактная</string>
+    <string name="settings_tab_order">Порядок страниц</string>
+    <string name="settings_tab_order_desc">Выберите порядок панели. Первая страница открывается при запуске.</string>
+    <string name="settings_move_up">Выше</string>
+    <string name="settings_move_down">Ниже</string>
     <string name="theme_title">Тема</string>
     <string name="theme_follow_system">Как в системе</string>
     <string name="theme_light">Светлая тема</string>

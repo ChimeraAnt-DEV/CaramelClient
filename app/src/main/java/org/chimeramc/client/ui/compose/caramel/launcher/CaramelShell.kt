@@ -41,6 +41,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.chimeramc.client.ui.compose.caramel.caramelTabLabel
+import org.chimeramc.client.ui.compose.caramel.caramelPrefs
+import org.chimeramc.client.ui.compose.caramel.CaramelTabOrder
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -246,6 +249,10 @@ private fun CaramelSidebar(state: CaramelLauncherState) {
     // quarter of the width. On a tablet the same rail has room for the words, and a first-time
     // user should not have to learn seven glyphs to find Settings.
     val labels = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
+    val savedOrder = caramelPrefs.tabOrder
+    val navOrder = remember(savedOrder) {
+        CaramelTabOrder.order(nav.map { it.first.name }, savedOrder)
+    }
     GlassPanel(
         Modifier.width(if (labels) 148.dp else 56.dp).fillMaxHeight(),
         RoundedCornerShape(18.dp),
@@ -276,8 +283,9 @@ private fun CaramelSidebar(state: CaramelLauncherState) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
-                nav.forEach { (tab, icon) ->
-                    val label = if (labels) tabLabel(tab) else null
+                navOrder.forEach { name ->
+                    val (tab, icon) = nav.first { it.first.name == name }
+                    val label = if (labels) caramelTabLabel(tab) else null
                     if (tab == CaramelTab.CurseForge) {
                         CaramelCurseForgeNavItem(state.tab == tab, label) { state.tab = tab }
                     } else {
@@ -288,7 +296,7 @@ private fun CaramelSidebar(state: CaramelLauncherState) {
                 CaramelNavItem(
                     Icons.Rounded.Settings,
                     state.tab == CaramelTab.Settings,
-                    if (labels) tabLabel(CaramelTab.Settings) else null,
+                    if (labels) caramelTabLabel(CaramelTab.Settings) else null,
                 ) { state.tab = CaramelTab.Settings }
             }
             Box(
@@ -298,21 +306,6 @@ private fun CaramelSidebar(state: CaramelLauncherState) {
         }
     }
 }
-
-/** The page's own name, for the wide rail. */
-@Composable
-private fun tabLabel(tab: CaramelTab): String = stringResource(
-    when (tab) {
-        CaramelTab.Home -> R.string.caramel_tab_home
-        CaramelTab.Mods -> R.string.caramel_tab_mods
-        CaramelTab.Servers -> R.string.caramel_tab_servers
-        CaramelTab.Cosmetics -> R.string.caramel_tab_cosmetics
-        CaramelTab.News -> R.string.caramel_tab_news
-        CaramelTab.Store -> R.string.caramel_tab_store
-        CaramelTab.CurseForge -> R.string.caramel_tab_curseforge
-        CaramelTab.Settings -> R.string.caramel_tab_settings
-    },
-)
 
 @Composable
 private fun CaramelNavItem(icon: ImageVector, active: Boolean, label: String?, onClick: () -> Unit) {
