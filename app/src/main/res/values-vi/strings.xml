@@ -1525,8 +1525,8 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="settings_tab_storage">Lưu trữ</string>
     <string name="animation_speed">Tốc độ hoạt ảnh</string>
     <string name="animation_speed_value">%1$.1fx</string>
-    <string name="ui_transparency">Độ trong suốt giao diện</string>
-    <string name="ui_transparency_value">%1$d%%</string>
+    <string name="ui_transparency">Độ trong suốt của bảng</string>
+    <string name="ui_transparency_value">%1$d%% trong suốt</string>
     <string name="performance_preset_title">Cài đặt sẵn hiệu năng</string>
     <string name="performance_preset_battery">Pin</string>
     <string name="performance_preset_balanced">Cân bằng</string>

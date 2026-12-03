@@ -1495,8 +1495,8 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="settings_tab_storage">Almacenamiento</string>
     <string name="animation_speed">Velocidad de animación</string>
     <string name="animation_speed_value">%1$.1fx</string>
-    <string name="ui_transparency">Transparencia de la interfaz</string>
-    <string name="ui_transparency_value">%1$d%%</string>
+    <string name="ui_transparency">Transparencia de paneles</string>
+    <string name="ui_transparency_value">%1$d%% transparente</string>
     <string name="performance_preset_title">Ajuste de rendimiento</string>
     <string name="performance_preset_battery">Batería</string>
     <string name="performance_preset_balanced">Equilibrado</string>

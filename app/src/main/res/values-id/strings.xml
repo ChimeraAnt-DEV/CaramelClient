@@ -1519,8 +1519,8 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="settings_tab_storage">Penyimpanan</string>
     <string name="animation_speed">Kecepatan Animasi</string>
     <string name="animation_speed_value">%1$.1fx</string>
-    <string name="ui_transparency">Transparansi Antarmuka</string>
-    <string name="ui_transparency_value">%1$d%%</string>
+    <string name="ui_transparency">Transparansi panel</string>
+    <string name="ui_transparency_value">%1$d%% tembus pandang</string>
     <string name="performance_preset_title">Preset performa</string>
     <string name="performance_preset_battery">Baterai</string>
     <string name="performance_preset_balanced">Seimbang</string>

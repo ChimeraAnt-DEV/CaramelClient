@@ -1534,8 +1534,8 @@
     <string name="settings_tab_storage">Хранилище</string>
     <string name="animation_speed">Скорость анимации</string>
     <string name="animation_speed_value">%1$.1fx</string>
-    <string name="ui_transparency">Прозрачность интерфейса</string>
-    <string name="ui_transparency_value">%1$d%%</string>
+    <string name="ui_transparency">Прозрачность панелей</string>
+    <string name="ui_transparency_value">%1$d%% прозрачности</string>
     <string name="performance_preset_title">Профиль производительности</string>
     <string name="performance_preset_battery">Батарея</string>
     <string name="performance_preset_balanced">Сбалансированный</string>

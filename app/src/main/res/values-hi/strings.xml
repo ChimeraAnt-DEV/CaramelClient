@@ -1523,8 +1523,8 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="settings_tab_storage">संग्रहण</string>
     <string name="animation_speed">एनिमेशन गति</string>
     <string name="animation_speed_value">%1$.1fx</string>
-    <string name="ui_transparency">इंटरफ़ेस पारदर्शिता</string>
-    <string name="ui_transparency_value">%1$d%%</string>
+    <string name="ui_transparency">पैनल पारदर्शिता</string>
+    <string name="ui_transparency_value">%1$d%% पारदर्शी</string>
     <string name="performance_preset_title">प्रदर्शन प्रीसेट</string>
     <string name="performance_preset_battery">बैटरी</string>
     <string name="performance_preset_balanced">संतुलित</string>

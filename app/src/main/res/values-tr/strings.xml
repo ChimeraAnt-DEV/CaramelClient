@@ -1522,8 +1522,8 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="settings_tab_storage">Depolama</string>
     <string name="animation_speed">Animasyon Hızı</string>
     <string name="animation_speed_value">%1$.1fx</string>
-    <string name="ui_transparency">Arayüz Saydamlığı</string>
-    <string name="ui_transparency_value">%1$d%%</string>
+    <string name="ui_transparency">Panel saydamlığı</string>
+    <string name="ui_transparency_value">%1$d%% saydam</string>
     <string name="performance_preset_title">Performans ön ayarı</string>
     <string name="performance_preset_battery">Pil</string>
     <string name="performance_preset_balanced">Dengeli</string>

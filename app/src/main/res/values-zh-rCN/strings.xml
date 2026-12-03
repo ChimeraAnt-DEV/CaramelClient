@@ -1516,8 +1516,8 @@
     <string name="settings_tab_storage">存储</string>
     <string name="animation_speed">动画速度</string>
     <string name="animation_speed_value">%1$.1fx</string>
-    <string name="ui_transparency">界面透明度</string>
-    <string name="ui_transparency_value">%1$d%%</string>
+    <string name="ui_transparency">面板透明度</string>
+    <string name="ui_transparency_value">%1$d%% 透明</string>
     <string name="performance_preset_title">性能预设</string>
     <string name="performance_preset_battery">省电</string>
     <string name="performance_preset_balanced">均衡</string>
