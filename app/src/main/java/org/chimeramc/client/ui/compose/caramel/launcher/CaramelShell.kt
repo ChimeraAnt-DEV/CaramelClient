@@ -63,6 +63,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelBackgroundImage
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.CaramelLayoutRule
 import org.chimeramc.client.ui.compose.caramel.CaramelPill
+import org.chimeramc.client.ui.compose.caramel.CaramelQuickPlay
 import org.chimeramc.client.ui.compose.caramel.caramelFocusRing
 import org.chimeramc.client.ui.compose.caramel.CaramelServerInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelTab
@@ -170,7 +171,7 @@ private fun CaramelTitleBar(state: CaramelLauncherState, onJoinServer: (CaramelS
         Text(stringResource(R.string.caramel_quick_play), style = T.Caption)
         // Quick play tiles: one per saved/default server, capped so the row never overflows. Each
         // carries its server's own mark inside its own rounded square, and joins that server.
-        state.servers.take(8).forEachIndexed { i, s ->
+        CaramelQuickPlay.order(state.servers).forEachIndexed { i, s ->
             ServerIcon(
                 quickPlayAccent(i),
                 26,

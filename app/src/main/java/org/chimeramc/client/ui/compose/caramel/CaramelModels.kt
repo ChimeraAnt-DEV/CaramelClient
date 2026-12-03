@@ -55,6 +55,20 @@ enum class CaramelProfileMode(val title: String, val desc: String, val label: St
 enum class CaramelTab { Home, Mods, Servers, Cosmetics, News, Store, CurseForge, Settings }
 
 /**
+ * The Quick Play tiles: the starred servers first, then the rest in their saved order.
+ *
+ * <p>A star is the pin. Before this the row was simply the first eight servers in stored order, so
+ * starring a server did nothing to where it appeared and a favourite could be pushed off the row
+ * by servers the user never opens.
+ */
+object CaramelQuickPlay {
+    const val SLOTS = 8
+
+    fun order(servers: List<CaramelServerInfo>): List<CaramelServerInfo> =
+        servers.sortedByDescending { it.favourite }.take(SLOTS)
+}
+
+/**
  * Applies the user's saved page order to the built-in list.
  *
  * <p>Kept as a pure function over names so it can be tested without a composition, and so a build
