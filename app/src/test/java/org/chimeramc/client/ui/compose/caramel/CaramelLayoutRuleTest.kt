@@ -64,6 +64,14 @@ class CaramelLayoutRuleTest {
     }
 
     @Test
+    fun `the system font scale multiplies the app slider`() {
+        assertEquals(1.3f, CaramelLayoutRule.fontScale(1.3f, 1f))
+        assertEquals(1.95f, CaramelLayoutRule.fontScale(1.3f, 1.5f))
+        assertEquals(0.8f, CaramelLayoutRule.fontScale(0.5f, 1f))
+        assertEquals(2f, CaramelLayoutRule.fontScale(1.3f, 1.6f))
+    }
+
+    @Test
     fun `the gutter tightens as the window narrows`() {
         assertEquals(12.dp, CaramelLayoutRule.gutter(360))
         assertEquals(16.dp, CaramelLayoutRule.gutter(411))

@@ -198,7 +198,10 @@ fun CaramelTheme(prefs: CaramelUiPrefs = rememberCaramelUiPrefs(), content: @Com
     CompositionLocalProvider(
         LocalCaramelPrefs provides prefs,
         LocalCaramelFamily provides family,
-        LocalDensity provides Density(density.density * resize, prefs.fontScale),
+        LocalDensity provides Density(
+            density.density * resize,
+            CaramelLayoutRule.fontScale(density.fontScale, prefs.fontScale),
+        ),
     ) {
         androidx.compose.material3.MaterialTheme(
             colorScheme = if (light) {

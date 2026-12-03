@@ -54,6 +54,17 @@ object CaramelLayoutRule {
         else -> Dp.Unspecified
     }
 
+    /**
+     * The effective font scale: the system's accessibility scale times the app's own slider.
+     *
+     * <p>The app slider used to replace the system scale, so a user who set 1.3 in Android
+     * Settings saw 1.0 in the launcher. Clamped so an extreme system setting cannot overflow a
+     * fixed-height row.
+     */
+    @JvmStatic
+    fun fontScale(systemScale: Float, appScale: Float): Float =
+        (systemScale * appScale).coerceIn(0.8f, 2.0f)
+
     /** The gap between cards at [widthDp]: tighter on a phone, looser where there is room. */
     @JvmStatic
     fun gutter(widthDp: Int): Dp = when {
