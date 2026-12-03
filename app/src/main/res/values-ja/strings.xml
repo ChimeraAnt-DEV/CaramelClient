@@ -1585,6 +1585,8 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_import_instance_sub">この端末から .zip またはフォルダーをインポートします</string>
     <string name="caramel_update_current">現在のバージョンは %1$s です</string>
     <string name="caramel_update_latest">最新リリース: %1$s</string>
+    <string name="settings_debug_overlay">レイアウト境界を表示</string>
+    <string name="settings_debug_overlay_desc">各カードの輪郭を描き、再コンポーズ回数を数えます。</string>
     <string name="settings_developer_mode">開発者モード</string>
     <string name="settings_developer_mode_desc">CurseForge API キーを含む詳細オプションを表示します。</string>
     <string name="caramel_curseforge_section_all">すべて</string>

@@ -1615,6 +1615,8 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_import_instance_sub">Bu cihazdan bir .zip veya klasör içe aktarın</string>
     <string name="caramel_update_current">%1$s sürümündesiniz</string>
     <string name="caramel_update_latest">En yeni sürüm: %1$s</string>
+    <string name="settings_debug_overlay">Yerleşim sınırlarını göster</string>
+    <string name="settings_debug_overlay_desc">Her kartın çerçevesini çizer ve yeniden oluşturma sayısını gösterir.</string>
     <string name="settings_developer_mode">Geliştirici modu</string>
     <string name="settings_developer_mode_desc">CurseForge API anahtarı dahil gelişmiş seçenekleri gösterir.</string>
     <string name="caramel_curseforge_section_all">Tümü</string>

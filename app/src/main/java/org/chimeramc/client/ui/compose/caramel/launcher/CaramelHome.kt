@@ -72,6 +72,8 @@ import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.CaramelNewsInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelSkeleton
+import org.chimeramc.client.ui.compose.caramel.DebugRecomposition
+import org.chimeramc.client.ui.compose.caramel.caramelDebugBounds
 import org.chimeramc.client.ui.compose.caramel.GlassButton
 import org.chimeramc.client.ui.compose.caramel.GlassPanel
 import org.chimeramc.client.ui.compose.caramel.PrimaryButton
@@ -173,6 +175,7 @@ fun CaramelHomeScreen(
  */
 @Composable
 private fun TipsCard(modifier: Modifier) {
+    DebugRecomposition("tips")
     val tips = listOf(
         R.string.caramel_tip_star_server,
         R.string.caramel_tip_safe_mode,
@@ -288,6 +291,7 @@ private fun newsArt(i: Int): List<Color> = when (i % 3) {
 
 @Composable
 private fun Hero(state: CaramelLauncherState, onLaunch: () -> Unit, onOpenScreenshots: () -> Unit, modifier: Modifier) {
+    DebugRecomposition("hero")
     // A still glow reads as a painted image. A slow breath keeps the hero alive without drawing
     // attention, and it is skipped entirely when the user turned motion off.
     val idle = if (caramelPrefs.motionScale <= 0f) null
@@ -470,7 +474,8 @@ private fun NewsCard(state: CaramelLauncherState, post: CaramelNewsInfo, art: Li
 
 @Composable
 private fun FriendsCard(state: CaramelLauncherState, onRefresh: () -> Unit, modifier: Modifier) {
-    GlassPanel(modifier, RoundedCornerShape(24.dp)) {
+    DebugRecomposition("friends")
+    GlassPanel(modifier.caramelDebugBounds(), RoundedCornerShape(24.dp)) {
         Column(Modifier.fillMaxSize().padding(22.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.caramel_friends), style = T.Title, modifier = Modifier.weight(1f))

@@ -692,6 +692,13 @@ fun CaramelSettingsPanel(
                 state.developerMode,
             ) { actions.setDeveloperMode(it) }
         }
+        if (state.developerMode) {
+            ToggleRow(
+                stringResource(R.string.settings_debug_overlay),
+                stringResource(R.string.settings_debug_overlay_desc),
+                CaramelDebug.enabled,
+            ) { CaramelDebug.enabled = it }
+        }
         SettingRow(stringResource(R.string.settings_reset), stringResource(R.string.settings_reset_desc)) {
             GlassButton(
                 stringResource(R.string.reset),

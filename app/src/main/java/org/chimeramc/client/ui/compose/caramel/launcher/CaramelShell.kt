@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import org.chimeramc.client.R
 import org.chimeramc.client.ui.compose.caramel.C
 import org.chimeramc.client.ui.compose.caramel.CaramelAvatarPicture
+import org.chimeramc.client.ui.compose.caramel.CaramelDebug
 import org.chimeramc.client.ui.compose.caramel.CaramelBackdrop
 import org.chimeramc.client.ui.compose.caramel.CaramelBackgroundImage
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
@@ -157,6 +158,7 @@ private fun CaramelTitleBar(state: CaramelLauncherState, onJoinServer: (CaramelS
             maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
+        DebugChip()
         CaramelPill(onClick = { state.accountMenu = !state.accountMenu }) {
             if (state.signedIn) {
                 CaramelAvatarPicture(state.accountAvatarUrl, 20, online = true)
@@ -167,6 +169,19 @@ private fun CaramelTitleBar(state: CaramelLauncherState, onJoinServer: (CaramelS
             Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(14.dp), C.Text3)
         }
     }
+}
+
+/** The overlay's numbers, in the title bar where they are always in view. Tapping clears them. */
+@Composable
+private fun DebugChip() {
+    if (!CaramelDebug.enabled) return
+    val entries = CaramelDebug.snapshot()
+    Text(
+        entries.joinToString(" ") { "${it.first} ${it.second}" }.ifEmpty { "dbg" },
+        style = T.Caption.copy(color = C.Orange),
+        maxLines = 1,
+        modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) { CaramelDebug.reset() },
+    )
 }
 
 /** The eight quick-play accents, in order, so a tile keeps its colour as servers are added. */

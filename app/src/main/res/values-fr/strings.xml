@@ -1588,6 +1588,8 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="caramel_import_instance_sub">Importez un .zip ou un dossier depuis cet appareil</string>
     <string name="caramel_update_current">Vous êtes sur %1$s</string>
     <string name="caramel_update_latest">Dernière version : %1$s</string>
+    <string name="settings_debug_overlay">Afficher les limites de mise en page</string>
+    <string name="settings_debug_overlay_desc">Dessine le contour de chaque carte et compte ses recompositions.</string>
     <string name="settings_developer_mode">Mode développeur</string>
     <string name="settings_developer_mode_desc">Affiche des options avancées, dont la clé d\'API CurseForge.</string>
     <string name="caramel_curseforge_section_all">Tous</string>
