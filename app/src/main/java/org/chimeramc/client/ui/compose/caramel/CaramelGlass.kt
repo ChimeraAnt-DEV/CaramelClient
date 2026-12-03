@@ -13,6 +13,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,11 +21,15 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +41,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -243,16 +249,50 @@ fun CaramelModal(
                 enter = scaleIn(scale, initialScale = 0.96f) + fadeIn(fade),
                 exit = scaleOut(scale, targetScale = 0.97f) + fadeOut(fade),
             ) {
-                GlassPanel(
-                    modifier.clickable(remember { MutableInteractionSource() }, null) {},
-                    RoundedCornerShape(26.dp),
-                    popup = true,
-                    elevation = 40.dp,
-                    opacityFloor = 0.92f,
-                    content = content,
-                )
+                Box(modifier.clickable(remember { MutableInteractionSource() }, null) {}) {
+                    GlassPanel(
+                        Modifier.fillMaxSize(),
+                        RoundedCornerShape(26.dp),
+                        popup = true,
+                        elevation = 40.dp,
+                        opacityFloor = 0.92f,
+                        content = content,
+                    )
+                    ModalGrabHandle(onDismiss, Modifier.align(Alignment.TopCenter))
+                }
             }
         }
+    }
+}
+
+/**
+ * The grab strip at the top of a modal: drag it down past a short threshold to close.
+ *
+ * <p>It sits over the panel rather than above the content, so a sheet keeps the height it was
+ * given and no layout shifts by the handle's thickness.
+ */
+@Composable
+private fun ModalGrabHandle(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    var dragged by remember { mutableFloatStateOf(0f) }
+    Box(
+        modifier
+            .padding(top = 8.dp)
+            .size(width = 40.dp, height = 14.dp)
+            .pointerInput(onDismiss) {
+                detectVerticalDragGestures(
+                    onDragEnd = {
+                        if (dragged > 60.dp.toPx()) onDismiss()
+                        dragged = 0f
+                    },
+                    onDragCancel = { dragged = 0f },
+                ) { _, delta -> dragged += delta }
+            },
+        Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(50))
+                .background(C.sheen(0.30f)),
+        )
     }
 }
 
