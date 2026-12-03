@@ -1,7 +1,9 @@
 package org.chimeramc.client.core.minecraft;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -103,6 +105,36 @@ public final class NativeLibraryVersionGate {
     }
 
     /**
+     * Every library a version gate can name, whether or not this build's gate is open.
+     *
+     * <p>Callers use it to ask "is this file in the cache?" for each candidate, so a library that
+     * is present but not predicted by the build number is still loaded.
+     */
+    public static List<String> allGatedLibraries() {
+        return Collections.unmodifiableList(Arrays.asList(
+                "libpairipcore.so",
+                "libHttpClient.Android.so",
+                "libmaesdk.so",
+                "libPlayFabMultiplayer.so"
+        ));
+    }
+
+    /** True when {@code dir} holds a non-empty {@code fileName}. */
+    public static boolean isPresent(File dir, String fileName) {
+        File file = new File(dir, fileName);
+        return file.isFile() && file.length() > 0L;
+    }
+
+    /** Gated libraries present in {@code dir}, even when the version gate did not predict them. */
+    public static List<String> presentGated(File dir) {
+        List<String> present = new ArrayList<>();
+        for (String lib : allGatedLibraries()) {
+            if (isPresent(dir, lib)) present.add(lib);
+        }
+        return present;
+    }
+
+    /**
      * Every library the loader opens, in the order it opens them.
      *
      * <p>The version-gated libraries come first, and {@code libpairipcore.so} is not in the list at
@@ -116,8 +148,34 @@ public final class NativeLibraryVersionGate {
      * soname for the rest of the process.
      */
     public static List<String> loadOrder(String versionCode) {
+        return loadOrder(versionCode, Collections.<String>emptyList());
+    }
+
+    /** The load order for the libraries that actually exist in {@code libDir}. */
+    public static List<String> loadOrder(String versionCode, File libDir) {
+        return loadOrder(versionCode, presentGated(libDir));
+    }
+
+    /**
+     * The load order, plus libraries that are present on disk but that the version gate did not
+     * predict.
+     *
+     * <p>The gate is a hint, not the truth: an instance whose build could not be resolved, or a
+     * package that ships a library its build number does not imply, still has the file in the
+     * extracted cache. Loading by presence as well as by gate is what stops a valid
+     * {@code libHttpClient.Android.so} from being ignored and the game from losing sign-in.
+     *
+     * @param extraLibraries library file names confirmed to exist in the extracted cache
+     */
+    public static List<String> loadOrder(String versionCode, Collection<String> extraLibraries) {
+        List<String> gated = new ArrayList<>(gatedLibraries(versionCode));
+        if (extraLibraries != null) {
+            for (String lib : extraLibraries) {
+                if (lib != null && !gated.contains(lib)) gated.add(lib);
+            }
+        }
         List<String> libs = new ArrayList<>(10);
-        for (String lib : gatedLibraries(versionCode)) {
+        for (String lib : gated) {
             if (!"libpairipcore.so".equals(lib)) libs.add(lib);
         }
         for (String lib : RequiredNativeLibraries.BASE) {

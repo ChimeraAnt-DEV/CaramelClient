@@ -58,7 +58,7 @@ class GamePackageManager private constructor(
 
     private val packageContext: Context
     private val assetManager: AssetManager
-    private val nativeLibDir: String
+    val nativeLibDir: String
     private val applicationInfo: ApplicationInfo
     private var launchAbi: String? = null
 
@@ -999,7 +999,7 @@ class GamePackageManager private constructor(
     ): List<LibraryLoadResult> {
         val deviceSupports64Bit = is64BitProcess()
         // DT_NEEDED binds to whichever copy is loaded, so the build's own PlayFab/MAE open first.
-        val allLibs = NativeLibraryVersionGate.loadOrder(version?.versionCode).toTypedArray()
+        val allLibs = NativeLibraryVersionGate.loadOrder(version?.versionCode, File(nativeLibDir)).toTypedArray()
         // The plan (which libraries load, which are skipped and why, and the progress arithmetic)
         // is a pure class so the rules are testable without a device.
         val plan = LibraryLoadPlan.plan(

@@ -345,21 +345,32 @@ object MinecraftRuntimePreparer {
         listener.onProgress(46, "Loading native libraries")
         trace.mark("Minecraft library loading started")
 
-        if (shouldLoadHttpClient(version)) {
+        // The gate is a hint; a library that is in the extracted cache is loaded even when the
+        // build number did not predict it. Without this, an instance whose build could not be
+        // resolved silently dropped the Microsoft sign-in stack.
+        val libDir = File(gameManager.nativeLibDir)
+        val hasHttpClient = shouldLoadHttpClient(version)
+            || NativeLibraryVersionGate.isPresent(libDir, "libHttpClient.Android.so")
+        val hasMaesdk = shouldLoadMaesdk(version)
+            || NativeLibraryVersionGate.isPresent(libDir, "libmaesdk.so")
+        val hasPlayFab = shouldLoadPlayFab(version)
+            || NativeLibraryVersionGate.isPresent(libDir, "libPlayFabMultiplayer.so")
+
+        if (hasHttpClient) {
             loadLibrary(gameManager, "c++_shared", 48, true, listener, trace)
             loadLibrary(gameManager, "HttpClient.Android", 52, true, listener, trace)
         }
 
-        if (shouldLoadMaesdk(version)) {
+        if (hasMaesdk) {
             val excludeLibs = HashSet<String>()
             val excludeReasons = HashMap<String, String>()
-            if (shouldLoadHttpClient(version)) {
+            if (hasHttpClient) {
                 excludeLibs.add("c++_shared")
                 excludeLibs.add("HttpClient.Android")
                 excludeReasons["c++_shared"] = "already loaded before the bundle"
                 excludeReasons["HttpClient.Android"] = "already loaded before the bundle"
             }
-            if (!shouldLoadPlayFab(version)) {
+            if (!hasPlayFab) {
                 excludeLibs.add("PlayFabMultiplayer")
                 excludeReasons["PlayFabMultiplayer"] = "not required by this Minecraft version"
             }
@@ -377,7 +388,7 @@ object MinecraftRuntimePreparer {
             }
             trace.mark("Minecraft native library bundle loading finished")
         } else {
-            if (!shouldLoadHttpClient(version)) {
+            if (!hasHttpClient) {
                 loadLibrary(gameManager, "c++_shared", 50, true, listener, trace)
             }
             loadLibrary(gameManager, "fmod", 56, true, listener, trace)

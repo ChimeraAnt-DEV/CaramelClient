@@ -4,7 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import java.io.File;
+import java.nio.file.Files;
 
 /**
  * The native-library version gate (G3/G4).
@@ -16,6 +21,28 @@ import org.junit.Test;
  * is checked rather than asserted in a comment.
  */
 public class NativeLibraryVersionGateTest {
+
+    @Rule
+    public TemporaryFolder folder = new TemporaryFolder();
+
+    @Test
+    public void aLibraryPresentOnDiskIsLoadedEvenWhenTheGateSaysNo() throws Exception {
+        File dir = folder.newFolder("lib");
+        Files.write(new File(dir, "libmaesdk.so").toPath(), new byte[]{1});
+
+        // 1.21.80's gate does not predict libmaesdk.so, but the file is there and is loadable.
+        java.util.List<String> order = NativeLibraryVersionGate.loadOrder("1.21.80", dir);
+        assertTrue(order.contains("libmaesdk.so"));
+        assertTrue(order.indexOf("libmaesdk.so") < order.indexOf("libminecraftpe.so"));
+    }
+
+    @Test
+    public void anEmptyOrMissingFileIsNotPresent() throws Exception {
+        File dir = folder.newFolder("empty");
+        Files.write(new File(dir, "libmaesdk.so").toPath(), new byte[0]);
+        assertFalse(NativeLibraryVersionGate.isPresent(dir, "libmaesdk.so"));
+        assertFalse(NativeLibraryVersionGate.isPresent(dir, "libHttpClient.Android.so"));
+    }
 
     @Test
     public void theHttpClientGateOpensAtItsReleaseAndNotBefore() {
