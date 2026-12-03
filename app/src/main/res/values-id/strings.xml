@@ -575,6 +575,8 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <!-- Quick Launch Validation -->
     <string name="server_ip_required">IP Server diperlukan</string>
     <string name="server_details_required">Nama dan IP server diperlukan</string>
+    <string name="server_port_invalid">Port harus berupa angka antara 1 dan 65535</string>
+    <string name="server_address_invalid">Alamat server tidak boleh mengandung spasi</string>
     <string name="invalid_port">Nomor port tidak valid</string>
     <string name="invite_code_required">Kode undangan diperlukan</string>
     <string name="world_name_required">Nama dunia diperlukan</string>
@@ -1345,6 +1347,7 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_no_servers_body">Tambahkan server dan server itu muncul di sini.</string>
     <string name="caramel_players_online">%1$d online</string>
     <string name="caramel_ping_ms">%1$d ms</string>
+    <string name="caramel_server_address_copied">Alamat server disalin</string>
     <string name="caramel_cosmetics_sub">Cape, sayap, topi, dan lainnya</string>
     <string name="caramel_save_outfit">Simpan pakaian</string>
     <string name="caramel_reset_view">Atur ulang tampilan</string>

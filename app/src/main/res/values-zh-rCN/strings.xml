@@ -653,6 +653,8 @@
     <!-- Quick Launch Validation -->
     <string name="server_ip_required">必须填写服务器 IP</string>
     <string name="server_details_required">必须填写服务器名称和 IP</string>
+    <string name="server_port_invalid">端口必须是 1 到 65535 之间的数字</string>
+    <string name="server_address_invalid">服务器地址不能包含空格</string>
     <string name="invalid_port">端口号无效</string>
     <string name="invite_code_required">必须填写邀请码</string>
     <string name="world_name_required">必须填写世界名称</string>
@@ -1342,6 +1344,7 @@
     <string name="caramel_no_servers_body">添加服务器后会显示在这里。</string>
     <string name="caramel_players_online">%1$d 人在线</string>
     <string name="caramel_ping_ms">%1$d 毫秒</string>
+    <string name="caramel_server_address_copied">服务器地址已复制</string>
     <string name="caramel_cosmetics_sub">披风、翅膀、帽子等</string>
     <string name="caramel_save_outfit">保存搭配</string>
     <string name="caramel_reset_view">重置视图</string>

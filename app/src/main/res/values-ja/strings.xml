@@ -608,6 +608,8 @@ CaramelClient を続行するには移行を完了する必要があります。
 
     <string name="server_ip_required">サーバー IP は必須です</string>
     <string name="server_details_required">サーバー名と IP は必須です</string>
+    <string name="server_port_invalid">ポートは 1～65535 の数値で入力してください</string>
+    <string name="server_address_invalid">サーバーアドレスにスペースは使用できません</string>
     <string name="invalid_port">無効なポート番号</string>
     <string name="invite_code_required">招待コードは必須です</string>
     <string name="world_name_required">ワールド名は必須です</string>
@@ -1318,6 +1320,7 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_no_servers_body">サーバーを追加するとここに表示されます。</string>
     <string name="caramel_players_online">%1$d 人オンライン</string>
     <string name="caramel_ping_ms">%1$d ms</string>
+    <string name="caramel_server_address_copied">サーバーアドレスをコピーしました</string>
     <string name="caramel_cosmetics_sub">ケープ、翼、帽子など</string>
     <string name="caramel_save_outfit">コーデを保存</string>
     <string name="caramel_reset_view">表示をリセット</string>

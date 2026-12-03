@@ -608,6 +608,8 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
 
     <string name="server_ip_required">O IP do servidor é obrigatório</string>
     <string name="server_details_required">Nome e IP do servidor são obrigatórios</string>
+    <string name="server_port_invalid">A porta deve ser um número entre 1 e 65535</string>
+    <string name="server_address_invalid">O endereço do servidor não pode conter espaços</string>
     <string name="invalid_port">Número de porta inválido</string>
     <string name="invite_code_required">Código de convite obrigatório</string>
     <string name="world_name_required">O nome do mundo é obrigatório</string>
@@ -1321,6 +1323,7 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
     <string name="caramel_no_servers_body">Adicione um servidor e ele aparecerá aqui.</string>
     <string name="caramel_players_online">%1$d online</string>
     <string name="caramel_ping_ms">%1$d ms</string>
+    <string name="caramel_server_address_copied">Endereço do servidor copiado</string>
     <string name="caramel_cosmetics_sub">Capas, asas, chapéus e mais</string>
     <string name="caramel_save_outfit">Salvar visual</string>
     <string name="caramel_reset_view">Redefinir visualização</string>

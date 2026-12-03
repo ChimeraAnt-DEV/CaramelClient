@@ -38,6 +38,20 @@ public class ServerManagerTest {
     }
 
     @Test
+    public void aColonInTheNameDoesNotShiftTheFields() throws Exception {
+        File file = new File(folder.newFolder("colon"), "external_servers.txt");
+        assertEquals(ServerManager.AddResult.ADDED,
+                ServerManager.writeServerToFile(file, new ServerItem("SMP: EU", "5.6.7.8", 19132)));
+
+        String line = Files.readAllLines(file.toPath()).get(0);
+        // Exactly five fields, and the address and port are still where the game expects them.
+        assertEquals(5, line.split(":").length);
+        assertEquals("SMP- EU", line.split(":")[1]);
+        assertEquals("5.6.7.8", line.split(":")[2]);
+        assertEquals("19132", line.split(":")[3]);
+    }
+
+    @Test
     public void idsAreOnePastTheCurrentMaximum() throws Exception {
         File file = new File(folder.newFolder("mp"), "external_servers.txt");
         assertEquals(ServerManager.AddResult.ADDED,

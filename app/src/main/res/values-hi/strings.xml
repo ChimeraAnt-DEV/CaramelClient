@@ -632,6 +632,8 @@ CaramelClient जारी रखने से पहले माइग्र�
     <!-- Quick Launch Validation -->
     <string name="server_ip_required">सर्वर IP आवश्यक है</string>
     <string name="server_details_required">सर्वर का नाम और IP आवश्यक हैं</string>
+    <string name="server_port_invalid">पोर्ट 1 से 65535 के बीच की संख्या होनी चाहिए</string>
+    <string name="server_address_invalid">सर्वर पते में स्पेस नहीं हो सकता</string>
     <string name="invalid_port">अमान्य पोर्ट नंबर</string>
     <string name="invite_code_required">आमंत्रण कोड आवश्यक है</string>
     <string name="world_name_required">वर्ल्ड का नाम आवश्यक है</string>
@@ -1349,6 +1351,7 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_no_servers_body">सर्वर जोड़ें और वह यहाँ दिखेगा।</string>
     <string name="caramel_players_online">%1$d ऑनलाइन</string>
     <string name="caramel_ping_ms">%1$d ms</string>
+    <string name="caramel_server_address_copied">सर्वर पता कॉपी किया गया</string>
     <string name="caramel_cosmetics_sub">केप, पंख, टोपी और बहुत कुछ</string>
     <string name="caramel_save_outfit">आउटफ़िट सहेजें</string>
     <string name="caramel_reset_view">व्यू रीसेट करें</string>

@@ -577,6 +577,8 @@
     <!-- Quick Launch Validation -->
     <string name="server_ip_required">Требуется IP сервера</string>
     <string name="server_details_required">Требуются название и IP сервера</string>
+    <string name="server_port_invalid">Порт должен быть числом от 1 до 65535</string>
+    <string name="server_address_invalid">Адрес сервера не может содержать пробелы</string>
     <string name="invalid_port">Неверный номер порта</string>
     <string name="invite_code_required">Требуется код приглашения</string>
     <string name="world_name_required">Требуется название мира</string>
@@ -1360,6 +1362,7 @@
     <string name="caramel_no_servers_body">Добавьте сервер, и он появится здесь.</string>
     <string name="caramel_players_online">%1$d в сети</string>
     <string name="caramel_ping_ms">%1$d ms</string>
+    <string name="caramel_server_address_copied">Адрес сервера скопирован</string>
     <string name="caramel_cosmetics_sub">Плащи, крылья, шляпы и другое</string>
     <string name="caramel_save_outfit">Сохранить образ</string>
     <string name="caramel_reset_view">Сбросить вид</string>

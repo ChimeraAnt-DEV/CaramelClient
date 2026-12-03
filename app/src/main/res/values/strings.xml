@@ -1350,6 +1350,8 @@ CaramelClient must complete the migration before continuing.</string>
     <!-- Quick Launch Validation -->
     <string name="server_ip_required">Server IP is required</string>
     <string name="server_details_required">Server name and IP are required</string>
+    <string name="server_port_invalid">Port must be a number between 1 and 65535</string>
+    <string name="server_address_invalid">Server address cannot contain spaces</string>
     <string name="server_ping_checking">Checking…</string>
     <string name="server_ping_offline">Offline or unreachable</string>
     <string name="server_ping_version_mismatch">Version %1$s may not be compatible</string>
@@ -2866,6 +2868,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_no_servers_body">Add a server and it appears here.</string>
     <string name="caramel_players_online">%1$d online</string>
     <string name="caramel_ping_ms">%1$d ms</string>
+    <string name="caramel_server_address_copied">Server address copied</string>
     <string name="caramel_add_server">Add server</string>
     <string name="caramel_add_server_title">Add a server</string>
     <string name="caramel_add_server_sub">Saved to this instance\'s server list</string>

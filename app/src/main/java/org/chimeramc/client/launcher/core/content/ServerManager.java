@@ -57,6 +57,12 @@ public class ServerManager {
         File parent = file.getParentFile();
         if (parent != null && !parent.exists() && !parent.mkdirs()) return AddResult.FAILED;
 
+        // The game's format is colon-separated, so a colon or newline in a field shifts every field
+        // after it: a server named "SMP: EU" would be read as a different address and port. Clean
+        // both free-text fields before they are written or compared.
+        String name = clean(serverItem.name);
+        String ip = clean(serverItem.ip);
+
         List<String> lines = new ArrayList<>();
         int maxIndex = 0;
         boolean exists = false;
@@ -67,8 +73,8 @@ public class ServerManager {
                     lines.add(line);
                     String[] parts = line.split(":");
                     if (parts.length >= 5) {
-                        if (parts[1].equals(serverItem.name)
-                                && parts[2].equals(serverItem.ip)
+                        if (parts[1].equals(name)
+                                && parts[2].equals(ip)
                                 && parts[3].equals(String.valueOf(serverItem.port))) {
                             exists = true;
                         }
@@ -87,7 +93,7 @@ public class ServerManager {
         if (exists) return AddResult.DUPLICATE;
 
         long timestamp = System.currentTimeMillis() / 1000L;
-        lines.add((maxIndex + 1) + ":" + serverItem.name + ":" + serverItem.ip + ":"
+        lines.add((maxIndex + 1) + ":" + name + ":" + ip + ":"
                 + serverItem.port + ":" + timestamp);
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
             for (String l : lines) {
@@ -99,6 +105,15 @@ public class ServerManager {
             AppLog.warn(TAG, "Writing the server list failed", e);
         }
         return AddResult.FAILED;
+    }
+
+    /** Strips the two characters that would shift the colon-separated fields. */
+    static String clean(String value) {
+        if (value == null) return "";
+        return value.replace(':', '-')
+                .replace('\n', ' ')
+                .replace('\r', ' ')
+                .trim();
     }
 
     public List<ServerItem> getServers() {

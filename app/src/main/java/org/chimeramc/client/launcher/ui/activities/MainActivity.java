@@ -854,16 +854,27 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
             mutateState(x -> x.setAddServerError(getString(R.string.server_details_required)));
             return;
         }
+        // The address is written colon-separated into the game's file, so a space is never valid
+        // there. Say which field is wrong instead of letting the write produce a broken row.
+        if (address.indexOf(' ') >= 0) {
+            mutateState(x -> x.setAddServerError(getString(R.string.server_address_invalid)));
+            return;
+        }
         int port = FeaturedServers.DEFAULT_PORT;
         if (!portText.isEmpty()) {
             try {
                 port = Integer.parseInt(portText);
             } catch (NumberFormatException e) {
-                mutateState(x -> x.setAddServerError(getString(R.string.server_ip_required)));
+                // A non-numeric port used to report "Server IP is required", which names the wrong
+                // field; and an out-of-range port was silently replaced with 19132.
+                mutateState(x -> x.setAddServerError(getString(R.string.server_port_invalid)));
+                return;
+            }
+            if (port <= 0 || port > 65535) {
+                mutateState(x -> x.setAddServerError(getString(R.string.server_port_invalid)));
                 return;
             }
         }
-        if (port <= 0 || port > 65535) port = FeaturedServers.DEFAULT_PORT;
 
         final int finalPort = port;
         final ServerItem item = new ServerItem(name, address, finalPort);

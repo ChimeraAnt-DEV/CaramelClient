@@ -699,6 +699,8 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <!-- Quick Launch Validation -->
     <string name="server_ip_required">Sunucu IP\'si gerekli</string>
     <string name="server_details_required">Sunucu adı ve IP gerekli</string>
+    <string name="server_port_invalid">Bağlantı noktası 1 ile 65535 arasında bir sayı olmalıdır</string>
+    <string name="server_address_invalid">Sunucu adresi boşluk içeremez</string>
     <string name="invalid_port">Geçersiz port numarası</string>
     <string name="invite_code_required">Davet kodu gerekli</string>
     <string name="world_name_required">Dünya adı gerekli</string>
@@ -1348,6 +1350,7 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_no_servers_body">Bir sunucu ekleyin, burada görünür.</string>
     <string name="caramel_players_online">%1$d çevrimiçi</string>
     <string name="caramel_ping_ms">%1$d ms</string>
+    <string name="caramel_server_address_copied">Sunucu adresi kopyalandı</string>
     <string name="caramel_cosmetics_sub">Pelerinler, kanatlar, şapkalar ve daha fazlası</string>
     <string name="caramel_save_outfit">Kombini kaydet</string>
     <string name="caramel_reset_view">Görünümü sıfırla</string>

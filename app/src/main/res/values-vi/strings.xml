@@ -685,6 +685,8 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <!-- Quick Launch Validation -->
     <string name="server_ip_required">Cần có địa chỉ IP máy chủ.</string>
     <string name="server_details_required">Cần có tên máy chủ và địa chỉ IP.</string>
+    <string name="server_port_invalid">Cổng phải là số từ 1 đến 65535</string>
+    <string name="server_address_invalid">Địa chỉ máy chủ không được chứa dấu cách</string>
     <string name="invalid_port">Số cổng không hợp lệ</string>
     <string name="invite_code_required">Cần có mã mời.</string>
     <string name="world_name_required">Tên thế giới là bắt buộc</string>
@@ -1351,6 +1353,7 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_no_servers_body">Thêm máy chủ và nó sẽ xuất hiện ở đây.</string>
     <string name="caramel_players_online">%1$d trực tuyến</string>
     <string name="caramel_ping_ms">%1$d ms</string>
+    <string name="caramel_server_address_copied">Đã sao chép địa chỉ máy chủ</string>
     <string name="caramel_cosmetics_sub">Áo choàng, cánh, mũ và hơn thế</string>
     <string name="caramel_save_outfit">Lưu trang phục</string>
     <string name="caramel_reset_view">Đặt lại khung nhìn</string>
