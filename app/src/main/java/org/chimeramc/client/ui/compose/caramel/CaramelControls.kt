@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -147,6 +148,7 @@ fun GlassButton(
 ) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
+    val focused by src.collectIsFocusedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.95f else 1f,
         animationSpec = if (caramelPrefs.motionScale <= 0f) snap() else spring(stiffness = 900f),
@@ -171,7 +173,12 @@ fun GlassButton(
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(shape)
             .background(tint.copy((if (danger || active) 0.16f else if (pressed) 0.14f else 0.08f) * alpha))
-            .border(1.dp, tint.copy((if (danger || active) 0.45f else if (pressed) 0.28f else 0.17f) * alpha), shape)
+            .border(
+                if (focused) 2.dp else 1.dp,
+                if (focused) C.Blue.copy(0.9f) else
+                    tint.copy((if (danger || active) 0.45f else if (pressed) 0.28f else 0.17f) * alpha),
+                shape,
+            )
             .clickable(src, null, enabled = enabled, onClick = onClick),
         Alignment.Center,
     ) {

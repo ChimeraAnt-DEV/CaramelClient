@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -268,12 +269,18 @@ private fun CaramelNavSlot(
     content: @Composable (Color) -> Unit,
 ) {
     val haptic = rememberHaptics()
+    val src = remember { MutableInteractionSource() }
+    val focused by src.collectIsFocusedAsState()
     Box(Modifier.size(44.dp), Alignment.Center) {
         Box(
             Modifier.size(44.dp).clip(RoundedCornerShape(13.dp))
                 .background(if (active) C.sheen(0.12f) else Color.Transparent)
-                .then(if (active) Modifier.border(1.dp, C.sheen(0.2f), RoundedCornerShape(13.dp)) else Modifier)
-                .clickable(remember { MutableInteractionSource() }, null) {
+                .then(
+                    if (focused) Modifier.border(2.dp, C.Blue.copy(0.9f), RoundedCornerShape(13.dp))
+                    else if (active) Modifier.border(1.dp, C.sheen(0.2f), RoundedCornerShape(13.dp))
+                    else Modifier,
+                )
+                .clickable(src, null) {
                     haptic()
                     onClick()
                 },
