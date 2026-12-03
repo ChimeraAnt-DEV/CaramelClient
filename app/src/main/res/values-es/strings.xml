@@ -1430,6 +1430,9 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="caramel_device_code_open_failed">No se pudo abrir ningún navegador. Visita microsoft.com/link e introduce el código mostrado.</string>
     <string name="caramel_friends_loading">Cargando amigos…</string>
     <string name="caramel_friends_unavailable">Inicia sesión de nuevo para ver tus amigos.</string>
+    <string name="caramel_friends_error">No se pudieron cargar los amigos. Inténtalo de nuevo.</string>
+    <string name="caramel_friends_offline">No se puede conectar con Xbox. Revisa tu conexión.</string>
+    <string name="caramel_friends_sign_in_again">Tu sesión caducó. Vuelve a iniciar sesión.</string>
     <string name="caramel_offline">Sin conexión</string>
     <string name="caramel_no_friends_match">No hay amigos coincidentes</string>
     <string name="caramel_no_friends_match_body">Ningún nombre de amigo coincide con tu búsqueda.</string>

@@ -269,6 +269,9 @@ class CaramelLauncherState {
     /** A status line for the friends list: "loading", an error reason, or empty when loaded. */
     var friendsStatus by mutableStateOf("")
 
+    /** True when [friendsStatus] is a failure the user can retry, not a loading line. */
+    var friendsFailed by mutableStateOf(false)
+
     var launchMenu by mutableStateOf(false)
     var instanceSettings by mutableStateOf(false)
     var accountMenu by mutableStateOf(false)

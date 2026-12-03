@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -87,6 +88,7 @@ fun CaramelHomeScreen(
     state: CaramelLauncherState,
     onLaunch: () -> Unit,
     onOpenScreenshots: () -> Unit,
+    onRefreshFriends: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val widthDp = maxWidth.value.toInt()
@@ -112,6 +114,7 @@ fun CaramelHomeScreen(
                 ) {
                     FriendsCard(
                         state,
+                        onRefreshFriends,
                         if (tallSideColumn) {
                             Modifier.fillMaxWidth().height(320.dp)
                         } else {
@@ -132,7 +135,7 @@ fun CaramelHomeScreen(
                 Hero(state, onLaunch, onOpenScreenshots, Modifier.fillMaxWidth().height(minOf(320.dp, heightAvailable * 0.55f)))
                 NewsHeader(state)
                 NewsStrip(state, CaramelLayoutRule.newsColumns(widthDp), Modifier.fillMaxWidth(), gutter)
-                FriendsCard(state, Modifier.fillMaxWidth().height(320.dp))
+                FriendsCard(state, onRefreshFriends, Modifier.fillMaxWidth().height(320.dp))
             }
         }
     }
@@ -382,7 +385,7 @@ private fun EmptyCard(title: String, body: String, modifier: Modifier) {
 }
 
 @Composable
-private fun FriendsCard(state: CaramelLauncherState, modifier: Modifier) {
+private fun FriendsCard(state: CaramelLauncherState, onRefresh: () -> Unit, modifier: Modifier) {
     GlassPanel(modifier, RoundedCornerShape(24.dp)) {
         Column(Modifier.fillMaxSize().padding(22.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -437,7 +440,11 @@ private fun FriendsCard(state: CaramelLauncherState, modifier: Modifier) {
                         modifier = Modifier.width(200.dp),
                     )
                     Spacer(Modifier.height(16.dp))
-                    GlassButton(stringResource(R.string.caramel_add_first_friend), { state.addFriend = true }, icon = Icons.Rounded.Add)
+                    if (state.friendsFailed) {
+                        GlassButton(stringResource(R.string.retry), onRefresh, icon = Icons.Rounded.Refresh)
+                    } else {
+                        GlassButton(stringResource(R.string.caramel_add_first_friend), { state.addFriend = true }, icon = Icons.Rounded.Add)
+                    }
                 }
             }
         }

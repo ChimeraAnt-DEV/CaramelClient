@@ -1469,6 +1469,9 @@
     <string name="caramel_device_code_open_failed">Не удалось открыть браузер. Откройте microsoft.com/link и введите показанный код.</string>
     <string name="caramel_friends_loading">Загрузка друзей…</string>
     <string name="caramel_friends_unavailable">Войдите снова, чтобы увидеть друзей.</string>
+    <string name="caramel_friends_error">Не удалось загрузить друзей. Повторите попытку.</string>
+    <string name="caramel_friends_offline">Xbox недоступен. Проверьте подключение.</string>
+    <string name="caramel_friends_sign_in_again">Сеанс истёк. Войдите снова.</string>
     <string name="caramel_offline">Не в сети</string>
     <string name="caramel_no_friends_match">Нет подходящих друзей</string>
     <string name="caramel_no_friends_match_body">Ни одно имя друга не совпадает с поиском.</string>

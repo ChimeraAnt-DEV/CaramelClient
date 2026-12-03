@@ -340,12 +340,16 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                 // A signed-in snapshot without an xuid is a broken sign-in, not "no friends": say
                 // so rather than leaving the card to fall back to its add-a-friend empty state.
                 s.setFriendsStatus(active == null ? "" : getString(R.string.caramel_friends_unavailable));
+                s.setFriendsFailed(active != null);
             });
             return;
         }
         if (friendsClient == null) friendsClient = new XboxFriendsClient();
         friendsLoading = true;
-        mutateState(s -> s.setFriendsStatus(getString(R.string.caramel_friends_loading)));
+        mutateState(s -> {
+            s.setFriendsFailed(false);
+            s.setFriendsStatus(getString(R.string.caramel_friends_loading));
+        });
         AppExecutors.run(AppExecutors.Kind.NETWORK, "caramel-friends", () -> {
             MsftAccountStore.MsftAccount accountForFetch = active;
             String[] xsts = MsftAuthManager.xboxLiveXsts(accountForFetch);
@@ -370,6 +374,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                     friendsLoaded = false;
                     mutateState(s -> {
                         s.setFriends(new ArrayList<>());
+                        s.setFriendsFailed(true);
                         s.setFriendsStatus(getString(R.string.caramel_friends_unavailable));
                     });
                 });
@@ -394,10 +399,29 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                 friendsLoaded = graph != null;
                 mutateState(s -> {
                     s.setFriends(rows);
-                    s.setFriendsStatus(error == null ? "" : error);
+                    s.setFriendsFailed(error != null);
+                    s.setFriendsStatus(error == null ? "" : friendsErrorText(error));
                 });
             }));
         });
+    }
+
+    /**
+     * Turns a PeopleHub failure into a sentence. The raw text names a route and a status code,
+     * which reads like a crash to a player; the cause is kept in the log by the client.
+     */
+    private String friendsErrorText(String error) {
+        String lower = error == null ? "" : error.toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains("401") || lower.contains("403") || lower.contains("token")
+                || lower.contains("auth")) {
+            return getString(R.string.caramel_friends_sign_in_again);
+        }
+        if (lower.contains("timeout") || lower.contains("timed out") || lower.contains("network")
+                || lower.contains("connect") || lower.contains("unknown host")
+                || lower.contains("unreachable")) {
+            return getString(R.string.caramel_friends_offline);
+        }
+        return getString(R.string.caramel_friends_error);
     }
 
     /** Adds one class of PeopleHub row, in the order the read returned it. */
@@ -469,6 +493,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
             friendsLoaded = false;
             s.setFriends(new ArrayList<>());
             s.setFriendsStatus("");
+            s.setFriendsFailed(false);
         }
         // A failed read (or one that never ran because the token was not ready yet) is retried on
         // the next foreground; a successful one is not, so a rebuild does not refetch every resume.
