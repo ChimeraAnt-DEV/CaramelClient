@@ -1,5 +1,7 @@
 package org.chimeramc.client.ui.compose.caramel.launcher
 
+import android.content.Intent
+import android.os.Build
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,10 +44,13 @@ import org.chimeramc.client.BuildConfig
 import org.chimeramc.client.R
 import org.chimeramc.client.launcher.core.about.AboutFacts
 import org.chimeramc.client.launcher.core.about.AboutPeople
+import org.chimeramc.client.launcher.ui.activities.DiagnosticsActivity
+import org.chimeramc.client.util.AppLog
 import org.chimeramc.client.ui.compose.caramel.C
 import org.chimeramc.client.ui.compose.caramel.CaramelAvatarPicture
 import org.chimeramc.client.ui.compose.caramel.CaramelDimens
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
+import org.chimeramc.client.ui.compose.caramel.GlassButton
 import org.chimeramc.client.ui.compose.caramel.CaramelModal
 import org.chimeramc.client.ui.compose.caramel.GlassPanel
 import org.chimeramc.client.ui.compose.caramel.caramelPrefs
@@ -77,6 +83,7 @@ fun CaramelAboutModal(state: CaramelLauncherState) {
             ) {
                 CaramelAboutIdentity()
                 CaramelAboutLinks(state)
+                CaramelAboutDiagnostics()
                 CaramelAboutPeople()
                 CaramelAboutFunFacts()
                 Spacer(Modifier.height(12.dp))
@@ -103,6 +110,14 @@ private fun CaramelAboutIdentity() {
             if (BuildConfig.VERSION_NAME.isNotEmpty()) {
                 StatusLabel(stringResource(R.string.changelog_version, BuildConfig.VERSION_NAME), C.Caramel)
             }
+            // Facts a bug report needs, in the order support asks for them. No words, so the line
+            // needs no translation and cannot drift from the running build.
+            val buildLine = listOfNotNull(
+                BuildConfig.VERSION_NAME.takeIf { it.isNotEmpty() },
+                BuildConfig.VERSION_CODE.takeIf { it > 0 }?.let { "($it)" },
+                Build.SUPPORTED_ABIS.firstOrNull(),
+            ).joinToString(" · ")
+            if (buildLine.isNotEmpty()) Text(buildLine, style = T.Caption)
             Text(stringResource(R.string.caramel_about_made_on, AboutFacts.MADE_ON), style = T.Body)
         }
     }
@@ -128,6 +143,31 @@ private fun CaramelAboutLinks(state: CaramelLauncherState) {
             state.webUrl = AboutFacts.REPOSITORY_URL
         }
     }
+}
+
+/**
+ * The way to the diagnostics screen from the sheet that names the build.
+ *
+ * <p>Without it the build facts are a dead end: the user has to find Diagnostics in Settings to
+ * copy a report, which is exactly the moment they are already talking to support.
+ */
+@Composable
+private fun CaramelAboutDiagnostics() {
+    val context = LocalContext.current
+    GlassButton(
+        stringResource(R.string.diagnostics_title),
+        {
+            try {
+                context.startActivity(
+                    Intent(context, DiagnosticsActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            } catch (t: Throwable) {
+                AppLog.warnOnce("CaramelClient", "about-diagnostics", "Could not open diagnostics", t)
+            }
+        },
+        height = 38,
+    )
 }
 
 /** A glass pill carrying a brand glyph and its label. */
