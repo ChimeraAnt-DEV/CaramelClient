@@ -53,6 +53,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelAvatarPicture
 import org.chimeramc.client.ui.compose.caramel.CaramelBackdrop
 import org.chimeramc.client.ui.compose.caramel.CaramelBackgroundImage
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
+import org.chimeramc.client.ui.compose.caramel.CaramelLayoutRule
 import org.chimeramc.client.ui.compose.caramel.CaramelPill
 import org.chimeramc.client.ui.compose.caramel.CaramelServerInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelTab
@@ -85,7 +86,20 @@ fun CaramelLauncherFrame(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 CaramelSidebar(state)
-                Box(Modifier.weight(1f).fillMaxHeight()) { content(Modifier.fillMaxSize()) }
+                // A 1600dp window drawn full-bleed stretches every card; the rule caps the
+                // content and centres it, so the design keeps its proportions.
+                BoxWithConstraints(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val cap = CaramelLayoutRule.contentMaxWidth(maxWidth.value.toInt())
+                    val widthModifier = if (cap == androidx.compose.ui.unit.Dp.Unspecified) {
+                        Modifier.fillMaxSize()
+                    } else {
+                        Modifier.fillMaxHeight().width(cap)
+                    }
+                    Box(widthModifier) { content(Modifier.fillMaxSize()) }
+                }
             }
         }
     }
