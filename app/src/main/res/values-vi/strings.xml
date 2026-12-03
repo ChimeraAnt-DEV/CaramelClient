@@ -1312,6 +1312,7 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="launch_menu_open">Mở tùy chọn khởi chạy</string>
     <string name="caramel_user_badge">CaramelClient user</string>
     <string name="caramel_brand">CaramelClient</string>
+    <string name="caramel_press_back_again">Nhấn quay lại lần nữa để thoát</string>
     <string name="caramel_launchpad">Trang chủ</string>
     <string name="caramel_quick_play">Chơi nhanh</string>
     <string name="caramel_instances_running">%1$d phiên bản</string>

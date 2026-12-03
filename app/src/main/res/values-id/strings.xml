@@ -1306,6 +1306,7 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="launch_menu_open">Buka opsi peluncuran</string>
     <string name="caramel_user_badge">CaramelClient user</string>
     <string name="caramel_brand">CaramelClient</string>
+    <string name="caramel_press_back_again">Tekan kembali lagi untuk keluar</string>
     <string name="caramel_launchpad">Beranda</string>
     <string name="caramel_quick_play">Main cepat</string>
     <string name="caramel_instances_running">%1$d instans</string>

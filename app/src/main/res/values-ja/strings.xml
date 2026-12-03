@@ -1279,6 +1279,7 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="launch_menu_open">起動オプションを開く</string>
     <string name="caramel_user_badge">CaramelClient user</string>
     <string name="caramel_brand">CaramelClient</string>
+    <string name="caramel_press_back_again">終了するにはもう一度戻るを押してください</string>
     <string name="caramel_launchpad">ホーム</string>
     <string name="caramel_quick_play">クイックプレイ</string>
     <string name="caramel_instances_running">%1$d 個のインスタンス</string>

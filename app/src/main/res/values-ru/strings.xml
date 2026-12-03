@@ -1321,6 +1321,7 @@
     <string name="launch_menu_open">Открыть параметры запуска</string>
     <string name="caramel_user_badge">CaramelClient user</string>
     <string name="caramel_brand">CaramelClient</string>
+    <string name="caramel_press_back_again">Нажмите «Назад» ещё раз, чтобы выйти</string>
     <string name="caramel_launchpad">Главная</string>
     <string name="caramel_quick_play">Быстрый запуск</string>
     <string name="caramel_instances_running">%1$d экземпляров</string>

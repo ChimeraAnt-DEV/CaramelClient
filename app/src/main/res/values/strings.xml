@@ -2804,6 +2804,7 @@ CaramelClient must complete the migration before continuing.</string>
 
     <!-- Caramel launcher (the Compose UI pack port). Newest surface, translated in every locale. -->
     <string name="caramel_brand" translatable="false">CaramelClient</string>
+    <string name="caramel_press_back_again">Press back again to exit</string>
     <string name="caramel_launchpad">Launchpad</string>
     <string name="caramel_quick_play">Quick play</string>
     <string name="caramel_instances_running">%1$d instances</string>

@@ -1282,6 +1282,7 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="launch_menu_open">Ouvrir les options de lancement</string>
     <string name="caramel_user_badge">CaramelClient user</string>
     <string name="caramel_brand">CaramelClient</string>
+    <string name="caramel_press_back_again">Appuyez à nouveau sur retour pour quitter</string>
     <string name="caramel_launchpad">Accueil</string>
     <string name="caramel_quick_play">Partie rapide</string>
     <string name="caramel_instances_running">%1$d instances</string>

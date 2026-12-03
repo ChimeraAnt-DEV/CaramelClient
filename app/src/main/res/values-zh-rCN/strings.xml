@@ -1303,6 +1303,7 @@
     <string name="launch_menu_open">打开启动选项</string>
     <string name="caramel_user_badge">CaramelClient user</string>
     <string name="caramel_brand">CaramelClient</string>
+    <string name="caramel_press_back_again">再按一次返回即可退出</string>
     <string name="caramel_launchpad">主页</string>
     <string name="caramel_quick_play">快速游戏</string>
     <string name="caramel_instances_running">%1$d 个实例</string>

@@ -1310,6 +1310,7 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="launch_menu_open">लॉन्च विकल्प खोलें</string>
     <string name="caramel_user_badge">CaramelClient user</string>
     <string name="caramel_brand">CaramelClient</string>
+    <string name="caramel_press_back_again">बाहर निकलने के लिए फिर से बैक दबाएँ</string>
     <string name="caramel_launchpad">लॉन्चपैड</string>
     <string name="caramel_quick_play">तुरंत खेलें</string>
     <string name="caramel_instances_running">%1$d इंस्टेंस</string>

@@ -1,6 +1,13 @@
 package org.chimeramc.client.ui.compose.caramel.launcher
 
 import androidx.compose.animation.AnimatedContent
+import org.chimeramc.client.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -17,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.CaramelModal
+import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.CaramelSettingsProvider
 import org.chimeramc.client.ui.compose.caramel.CaramelTab
 import org.chimeramc.client.ui.compose.caramel.CaramelToast
@@ -40,6 +48,22 @@ fun CaramelLauncherScreen(
     // Read the motion settings here: transitionSpec is not a composable context.
     val reduceMotion = caramelPrefs.motionScale <= 0f
     val tabMotionMs = caramelMotionMs(180)
+    // Back closes the top-most modal first (each CaramelModal registers its own handler), then
+    // returns to Home, then asks once before finishing the activity.
+    var exitArmed by remember { mutableStateOf(false) }
+    val exitMessage = stringResource(R.string.caramel_press_back_again)
+    BackHandler(enabled = state.tab != CaramelTab.Home) {
+        state.tab = CaramelTab.Home
+        exitArmed = false
+    }
+    BackHandler(enabled = state.tab == CaramelTab.Home) {
+        if (exitArmed) {
+            actions.quit()
+        } else {
+            exitArmed = true
+            state.notice = CaramelNotice(exitMessage, warning = true)
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         CaramelLauncherFrame(state, actions::joinServer) { contentModifier ->
             Box(contentModifier) {
