@@ -207,7 +207,9 @@ private fun CosmeticGrid(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Kind + id: two cosmetics may share a display name across slots.
-        items(shown, key = { "${it.kind}:${it.id}" }) { c -> CosmeticTile(c, { onFav(c) }, { onEquip(c) }) }
+        items(shown, key = { "${it.kind}:${it.id}" }) { c ->
+            CosmeticTile(c, { onFav(c) }, { onEquip(c) }, Modifier.animateItem())
+        }
     }
 }
 
@@ -266,9 +268,14 @@ internal fun EmptySkinSlot(modifier: Modifier) {
 }
 
 @Composable
-private fun CosmeticTile(c: CaramelCosmeticInfo, onFav: () -> Unit, onEquip: () -> Unit) {
+private fun CosmeticTile(
+    c: CaramelCosmeticInfo,
+    onFav: () -> Unit,
+    onEquip: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val accent = cosAccents[(c.name.hashCode() and 0x7fffffff) % 4]
-    GlassPanel(Modifier.fillMaxWidth().height(188.dp), RoundedCornerShape(18.dp), elevation = 6.dp) {
+    GlassPanel(modifier.fillMaxWidth().height(188.dp), RoundedCornerShape(18.dp), elevation = 6.dp) {
         Column(Modifier.padding(8.dp)) {
             Box(
                 Modifier.fillMaxWidth().height(112.dp)
