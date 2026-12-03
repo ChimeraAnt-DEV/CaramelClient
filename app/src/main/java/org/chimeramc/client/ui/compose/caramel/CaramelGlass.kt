@@ -60,13 +60,17 @@ fun GlassPanel(
     popup: Boolean = false,
     elevation: Dp = 24.dp,
     tint: Color = Color(0xFF9DB4FF).copy(alpha = if (popup) 0.10f else 0.06f),
+    // A dialog needs its own readable surface even when "UI Transparency" is at 100%, or the page
+    // behind it shows through and the dialog looks broken. Panels that are part of the page leave
+    // this at 0 and follow the slider.
+    opacityFloor: Float = 0f,
     content: @Composable BoxScope.() -> Unit,
 ) {
     // "Glass blur strength" scales the frost and the sheen together: Android has no backdrop blur,
     // so the only honest knob is how much light the layered fills hold. A low strength reads as a
     // near-flat card, a high one as heavier glass; neither claims a blur the platform cannot do.
     val glass = caramelPrefs.glassStrength
-    val fill = glassFill(caramelPrefs.uiTransparency)
+    val fill = maxOf(glassFill(caramelPrefs.uiTransparency), opacityFloor.coerceIn(0f, 1f))
     // On a light page a white fill has nothing to separate it from the page, so the cool tint is
     // carried a little further there. The card then reads as tinted glass in both palettes.
     val tintWeight = if (C.light) 1.8f else 1f
@@ -241,6 +245,7 @@ fun CaramelModal(
                     RoundedCornerShape(26.dp),
                     popup = true,
                     elevation = 40.dp,
+                    opacityFloor = 0.92f,
                     content = content,
                 )
             }
