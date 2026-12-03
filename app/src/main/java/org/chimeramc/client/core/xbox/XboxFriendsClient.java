@@ -125,6 +125,15 @@ public final class XboxFriendsClient {
                     : connection.getInputStream());
             if (code >= 200 && code < 300) {
                 people = XboxPeopleHub.parsePeople(body);
+            } else if (code == 404) {
+                // PeopleHub answers 404 for a profile that has never opened Xbox social, and for an
+                // account whose id is not its numeric xuid. Neither is a network failure, so show
+                // "no friends yet" instead of an error. Log the route with the id masked, so a wrong
+                // id is still visible in a bug report without printing the token or the full xuid.
+                AppLog.warnOnce("CaramelClient", "XboxFriendsClient:404",
+                        "PeopleHub answered 404 for " + maskXuid(requestUrl)
+                                + "; treating as no friends", null);
+                people = java.util.Collections.emptyList();
             } else {
                 String parsed = XboxPeopleHub.parseError(body);
                 error = parsed != null ? parsed : ("Xbox Live returned " + code + ".");
@@ -142,6 +151,18 @@ public final class XboxFriendsClient {
     /** Releases the fetch thread. */
     public void close() {
         executor.shutdownNow();
+    }
+
+    /** The request route with the xuid reduced to its length, for a log line safe to quote. */
+    private static String maskXuid(String requestUrl) {
+        if (requestUrl == null) return "<null>";
+        int open = requestUrl.indexOf("xuid(");
+        int close = open < 0 ? -1 : requestUrl.indexOf(')', open);
+        if (open < 0 || close < 0) return requestUrl;
+        String id = requestUrl.substring(open + "xuid(".length(), close);
+        return requestUrl.substring(0, open + "xuid(".length())
+                + "<" + id.length() + " digits>"
+                + requestUrl.substring(close);
     }
 
     private static String read(java.io.InputStream stream) {
