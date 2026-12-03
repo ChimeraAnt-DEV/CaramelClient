@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.chimeramc.client.R
@@ -126,8 +127,8 @@ fun CaramelWebModal(state: CaramelLauncherState) {
                     Text(title, style = T.Subtitle)
                     Text(state.webUrl, style = T.Caption, maxLines = 1)
                 }
-                GlassButton(null, { loaded?.reload() }, icon = Icons.Rounded.Refresh, height = 32)
-                GlassButton(null, { state.webUrl = "" }, icon = Icons.Rounded.Close, height = 32)
+                GlassButton(null, { loaded?.reload() }, icon = Icons.Rounded.Refresh, height = 32, description = stringResource(R.string.refresh))
+                GlassButton(null, { state.webUrl = "" }, icon = Icons.Rounded.Close, height = 32, description = stringResource(R.string.close))
             }
             if (loading) {
                 LinearProgressIndicator(

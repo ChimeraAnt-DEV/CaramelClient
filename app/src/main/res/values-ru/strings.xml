@@ -48,6 +48,7 @@
     <string name="skip">Пропустить</string>
     <string name="confirm">Подтвердить</string>
     <string name="retry">Повторить</string>
+    <string name="refresh">Обновить</string>
 
     <string name="installed_packages">Установленные пакеты</string>
     <string name="local_custom">Доступные версии</string>

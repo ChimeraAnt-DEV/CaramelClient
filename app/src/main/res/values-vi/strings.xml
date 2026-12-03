@@ -57,6 +57,7 @@
     <string name="skip">Bỏ qua</string>
     <string name="confirm">Xác nhận</string>
     <string name="retry">Thử lại</string>
+    <string name="refresh">Làm mới</string>
 
     <string name="installed_packages">Đã cài đặt các gói</string>
     <string name="local_custom">Chỉnh sửa cục bộ</string>

@@ -58,6 +58,7 @@
     <string name="skip">スキップ</string>
     <string name="confirm">確認</string>
     <string name="retry">再試行</string>
+    <string name="refresh">更新</string>
 
     <string name="installed_packages">インストール済みパッケージ</string>
     <string name="local_custom">ローカルカスタム</string>

@@ -108,6 +108,7 @@
     <string name="skip">Skip</string>
     <string name="confirm">Confirm</string>
     <string name="retry">Retry</string>
+    <string name="refresh">Refresh</string>
 
     <string name="installed_packages">Installed Packages</string>
     <string name="local_custom">Local Custom</string>

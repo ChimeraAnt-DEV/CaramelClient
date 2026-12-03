@@ -58,6 +58,7 @@
     <string name="skip">Pular</string>
     <string name="confirm">Confirmar</string>
     <string name="retry">Tentar novamente</string>
+    <string name="refresh">Atualizar</string>
 
     <string name="installed_packages">Pacotes Instalados</string>
     <string name="local_custom">Personalizado Local</string>

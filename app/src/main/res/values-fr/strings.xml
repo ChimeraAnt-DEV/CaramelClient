@@ -58,6 +58,7 @@
     <string name="skip">Ignorer</string>
     <string name="confirm">Confirmer</string>
     <string name="retry">Réessayer</string>
+    <string name="refresh">Actualiser</string>
 
     <string name="installed_packages">Paquets installés</string>
     <string name="local_custom">Personnalisé local</string>

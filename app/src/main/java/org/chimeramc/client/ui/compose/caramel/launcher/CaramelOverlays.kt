@@ -79,7 +79,7 @@ fun CaramelLaunchMenuOverlay(
                         onImportInstance = onImportInstance,
                     )
                     Spacer(Modifier.width(8.dp))
-                    GlassButton(null, { state.launchMenu = false }, icon = Icons.Rounded.Close, height = 32)
+                    GlassButton(null, { state.launchMenu = false }, icon = Icons.Rounded.Close, height = 32, description = stringResource(R.string.close))
                 }
                 // The label is top-aligned with the tile row, not centred on the tiles *plus* the
                 // note: centring on the whole picker pushed "Loaders" down beside the note, which
@@ -109,7 +109,7 @@ fun CaramelLaunchMenuOverlay(
                 }
                 CaramelProfileDropdown(state.profile, { state.profile = it }, width = 328)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GlassButton(null, { state.launchMenu = false; state.instanceSettings = true }, icon = Icons.Rounded.Settings, height = 44)
+                    GlassButton(null, { state.launchMenu = false; state.instanceSettings = true }, icon = Icons.Rounded.Settings, height = 44, description = stringResource(R.string.settings))
                     PrimaryButton(stringResource(R.string.caramel_launch_game_action), { state.launchMenu = false; onLaunch() }, Modifier.weight(1f), icon = Icons.Rounded.RocketLaunch)
                 }
             }
@@ -129,7 +129,7 @@ fun CaramelModDetailModal(state: CaramelLauncherState, onToggle: (CaramelModInfo
                     Text(mod.name, style = T.Display.copy(fontSize = 20.sp_, fontWeight = FontWeight.Medium))
                     Text(stringResource(R.string.caramel_mod_by, mod.author) + " \u00b7 " + stringResource(R.string.caramel_mod_version, mod.version), style = T.Body)
                 }
-                GlassButton(null, { state.selectedMod = null }, icon = Icons.Rounded.Close, height = 32)
+                GlassButton(null, { state.selectedMod = null }, icon = Icons.Rounded.Close, height = 32, description = stringResource(R.string.close))
             }
             Text(mod.description, style = T.Body.copy(fontSize = 13.sp_))
             if (!mod.runnable) {

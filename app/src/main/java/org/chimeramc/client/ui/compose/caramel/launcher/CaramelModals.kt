@@ -425,7 +425,7 @@ fun CaramelFriendsModal(state: CaramelLauncherState, actions: CaramelLauncherHos
                 stringResource(R.string.caramel_friends_sub),
                 { state.friendsAll = false },
             ) {
-                GlassButton(null, { actions.refreshFriends() }, icon = Icons.Rounded.Refresh, height = 34)
+                GlassButton(null, { actions.refreshFriends() }, icon = Icons.Rounded.Refresh, height = 34, description = stringResource(R.string.refresh))
                 PrimaryButton(
                     stringResource(R.string.caramel_add_friend),
                     { state.friendsAll = false; state.addFriend = true },
@@ -677,7 +677,7 @@ fun CaramelAddFriendModal(state: CaramelLauncherState, actions: CaramelLauncherH
                     Text(stringResource(R.string.caramel_add_friend_title), style = T.Title.copy(fontSize = 18.sp_))
                     Text(stringResource(R.string.caramel_add_friend_sub), style = T.Body)
                 }
-                GlassButton(null, { state.addFriend = false; actions.resetFriendSearch() }, icon = Icons.Rounded.Close, height = 32)
+                GlassButton(null, { state.addFriend = false; actions.resetFriendSearch() }, icon = Icons.Rounded.Close, height = 32, description = stringResource(R.string.close))
             }
             CaramelTextField(
                 state.friendQuery,
@@ -798,7 +798,7 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                         style = T.Body,
                     )
                 }
-                GlassButton(null, { state.instanceSettings = false }, icon = Icons.Rounded.Close, height = 32)
+                GlassButton(null, { state.instanceSettings = false }, icon = Icons.Rounded.Close, height = 32, description = stringResource(R.string.close))
             }
             CaramelRule()
             Row(Modifier.weight(1f)) {

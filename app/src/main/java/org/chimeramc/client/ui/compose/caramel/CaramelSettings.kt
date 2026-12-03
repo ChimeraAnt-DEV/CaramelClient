@@ -829,7 +829,7 @@ fun CaramelSettingsScreen(
                     Text(stringResource(R.string.settings_title), style = T.Display)
                     Text(stringResource(R.string.caramel_settings_sub), style = T.Body)
                 }
-                GlassButton(null, onClose, icon = Icons.Rounded.Close, height = 34)
+                GlassButton(null, onClose, icon = Icons.Rounded.Close, height = 34, description = stringResource(R.string.close))
             }
             CaramelSettingsPanel(state, actions, Modifier.weight(1f))
         }

@@ -57,6 +57,7 @@
     <string name="skip">Atla</string>
     <string name="confirm">Onayla</string>
     <string name="retry">Yeniden Dene</string>
+    <string name="refresh">Yenile</string>
 
     <string name="installed_packages">Yüklü Paketler</string>
     <string name="local_custom">Yerel Özel</string>

@@ -58,6 +58,7 @@
     <string name="skip">छोड़ें</string>
     <string name="confirm">पुष्टि करें</string>
     <string name="retry">फिर कोशिश करें</string>
+    <string name="refresh">रीफ़्रेश करें</string>
 
     <string name="installed_packages">इंस्टॉल किए गए पैकेजेस</string>
     <string name="local_custom">स्थानीय कस्टम</string>

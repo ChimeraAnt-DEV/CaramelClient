@@ -361,7 +361,7 @@ fun CaramelAddServerModal(state: CaramelLauncherState, actions: CaramelLauncherH
                     Text(stringResource(R.string.caramel_add_server_title), style = T.Title.copy(fontSize = 18.sp_))
                     Text(stringResource(R.string.caramel_add_server_sub), style = T.Body)
                 }
-                GlassButton(null, { state.addServer = false; actions.resetAddServer() }, icon = Icons.Rounded.Close, height = 32)
+                GlassButton(null, { state.addServer = false; actions.resetAddServer() }, icon = Icons.Rounded.Close, height = 32, description = stringResource(R.string.close))
             }
             CaramelField(stringResource(R.string.server_name_hint)) {
                 CaramelTextField(state.serverDraftName, { state.serverDraftName = it }, Modifier.fillMaxWidth(), stringResource(R.string.server_name_hint), Icons.Rounded.Dns)
