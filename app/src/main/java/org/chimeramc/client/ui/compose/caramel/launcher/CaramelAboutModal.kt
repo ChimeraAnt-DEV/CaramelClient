@@ -1,5 +1,8 @@
 package org.chimeramc.client.ui.compose.caramel.launcher
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.compose.animation.Crossfade
@@ -83,7 +86,7 @@ fun CaramelAboutModal(state: CaramelLauncherState) {
             ) {
                 CaramelAboutIdentity()
                 CaramelAboutLinks(state)
-                CaramelAboutDiagnostics()
+                CaramelAboutBuildActions()
                 CaramelAboutPeople()
                 CaramelAboutFunFacts()
                 Spacer(Modifier.height(12.dp))
@@ -152,22 +155,44 @@ private fun CaramelAboutLinks(state: CaramelLauncherState) {
  * copy a report, which is exactly the moment they are already talking to support.
  */
 @Composable
-private fun CaramelAboutDiagnostics() {
+private fun CaramelAboutBuildActions() {
     val context = LocalContext.current
-    GlassButton(
-        stringResource(R.string.diagnostics_title),
-        {
-            try {
-                context.startActivity(
-                    Intent(context, DiagnosticsActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            } catch (t: Throwable) {
-                AppLog.warnOnce("CaramelClient", "about-diagnostics", "Could not open diagnostics", t)
-            }
-        },
-        height = 38,
-    )
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GlassButton(
+            stringResource(R.string.diagnostics_title),
+            {
+                try {
+                    context.startActivity(
+                        Intent(context, DiagnosticsActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                } catch (t: Throwable) {
+                    AppLog.warnOnce("CaramelClient", "about-diagnostics", "Could not open diagnostics", t)
+                }
+            },
+            height = 38,
+        )
+        // The build string is what a support reply asks for first, and retyping it from the screen
+        // is where the version number usually gets mistyped.
+        GlassButton(
+            stringResource(R.string.caramel_about_copy_build),
+            { copyBuildFacts(context) },
+            height = 38,
+        )
+    }
+}
+
+/** The one-line build description a bug report needs, on the clipboard. */
+private fun copyBuildFacts(context: Context) {
+    val text = "Caramel Client ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · " +
+        "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} " +
+        "(SDK ${Build.VERSION.SDK_INT})"
+    try {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Caramel Client build", text))
+    } catch (t: Throwable) {
+        AppLog.warnOnce("CaramelClient", "about-copy", "Could not copy the build facts", t)
+    }
 }
 
 /** A glass pill carrying a brand glyph and its label. */

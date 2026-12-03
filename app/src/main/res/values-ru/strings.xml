@@ -1406,6 +1406,7 @@
     <string name="caramel_instance_name">Название экземпляра</string>
     <string name="caramel_instance_notes">Заметка</string>
     <string name="caramel_safe_mode_title">Безопасный режим</string>
+    <string name="caramel_about_copy_build">Скопировать данные сборки</string>
     <string name="caramel_safe_mode_body">Прошлый запуск завершился сбоем, поэтому все моды были отключены. Включите их снова, когда будете готовы.</string>
     <string name="caramel_safe_mode_resume">Снова включить моды</string>
     <string name="caramel_safe_mode_resumed">Моды включены</string>

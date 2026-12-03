@@ -1391,6 +1391,7 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_instance_name">Nama instans</string>
     <string name="caramel_instance_notes">Catatan</string>
     <string name="caramel_safe_mode_title">Mode aman</string>
+    <string name="caramel_about_copy_build">Salin info build</string>
     <string name="caramel_safe_mode_body">Peluncuran terakhir gagal, jadi semua mod dinonaktifkan. Aktifkan lagi saat siap.</string>
     <string name="caramel_safe_mode_resume">Aktifkan mod lagi</string>
     <string name="caramel_safe_mode_resumed">Mod diaktifkan lagi</string>

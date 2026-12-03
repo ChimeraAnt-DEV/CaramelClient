@@ -1367,6 +1367,7 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="caramel_instance_name">Nom de l\'instance</string>
     <string name="caramel_instance_notes">Note</string>
     <string name="caramel_safe_mode_title">Mode sans échec</string>
+    <string name="caramel_about_copy_build">Copier les infos de build</string>
     <string name="caramel_safe_mode_body">Le dernier lancement a planté, donc tous les mods ont été désactivés. Réactivez-les quand vous voulez.</string>
     <string name="caramel_safe_mode_resume">Réactiver les mods</string>
     <string name="caramel_safe_mode_resumed">Mods réactivés</string>

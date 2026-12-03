@@ -1394,6 +1394,7 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_instance_name">Örnek adı</string>
     <string name="caramel_instance_notes">Not</string>
     <string name="caramel_safe_mode_title">Güvenli mod</string>
+    <string name="caramel_about_copy_build">Derleme bilgisini kopyala</string>
     <string name="caramel_safe_mode_body">Son başlatma çöktüğü için tüm modlar devre dışı bırakıldı. Hazır olduğunuzda yeniden açın.</string>
     <string name="caramel_safe_mode_resume">Modları yeniden aç</string>
     <string name="caramel_safe_mode_resumed">Modlar yeniden açıldı</string>

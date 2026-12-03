@@ -1364,6 +1364,7 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_instance_name">インスタンス名</string>
     <string name="caramel_instance_notes">メモ</string>
     <string name="caramel_safe_mode_title">セーフモード</string>
+    <string name="caramel_about_copy_build">ビルド情報をコピー</string>
     <string name="caramel_safe_mode_body">前回の起動がクラッシュしたため、すべての MOD を無効にしました。準備ができたら再度有効にしてください。</string>
     <string name="caramel_safe_mode_resume">MOD を再度有効にする</string>
     <string name="caramel_safe_mode_resumed">MOD を有効にしました</string>

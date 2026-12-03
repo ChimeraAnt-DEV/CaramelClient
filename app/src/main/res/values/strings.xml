@@ -2974,6 +2974,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_section_mods">Mods</string>
     <string name="caramel_section_advanced">Advanced</string>
     <string name="caramel_instance_name">Instance name</string>
+    <string name="caramel_about_copy_build">Copy build info</string>
     <string name="caramel_safe_mode_title">Safe mode</string>
     <string name="caramel_safe_mode_body">The last launch crashed, so every mod was disabled. Turn them back on when you are ready.</string>
     <string name="caramel_safe_mode_resume">Turn mods back on</string>
