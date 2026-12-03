@@ -59,6 +59,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelTab
 import org.chimeramc.client.ui.compose.caramel.GlassPanel
 import org.chimeramc.client.ui.compose.caramel.ServerIcon
 import org.chimeramc.client.ui.compose.caramel.T
+import org.chimeramc.client.ui.compose.caramel.rememberHaptics
 import org.chimeramc.client.ui.compose.caramel.sp_
 
 /**
@@ -252,12 +253,16 @@ private fun CaramelNavSlot(
     onClick: () -> Unit,
     content: @Composable (Color) -> Unit,
 ) {
+    val haptic = rememberHaptics()
     Box(Modifier.size(44.dp), Alignment.Center) {
         Box(
             Modifier.size(44.dp).clip(RoundedCornerShape(13.dp))
                 .background(if (active) C.sheen(0.12f) else Color.Transparent)
                 .then(if (active) Modifier.border(1.dp, C.sheen(0.2f), RoundedCornerShape(13.dp)) else Modifier)
-                .clickable(remember { MutableInteractionSource() }, null, onClick = onClick),
+                .clickable(remember { MutableInteractionSource() }, null) {
+                    haptic()
+                    onClick()
+                },
             Alignment.Center,
         ) { content(if (active) C.Text else C.Text3) }
     }

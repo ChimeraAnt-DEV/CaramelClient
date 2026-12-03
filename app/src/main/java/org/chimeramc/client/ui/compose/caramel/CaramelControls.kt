@@ -188,12 +188,25 @@ fun GlassButton(
     }
 }
 
+/**
+ * A confirmation tick for a discrete change. Routed through [UiTouchFeedback] so the existing
+ * haptics preference (mirrored into that layer at startup) also silences Compose controls.
+ */
+@Composable
+internal fun rememberHaptics(): () -> Unit {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember(context) {
+        { org.chimeramc.client.ui.animation.UiTouchFeedback.confirm(context) }
+    }
+}
+
 /** The pack's `CaramelToggle`: a gradient track with a sliding thumb. */
 @Composable
 fun CaramelToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     // Reduce motion snaps the thumb rather than sliding it, so the switch still flips but nothing
     // animates — the setting used to be stored and never read.
     val reduceMotion = caramelPrefs.motionScale <= 0f
+    val haptic = rememberHaptics()
     val x by animateDpAsState(
         if (checked) 21.dp else 3.dp,
         if (reduceMotion) snap() else spring(stiffness = 600f),
@@ -211,7 +224,10 @@ fun CaramelToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modif
                 },
             )
             .border(1.dp, if (checked) Color.Transparent else C.sheen(0.24f), shape)
-            .clickable(remember { MutableInteractionSource() }, null) { onChange(!checked) },
+            .clickable(remember { MutableInteractionSource() }, null) {
+                haptic()
+                onChange(!checked)
+            },
     ) {
         Box(
             Modifier
@@ -256,16 +272,22 @@ fun CaramelSlider(
     accentEnd: Color = Color(0xFF4ABEFF),
 ) {
     var w by remember { mutableStateOf(1) }
+    val haptic = rememberHaptics()
     Canvas(
         modifier
             .fillMaxWidth()
             .height(22.dp)
             .onSizeChanged { w = it.width.coerceAtLeast(1) }
             .pointerInput(Unit) {
-                detectTapGestures { onChange((it.x / w).coerceIn(0f, 1f)) }
+                detectTapGestures {
+                    haptic()
+                    onChange((it.x / w).coerceIn(0f, 1f))
+                }
             }
             .pointerInput(Unit) {
-                detectDragGestures { c, _ -> onChange((c.position.x / w).coerceIn(0f, 1f)) }
+                detectDragGestures(
+                    onDragEnd = haptic,
+                ) { c, _ -> onChange((c.position.x / w).coerceIn(0f, 1f)) }
             },
     ) {
         val cy = size.height / 2
