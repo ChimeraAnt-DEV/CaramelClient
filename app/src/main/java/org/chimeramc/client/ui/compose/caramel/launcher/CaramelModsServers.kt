@@ -66,6 +66,7 @@ import org.chimeramc.client.ui.compose.caramel.CaramelModal
 import org.chimeramc.client.ui.compose.caramel.CaramelModInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelNotice
 import org.chimeramc.client.ui.compose.caramel.CaramelServerInfo
+import org.chimeramc.client.ui.compose.caramel.CaramelSkeleton
 import org.chimeramc.client.ui.compose.caramel.CaramelTextField
 import org.chimeramc.client.ui.compose.caramel.CaramelToggle
 import org.chimeramc.client.ui.compose.caramel.FilterChip
@@ -312,7 +313,9 @@ private fun ServerRow(
             if (s.online != null) {
                 Icon(Icons.Rounded.Wifi, null, Modifier.size(18.dp), C.Green)
             } else if (!s.checked) {
-                Text(stringResource(R.string.server_ping_checking), style = T.Caption)
+                // A real wait: the RakNet sweep is in flight, so a shimmer is honest here where a
+                // static "Checking…" label reads as a stuck row.
+                CaramelSkeleton(Modifier.width(58.dp), height = 12.dp)
             } else {
                 Text(stringResource(R.string.server_ping_offline), style = T.Caption)
             }
