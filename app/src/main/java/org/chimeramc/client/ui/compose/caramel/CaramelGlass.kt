@@ -237,6 +237,18 @@ fun CaramelBackgroundImage(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Where the last tap landed, as a fraction of the window.
+ *
+ * <p>A modal grows from this point instead of from its own centre, so opening the Friends card and
+ * opening the Servers card do not look like the same animation from nowhere. A modal opened by
+ * keyboard or D-pad keeps the centre, which is where the eye already is.
+ */
+object CaramelTapOrigin {
+    var x by mutableFloatStateOf(0.5f)
+    var y by mutableFloatStateOf(0.5f)
+}
+
 /** Dimmed scrim plus a centred glass modal with a scale/fade entrance, from the pack's `Modal`. */
 @Composable
 fun CaramelModal(
@@ -262,10 +274,11 @@ fun CaramelModal(
                 .clickable(remember { MutableInteractionSource() }, null) {},
             Alignment.Center,
         ) {
+            val origin = androidx.compose.ui.graphics.TransformOrigin(CaramelTapOrigin.x, CaramelTapOrigin.y)
             AnimatedVisibility(
                 visible,
-                enter = scaleIn(scale, initialScale = 0.96f) + fadeIn(fade),
-                exit = scaleOut(scale, targetScale = 0.97f) + fadeOut(fade),
+                enter = scaleIn(scale, initialScale = 0.86f, transformOrigin = origin) + fadeIn(fade),
+                exit = scaleOut(scale, targetScale = 0.96f, transformOrigin = origin) + fadeOut(fade),
             ) {
                 Box(modifier.clickable(remember { MutableInteractionSource() }, null) {}) {
                     GlassPanel(

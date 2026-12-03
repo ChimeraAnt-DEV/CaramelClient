@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -79,7 +80,26 @@ fun CaramelLauncherFrame(
     onJoinServer: (CaramelServerInfo) -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().background(C.Abyss)) {
+    Box(
+        Modifier.fillMaxSize()
+            .background(C.Abyss)
+            // The last tap, recorded at the root so every modal can grow from it. Pass.Initial so
+            // the position is known before the click that opens the modal is handled.
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val position = event.changes.firstOrNull()?.position ?: continue
+                        if (size.width > 0 && size.height > 0) {
+                            org.chimeramc.client.ui.compose.caramel.CaramelTapOrigin.x =
+                                (position.x / size.width).coerceIn(0f, 1f)
+                            org.chimeramc.client.ui.compose.caramel.CaramelTapOrigin.y =
+                                (position.y / size.height).coerceIn(0f, 1f)
+                        }
+                    }
+                }
+            },
+    ) {
         CaramelBackdrop()
         CaramelBackgroundImage()
         // A modal blurs the page under it on Android 12+, which is what the glass fills have been
