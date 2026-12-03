@@ -251,13 +251,13 @@ fun CaramelServersScreen(
                 if (saved.isNotEmpty()) {
                     item { ServerSectionHeader(stringResource(R.string.caramel_saved_servers), saved.size) }
                     items(saved, key = { it.address + ":" + it.port + ":saved" }) { s ->
-                        ServerRow(s, accents[0], onJoin, onFavourite, onDeleteServer, copy)
+                        ServerRow(s, accents[0], onJoin, onFavourite, onDeleteServer, copy, Modifier.animateItem())
                     }
                 }
                 if (defaults.isNotEmpty()) {
                     item { ServerSectionHeader(stringResource(R.string.caramel_default_servers), defaults.size) }
                     items(defaults, key = { it.address + ":" + it.port + ":default" }) { s ->
-                        ServerRow(s, accents[1], onJoin, onFavourite, onDeleteServer, copy)
+                        ServerRow(s, accents[1], onJoin, onFavourite, onDeleteServer, copy, Modifier.animateItem())
                     }
                 }
             }
@@ -287,8 +287,9 @@ private fun ServerRow(
     onFavourite: (CaramelServerInfo) -> Unit,
     onDelete: (CaramelServerInfo) -> Unit,
     onCopy: (CaramelServerInfo) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    GlassPanel(Modifier.fillMaxWidth().height(80.dp), RoundedCornerShape(20.dp), elevation = 6.dp) {
+    GlassPanel(modifier.fillMaxWidth().height(80.dp), RoundedCornerShape(20.dp), elevation = 6.dp) {
         Row(
             Modifier.fillMaxSize().padding(horizontal = 22.dp),
             verticalAlignment = Alignment.CenterVertically,
