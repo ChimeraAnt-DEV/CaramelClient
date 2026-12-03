@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -59,6 +60,7 @@ import org.chimeramc.client.ui.compose.caramel.GlassButton
 import org.chimeramc.client.ui.compose.caramel.SearchField
 import org.chimeramc.client.ui.compose.caramel.GlassPanel
 import org.chimeramc.client.ui.compose.caramel.PrimaryButton
+import org.chimeramc.client.ui.compose.caramel.StaggeredAppear
 import org.chimeramc.client.ui.compose.caramel.StatusLabel
 import org.chimeramc.client.ui.compose.caramel.T
 import org.chimeramc.client.ui.compose.caramel.sp_
@@ -207,8 +209,10 @@ private fun CosmeticGrid(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Kind + id: two cosmetics may share a display name across slots.
-        items(shown, key = { "${it.kind}:${it.id}" }) { c ->
-            CosmeticTile(c, { onFav(c) }, { onEquip(c) }, Modifier.animateItem())
+        itemsIndexed(shown, key = { _, c -> "${c.kind}:${c.id}" }) { index, c ->
+            StaggeredAppear(index, Modifier.animateItem()) {
+                CosmeticTile(c, { onFav(c) }, { onEquip(c) }, Modifier.fillMaxSize())
+            }
         }
     }
 }

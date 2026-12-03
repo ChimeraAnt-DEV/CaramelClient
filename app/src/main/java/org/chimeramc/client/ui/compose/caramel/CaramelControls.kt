@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -236,6 +237,31 @@ fun CaramelSkeleton(modifier: Modifier = Modifier, height: androidx.compose.ui.u
             .clip(RoundedCornerShape(12.dp))
             .background(C.sheen(alpha)),
     )
+}
+
+/**
+ * Fades [content] in on first composition, [index] * 20 ms late, capped at a dozen tiles.
+ *
+ * <p>A grid that appears all at once reads as a jump cut. Past twelve tiles the delays stop adding
+ * up, so a long list arrives in one sweep rather than a slow cascade nobody waits for.
+ */
+@Composable
+fun StaggeredAppear(index: Int, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val delayMs = index.coerceIn(0, 11) * 20L
+    val motion = caramelPrefs.motionScale
+    var shown by remember { mutableStateOf(motion <= 0f) }
+    LaunchedEffect(Unit) {
+        if (!shown) {
+            kotlinx.coroutines.delay(delayMs)
+            shown = true
+        }
+    }
+    val alpha by androidx.compose.animation.core.animateFloatAsState(
+        if (shown) 1f else 0f,
+        androidx.compose.animation.core.tween(caramelMotionMs(180)),
+        label = "stagger-alpha",
+    )
+    Box(modifier.graphicsLayer { this.alpha = alpha }) { content() }
 }
 
 /** The pack's `CaramelToggle`: a gradient track with a sliding thumb. */
