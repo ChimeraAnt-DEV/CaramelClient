@@ -285,7 +285,13 @@ private fun CosmeticTile(c: CaramelCosmeticInfo, onFav: () -> Unit, onEquip: () 
                 ) {
                     Icon(
                         if (c.favourite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                        null, Modifier.size(16.dp), if (c.favourite) C.Caramel else C.Text,
+                        // The star is the only control on the tile with no text of its own.
+                        stringResource(
+                            if (c.favourite) R.string.server_unfavourite else R.string.server_favourite,
+                            c.name,
+                        ),
+                        Modifier.size(16.dp),
+                        if (c.favourite) C.Caramel else C.Text,
                     )
                 }
             }
