@@ -285,6 +285,17 @@ class CaramelLauncherState {
     /** True while the PeopleHub read is in flight, so the card can draw placeholders. */
     var friendsLoading by mutableStateOf(false)
 
+    /**
+     * True while a modal is over the page.
+     *
+     * <p>The dropdowns ([appMenu], [accountMenu]) are not modals: they float beside their button and
+     * the page under them must stay sharp. Everything here covers the page, so the page blurs.
+     */
+    val anyModalOpen: Boolean
+        get() = launchMenu || instanceSettings || launcherSettings || screenshotsModal || friendsAll ||
+            newsAll || aboutOpen || releaseNotesOpen || addFriend || addAccount || accountSettings ||
+            modsFolderOpen || signInWebOpen || webUrl.isNotEmpty()
+
     var launchMenu by mutableStateOf(false)
     var instanceSettings by mutableStateOf(false)
     var accountMenu by mutableStateOf(false)

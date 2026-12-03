@@ -33,26 +33,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.chimeramc.client.util.ApiLevels
 
 /**
  * The Caramel glass surface, ported from the pack's `components/Glass.kt`.
  *
  * <p>The pack frosts its glass with Haze, a Compose Multiplatform backdrop-blur library that samples
  * the window behind the card. Android's Compose has no equivalent (a `RenderEffect` can blur a
- * view's own content, not what is behind it), so this uses the recipe the pack itself falls back to
- * for ImGui: layered translucent fills that read as glass without a blur pass.
+ * view's own content, not what is behind it), so a card is drawn with the recipe the pack itself
+ * falls back to for ImGui: layered translucent fills that read as glass without a blur pass. What
+ * Android 12 can do is blur the page while a modal is over it — [caramelBackdropBlur] — which is
+ * the moment the frost is actually being imitated.
  *
  * <p>Two layers, and the light is what sells it: a cool blue-tinted fill at low alpha, then a
  * vertical sheen that is brightest at the top and falls to nothing, so the card catches light from
@@ -293,6 +298,23 @@ private fun ModalGrabHandle(onDismiss: () -> Unit, modifier: Modifier = Modifier
             Modifier.size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(50))
                 .background(C.sheen(0.30f)),
         )
+    }
+}
+
+/**
+ * Blurs this element's own content on Android 12+, and does nothing below it.
+ *
+ * <p>Compose cannot sample what is *behind* a surface, so the blur is applied to the page itself
+ * while a modal covers it: the dialog stays sharp and everything under it softens, which is the
+ * effect the layered fills have been imitating since the first build. Below API 31 the page stays
+ * as it is and the fills carry the illusion alone.
+ */
+fun Modifier.caramelBackdropBlur(radius: Dp): Modifier {
+    if (radius <= 0.dp || !ApiLevels.atLeastS()) return this
+    return graphicsLayer {
+        renderEffect = android.graphics.RenderEffect.createBlurEffect(
+            radius.toPx(), radius.toPx(), android.graphics.Shader.TileMode.CLAMP,
+        ).asComposeRenderEffect()
     }
 }
 

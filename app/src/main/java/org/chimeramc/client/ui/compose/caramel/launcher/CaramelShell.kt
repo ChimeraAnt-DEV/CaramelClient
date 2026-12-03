@@ -52,6 +52,7 @@ import org.chimeramc.client.R
 import org.chimeramc.client.ui.compose.caramel.C
 import org.chimeramc.client.ui.compose.caramel.CaramelAvatarPicture
 import org.chimeramc.client.ui.compose.caramel.CaramelDebug
+import org.chimeramc.client.ui.compose.caramel.caramelBackdropBlur
 import org.chimeramc.client.ui.compose.caramel.CaramelBackdrop
 import org.chimeramc.client.ui.compose.caramel.CaramelBackgroundImage
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
@@ -81,7 +82,13 @@ fun CaramelLauncherFrame(
     Box(Modifier.fillMaxSize().background(C.Abyss)) {
         CaramelBackdrop()
         CaramelBackgroundImage()
-        Column(Modifier.fillMaxSize()) {
+        // A modal blurs the page under it on Android 12+, which is what the glass fills have been
+        // imitating; below that the fills are the whole effect.
+        Column(
+            Modifier.fillMaxSize().caramelBackdropBlur(
+                if (state.anyModalOpen) 14.dp else 0.dp,
+            ),
+        ) {
             CaramelTitleBar(state, onJoinServer)
             Row(
                 Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
