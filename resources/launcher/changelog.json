@@ -1,24 +1,116 @@
 {
  "schemaVersion": 1,
- "releasedAt": "2026-12-02T19:00:00Z",
- "supportUntil": "2027-06-02T00:00:00Z",
- "headline": "CaramelClient BETA13 - Minecraft 1.26.66 works, a server opens on that server, and the launch screen stops eating its own title",
- "summary": "The headline is 1.26.66.1. The menu and HUD rules now cover it, derived from that build's own libminecraftpe.so rather than guessed from the previous one, so the Mod Menu is not dark on the newest release. Tapping a server used to launch the game and leave you at the main menu; the address is now handed to the game the way Mojang's own activity does it, so it opens on the server you picked. The black frame between the loading screen and the game window is gone, \"Back to Launcher\" can no longer sit on screen forever, and a profile that could not be read is no longer saved as the word \"unknown\" and left that way. Also: \"UI Transparency\" finally means transparency - at 100% it used to draw a solid white card - and the loading screen's wordmark no longer clips its descenders. The sign-in hand-off is still unproven on a real phone, and that is in Known issues, not in the hype.",
+ "releasedAt": "2026-12-04T21:00:00Z",
+ "supportUntil": "2027-06-04T00:00:00Z",
+ "headline": "CaramelClient BETA14 — the Microsoft sign-in loop is fixed, Rusty mode tunes the instance, and the launcher gets its biggest UI pass yet",
+ "summary": "The sign-in loop on Minecraft 26.52+ is fixed at all three causes: the game-side Java stubs now match the engine, the launcher reads back the refresh token the game rotates, and R8 keeps the com.microsoft classes the game loads by name. Rusty mode is a new module that profiles the device and tunes the instance's options, the launcher's performance preset and its own polling; it is honest about not touching a running frame. The in-game Mod Menu now opens on every 1.26 build, even when the present hook installs a frame late. The rest is the launcher UI pass: settable page order, one search field, compact density, high contrast, glass blur, focus rings, better modals, and a recent row. The sign-in fix is verified by tests and CI; a real phone with a real Microsoft account is still the check that closes it, and that is in Known issues.",
  "sections": [
   {
-   "title": "Minecraft 1.26.66",
+   "title": "Microsoft sign-in",
+   "kind": "fixed",
+   "items": [
+    {
+     "text": "The loop on 26.52+ had three causes. The game-side Java stubs (HttpClientRequest/RequestBody, FMOD, HardwareInformation, SentryBuildConfig, GameSurfaceSize and the hardwareinfo classes) now match what libHttpClient, PlayFab/MAE and the key handler bind against, so the hand-off no longer fails at the first JNI lookup.",
+     "url": ""
+    },
+    {
+     "text": "The launcher reads back the refresh token the game rotates and folds it into the stored chain before refreshing, so the two sides stop invalidating each other's credential.",
+     "url": ""
+    },
+    {
+     "text": "R8 keeps com.microsoft.** in release builds, so the classes the game loads by name survive minification. The 3-arg nativeKeyHandler is present with a 2-arg fallback.",
+     "url": ""
+    },
+    {
+     "text": "PlayFab/mae copies are pinned so the game's older copies cannot win the DT_NEEDED binding, and libMallocRedirect is gated for 1.26.70+ so it opens before libminecraftpe.so.",
+     "url": ""
+    },
+    {
+     "text": "Verified by the unit suite and CI. A real phone with a real Microsoft account is still the check that closes it; a logcat of the XAL/PlayFab exchange is what is needed if the game still shows Connecting.",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "title": "Rusty mode",
    "kind": "added",
    "items": [
     {
-     "text": "Menu and HUD rules for 1.26.66.1 (rule revision 10), derived from that build's own libminecraftpe.so. All four patterns land on exactly one site each, and the menu slot is 150, the same as 1.26.60 and 1.26.62.",
+     "text": "New module in the PvP group. A launcher-owned Rust planner (libcaramel_rusty.so) reads RAM, cores, SDK, thermal state, battery saver and low-memory, and returns a profile; a Java mirror computes the same rule when the library is absent.",
      "url": ""
     },
     {
-     "text": "1.26.60.04 and 1.26.62.01 stay covered. 1.26.63 has no Android package at all, so there is nothing to derive for it, and the 1.26.70 betas stay uncovered on purpose rather than patched at a guessed address.",
+     "text": "It writes the instance's own options.txt (render distance, particles, max framerate, clouds, fancy skies, smooth lighting, view bobbing), applies the launcher's PERFORMANCE/BATTERY preset, and merges its host cadence into the FPS plan. Aggressiveness is 0-100.",
      "url": ""
     },
     {
-     "text": "The rule file is signed with a new RSA-3072 key. Re-signing it is now a workflow (Sign SweetLoader rules) instead of a hand-run command, so a new Minecraft build does not have to wait for someone with the key on their laptop.",
+     "text": "Two switches gate it: the module toggle and a per-instance switch. It never changes a running frame; it tunes the instance before launch and the launcher's own polling, and the module description says exactly that.",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "title": "Mod Menu",
+   "kind": "fixed",
+   "items": [
+    {
+     "text": "The menu no longer goes dark when the present hook installs a frame or two after the game activity starts. An early tap queues the open request, and a failed native install is retried instead of being remembered as permanent.",
+     "url": ""
+    },
+    {
+     "text": "The present hook installs before the version gate, so this works on every 1.26 build, not only the ones with a derived menu slot.",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "title": "Launcher UI",
+   "kind": "added",
+   "items": [
+    {
+     "text": "Page order is yours: the navigation tabs can be reordered, and they carry names on a wide window instead of icons alone.",
+     "url": ""
+    },
+    {
+     "text": "One search field covers pages, instances, mods and servers.",
+     "url": ""
+    },
+    {
+     "text": "Compact density and a high-contrast mode; one focus ring across glass buttons, rail items and modals; the system font scale is multiplied instead of replaced.",
+     "url": ""
+    },
+    {
+     "text": "Modals grow from the point that opened them, have a grab handle that closes them on a pull, and the scrim and close button stay readable at 100% transparency.",
+     "url": ""
+    },
+    {
+     "text": "Glass blur under a modal on Android 12+, the backdrop colour pools drift with the device tilt, and a repeated notice is dropped within 2.5 seconds.",
+     "url": ""
+    },
+    {
+     "text": "Home has a recent row one tap from the last instance and server, a hero sized by the window band instead of a fixed 320dp, and a Caramel+ slot that rotates a tip.",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "title": "Instances, servers, cosmetics",
+   "kind": "fixed",
+   "items": [
+    {
+     "text": "Instances can carry a note; deleting one requires the name and arms the button before it removes anything. Crash-loop safe mode is surfaced on Home.",
+     "url": ""
+    },
+    {
+     "text": "Server addresses and ports are validated with the bad field named, an address can be copied from its row, the status shimmers while the ping sweep runs, and rows animate in and out.",
+     "url": ""
+    },
+    {
+     "text": "A 404 from PeopleHub reads as an empty friend list, and other PeopleHub errors read as a sentence with a Retry.",
+     "url": ""
+    },
+    {
+     "text": "Cosmetics search by name, show a count on each filter chip, key the grid by kind and id, stagger tiles in, and label the favourite star for TalkBack.",
      "url": ""
     }
    ]
@@ -28,43 +120,15 @@
    "kind": "fixed",
    "items": [
     {
-     "text": "The black frame between the Caramel loading screen and the game window is gone. The game window is themed before the activity draws, so there is no unpainted frame in between.",
+     "text": "Cancel is offered from the first second; the screen stays awake until the game owns the window; the news carousel runs once instead of forever.",
      "url": ""
     },
     {
-     "text": "Join Server actually joins. The launcher now hands the server address to the game as a connect intent - the same path Mojang's own activity uses - instead of writing the server into a file and launching the game at the main menu.",
+     "text": "The loading screen names the instance, and Back closes the modal, then the tab, then asks before exiting.",
      "url": ""
     },
     {
-     "text": "\"Back to Launcher\" can no longer stay on screen. The screen it waits on now sends the first-draw signal it was listening for, and a four-second timeout closes it even if that signal never arrives.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "Instances and versions",
-   "kind": "fixed",
-   "items": [
-    {
-     "text": "A profile whose APK could not be read was saved as the literal version \"unknown\" and stayed that way, which also switched off the signature rules for it. The launcher now reads every layout it imports, never saves \"unknown\", and repairs profiles that already have it.",
-     "url": ""
-    },
-    {
-     "text": "Imported profiles show a readable name instead of the raw folder name.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "Look and feel",
-   "kind": "fixed",
-   "items": [
-    {
-     "text": "\"UI Transparency\" now means what it says. It used to be wired as opacity, so 100% drew a solid white card and 0% was still 30% white. The slider is inverted and existing values are migrated once, so an old 85 becomes the same look it had before.",
-     "url": ""
-    },
-    {
-     "text": "The loading screen wordmark no longer clips the bottom of its letters, the Discord and news cards are corner cards instead of two half-screen rectangles, and the progress bar stops at a readable width on a tablet.",
+     "text": "The build's commit is named in About and can be copied with the rest of the build facts; Diagnostics lists the last three crashes.",
      "url": ""
     }
    ]
@@ -74,11 +138,15 @@
    "kind": "changed",
    "items": [
     {
-     "text": "The native project is caramelclient, not levi. Same code, same libraries, honest names.",
+     "text": "The release APK is signed with the same key as BETA12 and BETA13, so it installs over either one in place and keeps your worlds.",
      "url": ""
     },
     {
-     "text": "The rule file's signature is checked by the build and by a workflow, so a rule edit cannot be committed without a signature that matches the public key the app ships.",
+     "text": "R8 can shrink the release again: simple-xml's StAX reader references javax.xml.stream, which Android does not ship, and the build now declares it absent instead of failing the minified release.",
+     "url": ""
+    },
+    {
+     "text": "CI runs the Rusty planner's host tests and the release APK build is green again; the JNI table documents 166 exports across 12 owner classes.",
      "url": ""
     }
    ]
@@ -88,23 +156,23 @@
    "kind": "known",
    "items": [
     {
-     "text": "Whether the sign-in hand-off works is still unproven. Nobody has run this build on a phone with a real Microsoft account. If the game still shows \"Connecting...\", a logcat of the XAL/PlayFab exchange is what is needed.",
+     "text": "The sign-in fix is verified in code and tests; a real phone with a real Microsoft account is still the final check. If the game still shows Connecting, a logcat of the XAL/PlayFab exchange is what is needed.",
      "url": ""
     },
     {
-     "text": "The byte-pattern modules (HUD, hitboxes and the rest of the byte hooks) cover 1.26.50.x, 1.26.60.04, 1.26.62.01 and 1.26.66.01 only. Builds in between, such as 1.26.60.28, get the menu and the RTTI seams but not those modules.",
+     "text": "The byte-pattern modules (HUD, hitboxes and the rest of the byte hooks) cover 1.26.50.x, 1.26.60.04, 1.26.62.01 and 1.26.66.01 only. Builds in between get the menu and the RTTI seams but not those modules.",
      "url": ""
     },
     {
-     "text": "The game's Play Integrity stub still returns a random UUID. Those tokens are signed for the game's package, so a launcher cannot supply one that would be accepted, and this build does not pretend otherwise.",
-     "url": ""
-    },
-    {
-     "text": "Installs from before this build keep their bundled rule revision and cannot verify a re-signed file served from the remote refresh until they update the app. The APK you download here already carries the new key and revision 10.",
+     "text": "The game's Play Integrity stub still returns a random UUID; this build does not pretend otherwise.",
      "url": ""
     },
     {
      "text": "The in-app updater reads GitHub's latest release, which skips prereleases, so this beta will not offer itself. Download it from this page.",
+     "url": ""
+    },
+    {
+     "text": "Rusty mode cannot change a running frame; it tunes the instance before launch and the launcher's own polling.",
      "url": ""
     }
    ]

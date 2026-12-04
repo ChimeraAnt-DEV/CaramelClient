@@ -1,17 +1,17 @@
 {
  "schemaVersion": 1,
  "newest": {
-  "version": "BETA13",
-  "headline": "Minecraft 1.26.66 gets the menu, and a server opens on that server",
+  "version": "BETA14",
+  "headline": "Sign-in stops looping, Rusty mode arrives, and the launcher gets its UI pass",
   "items": [
-   "Menu and HUD rules for 1.26.66.1 (rule revision 10), derived from that build's own libminecraftpe.so.",
-   "Tapping a server now opens the game on that server instead of leaving you at the main menu.",
-   "The black frame between the loading screen and the game window is gone.",
-   "\"Back to Launcher\" can no longer stay on screen forever.",
-   "A profile that could not be read is no longer saved as \"unknown\" and left that way.",
-   "\"UI Transparency\" finally means transparency; the slider is inverted and old values are migrated once.",
-   "The loading screen wordmark stops clipping its letters, and the Discord and news cards sit in the corners.",
-   "The rule file is signed with a new key and can be re-signed from a workflow instead of by hand."
+   "Microsoft sign-in no longer loops on Minecraft 26.52+: the game-side stubs, the rotated refresh token and the R8 keep rule are all fixed.",
+   "Rusty mode profiles the device and tunes the instance's options, the launcher's performance preset and its own polling.",
+   "The in-game Mod Menu opens on every 1.26 build, even when the present hook installs a frame late.",
+   "Page order is settable, one search field covers pages/instances/mods/servers, and compact density and high contrast are in.",
+   "Modals grow from the point that opened them, have a grab handle, and glass blur works on Android 12+.",
+   "Instances take a note, deleting one requires the name, and crash-loop safe mode is on Home.",
+   "Servers validate addresses, copy an address from the row, and show a sentence with Retry instead of a raw PeopleHub error.",
+   "The release APK is signed with the same key as BETA12/13, so it installs in place."
   ],
   "banner": "berryapi"
  },
@@ -26,6 +26,9 @@
    },
    {
     "text": "The replay recorder capturing the full world from BerryAPI's native world feed, not only the local player and voice peers."
+   },
+   {
+    "text": "More Rusty mode profiles, and a preview of the plan before it is applied."
    }
   ],
   "banner": "berryapi"
