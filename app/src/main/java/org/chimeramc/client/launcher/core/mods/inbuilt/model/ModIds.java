@@ -56,6 +56,12 @@ public final class ModIds {
     public static final String ADAPTIVE_FRAME_PACING = "adaptive_frame_pacing";
     public static final String THERMAL_QUALITY_HOLD = "thermal_quality_hold";
     /**
+     * Rusty mode: a device-aware profile for the instance the player is about to launch. The Rust
+     * planner ({@code libcaramel_rusty.so}) computes it; the launcher writes the instance's
+     * {@code options.txt} and applies its own performance preset. Host-side and per-instance.
+     */
+    public static final String RUSTY_MODE = "rusty_mode";
+    /**
      * Frame generation. There is exactly one honest route: the engine's present/frame-boundary hook
      * (the {@code eglSwapBuffers} detour), which is where a second presented frame could be emitted.
      * Gated on {@link #requiredHook} rather than the static {@link #requiresGameData} list, so the

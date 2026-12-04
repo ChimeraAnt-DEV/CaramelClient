@@ -1675,4 +1675,15 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="optifine_summary_ingame_counts">%1$d dari %2$d item dalam game aktif.</string>
     <string name="minecraft_loading_discord_prompt">Sudahkah kamu bergabung dengan</string>
     <string name="minecraft_loading_news_banner_desc">Berita terbaru CaramelClient</string>
+    <string name="inbuilt_mod_rusty_mode">Mode Rusty</string>
+    <string name="inbuilt_mod_rusty_mode_desc">Perencana Rust menyetel pengaturan game instans ini dan pekerjaan launcher sesuai perangkat. Ia menulis opsi saat peluncuran berikutnya; tidak mengubah frame yang sedang berjalan.</string>
+    <string name="mod_config_rusty_aggression">Agresivitas</string>
+    <string name="mod_config_rusty_write_options">Tulis opsi game saat peluncuran</string>
+    <string name="caramel_instance_rusty_mode">Mode Rusty</string>
+    <string name="caramel_instance_rusty_mode_desc">Optimalkan pengaturan instans ini setiap peluncuran dengan perencana Rust.</string>
+    <string name="caramel_instance_keep_screen_on">Biarkan layar menyala</string>
+    <string name="caramel_instance_keep_screen_on_desc">Cegah layar tidur saat instans ini berjalan.</string>
+    <string name="caramel_instance_apply_preset">Terapkan preset Performa</string>
+    <string name="caramel_instance_apply_preset_desc">Beralih ke preset Performa sebelum instans ini diluncurkan.</string>
+    <string name="mod_menu_pending_body">Menu akan terbuka begitu game siap.</string>
 </resources>

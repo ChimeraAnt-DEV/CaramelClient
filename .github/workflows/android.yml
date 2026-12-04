@@ -170,6 +170,12 @@ jobs:
           cd app/src/main/cpp/sweetloader/rust
           cargo test --workspace
 
+      - name: Run the Rusty mode host tests
+        # Rusty mode's planner is a launcher-owned crate (app/src/main/rust/rusty), not a
+        # sweetloader submodule crate. Its rule is pure and device-free, so a regression must fail
+        # here rather than on a device. It needs no NDK.
+        run: cargo test --manifest-path app/src/main/rust/rusty/Cargo.toml
+
       - name: Verify the bundled BerryAPI ABI
         # The sweetloader dlopens libBerryAPI.so and resolves a fixed set of BERRY_* symbols. A
         # bundled binary built from an older BerryAPI is missing the world-seam / replay / governor

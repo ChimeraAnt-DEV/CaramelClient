@@ -711,6 +711,21 @@ final class ModConfigSchema {
                                                               String modId) {
         List<UnifiedMod.ConfigEntry> configs = new ArrayList<>();
         if (ModIds.POJAV_CONTROLS.equals(modId) || ModIds.MORE_BUTTONS.equals(modId)) return configs;
+        if (ModIds.RUSTY_MODE.equals(modId)) {
+            configs.add(config(org.chimeramc.client.core.minecraft.RustyModeManager.CONFIG_AGGRESSION,
+                    context.getString(R.string.mod_config_rusty_aggression),
+                    UnifiedMod.ConfigType.SLIDER_INT, "70", "0", "100",
+                    String.valueOf(manager.getModConfigInt(
+                            org.chimeramc.client.core.minecraft.RustyModeManager.CONFIG_AGGRESSION,
+                            70))));
+            configs.add(config(org.chimeramc.client.core.minecraft.RustyModeManager.CONFIG_WRITE_OPTIONS,
+                    context.getString(R.string.mod_config_rusty_write_options),
+                    UnifiedMod.ConfigType.TOGGLE, "true", "", "",
+                    String.valueOf(manager.getModConfigBool(
+                            org.chimeramc.client.core.minecraft.RustyModeManager.CONFIG_WRITE_OPTIONS,
+                            true))));
+            return configs;
+        }
         if (!ModIds.CHICK_PET.equals(modId)) {
             if (!ModIds.HOTBAR_SLOT.equals(modId)) {
                 configs.add(config(CFG_OVERLAY_SIZE,

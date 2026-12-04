@@ -68,6 +68,7 @@ accessor-name strings are stripped).
 | `tick_rate_predictor` | Launcher-side work shedding | Host only | n/a | working (tested) |
 | `adaptive_frame_pacing` | Launcher-side frame pacing (governor rules) | Host only | n/a | working (tested) |
 | `thermal_quality_hold` | Launcher-side thermal hold | Host only | n/a | working (tested) |
+| `rusty_mode` | Device-aware profile for the next launch (game options + launcher preset) | Host only + optional Rust planner (`libcaramel_rusty.so`, Java fallback) | n/a | working (rule tested); device unverified |
 
 ## Cosmetics (not a `ModIds` module; the Cosmetics panel)
 

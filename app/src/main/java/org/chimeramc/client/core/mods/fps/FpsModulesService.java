@@ -40,6 +40,19 @@ public final class FpsModulesService {
     private static long lastOverlayTickMs;
     private static long lastBackgroundMs;
 
+    /** Rusty mode's host cadence; -1 means no override. */
+    private static volatile long sRustyOverlayMs = -1;
+    private static volatile long sRustyBackgroundMs = -1;
+
+    /**
+     * Sets the host cadence Rusty mode planned for this instance. Negative values clear the
+     * override, so disabling Rusty mode returns the launcher to the module plan unchanged.
+     */
+    public static void applyRustyIntervals(long overlayMs, long backgroundMs) {
+        sRustyOverlayMs = overlayMs;
+        sRustyBackgroundMs = backgroundMs;
+    }
+
     /**
      * Whether the overlay tick loop should run this frame, per the active plan.
      *
@@ -84,6 +97,7 @@ public final class FpsModulesService {
         boolean coalesce = isEnabled(context, ModIds.VERTICAL_RENDER_COALESCE);
         boolean tick = isEnabled(context, ModIds.TICK_RATE_PREDICTOR);
         FpsPolicy.HostPlan plan = FpsPolicy.plan(sessionActive, cull, coalesce, tick, reader(context));
+        plan = FpsPolicy.mergeRusty(plan, sRustyOverlayMs, sRustyBackgroundMs);
         sPlan = plan;
         return plan;
     }

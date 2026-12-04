@@ -1679,4 +1679,15 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="optifine_summary_ingame_counts">%2$d में से %1$d इन-गेम आइटम सक्रिय।</string>
     <string name="minecraft_loading_discord_prompt">क्या आप हमारे</string>
     <string name="minecraft_loading_news_banner_desc">CaramelClient की ताज़ा खबरें</string>
+    <string name="inbuilt_mod_rusty_mode">रस्टी मोड</string>
+    <string name="inbuilt_mod_rusty_mode_desc">एक रस्ट प्लानर इस इंस्टेंस की गेम सेटिंग्स और लॉन्चर के काम को डिवाइस के अनुसार ट्यून करता है। यह अगली लॉन्च पर विकल्प लिखता है; चल रहे फ्रेम को नहीं बदलता।</string>
+    <string name="mod_config_rusty_aggression">आक्रामकता</string>
+    <string name="mod_config_rusty_write_options">लॉन्च पर गेम विकल्प लिखें</string>
+    <string name="caramel_instance_rusty_mode">रस्टी मोड</string>
+    <string name="caramel_instance_rusty_mode_desc">रस्ट प्लानर से हर लॉन्च पर इस इंस्टेंस की सेटिंग्स को अनुकूलित करें।</string>
+    <string name="caramel_instance_keep_screen_on">स्क्रीन चालू रखें</string>
+    <string name="caramel_instance_keep_screen_on_desc">इस इंस्टेंस के चलने के दौरान स्क्रीन को सोने से रोकें।</string>
+    <string name="caramel_instance_apply_preset">प्रदर्शन प्रीसेट लागू करें</string>
+    <string name="caramel_instance_apply_preset_desc">इस इंस्टेंस को लॉन्च करने से पहले प्रदर्शन प्रीसेट पर स्विच करें।</string>
+    <string name="mod_menu_pending_body">गेम तैयार होते ही मेनू खुल जाएगा।</string>
 </resources>

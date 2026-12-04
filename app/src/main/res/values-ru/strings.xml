@@ -1690,4 +1690,15 @@
     <string name="optifine_summary_ingame_counts">Активно элементов в игре: %1$d из %2$d.</string>
     <string name="minecraft_loading_discord_prompt">Вы уже присоединились к нашему</string>
     <string name="minecraft_loading_news_banner_desc">Последние новости CaramelClient</string>
+    <string name="inbuilt_mod_rusty_mode">Режим Rusty</string>
+    <string name="inbuilt_mod_rusty_mode_desc">Планировщик на Rust настраивает параметры игры этого экземпляра и работу лаунчера под устройство. Он записывает параметры при следующем запуске; текущий кадр не меняется.</string>
+    <string name="mod_config_rusty_aggression">Агрессивность</string>
+    <string name="mod_config_rusty_write_options">Записывать параметры игры при запуске</string>
+    <string name="caramel_instance_rusty_mode">Режим Rusty</string>
+    <string name="caramel_instance_rusty_mode_desc">Оптимизирует параметры этого экземпляра при каждом запуске с помощью планировщика Rust.</string>
+    <string name="caramel_instance_keep_screen_on">Не выключать экран</string>
+    <string name="caramel_instance_keep_screen_on_desc">Не даёт экрану засыпать во время работы этого экземпляра.</string>
+    <string name="caramel_instance_apply_preset">Применить профиль «Производительность»</string>
+    <string name="caramel_instance_apply_preset_desc">Переключается на профиль «Производительность» перед запуском этого экземпляра.</string>
+    <string name="mod_menu_pending_body">Меню откроется, как только игра будет готова.</string>
 </resources>

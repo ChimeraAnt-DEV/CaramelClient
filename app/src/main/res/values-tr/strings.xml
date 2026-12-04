@@ -1678,4 +1678,15 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="optifine_summary_ingame_counts">%2$d oyun içi öğeden %1$d tanesi etkin.</string>
     <string name="minecraft_loading_discord_prompt">Aramıza katıldın mı</string>
     <string name="minecraft_loading_news_banner_desc">En son CaramelClient haberleri</string>
+    <string name="inbuilt_mod_rusty_mode">Rusty modu</string>
+    <string name="inbuilt_mod_rusty_mode_desc">Bir Rust planlayıcısı bu örneğin oyun ayarlarını ve başlatıcının işini cihaza göre ayarlar. Seçenekleri bir sonraki başlatmada yazar; çalışan bir kareyi değiştirmez.</string>
+    <string name="mod_config_rusty_aggression">Agresiflik</string>
+    <string name="mod_config_rusty_write_options">Başlatmada oyun seçeneklerini yaz</string>
+    <string name="caramel_instance_rusty_mode">Rusty modu</string>
+    <string name="caramel_instance_rusty_mode_desc">Rust planlayıcısıyla bu örneğin ayarlarını her başlatmada optimize et.</string>
+    <string name="caramel_instance_keep_screen_on">Ekranı açık tut</string>
+    <string name="caramel_instance_keep_screen_on_desc">Bu örnek çalışırken ekranın uyumasını önle.</string>
+    <string name="caramel_instance_apply_preset">Performans ön ayarını uygula</string>
+    <string name="caramel_instance_apply_preset_desc">Bu örneği başlatmadan önce Performans ön ayarına geç.</string>
+    <string name="mod_menu_pending_body">Oyun hazır olduğunda menü açılacak.</string>
 </resources>

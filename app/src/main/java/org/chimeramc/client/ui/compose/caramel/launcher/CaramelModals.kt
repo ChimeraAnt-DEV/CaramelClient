@@ -883,6 +883,18 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                                 stringResource(R.string.caramel_instance_pack_changer),
                                 stringResource(R.string.caramel_instance_pack_changer_desc),
                             ) { CaramelToggle(state.instancePackChanger, { actions.setInstancePackChanger(it) }) }
+                            SettingRow(
+                                stringResource(R.string.caramel_instance_rusty_mode),
+                                stringResource(R.string.caramel_instance_rusty_mode_desc),
+                            ) { CaramelToggle(state.instanceRustyMode, { actions.setInstanceRustyMode(it) }) }
+                            SettingRow(
+                                stringResource(R.string.caramel_instance_keep_screen_on),
+                                stringResource(R.string.caramel_instance_keep_screen_on_desc),
+                            ) { CaramelToggle(state.instanceKeepScreenOn, { actions.setInstanceKeepScreenOn(it) }) }
+                            SettingRow(
+                                stringResource(R.string.caramel_instance_apply_preset),
+                                stringResource(R.string.caramel_instance_apply_preset_desc),
+                            ) { CaramelToggle(state.instanceApplyPreset, { actions.setInstanceApplyPerformancePreset(it) }) }
                         }
                         2 -> CaramelPerformanceTab(state, actions)
                         3 -> {

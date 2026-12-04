@@ -250,23 +250,28 @@ public class JniBindingParityTest {
 
     private static Set<String> scanCppExports(Path repo) throws IOException {
         Set<String> symbols = new TreeSet<>();
-        Path cppRoot = repo.resolve("app/src/main/cpp/sweetloader");
-        try (Stream<Path> stream = Files.walk(cppRoot)) {
-            for (Path file : (Iterable<Path>) stream
-                    .filter(p -> {
-                        String s = p.toString();
-                        return s.endsWith(".cpp") || s.endsWith(".cc")
-                                || s.endsWith(".h") || s.endsWith(".hpp")
-                                // The .universe/.singularity loader is a Rust cdylib now; its JNI
-                                // exports (`#[no_mangle] … fn Java_…`) are part of the same surface
-                                // and must be compared against the Java declarations too.
-                                || s.endsWith(".rs");
-                    })
-                    ::iterator) {
-                String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
-                Matcher m = CPP_EXPORT.matcher(text);
-                while (m.find()) {
-                    symbols.add(JniBindingParity.baseSymbol(m.group()));
+        // Two native roots: the sweetloader submodule (C++ and its own Rust cdylibs) and the
+        // launcher-owned Rusty mode crate, whose JNI exports are part of the same surface.
+        for (Path root : Arrays.asList(repo.resolve("app/src/main/cpp/sweetloader"),
+                repo.resolve("app/src/main/rust"))) {
+            if (!Files.isDirectory(root)) continue;
+            try (Stream<Path> stream = Files.walk(root)) {
+                for (Path file : (Iterable<Path>) stream
+                        .filter(p -> {
+                            String s = p.toString();
+                            return s.endsWith(".cpp") || s.endsWith(".cc")
+                                    || s.endsWith(".h") || s.endsWith(".hpp")
+                                    // The .universe/.singularity loader is a Rust cdylib now; its
+                                    // JNI exports (`#[no_mangle] … fn Java_…`) are part of the same
+                                    // surface and must be compared against the Java declarations.
+                                    || s.endsWith(".rs");
+                        })
+                        ::iterator) {
+                    String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+                    Matcher m = CPP_EXPORT.matcher(text);
+                    while (m.find()) {
+                        symbols.add(JniBindingParity.baseSymbol(m.group()));
+                    }
                 }
             }
         }

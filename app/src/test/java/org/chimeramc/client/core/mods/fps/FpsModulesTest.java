@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.util.HashSet;
@@ -184,5 +185,22 @@ public class FpsModulesTest {
         FpsPolicy.HostPlan plan = FpsPolicy.plan(true, false, false, true, defaults());
         assertTrue("an enabled tick module must set a background interval",
                 plan.backgroundRequestIntervalMs > 0);
+    }
+
+    @Test
+    public void rustyIntervalsOnlySlowTheHostDown() {
+        FpsPolicy.HostPlan base = FpsPolicy.plan(true, false, true, true, defaults());
+        FpsPolicy.HostPlan merged = FpsPolicy.mergeRusty(base, 32L, 90_000L);
+        assertEquals(Math.max(base.overlayTickIntervalMs, 32L), merged.overlayTickIntervalMs);
+        assertEquals(Math.max(base.backgroundRequestIntervalMs, 90_000L),
+                merged.backgroundRequestIntervalMs);
+
+        // A smaller Rusty interval must not speed the host past the module plan.
+        FpsPolicy.HostPlan faster = FpsPolicy.mergeRusty(base, 1L, 1L);
+        assertEquals(base.overlayTickIntervalMs, faster.overlayTickIntervalMs);
+        assertEquals(base.backgroundRequestIntervalMs, faster.backgroundRequestIntervalMs);
+
+        // Negative clears the override.
+        assertSame(base, FpsPolicy.mergeRusty(base, -1L, -1L));
     }
 }

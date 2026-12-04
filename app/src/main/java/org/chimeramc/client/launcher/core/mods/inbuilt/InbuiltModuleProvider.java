@@ -108,6 +108,9 @@ public final class InbuiltModuleProvider {
         mods.add(create(activity, manager, overlayManager, ModIds.THERMAL_QUALITY_HOLD,
                 R.string.inbuilt_mod_thermal_quality_hold,
                 R.string.inbuilt_mod_thermal_quality_hold_desc, groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.RUSTY_MODE,
+                R.string.inbuilt_mod_rusty_mode,
+                R.string.inbuilt_mod_rusty_mode_desc, groupName));
         mods.add(create(activity, manager, overlayManager, ModIds.AIM_SETTINGS,
                 R.string.inbuilt_mod_aim_settings, R.string.inbuilt_mod_aim_settings_desc,
                 groupName));
@@ -290,7 +293,8 @@ public final class InbuiltModuleProvider {
                 || ModIds.VERTICAL_RENDER_COALESCE.equals(id)
                 || ModIds.TICK_RATE_PREDICTOR.equals(id)
                 || ModIds.ADAPTIVE_FRAME_PACING.equals(id)
-                || ModIds.THERMAL_QUALITY_HOLD.equals(id);
+                || ModIds.THERMAL_QUALITY_HOLD.equals(id)
+                || ModIds.RUSTY_MODE.equals(id);
         // Combat modules get their own PvP section so the tab is a real destination, not just a
         // filter over the inbuilt list. They remain inbuilt modules, so the Inbuilt filter and
         // the "Inbuilt" grouping still find them.
@@ -332,6 +336,10 @@ public final class InbuiltModuleProvider {
 
     private static void setConfig(InbuiltModManager manager, UnifiedMod mod, UnifiedMod.ConfigEntry config,
                                   String value) {
+        if (ModIds.RUSTY_MODE.equals(mod.getId())) {
+            setRustyConfig(manager, config.key, value);
+            return;
+        }
         if (ModIds.HOTBAR_SLOT.equals(mod.getId()) && setHotbarSlotConfig(manager, config.key, value)) return;
         if (org.chimeramc.client.core.mods.fps.FpsModuleCatalog.isFpsModule(mod.getId())) {
             setFpsConfig(manager, mod, config.key, value);
@@ -701,6 +709,16 @@ public final class InbuiltModuleProvider {
             // badged in that case, so nothing is silently lost.
             AppLog.warnOnce("CaramelClient", "InbuiltModuleProvider:pushPresentFramePlan",
                     "Present-frame plan push skipped", t);
+        }
+    }
+
+    private static void setRustyConfig(InbuiltModManager manager, String key, String value) {
+        if (org.chimeramc.client.core.minecraft.RustyModeManager.CONFIG_AGGRESSION.equals(key)) {
+            manager.setModConfigInt(key,
+                    parseInt(value, manager.getModConfigInt(key, 70)));
+        } else if (org.chimeramc.client.core.minecraft.RustyModeManager.CONFIG_WRITE_OPTIONS
+                .equals(key)) {
+            manager.setModConfigBool(key, parseBoolean(value));
         }
     }
 

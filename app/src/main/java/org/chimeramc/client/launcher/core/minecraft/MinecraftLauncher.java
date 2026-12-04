@@ -158,6 +158,10 @@ public class MinecraftLauncher {
 
             activity.runOnUiThread(() -> {
                 try {
+                    // Rusty mode writes the instance's options before the game process reads them.
+                    // A failure here is logged and never blocks the launch.
+                    org.chimeramc.client.core.minecraft.RustyModeManager
+                            .applyOnLaunch(context, version);
                     launchMinecraftActivity(sourceIntent, version, false);
                     notifyLaunchStarted(callback);
                 } catch (Throwable e) {

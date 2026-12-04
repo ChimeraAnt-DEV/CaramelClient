@@ -571,6 +571,14 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         s.setInstanceIsolation(selected != null && selected.versionIsolation);
         s.setInstanceLaunchVertical(selected != null && selected.launchVertically);
         s.setInstancePackChanger(selected != null && selected.inGamePackChangerEnabled);
+        String instanceId = selected == null ? "default"
+                : org.chimeramc.client.core.minecraft.RustyModeManager.instanceId(selected);
+        s.setInstanceRustyMode(org.chimeramc.client.core.minecraft.InstancePreferences
+                .isRustyModeEnabled(this, instanceId));
+        s.setInstanceKeepScreenOn(org.chimeramc.client.core.minecraft.InstancePreferences
+                .isKeepScreenOnEnabled(this, instanceId));
+        s.setInstanceApplyPreset(org.chimeramc.client.core.minecraft.InstancePreferences
+                .isApplyPerformancePresetEnabled(this, instanceId));
         s.setPerfValues(readPerfValues(selected));
         launcherState.setValue(s);
     }
@@ -1577,6 +1585,34 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         GameVersion selected = selectedVersion();
         if (selected == null || versionManager == null) return;
         versionManager.setInstanceInGamePackChangerEnabled(selected, enabled);
+        refreshState();
+    }
+
+    @Override
+    public void setInstanceRustyMode(boolean enabled) {
+        GameVersion selected = selectedVersion();
+        if (selected == null) return;
+        org.chimeramc.client.core.minecraft.InstancePreferences.setRustyModeEnabled(this,
+                org.chimeramc.client.core.minecraft.RustyModeManager.instanceId(selected), enabled);
+        refreshState();
+    }
+
+    @Override
+    public void setInstanceKeepScreenOn(boolean enabled) {
+        GameVersion selected = selectedVersion();
+        if (selected == null) return;
+        org.chimeramc.client.core.minecraft.InstancePreferences.setKeepScreenOnEnabled(this,
+                org.chimeramc.client.core.minecraft.RustyModeManager.instanceId(selected), enabled);
+        refreshState();
+    }
+
+    @Override
+    public void setInstanceApplyPerformancePreset(boolean enabled) {
+        GameVersion selected = selectedVersion();
+        if (selected == null) return;
+        org.chimeramc.client.core.minecraft.InstancePreferences.setApplyPerformancePresetEnabled(
+                this, org.chimeramc.client.core.minecraft.RustyModeManager.instanceId(selected),
+                enabled);
         refreshState();
     }
 

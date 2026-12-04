@@ -1648,4 +1648,15 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="optifine_summary_ingame_counts">ゲーム内項目 %2$d 件中 %1$d 件が有効です。</string>
     <string name="minecraft_loading_discord_prompt">私たちの</string>
     <string name="minecraft_loading_news_banner_desc">CaramelClient の最新ニュース</string>
+    <string name="inbuilt_mod_rusty_mode">Rusty モード</string>
+    <string name="inbuilt_mod_rusty_mode_desc">Rust プランナーがこのインスタンスのゲーム設定とランチャーの処理をデバイスに合わせて調整します。次回起動時にオプションを書き込み、実行中のフレームは変更しません。</string>
+    <string name="mod_config_rusty_aggression">積極性</string>
+    <string name="mod_config_rusty_write_options">起動時にゲームオプションを書き込む</string>
+    <string name="caramel_instance_rusty_mode">Rusty モード</string>
+    <string name="caramel_instance_rusty_mode_desc">Rust プランナーでこのインスタンスの設定を起動のたびに最適化します。</string>
+    <string name="caramel_instance_keep_screen_on">画面をオンに保つ</string>
+    <string name="caramel_instance_keep_screen_on_desc">このインスタンスの実行中に画面がスリープしないようにします。</string>
+    <string name="caramel_instance_apply_preset">パフォーマンスプリセットを適用</string>
+    <string name="caramel_instance_apply_preset_desc">このインスタンスの起動前にパフォーマンスプリセットに切り替えます。</string>
+    <string name="mod_menu_pending_body">ゲームの準備ができ次第、メニューが開きます。</string>
 </resources>

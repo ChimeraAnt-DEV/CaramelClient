@@ -227,7 +227,26 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
         if (launchVertically) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
-        
+
+        // Per-instance switches that act on the session itself: keeping the screen awake is a
+        // window flag, and the Performance preset is applied before the first frame.
+        val instanceId = intent.getStringExtra("MINECRAFT_VERSION_DIR")
+        if (org.chimeramc.client.core.minecraft.InstancePreferences
+                .isKeepScreenOnEnabled(this, instanceId)) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        // Rusty mode already chose the preset for this launch; applying the per-instance
+        // PERFORMANCE preset here would silently override a BATTERY plan.
+        val rustyOwnsPreset = org.chimeramc.client.core.minecraft.RustyModeManager
+            .isModuleEnabled(this) &&
+            org.chimeramc.client.core.minecraft.InstancePreferences
+                .isRustyModeEnabled(this, instanceId)
+        if (!rustyOwnsPreset && org.chimeramc.client.core.minecraft.InstancePreferences
+                .isApplyPerformancePresetEnabled(this, instanceId)) {
+            org.chimeramc.client.settings.PerformancePresetManager.apply(
+                this, org.chimeramc.client.settings.PerformancePresetManager.Preset.PERFORMANCE)
+        }
+
         try {
             initializeSweetLoaderTextInput()
             PreloaderInput.setActivity(this)

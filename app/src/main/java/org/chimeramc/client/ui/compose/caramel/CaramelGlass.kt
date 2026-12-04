@@ -1,5 +1,6 @@
 package org.chimeramc.client.ui.compose.caramel
 
+import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -335,6 +336,7 @@ private fun ModalGrabHandle(onDismiss: () -> Unit, modifier: Modifier = Modifier
  * effect the layered fills have been imitating since the first build. Below API 31 the page stays
  * as it is and the fills carry the illusion alone.
  */
+@SuppressLint("NewApi") // the guard is ApiLevels.atLeastS(), which lint cannot see through
 fun Modifier.caramelBackdropBlur(radius: Dp): Modifier {
     if (radius <= 0.dp || !ApiLevels.atLeastS()) return this
     return graphicsLayer {

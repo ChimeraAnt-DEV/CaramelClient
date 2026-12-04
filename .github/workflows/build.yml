@@ -66,6 +66,11 @@ jobs:
         # request that breaks one has to fail here rather than at review time.
         run: ./gradlew testDebugUnitTest
 
+      - name: Run the Rusty mode host tests
+        # The Rusty mode planner is a launcher-owned crate (app/src/main/rust/rusty). Its rule is
+        # pure and device-free; the Gradle build compiles the Android cdylib, this checks the rule.
+        run: cargo test --manifest-path app/src/main/rust/rusty/Cargo.toml
+
       - name: Run lint (accessibility, unused resources, new-API gate)
         # App/lint.xml promotes the accessibility checks (ContentDescription, LabelFor,
         # TouchTargetSizeCheck) and NewApi to errors and captures the pre-existing backlog in

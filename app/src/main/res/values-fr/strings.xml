@@ -1651,4 +1651,15 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="optifine_summary_ingame_counts">%1$d élément(s) en jeu actif(s) sur %2$d.</string>
     <string name="minecraft_loading_discord_prompt">Avez-vous rejoint notre</string>
     <string name="minecraft_loading_news_banner_desc">Dernières nouvelles de CaramelClient</string>
+    <string name="inbuilt_mod_rusty_mode">Mode Rusty</string>
+    <string name="inbuilt_mod_rusty_mode_desc">Un planificateur Rust règle les paramètres de jeu de cette instance et le travail du lanceur selon l\'appareil. Il écrit les options au prochain lancement ; il ne modifie pas une image en cours.</string>
+    <string name="mod_config_rusty_aggression">Agressivité</string>
+    <string name="mod_config_rusty_write_options">Écrire les options du jeu au lancement</string>
+    <string name="caramel_instance_rusty_mode">Mode Rusty</string>
+    <string name="caramel_instance_rusty_mode_desc">Optimise les paramètres de cette instance à chaque lancement avec le planificateur Rust.</string>
+    <string name="caramel_instance_keep_screen_on">Garder l\'écran allumé</string>
+    <string name="caramel_instance_keep_screen_on_desc">Empêche l\'écran de s\'éteindre pendant l\'exécution de cette instance.</string>
+    <string name="caramel_instance_apply_preset">Appliquer le préréglage Performance</string>
+    <string name="caramel_instance_apply_preset_desc">Passe au préréglage Performance avant le lancement de cette instance.</string>
+    <string name="mod_menu_pending_body">Le menu s\'ouvrira dès que le jeu sera prêt.</string>
 </resources>

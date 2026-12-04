@@ -196,6 +196,12 @@ android {
             // R8 shrinks and obfuscates the release build. JNI-bound classes are kept by
             // proguard-rules.pro; JniBindingParityTest runs against the minified build in CI so a
             // stripped native binding fails the build rather than the app at runtime.
+            // build.yml restores the same key the beta channel uses before assembling, so the
+            // release variant is signed when a key is present. Without one (a fork pull request)
+            // it stays unsigned, which is why only the beta APK is uploaded.
+            if (betaKeystoreConfigured) {
+                signingConfig signingConfigs.beta
+            }
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -473,9 +479,67 @@ def buildRustEngine = tasks.register('buildRustEngine') {
     }
 }
 
+// Rusty mode is a launcher-owned crate (not a sweetloader submodule crate), so it is built from
+// src/main/rust/rusty with the same cross-compile toolchain and copied into the same jniLibs dir.
+def rustyDir = layout.projectDirectory.dir('src/main/rust/rusty')
+def buildRustyCore = tasks.register('buildRustyCore') {
+    description = 'Cross-compiles the Rusty mode planner for arm64-v8a.'
+    group = 'build'
+    inputs.files(fileTree(rustyDir) {
+        include '**/*.rs', '**/Cargo.toml', '**/Cargo.lock'
+    })
+    outputs.file(rustJniLibsDir.file('libcaramel_rusty.so'))
+    doLast {
+        def homeCargo = new File(System.getProperty('user.home'), '.cargo/bin/cargo')
+        def cargo = homeCargo.canExecute() ? homeCargo.absolutePath : 'cargo'
+        def cargoFound = homeCargo.canExecute() ||
+                ['sh', '-c', 'command -v cargo >/dev/null 2>&1'].execute().waitFor() == 0
+        if (!cargoFound) {
+            throw new GradleException("cargo was not found; the Rusty mode planner cannot be " +
+                    "packaged into the APK. Install the Rust toolchain before assembling.")
+        }
+        def ndkHome = System.getenv('ANDROID_NDK_HOME') ?: System.getenv('ANDROID_NDK_ROOT')
+        if (ndkHome == null) {
+            def sdk = System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+            def ndks = sdk == null ? [] : new File(sdk, 'ndk').listFiles()?.sort()
+            if (ndks) ndkHome = ndks.last().absolutePath
+        }
+        if (ndkHome == null) {
+            throw new GradleException("the Android NDK was not found; the Rusty mode planner " +
+                    "cannot be cross-compiled for arm64-v8a.")
+        }
+        def toolchain = new File(ndkHome, 'toolchains/llvm/prebuilt').listFiles()?.find {
+            it.isDirectory()
+        }
+        if (toolchain == null) {
+            throw new GradleException("no NDK LLVM toolchain under ${ndkHome}")
+        }
+        def clang = new File(toolchain, 'bin/aarch64-linux-android28-clang')
+        exec {
+            workingDir rustyDir.asFile
+            environment 'ANDROID_NDK_HOME', ndkHome
+            environment 'CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER', clang.absolutePath
+            environment 'CC_aarch64_linux_android', clang.absolutePath
+            environment 'AR_aarch64_linux_android', new File(toolchain, 'bin/llvm-ar').absolutePath
+            commandLine cargo, 'build',
+                    '--manifest-path', new File(rustyDir.asFile, 'Cargo.toml').absolutePath,
+                    '--target', 'aarch64-linux-android', '--release'
+        }
+        def built = new File(rustyDir.asFile,
+                'target/aarch64-linux-android/release/libcaramel_rusty.so')
+        if (!built.isFile()) {
+            throw new GradleException("the Rust build did not produce ${built}")
+        }
+        copy {
+            from built
+            into rustJniLibsDir
+        }
+    }
+}
+
 // Only the APK assembly needs the packaged .so; a Java-only compile stays fast and device-free.
 tasks.matching { it.name in ['mergeDebugJniLibFolders', 'mergeReleaseJniLibFolders',
         'mergeBetaJniLibFolders', 'mergeDebugNativeLibs', 'mergeReleaseNativeLibs',
         'mergeBetaNativeLibs'] }.configureEach {
-    dependsOn buildRustEngine
+    dependsOn buildRustEngine, buildRustyCore
 }

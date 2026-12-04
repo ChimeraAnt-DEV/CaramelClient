@@ -1681,4 +1681,15 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="optifine_summary_ingame_counts">%1$d/%2$d mục trong game đang bật.</string>
     <string name="minecraft_loading_discord_prompt">Bạn đã tham gia</string>
     <string name="minecraft_loading_news_banner_desc">Tin tức CaramelClient mới nhất</string>
+    <string name="inbuilt_mod_rusty_mode">Chế độ Rusty</string>
+    <string name="inbuilt_mod_rusty_mode_desc">Một bộ lập kế hoạch Rust điều chỉnh cài đặt trò chơi của phiên bản này và công việc của trình khởi chạy theo thiết bị. Nó ghi tùy chọn vào lần khởi chạy tiếp theo; không thay đổi khung hình đang chạy.</string>
+    <string name="mod_config_rusty_aggression">Mức độ mạnh</string>
+    <string name="mod_config_rusty_write_options">Ghi tùy chọn trò chơi khi khởi chạy</string>
+    <string name="caramel_instance_rusty_mode">Chế độ Rusty</string>
+    <string name="caramel_instance_rusty_mode_desc">Tối ưu hóa cài đặt của phiên bản này mỗi lần khởi chạy bằng bộ lập kế hoạch Rust.</string>
+    <string name="caramel_instance_keep_screen_on">Giữ màn hình bật</string>
+    <string name="caramel_instance_keep_screen_on_desc">Ngăn màn hình ngủ khi phiên bản này đang chạy.</string>
+    <string name="caramel_instance_apply_preset">Áp dụng cấu hình Hiệu năng</string>
+    <string name="caramel_instance_apply_preset_desc">Chuyển sang cấu hình Hiệu năng trước khi khởi chạy phiên bản này.</string>
+    <string name="mod_menu_pending_body">Menu sẽ mở ngay khi trò chơi sẵn sàng.</string>
 </resources>

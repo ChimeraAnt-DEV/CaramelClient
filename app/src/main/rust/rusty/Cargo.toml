@@ -1,0 +1,21 @@
+[package]
+name = "rusty-core"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+
+# A cdylib so the launcher loads it with System.loadLibrary("caramel_rusty"). The crate is a
+# separate workspace from sweetloader/rust: the launcher owns it, so it can be pinned in this
+# repository instead of a submodule.
+[lib]
+name = "caramel_rusty"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = { version = "0.21", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"

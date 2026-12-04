@@ -1672,4 +1672,15 @@
     <string name="optifine_summary_ingame_counts">游戏内项目 %2$d 项中有 %1$d 项已启用。</string>
     <string name="minecraft_loading_discord_prompt">你加入我们的</string>
     <string name="minecraft_loading_news_banner_desc">CaramelClient 最新消息</string>
+    <string name="inbuilt_mod_rusty_mode">Rusty 模式</string>
+    <string name="inbuilt_mod_rusty_mode_desc">Rust 规划器会根据设备调整此实例的游戏设置和启动器自身的工作。它会在下次启动时写入选项，不会更改正在运行的帧。</string>
+    <string name="mod_config_rusty_aggression">激进程度</string>
+    <string name="mod_config_rusty_write_options">启动时写入游戏选项</string>
+    <string name="caramel_instance_rusty_mode">Rusty 模式</string>
+    <string name="caramel_instance_rusty_mode_desc">每次启动时使用 Rust 规划器优化此实例的设置。</string>
+    <string name="caramel_instance_keep_screen_on">保持屏幕常亮</string>
+    <string name="caramel_instance_keep_screen_on_desc">此实例运行时防止屏幕休眠。</string>
+    <string name="caramel_instance_apply_preset">应用性能预设</string>
+    <string name="caramel_instance_apply_preset_desc">在启动此实例前切换到性能预设。</string>
+    <string name="mod_menu_pending_body">游戏就绪后将自动打开菜单。</string>
 </resources>

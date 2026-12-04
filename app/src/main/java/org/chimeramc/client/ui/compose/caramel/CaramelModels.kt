@@ -532,6 +532,15 @@ class CaramelLauncherState {
     /** Whether this instance exposes the in-game resource-pack changer. */
     var instancePackChanger by mutableStateOf(false)
 
+    /** Whether Rusty mode optimizes this instance's settings on launch. */
+    var instanceRustyMode by mutableStateOf(true)
+
+    /** Whether the game activity keeps the screen awake for this instance. */
+    var instanceKeepScreenOn by mutableStateOf(false)
+
+    /** Whether this instance applies the Performance preset before it launches. */
+    var instanceApplyPreset by mutableStateOf(false)
+
     // --- CurseForge browser ---------------------------------------------------------------
 
     /** The text in the CurseForge search box, as typed. */

@@ -159,6 +159,28 @@ public final class FpsPolicy {
                 keepAtlases, description);
     }
 
+    /**
+     * Merges Rusty mode's host intervals into a module plan.
+     *
+     * <p>A negative value means "no override". A non-negative value is used only when it is more
+     * conservative than the module plan, so Rusty mode can pace the launcher's own work down but
+     * never speed it up past what the FPS modules chose.
+     */
+    public static HostPlan mergeRusty(HostPlan base, long overlayMs, long backgroundMs) {
+        if (base == null) return null;
+        long overlay = overlayMs < 0
+                ? base.overlayTickIntervalMs : Math.max(base.overlayTickIntervalMs, overlayMs);
+        long background = backgroundMs < 0
+                ? base.backgroundRequestIntervalMs
+                : Math.max(base.backgroundRequestIntervalMs, backgroundMs);
+        if (overlay == base.overlayTickIntervalMs
+                && background == base.backgroundRequestIntervalMs) {
+            return base;
+        }
+        return new HostPlan(overlay, background, base.dropDistantAnimation,
+                base.coalesceNetworkRequests, base.keepAtlasesResident, base.description);
+    }
+
     private static String describe(boolean cull, boolean coalesce, boolean tick) {
         int active = (cull ? 1 : 0) + (coalesce ? 1 : 0) + (tick ? 1 : 0);
         if (active == 0) {

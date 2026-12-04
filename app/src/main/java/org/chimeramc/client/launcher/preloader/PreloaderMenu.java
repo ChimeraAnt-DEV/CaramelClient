@@ -22,12 +22,23 @@ public final class PreloaderMenu {
     private PreloaderMenu() {
     }
 
-    /** Asks the sweetloader to prepare the menu. Safe to call repeatedly. */
-    public static void install() {
+    /**
+     * Asks the sweetloader to prepare the menu. Safe to call repeatedly.
+     *
+     * @return true when the native install call was accepted. False means the sweetloader is not
+     *     loaded yet (or the call failed), so the caller must retry rather than treat the menu as
+     *     permanently unavailable — the library can arrive after the game activity is created.
+     */
+    public static boolean install() {
         try {
             nativeInstallMenu();
+            return true;
         } catch (UnsatisfiedLinkError e) {
             AppLog.warnOnce(TAG, "PreloaderMenu:install", "The sweetloader is not loaded", e);
+            return false;
+        } catch (Throwable t) {
+            AppLog.warnOnce(TAG, "PreloaderMenu:install", "The menu install failed", t);
+            return false;
         }
     }
 

@@ -3147,4 +3147,15 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_about_fact_hacks">This client was originally just for hacks.</string>
     <string name="caramel_about_fact_broken">We broke this client so many times.</string>
     <string name="caramel_about_fact_best">The best Bedrock experience you could possibly have.</string>
+    <string name="inbuilt_mod_rusty_mode">Rusty mode</string>
+    <string name="inbuilt_mod_rusty_mode_desc">Rust planner tunes this instance\'s settings for the device.</string>
+    <string name="mod_config_rusty_aggression">Aggressiveness</string>
+    <string name="mod_config_rusty_write_options">Write game options on launch</string>
+    <string name="caramel_instance_rusty_mode">Rusty mode</string>
+    <string name="caramel_instance_rusty_mode_desc">Optimize this instance\'s settings on every launch using the Rust planner.</string>
+    <string name="caramel_instance_keep_screen_on">Keep the screen on</string>
+    <string name="caramel_instance_keep_screen_on_desc">Prevent the screen from sleeping while this instance is running.</string>
+    <string name="caramel_instance_apply_preset">Apply Performance preset</string>
+    <string name="caramel_instance_apply_preset_desc">Switch to the Performance preset before this instance launches.</string>
+    <string name="mod_menu_pending_body">The menu will open as soon as the game is ready.</string>
 </resources>

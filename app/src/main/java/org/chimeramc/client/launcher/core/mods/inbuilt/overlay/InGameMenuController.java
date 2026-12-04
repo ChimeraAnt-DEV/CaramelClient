@@ -46,7 +46,10 @@ public final class InGameMenuController {
 
     private final Activity activity;
     private final ModNotificationManager notifications;
+    private final MenuOpenGate openGate = new MenuOpenGate();
     private boolean installed;
+    /** Throttles the native install retry so a per-frame drain does not retry every frame. */
+    private long lastInstallAttemptMs;
     /** The catalogue revision last sent, so an unchanged list is not rebuilt every tick. */
     private int lastCatalogueHash;
 
@@ -87,8 +90,13 @@ public final class InGameMenuController {
 
     private void ensureNativeInstalled() {
         if (installed) return;
-        PreloaderMenu.install();
-        installed = true;
+        // The sweetloader can load after this activity is created, so a failed install is retried
+        // instead of being remembered as a permanent failure. The retry is paced because the drain
+        // runs every frame.
+        long now = System.nanoTime() / 1_000_000L;
+        if (now - lastInstallAttemptMs < 500L) return;
+        lastInstallAttemptMs = now;
+        installed = PreloaderMenu.install();
     }
 
     /** True when the native menu's ImGui context is up in the game process. */
@@ -103,13 +111,13 @@ public final class InGameMenuController {
 
     /** Opens the native menu, refreshing the catalogue first. */
     public void show() {
-        if (!PreloaderMenu.isMenuLive()) {
-            // The present hook has not installed (or this build has none). The menu cannot draw, so
-            // it must not open onto a black screen — but a press that does nothing reads as a broken
-            // button, so the failure is said out loud as well as logged.
-            AppLog.warnOnce(TAG, "show", "The in-game menu is not live on this build", null);
+        ensureNativeInstalled();
+        if (!openGate.request(PreloaderMenu.isMenuLive())) {
+            // The present hook is not up yet. Queue the request: the hook is version-independent,
+            // so the menu opens on the first frame it reports live rather than being refused.
+            AppLog.info(TAG, "The in-game menu is not live yet; queued the open request");
             notifications.showNotice(activity.getString(R.string.mod_menu_unavailable),
-                    activity.getString(R.string.mod_menu_not_live_body));
+                    activity.getString(R.string.mod_menu_pending_body));
             return;
         }
         pushCatalogue();
@@ -118,6 +126,7 @@ public final class InGameMenuController {
 
     /** Closes the native menu. */
     public void hide() {
+        openGate.clear();
         PreloaderMenu.setOpen(false);
     }
 
@@ -160,6 +169,11 @@ public final class InGameMenuController {
      * thread the launcher's own toggles use.
      */
     public void drainAndApply() {
+        ensureNativeInstalled();
+        if (openGate.shouldOpenNow(PreloaderMenu.isMenuLive())) {
+            pushCatalogue();
+            PreloaderMenu.setOpen(true);
+        }
         if (!installed) return;
         final String json = PreloaderMenu.drainEvents();
         if (json == null || json.isEmpty() || "[]".equals(json)) return;
