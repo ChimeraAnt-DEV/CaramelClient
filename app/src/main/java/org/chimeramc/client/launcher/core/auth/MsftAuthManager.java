@@ -32,6 +32,7 @@ import net.raphimc.minecraftauth.xbl.model.XblUserProfile;
 import net.raphimc.minecraftauth.xbl.model.XblXstsToken;
 
 import org.chimeramc.client.BuildConfig;
+import org.chimeramc.client.core.auth.storage.XalExporter;
 import org.chimeramc.client.util.AppLog;
 
 import java.net.ConnectException;
@@ -413,6 +414,12 @@ public final class MsftAuthManager {
         try {
             HttpClient httpClient = createHttpClient();
             JsonObject json = JsonParser.parseString(account.serializedAuthManager).getAsJsonObject();
+            // The game may have rotated the refresh token last session. Take its copy before we
+            // refresh, or redeeming our stale one invalidates the credential the game now holds.
+            if (XalExporter.importRefreshToken(context, account, json)) {
+                account.serializedAuthManager = json.toString();
+                MsftAccountStore.updateAuthMaterial(context, account.id, account.serializedAuthManager);
+            }
             BedrockAuthManager authManager = BedrockAuthManager.fromJson(httpClient, activeGameVersion, json);
 
             // Touch every step so each renews if it is near expiry, then serialise the result. The

@@ -172,8 +172,13 @@ public class NativeLibraryVersionGateTest {
                 NativeLibraryVersionGate.gatedLibraries("1.26.60.30"));
         assertEquals(java.util.Arrays.asList(
                         "libpairipcore.so", "libHttpClient.Android.so", "libmaesdk.so",
-                        "libPlayFabMultiplayer.so"),
+                        "libPlayFabMultiplayer.so", "libMallocRedirect.so"),
                 NativeLibraryVersionGate.gatedLibraries("1.27.0"));
+        // 1.26.70 adds libMallocRedirect.so, another DT_NEEDED of libminecraftpe.so.
+        assertEquals(java.util.Arrays.asList(
+                        "libpairipcore.so", "libHttpClient.Android.so", "libmaesdk.so",
+                        "libPlayFabMultiplayer.so", "libMallocRedirect.so"),
+                NativeLibraryVersionGate.gatedLibraries("1.26.70.20"));
         assertEquals(java.util.Arrays.asList(
                         "libHttpClient.Android.so", "libmaesdk.so", "libPlayFabMultiplayer.so"),
                 NativeLibraryVersionGate.gatedLibraries("1.26.59.9"));
@@ -195,6 +200,9 @@ public class NativeLibraryVersionGateTest {
                     case "libpairipcore.so":
                         assertTrue(NativeLibraryVersionGate.shouldLoadPairIp(version));
                         break;
+                    case "libMallocRedirect.so":
+                        assertTrue(NativeLibraryVersionGate.shouldLoadMallocRedirect(version));
+                        break;
                     default:
                         throw new AssertionError("unexpected gated library: " + lib);
                 }
@@ -203,7 +211,7 @@ public class NativeLibraryVersionGateTest {
     }
 
     @Test
-    public void theBuildsOwnPlayFabAndMaeAreOpenedBeforeTheGameLibrary() {
+    public void theBundledPlayFabAndMaeAreOpenedBeforeTheGameLibrary() {
         java.util.List<String> order = NativeLibraryVersionGate.loadOrder("1.26.60.4");
         int playFab = order.indexOf("libPlayFabMultiplayer.so");
         int mae = order.indexOf("libmaesdk.so");
@@ -214,18 +222,62 @@ public class NativeLibraryVersionGateTest {
     }
 
     @Test
+    public void theStlIsOpenedBeforeTheBundledLibraries() {
+        // The bundled PlayFab/MAE link against libc++_shared; opening one first would pull in the
+        // launcher's STL and then load the game's copy as a second, incompatible one.
+        java.util.List<String> order = NativeLibraryVersionGate.loadOrder("1.26.70.20");
+        assertEquals("libc++_shared.so", order.get(0));
+        assertTrue(order.indexOf("libc++_shared.so") < order.indexOf("libmaesdk.so"));
+        assertTrue(order.indexOf("libc++_shared.so") < order.indexOf("libPlayFabMultiplayer.so"));
+    }
+
+    @Test
+    public void theLauncherBundlesTheMicrosoftStack() {
+        assertEquals(java.util.Arrays.asList("libPlayFabMultiplayer.so", "libmaesdk.so"),
+                NativeLibraryVersionGate.BUNDLED_LIBRARIES);
+        assertTrue(NativeLibraryVersionGate.isBundled("libmaesdk.so"));
+        assertFalse(NativeLibraryVersionGate.isBundled("libminecraftpe.so"));
+    }
+
+    @Test
+    public void theMallocRedirectGateOpensAt12670() {
+        assertTrue(NativeLibraryVersionGate.shouldLoadMallocRedirect("1.26.70"));
+        assertTrue(NativeLibraryVersionGate.shouldLoadMallocRedirect("1.26.70.20"));
+        assertTrue(NativeLibraryVersionGate.shouldLoadMallocRedirect("26.70.26"));
+        assertFalse(NativeLibraryVersionGate.shouldLoadMallocRedirect("1.26.66"));
+        assertFalse(NativeLibraryVersionGate.shouldLoadMallocRedirect("1.26.60.4"));
+    }
+
+    @Test
+    public void mallocRedirectIsOpenedBeforeTheGameLibrary() {
+        java.util.List<String> order = NativeLibraryVersionGate.loadOrder("1.26.70.20");
+        int malloc = order.indexOf("libMallocRedirect.so");
+        assertTrue("malloc redirect is in the list", malloc >= 0);
+        assertTrue("malloc redirect is opened before the game library",
+                malloc < order.indexOf("libminecraftpe.so"));
+    }
+
+    @Test
     public void theReleasesAfterTheBoundaryKeepEveryGateOpen() {
         // mcpedl.org on 2026-11-19 listed 26.60, 26.63, 26.66 (latest release) and 26.70.26
         // (latest beta). The gates are at-least thresholds, so a newer build must keep every
         // library the 26.60 layout needs rather than silently reverting to the old set.
-        for (String version : new String[]{
-                "1.26.63", "1.26.63.1", "1.26.66", "1.26.70.20", "1.26.70.26", "26.70.26"}) {
+        for (String version : new String[]{"1.26.63", "1.26.63.1", "1.26.66"}) {
             assertTrue("pairip must stay gated for " + version,
                     NativeLibraryVersionGate.shouldLoadPairIp(version));
             assertEquals(version,
                     java.util.Arrays.asList(
                             "libpairipcore.so", "libHttpClient.Android.so", "libmaesdk.so",
                             "libPlayFabMultiplayer.so"),
+                    NativeLibraryVersionGate.gatedLibraries(version));
+        }
+        for (String version : new String[]{"1.26.70.20", "1.26.70.26", "26.70.26"}) {
+            assertTrue("pairip must stay gated for " + version,
+                    NativeLibraryVersionGate.shouldLoadPairIp(version));
+            assertEquals(version,
+                    java.util.Arrays.asList(
+                            "libpairipcore.so", "libHttpClient.Android.so", "libmaesdk.so",
+                            "libPlayFabMultiplayer.so", "libMallocRedirect.so"),
                     NativeLibraryVersionGate.gatedLibraries(version));
         }
     }

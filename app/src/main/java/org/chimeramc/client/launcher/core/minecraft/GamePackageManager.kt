@@ -75,7 +75,7 @@ class GamePackageManager private constructor(
 
     private val extractableLibs = requiredLibs + optionalLibs
 
-    private val systemLoadedLibs = NativeLibraryVersionGate.BUNDLED_FALLBACKS.toTypedArray()
+    private val systemLoadedLibs = NativeLibraryVersionGate.BUNDLED_LIBRARIES.toTypedArray()
 
     data class LibraryLoadResult(
         val name: String,
@@ -930,8 +930,8 @@ class GamePackageManager private constructor(
         val normalizedName = normalizeLibraryName(name)
         val startedAt = SystemClock.elapsedRealtime()
 
-        // The build's own PlayFab/MAE win; the bundled copy is only a fallback (see loadOrder).
-        if (systemLoadedLibs.contains(fileName) && resolveLibraryPath(name) == null) {
+        // The launcher's pinned PlayFab/MAE are the only copies opened; the game's are ignored.
+        if (systemLoadedLibs.contains(fileName)) {
             val source = "launcher bundled library"
             try {
                 System.loadLibrary(normalizedName)
@@ -998,7 +998,7 @@ class GamePackageManager private constructor(
         excludeReasons: Map<String, String> = emptyMap()
     ): List<LibraryLoadResult> {
         val deviceSupports64Bit = is64BitProcess()
-        // DT_NEEDED binds to whichever copy is loaded, so the build's own PlayFab/MAE open first.
+        // DT_NEEDED binds to whichever copy loads first, so the launcher's bundled pair lead.
         val allLibs = NativeLibraryVersionGate.loadOrder(version?.versionCode, File(nativeLibDir)).toTypedArray()
         // The plan (which libraries load, which are skipped and why, and the progress arithmetic)
         // is a pure class so the rules are testable without a device.

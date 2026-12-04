@@ -169,6 +169,8 @@
 # the load fail with an UnsatisfiedLinkError that only the minified release build shows.
 # ---------------------------------------------------------------------------
 -keep class com.xbox.httpclient.** { *; }
+-keep class com.microsoft.** { *; }
+-keep class com.google.android.gms.games.** { *; }
 -keep class com.microsoft.playfab.utilities.multiplayer.** { *; }
 -keep class com.microsoft.applications.events.** { *; }
 -keep class com.mojang.minecraftpe.** { *; }

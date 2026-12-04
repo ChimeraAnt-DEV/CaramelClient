@@ -257,6 +257,29 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
 
     public native boolean nativeKeyHandler(final int keycode, final int action);
 
+    public native boolean nativeKeyHandler(final int keycode, final int action, final int source);
+
+    private boolean dispatchNativeKey(int keycode, int action, int source) {
+        try {
+            return nativeKeyHandler(keycode, action, source);
+        } catch (UnsatisfiedLinkError olderEngine) {
+            return nativeKeyHandler(keycode, action);
+        }
+    }
+
+    public void installJavaExceptionHandler(boolean useSentry, SentryBuildConfig config) {
+    }
+
+    public boolean hasSystemFeature(String featureName) {
+        return getPackageManager().hasSystemFeature(featureName);
+    }
+
+    public boolean hasLaunchOptionsFile() {
+        Intent intent = getIntent();
+        String extra = intent != null ? intent.getStringExtra("SET_OPTIONS_FILE") : null;
+        return extra != null && !extra.isEmpty();
+    }
+
     native void nativeOnDestroy();
 
     native void nativeOnPickFileCanceled();
@@ -615,7 +638,7 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
 
     @Override
     public boolean dispatchKeyEvent(@NonNull KeyEvent event) {
-        if (nativeKeyHandler(event.getKeyCode(), event.getAction())) {
+        if (dispatchNativeKey(event.getKeyCode(), event.getAction(), event.getSource())) {
             return true;
         }
         return super.dispatchKeyEvent(event);

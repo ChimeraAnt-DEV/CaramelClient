@@ -110,6 +110,26 @@ public class XalExportWiringTest {
         assertFalse("the key material must not be logged: " + line, line.contains("MFkwEwYHKoZIzj0"));
     }
 
+    @Test
+    public void aRefreshTakesTheGamesRotatedTokenBeforeRedeemingItsOwn() throws IOException {
+        String auth = read("app/src/main/java/org/chimeramc/client/launcher/core/auth/MsftAuthManager.java");
+        int method = auth.indexOf("public static boolean refreshStoredAccount");
+        assertTrue("refreshStoredAccount must exist", method >= 0);
+        int imported = auth.indexOf("XalExporter.importRefreshToken", method);
+        int deserialised = auth.indexOf(
+                "BedrockAuthManager.fromJson(httpClient, activeGameVersion, json)", method);
+        assertTrue("the refresh must import the game's token", imported > method);
+        assertTrue("and import before deserialising the chain", imported < deserialised);
+    }
+
+    @Test
+    public void theExportDoesNotClobberATokenTheGameRotated() throws IOException {
+        String exporter = read(
+                "app/src/main/java/org/chimeramc/client/launcher/core/auth/storage/XalExporter.java");
+        assertTrue("the exporter must import before it builds the bundle",
+                exporter.contains("importRefreshToken(ctx, account, authJson)"));
+    }
+
     private static JsonObject token(String token, String refreshToken, long expireTimeMs) {
         JsonObject json = new JsonObject();
         json.addProperty("token", token);

@@ -108,11 +108,75 @@ public class XalExporter {
         return null;
     }
 
+    /**
+     * Folds a refresh token the game rotated back into the stored chain.
+     *
+     * <p>Microsoft refresh tokens are single-use: redeeming one invalidates it and issues a new one.
+     * The game's XAL redeems the token the launcher exported and writes the replacement into its
+     * {@code Xal.<title>.Production.Msa.<user>.json}. If the launcher keeps refreshing with its own
+     * now-dead copy, one side always loses the credential and the next launch asks for a sign-in
+     * again. This reads the game's copy back when the game wrote it after the launcher last touched
+     * the account, so the two sides share the newest token.
+     *
+     * <p>Best-effort: an unreadable or older file returns false and leaves the chain untouched.
+     *
+     * @return true when {@code authJson} was changed and should be persisted.
+     */
+    public static boolean importRefreshToken(Context ctx, MsftAccountStore.MsftAccount account,
+                                             JsonObject authJson) {
+        if (ctx == null || account == null || authJson == null) return false;
+        if (account.msUserId == null || account.msUserId.trim().isEmpty()) return false;
+
+        String user = XalStorageContract.encodeUserId(account.msUserId);
+        File file = new File(new File(xalRoot(ctx), user), XalExportBundle.msaFile(user));
+        if (!file.isFile()) return false;
+        // Only the game's own write can be newer than the snapshot we hold; anything older is the
+        // copy this launcher exported and must not be re-imported over a refreshed token.
+        if (account.lastUpdated > 0 && file.lastModified() < account.lastUpdated) return false;
+
+        String text = JsonIOUtils.read(file);
+        if (text == null) return false;
+        try {
+            JsonObject game = JsonParser.parseString(text).getAsJsonObject();
+            String rotated = game.has("refresh_token") && !game.get("refresh_token").isJsonNull()
+                    ? game.get("refresh_token").getAsString() : "";
+            if (!mergeRefreshToken(authJson, rotated)) return false;
+            Log.i(TAG, "Imported the refresh token the game rotated");
+            return true;
+        } catch (Exception unreadable) {
+            Log.w(TAG, "Could not read the game's refreshed token", unreadable);
+            return false;
+        }
+    }
+
+    /**
+     * Copies a rotated refresh token into the chain, forcing the next refresh to redeem it.
+     *
+     * <p>Pure so the rule can be tested without a device. {@code expireTimeMs} is zeroed because the
+     * access token paired with the old refresh token is not valid for the new one.
+     *
+     * @return true when {@code authJson} changed, i.e. {@code rotated} is non-empty and differs from
+     *         the stored token.
+     */
+    static boolean mergeRefreshToken(JsonObject authJson, String rotated) {
+        if (authJson == null || rotated == null || rotated.isEmpty()) return false;
+        if (!authJson.has("msaToken") || !authJson.get("msaToken").isJsonObject()) return false;
+        JsonObject msa = authJson.getAsJsonObject("msaToken");
+        String ours = msa.has("refreshToken") && !msa.get("refreshToken").isJsonNull()
+                ? msa.get("refreshToken").getAsString() : "";
+        if (rotated.equals(ours)) return false;
+        msa.addProperty("refreshToken", rotated);
+        msa.addProperty("expireTimeMs", 0L);
+        return true;
+    }
+
     private static boolean write(Context ctx, MsftAccountStore.MsftAccount account) {
         if (account == null || account.serializedAuthManager == null) return false;
         if (account.msUserId == null || account.msUserId.trim().isEmpty()) return false;
 
         JsonObject authJson = JsonParser.parseString(account.serializedAuthManager).getAsJsonObject();
+        // Never overwrite a token the game rotated with the older copy this account still holds.
+        importRefreshToken(ctx, account, authJson);
         XalExportBundle bundle = XalExportBundle.build(
                 authJson, account.msUserId, account.xboxGamertag, account.xuid);
 

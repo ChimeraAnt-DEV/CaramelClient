@@ -59,10 +59,20 @@ public final class NativeLibraryVersionGate {
     public static final String PAIRIP_BETA = "1.26.60.0";
 
     /**
-     * The libraries the launcher bundles in its own {@code jniLibs} for builds that do not ship
-     * them. They are the fallback, never the first choice: see {@link #loadOrder}.
+     * {@code libMallocRedirect.so} is a {@code DT_NEEDED} entry of {@code libminecraftpe.so} from
+     * 1.26.70, so it has to be resident before the game library opens.
      */
-    public static final List<String> BUNDLED_FALLBACKS = Collections.unmodifiableList(
+    public static final String MALLOC_REDIRECT_RELEASE = "1.26.70";
+    public static final String MALLOC_REDIRECT_BETA = "1.26.70.0";
+
+    /**
+     * The libraries the launcher pins in its own {@code jniLibs}.
+     *
+     * <p>These are the only copies the loader opens. The game's own copies are never used, even
+     * when they are present in the extracted cache: a build whose PlayFab/MAE pair does not match
+     * the launcher's Java layer must not win by being on disk. See {@link #loadOrder}.
+     */
+    public static final List<String> BUNDLED_LIBRARIES = Collections.unmodifiableList(
             Arrays.asList("libPlayFabMultiplayer.so", "libmaesdk.so"));
 
     /** Whether the build ships and needs {@code libHttpClient.Android.so}. */
@@ -78,6 +88,16 @@ public final class NativeLibraryVersionGate {
     /** Whether the build needs {@code libPlayFabMultiplayer.so}. */
     public static boolean shouldLoadPlayFab(String versionCode) {
         return atLeast(versionCode, PLAY_FAB_RELEASE, PLAY_FAB_BETA);
+    }
+
+    /** Whether the build links against {@code libMallocRedirect.so} (1.26.70+). */
+    public static boolean shouldLoadMallocRedirect(String versionCode) {
+        return atLeast(versionCode, MALLOC_REDIRECT_RELEASE, MALLOC_REDIRECT_BETA);
+    }
+
+    /** Whether the launcher supplies this library from its own {@code jniLibs}. */
+    public static boolean isBundled(String fileName) {
+        return BUNDLED_LIBRARIES.contains(fileName);
     }
 
     /**
@@ -96,11 +116,12 @@ public final class NativeLibraryVersionGate {
      * cache can never call itself complete while the loader is still going to open one of these.
      */
     public static List<String> gatedLibraries(String versionCode) {
-        List<String> libs = new ArrayList<>(4);
+        List<String> libs = new ArrayList<>(5);
         if (shouldLoadPairIp(versionCode)) libs.add("libpairipcore.so");
         if (shouldLoadHttpClient(versionCode)) libs.add("libHttpClient.Android.so");
         if (shouldLoadMaesdk(versionCode)) libs.add("libmaesdk.so");
         if (shouldLoadPlayFab(versionCode)) libs.add("libPlayFabMultiplayer.so");
+        if (shouldLoadMallocRedirect(versionCode)) libs.add("libMallocRedirect.so");
         return libs;
     }
 
@@ -115,7 +136,8 @@ public final class NativeLibraryVersionGate {
                 "libpairipcore.so",
                 "libHttpClient.Android.so",
                 "libmaesdk.so",
-                "libPlayFabMultiplayer.so"
+                "libPlayFabMultiplayer.so",
+                "libMallocRedirect.so"
         ));
     }
 
@@ -142,10 +164,14 @@ public final class NativeLibraryVersionGate {
      * {@code GameLibraryOpener} maps it with {@code dlopen(RTLD_GLOBAL)} instead.
      *
      * <p>The order matters because a library that appears in {@code libminecraftpe.so}'s
-     * {@code DT_NEEDED} is bound to whichever copy is loaded when the game library opens. Opening
-     * {@code libPlayFabMultiplayer.so} and {@code libmaesdk.so} first is what makes the build's own
-     * copies win over the launcher's bundled fallbacks; a bundled copy loaded first satisfies the
-     * soname for the rest of the process.
+     * {@code DT_NEEDED} is bound to whichever copy is loaded when the game library opens. The
+     * launcher's bundled {@code libPlayFabMultiplayer.so} and {@code libmaesdk.so} are opened
+     * before the game library, and before any copy the game shipped, so the soname is already
+     * satisfied by the launcher's pinned pair.
+     *
+     * <p>{@code libc++_shared.so} comes first: the bundled libraries link against it, and opening
+     * one before the STL would pull in the launcher's copy and leave the game's copy to be loaded
+     * again as a second, incompatible STL in the same process.
      */
     public static List<String> loadOrder(String versionCode) {
         return loadOrder(versionCode, Collections.<String>emptyList());
@@ -174,14 +200,16 @@ public final class NativeLibraryVersionGate {
                 if (lib != null && !gated.contains(lib)) gated.add(lib);
             }
         }
-        List<String> libs = new ArrayList<>(10);
+        List<String> libs = new ArrayList<>(11);
+        libs.add("libc++_shared.so");
         for (String lib : gated) {
-            if (!"libpairipcore.so".equals(lib)) libs.add(lib);
+            if ("libpairipcore.so".equals(lib)) continue;
+            if (!libs.contains(lib)) libs.add(lib);
         }
         for (String lib : RequiredNativeLibraries.BASE) {
             if (!libs.contains(lib)) libs.add(lib);
         }
-        for (String lib : BUNDLED_FALLBACKS) {
+        for (String lib : BUNDLED_LIBRARIES) {
             if (!libs.contains(lib)) libs.add(lib);
         }
         return libs;
