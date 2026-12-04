@@ -151,6 +151,10 @@
 -dontwarn javax.naming.**
 -dontwarn org.ietf.jgss.**
 -dontwarn reactor.blockhound.**
+# simple-xml's StAX reader references the StAX API, which Android does not ship (the stax
+# artifacts are excluded in app/build.gradle). The Xbox XLE path uses the DOM reader, so the
+# StAX classes are never loaded; R8 must not fail the release build on their absence.
+-dontwarn javax.xml.stream.**
 
 # The Mod Hub's HTTP client carries Lombok's @Generated annotation, which is a compile-time-only
 # type and absent at runtime. Nothing reads it, so it is declared absent rather than bundled.
