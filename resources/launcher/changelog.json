@@ -1,152 +1,52 @@
 {
  "schemaVersion": 1,
- "releasedAt": "2026-12-04T21:00:00Z",
+ "releasedAt": "2026-12-05T00:20:00Z",
  "supportUntil": "2027-06-04T00:00:00Z",
- "headline": "CaramelClient BETA14 — the Microsoft sign-in loop is fixed, Rusty mode tunes the instance, and the launcher gets its biggest UI pass yet",
- "summary": "The sign-in loop on Minecraft 26.52+ is fixed at all three causes: the game-side Java stubs now match the engine, the launcher reads back the refresh token the game rotates, and R8 keeps the com.microsoft classes the game loads by name. Rusty mode is a new module that profiles the device and tunes the instance's options, the launcher's performance preset and its own polling; it is honest about not touching a running frame. The in-game Mod Menu now opens on every 1.26 build, even when the present hook installs a frame late. The rest is the launcher UI pass: settable page order, one search field, compact density, high contrast, glass blur, focus rings, better modals, and a recent row. The sign-in fix is verified by tests and CI; a real phone with a real Microsoft account is still the check that closes it, and that is in Known issues.",
+ "headline": "CaramelClient BETA15 — the Play Games classes Minecraft's sign-in binds are in the APK again",
+ "summary": "Minecraft 26.52+ signs in through a chain of identities, and Play Games is one of them: the game's native code looks up com.google.android.gms.games.PlayGames, GamesSignInClient, AuthResponse, AuthScope and com.google.pgsnativesdk.AndroidUtils by name. The version catalog entry, the manifest APP_ID and the R8 keep rule were all in place, but the library was never applied to the app, so every one of those lookups failed and the chain could not finish. That is what \"press Sign in, it comes back, still signed out\" looks like from outside. BETA15 applies the library and ships the one helper class it does not contain. The unit suite pins the binding; a phone with a real Microsoft account is still the check that closes it.",
  "sections": [
   {
    "title": "Microsoft sign-in",
    "kind": "fixed",
    "items": [
     {
-     "text": "The loop on 26.52+ had three causes. The game-side Java stubs (HttpClientRequest/RequestBody, FMOD, HardwareInformation, SentryBuildConfig, GameSurfaceSize and the hardwareinfo classes) now match what libHttpClient, PlayFab/MAE and the key handler bind against, so the hand-off no longer fails at the first JNI lookup.",
+     "text": "The Play Games library the game's identity layer binds is now in the APK, so PlayGames.getGamesSignInClient, GamesSignInClient.isAuthenticated/signIn/requestServerSideAccess, AuthResponse and AuthScope resolve instead of failing at the first JNI lookup.",
      "url": ""
     },
     {
-     "text": "The launcher reads back the refresh token the game rotates and folds it into the stored chain before refreshing, so the two sides stop invalidating each other's credential.",
+     "text": "com.google.pgsnativesdk.AndroidUtils ships as a stub, so the game's launchIntent call for the Play Games overlay finds a class. A failed lookup leaves the JNI thread with a pending ClassNotFoundException, which is why the call after it failed too.",
      "url": ""
     },
     {
-     "text": "R8 keeps com.microsoft.** in release builds, so the classes the game loads by name survive minification. The 3-arg nativeKeyHandler is present with a 2-arg fallback.",
-     "url": ""
-    },
-    {
-     "text": "PlayFab/mae copies are pinned so the game's older copies cannot win the DT_NEEDED binding, and libMallocRedirect is gated for 1.26.70+ so it opens before libminecraftpe.so.",
-     "url": ""
-    },
-    {
-     "text": "Verified by the unit suite and CI. A real phone with a real Microsoft account is still the check that closes it; a logcat of the XAL/PlayFab exchange is what is needed if the game still shows Connecting.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "Rusty mode",
-   "kind": "added",
-   "items": [
-    {
-     "text": "New module in the PvP group. A launcher-owned Rust planner (libcaramel_rusty.so) reads RAM, cores, SDK, thermal state, battery saver and low-memory, and returns a profile; a Java mirror computes the same rule when the library is absent.",
-     "url": ""
-    },
-    {
-     "text": "It writes the instance's own options.txt (render distance, particles, max framerate, clouds, fancy skies, smooth lighting, view bobbing), applies the launcher's PERFORMANCE/BATTERY preset, and merges its host cadence into the FPS plan. Aggressiveness is 0-100.",
-     "url": ""
-    },
-    {
-     "text": "Two switches gate it: the module toggle and a per-instance switch. It never changes a running frame; it tunes the instance before launch and the launcher's own polling, and the module description says exactly that.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "Mod Menu",
-   "kind": "fixed",
-   "items": [
-    {
-     "text": "The menu no longer goes dark when the present hook installs a frame or two after the game activity starts. An early tap queues the open request, and a failed native install is retried instead of being remembered as permanent.",
-     "url": ""
-    },
-    {
-     "text": "The present hook installs before the version gate, so this works on every 1.26 build, not only the ones with a derived menu slot.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "Launcher UI",
-   "kind": "added",
-   "items": [
-    {
-     "text": "Page order is yours: the navigation tabs can be reordered, and they carry names on a wide window instead of icons alone.",
-     "url": ""
-    },
-    {
-     "text": "One search field covers pages, instances, mods and servers.",
-     "url": ""
-    },
-    {
-     "text": "Compact density and a high-contrast mode; one focus ring across glass buttons, rail items and modals; the system font scale is multiplied instead of replaced.",
-     "url": ""
-    },
-    {
-     "text": "Modals grow from the point that opened them, have a grab handle that closes them on a pull, and the scrim and close button stay readable at 100% transparency.",
-     "url": ""
-    },
-    {
-     "text": "Glass blur under a modal on Android 12+, the backdrop colour pools drift with the device tilt, and a repeated notice is dropped within 2.5 seconds.",
-     "url": ""
-    },
-    {
-     "text": "Home has a recent row one tap from the last instance and server, a hero sized by the window band instead of a fixed 320dp, and a Caramel+ slot that rotates a tip.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "Instances, servers, cosmetics",
-   "kind": "fixed",
-   "items": [
-    {
-     "text": "Instances can carry a note; deleting one requires the name and arms the button before it removes anything. Crash-loop safe mode is surfaced on Home.",
-     "url": ""
-    },
-    {
-     "text": "Server addresses and ports are validated with the bad field named, an address can be copied from its row, the status shimmers while the ping sweep runs, and rows animate in and out.",
-     "url": ""
-    },
-    {
-     "text": "A 404 from PeopleHub reads as an empty friend list, and other PeopleHub errors read as a sentence with a Retry.",
-     "url": ""
-    },
-    {
-     "text": "Cosmetics search by name, show a count on each filter chip, key the grid by kind and id, stagger tiles in, and label the favourite star for TalkBack.",
-     "url": ""
-    }
-   ]
-  },
-  {
-   "title": "Launching",
-   "kind": "fixed",
-   "items": [
-    {
-     "text": "Cancel is offered from the first second; the screen stays awake until the game owns the window; the news carousel runs once instead of forever.",
-     "url": ""
-    },
-    {
-     "text": "The loading screen names the instance, and Back closes the modal, then the tab, then asks before exiting.",
-     "url": ""
-    },
-    {
-     "text": "The build's commit is named in About and can be copied with the rest of the build facts; Diagnostics lists the last three crashes.",
+     "text": "The three pieces that had been sitting here unused — the catalog entry, the manifest APP_ID and the keep rule — now point at a real dependency instead of at nothing.",
      "url": ""
     }
    ]
   },
   {
    "title": "Under the hood",
+   "kind": "added",
+   "items": [
+    {
+     "text": "play-services-games-v2 21.0.0 is a direct dependency: the same version the launcher that signs in on 26.60 applies, and the same surface the game's own dex carries.",
+     "url": ""
+    },
+    {
+     "text": "PlayGamesBindingTest fails the build if the dependency, the four GamesSignInClient signatures, the AndroidUtils method, the manifest APP_ID or either keep rule goes missing again.",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "title": "Kept in release builds",
    "kind": "changed",
    "items": [
     {
-     "text": "The release APK is signed with the same key as BETA12 and BETA13, so it installs over either one in place and keeps your worlds.",
+     "text": "R8 keeps com.google.pgsnativesdk.**, so the helper the game looks up by name survives minification in release builds.",
      "url": ""
     },
     {
-     "text": "R8 can shrink the release again: simple-xml's StAX reader references javax.xml.stream, which Android does not ship, and the build now declares it absent instead of failing the minified release.",
-     "url": ""
-    },
-    {
-     "text": "CI runs the Rusty planner's host tests and the release APK build is green again; the JNI table documents 166 exports across 12 owner classes.",
+     "text": "The game-side stub tree is now at parity with the launcher that signs in on 26.60; the only remaining differences are this repo's own fixes.",
      "url": ""
     }
    ]
@@ -156,23 +56,11 @@
    "kind": "known",
    "items": [
     {
-     "text": "The sign-in fix is verified in code and tests; a real phone with a real Microsoft account is still the final check. If the game still shows Connecting, a logcat of the XAL/PlayFab exchange is what is needed.",
+     "text": "A phone with a real Microsoft account is still the check that closes the sign-in loop. The game cannot be run in the build container: the x86_64 emulator's ARM translation aborts before the title screen.",
      "url": ""
     },
     {
-     "text": "The byte-pattern modules (HUD, hitboxes and the rest of the byte hooks) cover 1.26.50.x, 1.26.60.04, 1.26.62.01 and 1.26.66.01 only. Builds in between get the menu and the RTTI seams but not those modules.",
-     "url": ""
-    },
-    {
-     "text": "The game's Play Integrity stub still returns a random UUID; this build does not pretend otherwise.",
-     "url": ""
-    },
-    {
-     "text": "The in-app updater reads GitHub's latest release, which skips prereleases, so this beta will not offer itself. Download it from this page.",
-     "url": ""
-    },
-    {
-     "text": "Rusty mode cannot change a running frame; it tunes the instance before launch and the launcher's own polling.",
+     "text": "If the game still shows Connecting, capture adb logcat and read the identity chain: the \"Failed to find GamesSignInClient class\" and \"GetClass(AndroidUtils)\" lines must be gone, and the next failure names what is left.",
      "url": ""
     }
    ]
