@@ -443,7 +443,7 @@ private fun LaunchSplitButton(state: CaramelLauncherState, onLaunch: () -> Unit,
                     CircularProgressIndicator(color = C.OnGreen, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
                 } else {
                     Text(stringResource(R.string.caramel_launch_game), style = T.Display.copy(fontSize = 19.sp_, color = C.OnGreen))
-                    val sub = state.version?.id?.let { stringResource(R.string.caramel_instance_launch_sub, it) } ?: stringResource(R.string.caramel_no_version_installed)
+                    val sub = state.version?.label?.let { stringResource(R.string.caramel_instance_launch_sub, it) } ?: stringResource(R.string.caramel_no_version_installed)
                     Text(sub, style = T.Chip.copy(color = C.OnGreen.copy(0.85f)))
                 }
             }

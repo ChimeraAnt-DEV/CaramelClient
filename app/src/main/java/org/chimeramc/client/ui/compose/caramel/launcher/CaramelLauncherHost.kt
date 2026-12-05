@@ -97,8 +97,16 @@ object CaramelLauncherHost {
          * state. An empty query is the tab's default listing, not an error.
          */
         fun searchCurseForge(query: String, classId: Int)
+        /** Moves the CurseForge tab to [page] (zero-based), re-running the current search. */
+        fun curseForgePage(page: Int)
         /** Downloads [item]'s newest file and imports it into the selected instance. */
         fun downloadCurseForge(item: CaramelCurseForgeItem)
+        /** Opens the package picker and imports a `.so` / `.universe` / `.singularity` mod. */
+        fun importMod()
+        /** Opens the picker and imports a resource pack into the selected instance. */
+        fun importResourcePack()
+        /** Re-reads the selected instance's resource-pack folder. */
+        fun refreshResourcePacks()
         fun quit()
     }
 

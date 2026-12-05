@@ -35,7 +35,15 @@ import okhttp3.Response;
 public final class CurseForgeBrowser {
 
     private static final String TAG = "CurseForgeBrowser";
-    private static final int PAGE_SIZE = 30;
+
+    /**
+     * Results per page. CurseForge caps one search request at 50 items, so a page of 100 is
+     * fetched as two 50-item requests and merged. This is the logical page the tab draws.
+     */
+    public static final int PAGE_SIZE = 100;
+
+    /** The API's hard cap on one search request. */
+    private static final int API_PAGE_SIZE = 50;
 
     private CurseForgeBrowser() {
     }
@@ -43,6 +51,10 @@ public final class CurseForgeBrowser {
     public interface SearchListener {
         void onResults(List<CaramelCurseForgeItem> items);
         void onError(String message);
+
+        /** The total number of matching projects, so the tab can draw page numbers. */
+        default void onTotalCount(long totalCount) {
+        }
     }
 
     public interface DownloadListener {
@@ -58,32 +70,78 @@ public final class CurseForgeBrowser {
      * same convention {@link CurseForgeClient#searchContent} uses.
      */
     public static void search(Context context, String query, int classId, SearchListener listener) {
-        CurseForgeClient.getInstance(context).searchContent(
-                query == null ? "" : query,
+        search(context, query, classId, 0, listener);
+    }
+
+    /**
+     * Browses or searches one catalogue section and reports a mapped page.
+     *
+     * <p>An empty [query] is a browse, not an error: it is what the tab shows before anyone types
+     * anything. [classId] is the section's CurseForge class, with 0 meaning "every section" — the
+     * same convention {@link CurseForgeClient#searchContent} uses. [page] is zero-based, and its
+     * size is {@link #PAGE_SIZE}; the page is fetched as two API requests because the API caps one
+     * request at 50.
+     */
+    public static void search(Context context, String query, int classId, int page,
+                              SearchListener listener) {
+        CurseForgeClient client = CurseForgeClient.getInstance(context);
+        String text = query == null ? "" : query;
+        int apiIndex = Math.max(0, page) * PAGE_SIZE;
+        fetch(client, text, classId, apiIndex, new ArrayList<>(), 0L, listener);
+    }
+
+    /** Fetches one API page, then the second half of the logical page when the first was full. */
+    private static void fetch(CurseForgeClient client, String query, int classId, int apiIndex,
+                              List<Content> collected, long totalSoFar, SearchListener listener) {
+        client.searchContent(
+                query,
                 classId,
                 null,
-                0,
-                PAGE_SIZE,
+                apiIndex,
+                API_PAGE_SIZE,
                 CurseForgeClient.SORT_TOTAL_DOWNLOADS,
                 "desc",
                 new CurseForgeClient.CurseForgeCallback<ContentSearchResponse>() {
                     @Override
                     public void onSuccess(ContentSearchResponse result) {
-                        List<CaramelCurseForgeItem> rows = new ArrayList<>();
-                        if (result != null && result.data != null) {
-                            for (Content content : result.data) {
-                                rows.add(toItem(content));
-                            }
+                        List<Content> data = result != null && result.data != null
+                                ? result.data : java.util.Collections.emptyList();
+                        long total = result != null && result.pagination != null
+                                ? result.pagination.totalCount : totalSoFar;
+                        collected.addAll(data);
+                        boolean firstHalf = apiIndex % PAGE_SIZE == 0;
+                        if (firstHalf && data.size() == API_PAGE_SIZE
+                                && collected.size() < PAGE_SIZE) {
+                            fetch(client, query, classId, apiIndex + API_PAGE_SIZE,
+                                    collected, total, listener);
+                            return;
                         }
-                        main(() -> listener.onResults(CurseForgeSectionsKt.sortedByDownloads(rows)));
+                        deliver(collected, total, listener);
                     }
 
                     @Override
                     public void onError(Throwable t) {
+                        // A failed second half still leaves the first half usable; only a failure
+                        // with nothing collected is an error.
+                        if (!collected.isEmpty()) {
+                            deliver(collected, totalSoFar, listener);
+                            return;
+                        }
                         String message = t == null ? "" : String.valueOf(t.getMessage());
                         main(() -> listener.onError(message));
                     }
                 });
+    }
+
+    private static void deliver(List<Content> contents, long total, SearchListener listener) {
+        List<CaramelCurseForgeItem> rows = new ArrayList<>();
+        for (Content content : contents) {
+            rows.add(toItem(content));
+        }
+        main(() -> {
+            listener.onTotalCount(total);
+            listener.onResults(CurseForgeSectionsKt.sortedByDownloads(rows));
+        });
     }
 
     /** Maps one API project onto the row the tab draws. */

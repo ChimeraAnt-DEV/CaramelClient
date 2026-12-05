@@ -1,7 +1,9 @@
 package org.chimeramc.client.ui.activities;
 
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
+import androidx.lifecycle.ViewModelProvider;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -17,6 +19,9 @@ import org.chimeramc.client.BuildConfig;
 import org.chimeramc.client.R;
 import org.chimeramc.client.core.changelog.ChangelogFeed;
 import org.chimeramc.client.core.content.ContentImporter;
+import org.chimeramc.client.core.mods.FileHandler;
+import org.chimeramc.client.ui.views.MainViewModel;
+import org.chimeramc.client.ui.views.MainViewModelFactory;
 import org.chimeramc.client.core.curseforge.CurseForgeBrowser;
 import org.chimeramc.client.core.cosmetics.CosmeticCatalog;
 import org.chimeramc.client.core.cosmetics.CosmeticStore;
@@ -78,6 +83,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -514,7 +520,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         GameVersion selected = selectedVersion();
         s.setVersions(buildVersions());
         if (selected != null) {
-            s.setVersion(new CaramelVersion(versionId(selected), isBeta(selected)));
+            s.setVersion(new CaramelVersion(versionId(selected), isBeta(selected), displayLabel(selected)));
         } else if (s.getVersion() == null && !s.getVersions().isEmpty()) {
             s.setVersion(s.getVersions().get(0));
         }
@@ -559,6 +565,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         s.setLaunchBlockReason(launchBlockReason(selected));
         s.setLaunchStatsLine(launchStatsLine());
         s.setMods(buildMods());
+        s.setResourcePacks(listResourcePacks());
         s.setCosmetics(buildCosmetics());
         s.setNews(buildNews());
         // The instance-level flags the Advanced tab and the performance tab drive, read straight
@@ -588,11 +595,11 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         if (versionManager == null) return out;
         List<GameVersion> installed = versionManager.getInstalledVersions();
         if (installed != null) {
-            for (GameVersion v : installed) out.add(new CaramelVersion(versionId(v), isBeta(v)));
+            for (GameVersion v : installed) out.add(new CaramelVersion(versionId(v), isBeta(v), displayLabel(v)));
         }
         List<GameVersion> custom = versionManager.getCustomVersions();
         if (custom != null) {
-            for (GameVersion v : custom) out.add(new CaramelVersion(versionId(v), isBeta(v)));
+            for (GameVersion v : custom) out.add(new CaramelVersion(versionId(v), isBeta(v), displayLabel(v)));
         }
         return out;
     }
@@ -600,6 +607,23 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     private static String versionId(GameVersion v) {
         if (v.versionCode != null && !v.versionCode.isEmpty()) return v.versionCode;
         return v.directoryName != null ? v.directoryName : "";
+    }
+
+    /**
+     * The player-facing version label. Never the folder id: an imported instance's folder is a
+     * UUID, so falling back to it put a long hex string on the version row and the title bar.
+     */
+    private static String displayLabel(GameVersion v) {
+        if (v == null) return "";
+        String id = versionId(v);
+        String base = v.displayName != null && !v.displayName.trim().isEmpty()
+                ? v.displayName.trim()
+                : (id.isEmpty() ? "Minecraft" : "Minecraft " + id);
+        if (org.chimeramc.client.settings.FeatureSettings.getInstance().isShowInstanceIds()
+                && !id.isEmpty() && !base.contains(id)) {
+            return base + " · " + id;
+        }
+        return base;
     }
 
     private static boolean isBeta(GameVersion v) {
@@ -1652,6 +1676,152 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                 if (uri != null) importInstanceFrom(uri);
             });
 
+    /**
+     * The picker for "Import mod". The filter is any MIME type because a `.universe` /
+     * `.singularity` has no registered type; FileHandler classifies by extension.
+     */
+    private final ActivityResultLauncher<String[]> modPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenMultipleDocuments(), uris -> {
+                if (uris != null && !uris.isEmpty()) importMods(uris);
+            });
+
+    /** The picker for "Import resource pack" in the instance settings. */
+    private final ActivityResultLauncher<String[]> resourcePackPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenMultipleDocuments(), uris -> {
+                if (uris != null && !uris.isEmpty()) importResourcePacks(uris);
+            });
+
+    @Override
+    public void importMod() {
+        try {
+            modPicker.launch(new String[]{"*/*"});
+        } catch (Throwable t) {
+            AppLog.warnOnce(TAG, "mod-picker", "The mod picker could not be opened", t);
+            toastWarning(getString(R.string.caramel_import_picker_unavailable));
+        }
+    }
+
+    /**
+     * Hands the picked mod packages to the existing import pipeline.
+     *
+     * <p>FileHandler already validates a `.universe` / `.singularity` archive against the Rust
+     * loader, asks for a `.so`'s metadata and writes the manifest, so this only has to hand it the
+     * picked URIs.
+     */
+    private void importMods(List<Uri> uris) {
+        if (versionManager == null) return;
+        ClipData clip = null;
+        for (Uri uri : uris) {
+            ClipData.Item item = new ClipData.Item(uri);
+            if (clip == null) {
+                clip = new ClipData("mods", new String[]{"*/*"}, item);
+            } else {
+                clip.addItem(item);
+            }
+        }
+        if (clip == null) return;
+        Intent intent = new Intent();
+        intent.setClipData(clip);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        MainViewModel viewModel = new ViewModelProvider(this, new MainViewModelFactory(getApplication()))
+                .get(MainViewModel.class);
+        new FileHandler(this, viewModel, versionManager).processIncomingFilesWithConfirmation(
+                intent,
+                new FileHandler.FileOperationCallback() {
+                    @Override
+                    public void onSuccess(int processedFiles) {
+                        runOnUiThread(() -> {
+                            toast(getString(R.string.caramel_import_mod_done, processedFiles));
+                            refreshState();
+                        });
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        runOnUiThread(() -> toastWarning(
+                                getString(R.string.caramel_import_mod_failed, errorMessage)));
+                    }
+
+                    @Override
+                    public void onProgressUpdate(int progress) {
+                    }
+                },
+                true);
+    }
+
+    @Override
+    public void importResourcePack() {
+        try {
+            resourcePackPicker.launch(new String[]{"*/*"});
+        } catch (Throwable t) {
+            AppLog.warnOnce(TAG, "resource-pack-picker", "The pack picker could not be opened", t);
+            toastWarning(getString(R.string.caramel_import_picker_unavailable));
+        }
+    }
+
+    private void importResourcePacks(List<Uri> uris) {
+        File data = activeGameDataDir();
+        if (data == null) {
+            toastWarning(getString(R.string.caramel_no_instance));
+            return;
+        }
+        ContentImporter importer = new ContentImporter(this);
+        importer.importContent(
+                uris,
+                new File(data, "resource_packs"),
+                new File(data, "behavior_packs"),
+                new File(data, "skin_packs"),
+                new File(data, "minecraftWorlds"),
+                new ContentImporter.ImportCallback() {
+                    @Override
+                    public void onSuccess(String message) {
+                        runOnUiThread(() -> {
+                            toast(message);
+                            refreshResourcePacks();
+                            importer.shutdown();
+                        });
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        runOnUiThread(() -> {
+                            toastWarning(error);
+                            importer.shutdown();
+                        });
+                    }
+
+                    @Override
+                    public void onProgress(int progress) {
+                    }
+                });
+    }
+
+    @Override
+    public void refreshResourcePacks() {
+        mutateState(s -> s.setResourcePacks(listResourcePacks()));
+    }
+
+    /** The selected instance's resource-pack folder entries, sorted for a stable row order. */
+    private List<String> listResourcePacks() {
+        List<String> names = new ArrayList<>();
+        File data = activeGameDataDir();
+        if (data == null) return names;
+        File dir = new File(data, "resource_packs");
+        File[] files = dir.listFiles();
+        if (files == null) return names;
+        for (File file : files) {
+            if (file == null) continue;
+            if (file.isDirectory()) {
+                names.add(file.getName());
+            } else if (file.isFile()
+                    && (file.getName().endsWith(".mcpack") || file.getName().endsWith(".zip"))) {
+                names.add(file.getName());
+            }
+        }
+        Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
+        return names;
+    }
+
     @Override
     public void importInstance() {
         try {
@@ -1768,14 +1938,41 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
 
     @Override
     public void searchCurseForge(String query, int classId) {
+        runCurseForgeSearch(query, classId, 0);
+    }
+
+    @Override
+    public void curseForgePage(int page) {
+        CaramelLauncherState s = launcherState.getValue();
+        runCurseForgeSearch(s.getCurseForgeQueryActive(), s.getCurseForgeClassIdActive(),
+                Math.max(0, page));
+    }
+
+    /** Runs one CurseForge page and publishes the rows, the total and the page count. */
+    private void runCurseForgeSearch(String query, int classId, int page) {
+        String text = query == null ? "" : query;
         mutateState(s -> {
-            s.setCurseForgeQuery(query == null ? "" : query);
+            s.setCurseForgeQuery(text);
+            s.setCurseForgeQueryActive(text);
+            s.setCurseForgeClassIdActive(classId);
             s.setCurseForgeSection(org.chimeramc.client.ui.compose.caramel.CurseForgeSection
                     .Companion.forClassId(classId));
             s.setCurseForgeBusy(true);
+            s.setCurseForgePage(page);
             s.setCurseForgeStatus(getString(R.string.caramel_curseforge_searching));
         });
-        CurseForgeBrowser.search(this, query, classId, new CurseForgeBrowser.SearchListener() {
+        CurseForgeBrowser.search(this, text, classId, page, new CurseForgeBrowser.SearchListener() {
+            @Override
+            public void onTotalCount(long totalCount) {
+                int pages = totalCount <= 0 ? 0
+                        : (int) ((totalCount + CurseForgeBrowser.PAGE_SIZE - 1)
+                                / CurseForgeBrowser.PAGE_SIZE);
+                mutateState(s -> {
+                    s.setCurseForgeTotal(totalCount);
+                    s.setCurseForgePageCount(pages);
+                });
+            }
+
             @Override
             public void onResults(List<CaramelCurseForgeItem> items) {
                 mutateState(s -> {

@@ -138,7 +138,11 @@ fun CaramelVersionDropdown(
     onImportInstance: (() -> Unit)? = null,
 ) = CaramelDropdown(selected?.id ?: "", modifier, width = 124, panelWidth = 300) { close ->
     var q by remember { mutableStateOf("") }
-    val list = remember(q, versions) { versions.filter { it.id.contains(q.trim()) } }
+    val list = remember(q, versions) {
+        versions.filter {
+            it.label.contains(q.trim(), ignoreCase = true) || it.id.contains(q.trim(), ignoreCase = true)
+        }
+    }
     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SearchField(q, { q = it }, "Search versions", Modifier.fillMaxWidth())
         LazyColumn(Modifier.heightIn(max = 252.dp)) {
@@ -153,7 +157,7 @@ fun CaramelVersionDropdown(
                         .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(v.id, style = T.Label, modifier = Modifier.weight(1f))
+                    Text(v.label, style = T.Label, modifier = Modifier.weight(1f))
                     ChannelLabel(v.channel.label, v.channel.color)
                 }
             }

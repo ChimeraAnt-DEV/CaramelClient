@@ -71,7 +71,12 @@ public final class ImportedInstallLayout {
      */
     public static String displayNameFor(String pickedFileName, String versionName) {
         String stem = stem(pickedFileName);
-        if (!stem.isEmpty()) return stem;
+        if (!stem.isEmpty()) {
+            // A picked package name is the file the player chose, not the label they meant. The
+            // same rule the rescan path uses turns `minecraft-26-60-arm64-v8a-xbox-26.60` into
+            // `Minecraft 1.26.60` and leaves a name the player typed alone.
+            return ProfileDisplayNames.of(stem, versionName, "");
+        }
         String version = versionName == null || versionName.trim().isEmpty()
                 ? "Minecraft" : versionName.trim();
         return "Minecraft " + version;

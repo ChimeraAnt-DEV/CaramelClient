@@ -21,8 +21,15 @@ enum class CaramelChannel(val label: String, val color: Color) {
     Beta("Beta", CaramelColors.Orange),
 }
 
-/** One selectable game version. [beta] drives the channel chip. */
-data class CaramelVersion(val id: String, val beta: Boolean) {
+/**
+ * One selectable game version. [beta] drives the channel chip.
+ *
+ * <p>[id] is the identity the host selects by (the version code, or the folder when that is empty);
+ * [label] is what the player reads. They differ for an imported instance whose folder is a UUID:
+ * showing [id] there put a UUID on a player row, so the row shows the resolved Minecraft version
+ * instead.
+ */
+data class CaramelVersion(val id: String, val beta: Boolean, val label: String = id) {
     val channel: CaramelChannel get() = if (beta) CaramelChannel.Beta else CaramelChannel.Release
 }
 
@@ -324,6 +331,9 @@ class CaramelLauncherState {
     var launching by mutableStateOf(false)
 
     var mods by mutableStateOf<List<CaramelModInfo>>(emptyList())
+
+    /** The selected instance's resource-pack folder entries, as display names. */
+    var resourcePacks by mutableStateOf<List<String>>(emptyList())
     var servers by mutableStateOf<List<CaramelServerInfo>>(emptyList())
     var cosmetics by mutableStateOf<List<CaramelCosmeticInfo>>(emptyList())
     var news by mutableStateOf<List<CaramelNewsInfo>>(emptyList())
@@ -563,6 +573,17 @@ class CaramelLauncherState {
 
     /** The catalogue section the tab is browsing; [CurseForgeSection.ALL] until one is picked. */
     var curseForgeSection by mutableStateOf(CurseForgeSection.ALL)
+
+    /** The zero-based page the tab is showing, and how many pages the last search found. */
+    var curseForgePage by mutableStateOf(0)
+    var curseForgePageCount by mutableStateOf(0)
+
+    /** The total number of matching projects the API reported for the current search. */
+    var curseForgeTotal by mutableStateOf(0L)
+
+    /** The query and section the current page belongs to, so a page change re-runs that search. */
+    var curseForgeQueryActive by mutableStateOf("")
+    var curseForgeClassIdActive by mutableStateOf(0)
 
     // --- Update check ---------------------------------------------------------------------
 }
