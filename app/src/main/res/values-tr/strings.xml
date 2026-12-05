@@ -1690,4 +1690,12 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_instance_apply_preset_desc">Bu örneği başlatmadan önce Performans ön ayarına geç.</string>
     <string name="mod_menu_pending_body">Oyun hazır olduğunda menü açılacak.</string>
     <string name="mod_menu_fallback_banner">Uyumluluk menüsü. Oyun içi menü başlatılamadı (%1$s).</string>
+    <string name="caramel_import_mod">Mod içe aktar</string>
+    <string name="caramel_import_mod_sub">.so, .universe veya .singularity</string>
+    <string name="caramel_import_mod_done">%1$d mod içe aktarıldı</string>
+    <string name="caramel_import_mod_failed">Mod içe aktarılamadı: %1$s</string>
+    <string name="caramel_resource_packs_count">%1$d kaynak paketi</string>
+    <string name="caramel_no_resource_packs_title">Henüz kaynak paketi yok</string>
+    <string name="caramel_no_resource_packs_body">Bu örneğe kurmak için bir .mcpack veya .zip içe aktarın.</string>
+    <string name="caramel_section_resource_packs">Kaynak Paketleri</string>
 </resources>

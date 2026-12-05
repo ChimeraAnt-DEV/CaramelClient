@@ -1684,4 +1684,12 @@
     <string name="caramel_instance_apply_preset_desc">在启动此实例前切换到性能预设。</string>
     <string name="mod_menu_pending_body">游戏就绪后将自动打开菜单。</string>
     <string name="mod_menu_fallback_banner">兼容菜单。游戏内菜单无法启动（%1$s）。</string>
+    <string name="caramel_import_mod">导入模组</string>
+    <string name="caramel_import_mod_sub">.so、.universe 或 .singularity</string>
+    <string name="caramel_import_mod_done">已导入 %1$d 个模组</string>
+    <string name="caramel_import_mod_failed">模组导入失败：%1$s</string>
+    <string name="caramel_resource_packs_count">%1$d 个资源包</string>
+    <string name="caramel_no_resource_packs_title">还没有资源包</string>
+    <string name="caramel_no_resource_packs_body">导入 .mcpack 或 .zip 以为此实例安装资源包。</string>
+    <string name="caramel_section_resource_packs">资源包</string>
 </resources>

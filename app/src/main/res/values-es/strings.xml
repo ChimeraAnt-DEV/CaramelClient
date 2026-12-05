@@ -1663,4 +1663,12 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="caramel_instance_apply_preset_desc">Cambia al preajuste Rendimiento antes de iniciar esta instancia.</string>
     <string name="mod_menu_pending_body">El menú se abrirá en cuanto el juego esté listo.</string>
     <string name="mod_menu_fallback_banner">Menú de compatibilidad. El menú del juego no pudo iniciarse (%1$s).</string>
+    <string name="caramel_import_mod">Importar mod</string>
+    <string name="caramel_import_mod_sub">.so, .universe o .singularity</string>
+    <string name="caramel_import_mod_done">Se importaron %1$d mod(s)</string>
+    <string name="caramel_import_mod_failed">Error al importar el mod: %1$s</string>
+    <string name="caramel_resource_packs_count">%1$d paquetes de recursos</string>
+    <string name="caramel_no_resource_packs_title">Aún no hay paquetes de recursos</string>
+    <string name="caramel_no_resource_packs_body">Importa un .mcpack o .zip para instalar uno en esta instancia.</string>
+    <string name="caramel_section_resource_packs">Packs de Recursos</string>
 </resources>

@@ -1691,4 +1691,12 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_instance_apply_preset_desc">इस इंस्टेंस को लॉन्च करने से पहले प्रदर्शन प्रीसेट पर स्विच करें।</string>
     <string name="mod_menu_pending_body">गेम तैयार होते ही मेनू खुल जाएगा।</string>
     <string name="mod_menu_fallback_banner">संगतता मेनू। गेम का इन-गेम मेनू शुरू नहीं हो सका (%1$s)।</string>
+    <string name="caramel_import_mod">मॉड आयात करें</string>
+    <string name="caramel_import_mod_sub">.so, .universe या .singularity</string>
+    <string name="caramel_import_mod_done">%1$d मॉड आयात किए गए</string>
+    <string name="caramel_import_mod_failed">मॉड आयात विफल: %1$s</string>
+    <string name="caramel_resource_packs_count">%1$d संसाधन पैक</string>
+    <string name="caramel_no_resource_packs_title">अभी कोई संसाधन पैक नहीं</string>
+    <string name="caramel_no_resource_packs_body">इस इंस्टेंस के लिए एक इंस्टॉल करने हेतु .mcpack या .zip आयात करें।</string>
+    <string name="caramel_section_resource_packs">रिसोर्स पैक्स</string>
 </resources>

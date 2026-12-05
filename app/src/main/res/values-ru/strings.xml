@@ -1702,4 +1702,12 @@
     <string name="caramel_instance_apply_preset_desc">Переключается на профиль «Производительность» перед запуском этого экземпляра.</string>
     <string name="mod_menu_pending_body">Меню откроется, как только игра будет готова.</string>
     <string name="mod_menu_fallback_banner">Меню совместимости. Внутриигровое меню не удалось запустить (%1$s).</string>
+    <string name="caramel_import_mod">Импорт мода</string>
+    <string name="caramel_import_mod_sub">.so, .universe или .singularity</string>
+    <string name="caramel_import_mod_done">Импортировано модов: %1$d</string>
+    <string name="caramel_import_mod_failed">Не удалось импортировать мод: %1$s</string>
+    <string name="caramel_resource_packs_count">Пакетов ресурсов: %1$d</string>
+    <string name="caramel_no_resource_packs_title">Пакетов ресурсов пока нет</string>
+    <string name="caramel_no_resource_packs_body">Импортируйте .mcpack или .zip, чтобы установить пакет для этого экземпляра.</string>
+    <string name="caramel_section_resource_packs">Наборы ресурсов</string>
 </resources>

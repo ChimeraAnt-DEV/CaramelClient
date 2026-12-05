@@ -1660,4 +1660,12 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_instance_apply_preset_desc">このインスタンスの起動前にパフォーマンスプリセットに切り替えます。</string>
     <string name="mod_menu_pending_body">ゲームの準備ができ次第、メニューが開きます。</string>
     <string name="mod_menu_fallback_banner">互換メニューです。ゲーム内メニューを起動できませんでした (%1$s)。</string>
+    <string name="caramel_import_mod">MODをインポート</string>
+    <string name="caramel_import_mod_sub">.so、.universe、.singularity</string>
+    <string name="caramel_import_mod_done">%1$d 個のMODをインポートしました</string>
+    <string name="caramel_import_mod_failed">MODのインポートに失敗しました: %1$s</string>
+    <string name="caramel_resource_packs_count">%1$d 個のリソースパック</string>
+    <string name="caramel_no_resource_packs_title">リソースパックはまだありません</string>
+    <string name="caramel_no_resource_packs_body">このインスタンスにインストールするには、.mcpack または .zip をインポートしてください。</string>
+    <string name="caramel_section_resource_packs">リソースパック</string>
 </resources>

@@ -1687,4 +1687,12 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_instance_apply_preset_desc">Beralih ke preset Performa sebelum instans ini diluncurkan.</string>
     <string name="mod_menu_pending_body">Menu akan terbuka begitu game siap.</string>
     <string name="mod_menu_fallback_banner">Menu kompatibilitas. Menu dalam game tidak dapat dimulai (%1$s).</string>
+    <string name="caramel_import_mod">Impor mod</string>
+    <string name="caramel_import_mod_sub">.so, .universe, atau .singularity</string>
+    <string name="caramel_import_mod_done">%1$d mod diimpor</string>
+    <string name="caramel_import_mod_failed">Impor mod gagal: %1$s</string>
+    <string name="caramel_resource_packs_count">%1$d paket resource</string>
+    <string name="caramel_no_resource_packs_title">Belum ada paket resource</string>
+    <string name="caramel_no_resource_packs_body">Impor .mcpack atau .zip untuk memasangnya di instans ini.</string>
+    <string name="caramel_section_resource_packs">Paket Sumber Daya</string>
 </resources>
