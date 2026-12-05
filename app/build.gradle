@@ -332,6 +332,11 @@ dependencies {
     // so the startup path is compiled ahead of time on device. Works on every supported version.
     implementation libs.androidx.profileinstaller
     implementation libs.androidx.games.activity
+    // The game's identity layer binds Play Games by name (PlayGames.getGamesSignInClient,
+    // GamesSignInClient.isAuthenticated/signIn/requestServerSideAccess, AuthResponse, AuthScope).
+    // Without the library those lookups fail, so the manifest APP_ID and the keep rule that have
+    // been here all along had nothing to point at.
+    implementation libs.play.services.games.v2
     implementation libs.okhttp
     implementation libs.androidx.dynamicanimation
     // Item 124: TransitionManager drives the settings section change without a re-inflate.

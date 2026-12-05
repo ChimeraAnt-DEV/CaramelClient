@@ -175,6 +175,8 @@
 -keep class com.xbox.httpclient.** { *; }
 -keep class com.microsoft.** { *; }
 -keep class com.google.android.gms.games.** { *; }
+# launchIntent is reached only from libminecraftpe.so, by the class's JNI name.
+-keep class com.google.pgsnativesdk.** { *; }
 -keep class com.microsoft.playfab.utilities.multiplayer.** { *; }
 -keep class com.microsoft.applications.events.** { *; }
 -keep class com.mojang.minecraftpe.** { *; }

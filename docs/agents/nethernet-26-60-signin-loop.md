@@ -389,3 +389,82 @@ regardless. `MinecraftRuntimePreparer` now calls `MsftAuthManager.setActiveGameV
 resolved instance version, `1.26.60.4` and `1.26.50.04_RC3` normalise to a dotted version, and a
 placeholder (`latest`, `26`, empty) is ignored so the last good value stands.
 `MsftAuthManagerGameVersionTest`.
+
+## 10. Update, 2026-12-04: the Play Games library was never a dependency
+
+The sign-in path above was already repaired and still looped, because the game's identity layer needs
+a Java class that was not in the APK. Everything around it had been prepared — the version catalog
+entry, the manifest APP_ID, the R8 keep rule — but `app/build.gradle` never applied the dependency, so
+all three pointed at nothing.
+
+### 10.1 The evidence
+
+Read out of the shipped `lib/arm64-v8a/libminecraftpe.so` of 1.26.60.4:
+
+- `(Landroid/app/Activity;)Lcom/google/android/gms/games/GamesSignInClient;` — the JNI method
+  signature the engine uses for `PlayGames.getGamesSignInClient(Activity)`, plus the method names
+  `isAuthenticated`, `signIn`, `requestServerSideAccess`, and the types `AuthResponse` and
+  `AuthScope`.
+- `com/google/pgsnativesdk/AndroidUtils` and `launchIntent`, for the Play Games overlay.
+- `MultiIdentitySigninResult` and `Social::UserImpl::_signInNext(std::deque<IdentityType>, ...)`:
+  26.x signs in through a *chain* of identities. An identity that cannot be constructed fails the
+  chain, which is what "press Sign in, it comes back, still signed out" looks like from outside.
+
+The BETA14 APK held **zero** classes in `com.google.android.gms.games.**` (checked by dumping every
+class in its dex): `PlayGames`, `GamesSignInClient`, `AuthResponse`, `AuthScope`, `AnnotatedData`,
+`RecallAccess`, the achievement types and `com.google.pgsnativesdk.AndroidUtils` were all absent, so
+every one of those lookups failed. `LeviLauncher`, which signs in on 26.60, applies
+`libs.play.services.games.v2` in `app/build.gradle`; this app declared it in `libs.versions.toml`
+(`21.0.0`) and never applied it. The game's own dex carries exactly the 21.0.0 surface (same four
+`GamesSignInClient` methods, same erasure), so the declared version is the right one.
+
+Every other stub the engine binds is at parity with Levi: `diff -r` of `com/microsoft`, `com/xbox`,
+`com/mojang` against Levi's `minecraft` module shows only this repo's deliberate changes (`Storage` /
+`XalStorageContract` for the export layout, the `Ecdsa` Base64 fix, `DeviceInfo`'s 32-character
+guard, one extra log line in `Interop`). `com/google` was in neither tree before this change: the
+dependency covers most of it and `pgsnativesdk` covers the rest.
+
+### 10.2 The fix
+
+- `app/build.gradle`: `implementation libs.play.services.games.v2`. The AAR's manifest brings
+  `PlayGamesInitProvider`, which calls `PlayGamesSdk.initialize(context)` at startup, so no Java-side
+  init is needed. `zzbw.zza` only builds singletons from the `Application`; it does not connect to
+  Play Services, so an install without GMS still starts.
+- `minecraft/src/main/java/com/google/pgsnativesdk/AndroidUtils.java`: the one class the games AAR
+  does not ship and the engine looks up by name. `launchIntent(Activity, Intent, int)` is a
+  transcription of the game's own bytecode (hand the intent to the UI thread, start it for a result,
+  log the two exceptions). A failed `FindClass` leaves the JNI thread with a pending
+  `ClassNotFoundException`, which breaks the calls after it, so providing it is not cosmetic.
+- `app/proguard-rules.pro`: `-keep class com.google.pgsnativesdk.** { *; }` next to the existing
+  `com.google.android.gms.games.**` rule.
+- `PlayGamesBindingTest` fails if the dependency is dropped again: it loads every class the engine
+  binds, checks the four `GamesSignInClient` signatures and `AndroidUtils.launchIntent`, and reads the
+  manifest APP_ID and both keep rules. Verified both ways: green with the library on the classpath,
+  two failures without it.
+
+### 10.3 What is still not verified, and why
+
+The game cannot run in this container. On an API 30 x86_64 emulator with the launcher installed and a
+1.26.60.4 instance imported, the launch reaches `Runtime preparation finished` (160 s, the extraction
+is the slow part), then `Entering game`, and the process dies inside the ARM translation layer:
+
+```
+F libc  : Fatal signal 6 (SIGABRT) in tid 11813 (xcrash_trace_dp), pid 11751
+F DEBUG : #05 pc ... libndk_translation.so (ndk_translation_HandleNoExec+208)
+```
+
+`ndk_translation_HandleNoExec` means the guest hit an instruction the translator cannot run, so this
+is the emulator, not the launcher — and there is no KVM here. The launcher side of the same run is
+sound: the instance is detected as `1.26.60.4`/`arm64-v8a`, and `GamePackageManager` maps
+`libpairipcore.so` before the bundle.
+
+To settle it on a phone, with the launcher signed in:
+
+```
+adb logcat -c; launch 1.26.60; adb logcat -d | grep -iE "Failed to find GamesSignInClient|Failed to find requestServerSideAccess|GetClass\(AndroidUtils\)|CacheSignInJniIds"
+```
+
+Those lines must be gone. The next thing to read is whether the chain completes:
+`MultiIdentitySigninResult` and the game's own XAL log for the Microsoft identity. If the chain still
+fails with the classes present, the remaining difference to check is the relying-party set (6.3) and
+the PlayFab/maesdk pairing (8.2).
