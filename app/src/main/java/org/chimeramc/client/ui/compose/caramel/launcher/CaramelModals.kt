@@ -799,11 +799,16 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                 confirmDelete = false
             }
         }
+        // The resource-pack list is read from disk when its tab opens, so packs the game (or another
+        // app) added since the launcher started are visible without a restart.
+        LaunchedEffect(section) {
+            if (section == 3) actions.refreshResourcePacks()
+        }
         val sections = listOf(
             R.string.caramel_section_general to Icons.Rounded.Tune,
             R.string.caramel_section_game to Icons.Rounded.SportsEsports,
             R.string.caramel_section_performance to Icons.Rounded.Bolt,
-            R.string.caramel_section_mods to Icons.Rounded.Extension,
+            R.string.caramel_section_resource_packs to Icons.Rounded.Folder,
             R.string.caramel_section_advanced to Icons.Rounded.Settings,
         )
         Column(Modifier.fillMaxSize()) {
@@ -900,21 +905,25 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                         3 -> {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(
-                                    stringResource(R.string.enabled_mods) + " " +
-                                        state.mods.count { it.enabled } + "/" + state.mods.size,
+                                    stringResource(R.string.caramel_resource_packs_count, state.resourcePacks.size),
                                     style = T.Label,
                                 )
                                 Box(Modifier.weight(1f))
-                                GlassButton(stringResource(R.string.caramel_open_mods_folder), actions::openModsFolder, icon = Icons.Rounded.Folder)
+                                GlassButton(
+                                    stringResource(R.string.import_resource_pack),
+                                    actions::importResourcePack,
+                                    icon = Icons.Rounded.Add,
+                                    height = 36,
+                                )
                             }
-                            if (state.mods.isEmpty()) {
+                            if (state.resourcePacks.isEmpty()) {
                                 EmptyState(
-                                    stringResource(R.string.empty_mods_title),
-                                    stringResource(R.string.empty_mods_message),
+                                    stringResource(R.string.caramel_no_resource_packs_title),
+                                    stringResource(R.string.caramel_no_resource_packs_body),
                                     Modifier.fillMaxWidth(),
                                 )
                             } else {
-                                state.mods.forEach { m ->
+                                state.resourcePacks.forEach { pack ->
                                     Row(
                                         Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(C.sheen(0.06f))
                                             .border(1.dp, C.sheen(0.12f), RoundedCornerShape(13.dp)).padding(12.dp),
@@ -922,16 +931,9 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     ) {
                                         Box(Modifier.size(28.dp).background(C.Blue.copy(0.25f), RoundedCornerShape(8.dp)), Alignment.Center) {
-                                            Icon(Icons.Rounded.Extension, null, Modifier.size(15.dp), C.Blue)
+                                            Icon(Icons.Rounded.Folder, null, Modifier.size(15.dp), C.Blue)
                                         }
-                                        Column(Modifier.weight(1f)) {
-                                            Text(m.name, style = T.Label)
-                                            Text(
-                                                if (m.version.isEmpty()) m.author else stringResource(R.string.caramel_mod_version, m.version),
-                                                style = T.Caption,
-                                            )
-                                        }
-                                        CaramelToggle(m.enabled, { actions.toggleMod(m, it) })
+                                        Text(pack, style = T.Label, modifier = Modifier.weight(1f))
                                     }
                                 }
                             }
