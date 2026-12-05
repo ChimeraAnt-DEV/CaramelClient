@@ -96,6 +96,7 @@ fun CaramelLauncherScreen(
                             state,
                             onToggle = actions::toggleMod,
                             onOpenFolder = actions::openModsFolder,
+                            onImport = actions::importMod,
                         )
                         CaramelTab.Servers -> CaramelServersScreen(
                             state,
@@ -117,6 +118,7 @@ fun CaramelLauncherScreen(
                             state,
                             onBrowse = { section, query -> actions.searchCurseForge(query, section.classId) },
                             onDownload = actions::downloadCurseForge,
+                            onPage = actions::curseForgePage,
                         )
                         CaramelTab.Store -> CaramelStoreScreen(state)
                         CaramelTab.Settings -> CaramelSettingsTabScreen(settings)

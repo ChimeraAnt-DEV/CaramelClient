@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.rounded.KeyboardArrowRight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -79,6 +83,7 @@ fun CaramelCurseForgeScreen(
     state: CaramelLauncherState,
     onBrowse: (CurseForgeSection, String) -> Unit,
     onDownload: (CaramelCurseForgeItem) -> Unit,
+    onPage: (Int) -> Unit = {},
 ) {
     // Keyed on the state value: a reset from the host must reach the field, and a bare remember
     // kept the first value forever.
@@ -148,7 +153,82 @@ fun CaramelCurseForgeScreen(
                     )
                 }
             }
+            if (state.curseForgePageCount > 1) {
+                CurseForgePager(
+                    page = state.curseForgePage,
+                    pageCount = state.curseForgePageCount,
+                    enabled = !state.curseForgeBusy,
+                    onPage = onPage,
+                )
+            }
         }
+    }
+}
+
+/**
+ * The page numbers to draw, with -1 standing for a gap.
+ *
+ * <p>First and last are always shown so the end of the catalogue is one tap away; the window
+ * around the current page keeps the row from growing with the result count. Pure, so the rule is
+ * unit-tested without a composition.
+ */
+internal fun pageWindow(current: Int, count: Int, size: Int = 7): List<Int> {
+    if (count <= 0) return emptyList()
+    if (count <= size) return List(count) { it }
+    val out = mutableListOf(0)
+    val start = maxOf(1, current - 2)
+    val end = minOf(count - 2, current + 2)
+    if (start > 1) out.add(-1)
+    for (p in start..end) out.add(p)
+    if (end < count - 2) out.add(-1)
+    out.add(count - 1)
+    return out
+}
+
+/** The page strip at the bottom of the tab: arrows either side of the page numbers. */
+@Composable
+private fun CurseForgePager(page: Int, pageCount: Int, enabled: Boolean, onPage: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 4.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PagerArrow(Icons.Rounded.KeyboardArrowLeft, enabled && page > 0) { onPage(page - 1) }
+        pageWindow(page, pageCount).forEach { p ->
+            if (p < 0) {
+                Text("…", style = T.Label.copy(color = C.Text3), modifier = Modifier.padding(horizontal = 6.dp))
+            } else {
+                val selected = p == page
+                Box(
+                    Modifier.size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (selected) C.Caramel.copy(0.28f) else Color.Transparent)
+                        .clickable(enabled = enabled && !selected) { onPage(p) },
+                    Alignment.Center,
+                ) {
+                    Text(
+                        (p + 1).toString(),
+                        style = T.Label.copy(
+                            color = if (selected) C.Caramel else C.Text2,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        ),
+                    )
+                }
+            }
+        }
+        PagerArrow(Icons.Rounded.KeyboardArrowRight, enabled && page + 1 < pageCount) { onPage(page + 1) }
+    }
+}
+
+@Composable
+private fun PagerArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(34.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(enabled = enabled, onClick = onClick),
+        Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = if (enabled) C.Text2 else C.Text3.copy(alpha = 0.4f))
     }
 }
 

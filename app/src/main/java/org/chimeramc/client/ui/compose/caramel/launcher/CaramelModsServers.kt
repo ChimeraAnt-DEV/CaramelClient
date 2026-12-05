@@ -119,6 +119,7 @@ fun CaramelModsScreen(
     state: CaramelLauncherState,
     onToggle: (CaramelModInfo, Boolean) -> Unit,
     onOpenFolder: () -> Unit,
+    onImport: () -> Unit = {},
 ) {
     var q by remember { mutableStateOf("") }
     var chip by remember { mutableStateOf(0) }
@@ -128,6 +129,13 @@ fun CaramelModsScreen(
         {
             SearchField(q, { q = it }, stringResource(R.string.caramel_search_mods), Modifier.width(300.dp))
             Spacer(Modifier.width(10.dp))
+            PrimaryButton(
+                stringResource(R.string.caramel_import_mod),
+                onImport,
+                icon = Icons.Rounded.Add,
+                height = 38,
+            )
+            Spacer(Modifier.width(8.dp))
             GlassButton(stringResource(R.string.caramel_open_mods_folder), onOpenFolder, icon = Icons.Rounded.Folder)
         },
     ) {
