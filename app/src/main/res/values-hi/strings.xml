@@ -1690,4 +1690,5 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_instance_apply_preset">प्रदर्शन प्रीसेट लागू करें</string>
     <string name="caramel_instance_apply_preset_desc">इस इंस्टेंस को लॉन्च करने से पहले प्रदर्शन प्रीसेट पर स्विच करें।</string>
     <string name="mod_menu_pending_body">गेम तैयार होते ही मेनू खुल जाएगा।</string>
+    <string name="mod_menu_fallback_banner">संगतता मेनू। गेम का इन-गेम मेनू शुरू नहीं हो सका (%1$s)।</string>
 </resources>

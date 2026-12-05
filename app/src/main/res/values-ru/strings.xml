@@ -1701,4 +1701,5 @@
     <string name="caramel_instance_apply_preset">Применить профиль «Производительность»</string>
     <string name="caramel_instance_apply_preset_desc">Переключается на профиль «Производительность» перед запуском этого экземпляра.</string>
     <string name="mod_menu_pending_body">Меню откроется, как только игра будет готова.</string>
+    <string name="mod_menu_fallback_banner">Меню совместимости. Внутриигровое меню не удалось запустить (%1$s).</string>
 </resources>

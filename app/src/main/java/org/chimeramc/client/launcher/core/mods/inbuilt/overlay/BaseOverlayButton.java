@@ -153,6 +153,11 @@ public abstract class BaseOverlayButton {
             wmParams.token = activity.getWindow().getDecorView().getWindowToken();
 
             overlayView.setOnTouchListener(this::handleTouch);
+            // In game these are touch targets only. If one were focusable, a controller would
+            // focus it, the platform would paint a white highlight over it, and the pad's A button
+            // would press it.
+            overlayView.setFocusable(false);
+            overlayView.setDefaultFocusHighlightEnabled(false);
             overlayView.setVisibility(View.GONE);
             windowManager.addView(overlayView, wmParams);
             isShowing = true;
@@ -195,6 +200,8 @@ public abstract class BaseOverlayButton {
         params.topMargin = position.y;
 
         overlayView.setOnTouchListener(this::handleTouchFallback);
+        overlayView.setFocusable(false);
+        overlayView.setDefaultFocusHighlightEnabled(false);
         overlayView.setVisibility(View.GONE);
         rootView.addView(overlayView, params);
         isShowing = true;

@@ -1689,4 +1689,5 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_instance_apply_preset">Performans ön ayarını uygula</string>
     <string name="caramel_instance_apply_preset_desc">Bu örneği başlatmadan önce Performans ön ayarına geç.</string>
     <string name="mod_menu_pending_body">Oyun hazır olduğunda menü açılacak.</string>
+    <string name="mod_menu_fallback_banner">Uyumluluk menüsü. Oyun içi menü başlatılamadı (%1$s).</string>
 </resources>

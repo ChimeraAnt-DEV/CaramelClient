@@ -1686,4 +1686,5 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_instance_apply_preset">Terapkan preset Performa</string>
     <string name="caramel_instance_apply_preset_desc">Beralih ke preset Performa sebelum instans ini diluncurkan.</string>
     <string name="mod_menu_pending_body">Menu akan terbuka begitu game siap.</string>
+    <string name="mod_menu_fallback_banner">Menu kompatibilitas. Menu dalam game tidak dapat dimulai (%1$s).</string>
 </resources>
