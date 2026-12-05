@@ -28,6 +28,23 @@ public class FeatureSettings {
     private boolean navDebugBoundsEnabled = false;
 
     /**
+     * Forces Rusty mode to use the Java planner even when {@code libcaramel_rusty} is present.
+     *
+     * <p>A developer switch for comparing the two planners on a device: the Rust crate is the
+     * source of truth and the Java mirror is pinned against it, so a divergence is a bug worth
+     * seeing side by side. Off by default.
+     */
+    private boolean forceJavaRustyPlanner = false;
+
+    /**
+     * Shows the instance's storage id beside its name in the version list.
+     *
+     * <p>A developer aid for matching a row to a folder on disk. Off by default: the id is a UUID
+     * for an imported instance and reads as noise to a player.
+     */
+    private boolean showInstanceIds = false;
+
+    /**
      * The launch tab's preview background id, or null for the default.
      *
      * <p>Stored as the catalogue's stable id rather than an index, so reordering the backgrounds
@@ -217,6 +234,22 @@ public class FeatureSettings {
 
     public boolean isLowInputDelayEnabled() { return lowInputDelayEnabled; }
     public void setLowInputDelayEnabled(boolean enabled) { this.lowInputDelayEnabled = enabled; autoSave(); }
+
+    public boolean isForceJavaRustyPlanner() { return forceJavaRustyPlanner; }
+
+    public void setForceJavaRustyPlanner(boolean enabled) {
+        if (this.forceJavaRustyPlanner == enabled) return;
+        this.forceJavaRustyPlanner = enabled;
+        autoSave();
+    }
+
+    public boolean isShowInstanceIds() { return showInstanceIds; }
+
+    public void setShowInstanceIds(boolean enabled) {
+        if (this.showInstanceIds == enabled) return;
+        this.showInstanceIds = enabled;
+        autoSave();
+    }
 
     public boolean isCrashUploadEnabled() { return crashUploadEnabled != null && crashUploadEnabled; }
     public void setCrashUploadEnabled(boolean enabled) { this.crashUploadEnabled = enabled; autoSave(); }

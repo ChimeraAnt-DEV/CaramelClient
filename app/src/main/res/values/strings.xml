@@ -2862,6 +2862,17 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_mods_sub">Browse, install and toggle mods for this instance</string>
     <string name="caramel_search_mods">Search mods</string>
     <string name="caramel_open_mods_folder">Open mods folder</string>
+    <string name="caramel_import_mod">Import mod</string>
+    <string name="caramel_import_mod_sub">.so, .universe or .singularity</string>
+    <string name="caramel_import_mod_done">Imported %1$d mod(s)</string>
+    <string name="caramel_import_mod_failed">Mod import failed: %1$s</string>
+    <string name="caramel_resource_packs_count">%1$d resource packs</string>
+    <string name="caramel_no_resource_packs_title">No resource packs yet</string>
+    <string name="caramel_no_resource_packs_body">Import a .mcpack or .zip to install one for this instance.</string>
+    <string name="dev_force_java_planner_title" translatable="false">Force Java Rusty planner</string>
+    <string name="dev_force_java_planner_desc" translatable="false">Use the Java mirror instead of libcaramel_rusty, for comparing the two planners on a device.</string>
+    <string name="dev_show_instance_ids_title" translatable="false">Show instance ids</string>
+    <string name="dev_show_instance_ids_desc" translatable="false">Append the storage id to each version row, so a row can be matched to its folder on disk.</string>
     <string name="caramel_filter_all">All</string>
     <string name="caramel_filter_installed">Installed</string>
     <string name="caramel_filter_performance">Performance</string>
@@ -3004,6 +3015,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_section_game">Game</string>
     <string name="caramel_section_performance">Performance</string>
     <string name="caramel_section_mods">Mods</string>
+    <string name="caramel_section_resource_packs">Resource Packs</string>
     <string name="caramel_section_advanced">Advanced</string>
     <string name="caramel_instance_name">Instance name</string>
     <string name="caramel_tips_title">Tip</string>

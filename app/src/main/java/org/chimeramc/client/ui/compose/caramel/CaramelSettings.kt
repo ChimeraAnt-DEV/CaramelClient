@@ -152,6 +152,8 @@ class CaramelSettingFlag(
     val title: String,
     val desc: String,
     val value: Boolean,
+    /** True when the switch belongs under the Developer section rather than Client. */
+    val developer: Boolean = false,
 )
 
 /** Everything the settings panel can change. */
@@ -680,9 +682,11 @@ fun CaramelSettingsPanel(
 
         val clientTitle = stringResource(R.string.caramel_section_client)
         val visibleFlags = state.flags.filter { matches(it.title, it.desc) }
+        val clientFlags = visibleFlags.filter { !it.developer }
+        val developerFlags = visibleFlags.filter { it.developer }
         val cosmeticSyncTitle = stringResource(R.string.cosmetics_sync_setting_title)
         val showCosmeticSync = matches(cosmeticSyncTitle, stringResource(R.string.cosmetics_sync_setting_desc))
-        if (visibleFlags.isNotEmpty() || showCosmeticSync) {
+        if (clientFlags.isNotEmpty() || showCosmeticSync) {
             SectionHeader(clientTitle)
             if (showCosmeticSync) {
                 ToggleRow(
@@ -691,7 +695,7 @@ fun CaramelSettingsPanel(
                     state.cosmeticSync,
                 ) { actions.setCosmeticSync(it) }
             }
-            visibleFlags.forEach { flag ->
+            clientFlags.forEach { flag ->
                 ToggleRow(flag.title, flag.desc, flag.value) { actions.setFlag(flag.id, it) }
             }
         }
@@ -751,11 +755,15 @@ fun CaramelSettingsPanel(
             ) { actions.setDeveloperMode(it) }
         }
         if (state.developerMode) {
+            SectionHeader(stringResource(R.string.settings_developer_mode))
             ToggleRow(
                 stringResource(R.string.settings_debug_overlay),
                 stringResource(R.string.settings_debug_overlay_desc),
                 CaramelDebug.enabled,
             ) { CaramelDebug.enabled = it }
+            developerFlags.forEach { flag ->
+                ToggleRow(flag.title, flag.desc, flag.value) { actions.setFlag(flag.id, it) }
+            }
         }
         SettingRow(stringResource(R.string.settings_reset), stringResource(R.string.settings_reset_desc)) {
             GlassButton(

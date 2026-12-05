@@ -191,7 +191,8 @@ public final class LauncherSettingsController implements CaramelSettingsActions,
                     setting.id,
                     activity.getString(setting.titleRes),
                     activity.getString(setting.descriptionRes),
-                    setting.value(features)));
+                    setting.value(features),
+                    setting.section == SettingsRegistry.Section.DEVELOPER));
         }
         return flags;
     }

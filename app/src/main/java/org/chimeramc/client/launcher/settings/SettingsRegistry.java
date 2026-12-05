@@ -31,6 +31,8 @@ public final class SettingsRegistry {
         UPDATES,
         ABOUT,
         MIGRATION,
+        /** Shown only when Developer mode is on. */
+        DEVELOPER,
     }
 
     /** How a setting is presented and edited. */
@@ -214,19 +216,33 @@ public final class SettingsRegistry {
                 FeatureSettings::isReduceNetworkLatencyEnabled,
                 FeatureSettings::setReduceNetworkLatencyEnabled, false));
         add(out, byId, new Setting("show_launch_log",
-                Section.BASIC, Kind.TOGGLE,
+                Section.DEVELOPER, Kind.TOGGLE,
                 org.chimeramc.client.R.string.show_launch_log,
                 org.chimeramc.client.R.string.show_launch_log_desc,
                 list("launch", "log", "debug"),
                 FeatureSettings::isLaunchLogEnabled,
                 FeatureSettings::setLaunchLogEnabled, false));
         add(out, byId, new Setting("logcat_overlay",
-                Section.BASIC, Kind.TOGGLE,
+                Section.DEVELOPER, Kind.TOGGLE,
                 org.chimeramc.client.R.string.show_logcat_overlay,
                 org.chimeramc.client.R.string.show_logcat_overlay,
                 list("logcat", "log", "debug"),
                 FeatureSettings::isLogcatOverlayEnabled,
                 FeatureSettings::setLogcatOverlayEnabled, false));
+        add(out, byId, new Setting("force_java_rusty_planner",
+                Section.DEVELOPER, Kind.TOGGLE,
+                org.chimeramc.client.R.string.dev_force_java_planner_title,
+                org.chimeramc.client.R.string.dev_force_java_planner_desc,
+                list("rusty", "rust", "planner", "developer"),
+                FeatureSettings::isForceJavaRustyPlanner,
+                FeatureSettings::setForceJavaRustyPlanner, false));
+        add(out, byId, new Setting("show_instance_ids",
+                Section.DEVELOPER, Kind.TOGGLE,
+                org.chimeramc.client.R.string.dev_show_instance_ids_title,
+                org.chimeramc.client.R.string.dev_show_instance_ids_desc,
+                list("instance", "id", "uuid", "developer"),
+                FeatureSettings::isShowInstanceIds,
+                FeatureSettings::setShowInstanceIds, false));
         add(out, byId, new Setting("launcher_managed_login",
                 Section.BASIC, Kind.TOGGLE,
                 org.chimeramc.client.R.string.launcher_managed_mc_login,

@@ -95,6 +95,9 @@ public final class RustyModeManager {
     /** The plan for an instance, without applying it (diagnostics and tests). */
     public static RustyModePlan.Plan planFor(Context context, GameVersion version) {
         RustyModePlan.Input input = inputFor(context, version);
+        if (org.chimeramc.client.settings.FeatureSettings.getInstance().isForceJavaRustyPlanner()) {
+            return RustyModePlan.compute(input);
+        }
         RustyModePlan.Plan nativePlan = RustyModePlan.decode(RustyModeNative.plan(input.encode()));
         return nativePlan != null ? nativePlan : RustyModePlan.compute(input);
     }
