@@ -1683,4 +1683,5 @@
     <string name="caramel_instance_apply_preset">应用性能预设</string>
     <string name="caramel_instance_apply_preset_desc">在启动此实例前切换到性能预设。</string>
     <string name="mod_menu_pending_body">游戏就绪后将自动打开菜单。</string>
+    <string name="mod_menu_fallback_banner">兼容菜单。游戏内菜单无法启动（%1$s）。</string>
 </resources>

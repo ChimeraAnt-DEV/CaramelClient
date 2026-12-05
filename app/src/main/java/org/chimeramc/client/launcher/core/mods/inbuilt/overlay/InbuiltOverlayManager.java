@@ -1285,20 +1285,14 @@ public class InbuiltOverlayManager {
      * would otherwise be consumed by the game first.
      */
     public boolean handleMenuControllerKey(int rawKeyCode, int action) {
-        // The menu is drawn natively, so a controller key is translated to a menu action here and
-        // pushed into the native input queue rather than routed to an Android view. Only the back
-        // button is handled for now; the native menu's own nav flags cover the rest once it is open.
-        if (action != android.view.KeyEvent.ACTION_DOWN) return false;
-        if (rawKeyCode != android.view.KeyEvent.KEYCODE_BACK) return false;
         InGameMenuController menu = InGameMenuController.getInstance();
-        return menu != null && menu.handleBack();
+        return menu != null && menu.handleControllerKey(rawKeyCode, action);
     }
 
     /** Hands analogue stick movement to the open Mod Menu, so the stick can move the selection. */
     public boolean handleMenuControllerMotion(android.view.MotionEvent event) {
-        // The native menu navigates with touch and the keyboard nav flags; stick-driven selection is
-        // not wired yet, so this reports false rather than swallowing the movement.
-        return false;
+        InGameMenuController menu = InGameMenuController.getInstance();
+        return menu != null && menu.handleControllerMotion(event);
     }
 
     public boolean handleScrollEvent(float scrollDelta) {

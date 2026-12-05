@@ -19,6 +19,15 @@ public final class PreloaderMenu {
 
     private static final String TAG = "PreloaderMenu";
 
+    /** Controller button codes shared with the native menu (see MenuHost.hpp kPad*). */
+    public static final int PAD_UP = 0;
+    public static final int PAD_DOWN = 1;
+    public static final int PAD_LEFT = 2;
+    public static final int PAD_RIGHT = 3;
+    public static final int PAD_ACTIVATE = 4;
+    public static final int PAD_PREV_TAB = 8;
+    public static final int PAD_NEXT_TAB = 9;
+
     private PreloaderMenu() {
     }
 
@@ -39,6 +48,25 @@ public final class PreloaderMenu {
         } catch (Throwable t) {
             AppLog.warnOnce(TAG, "PreloaderMenu:install", "The menu install failed", t);
             return false;
+        }
+    }
+
+    /**
+     * A JSON snapshot of why the native menu is or is not up: {@code wanted}, {@code hook} (the
+     * present hook is installed), {@code imgui}, {@code live}, {@code open}, {@code presents},
+     * {@code frames}, the viewport {@code w}/{@code h}, and a plain-English {@code reason}.
+     *
+     * <p>Never throws. When the library is absent the reason says so, instead of the caller
+     * having to guess from a silent {@code false}.
+     */
+    public static String status() {
+        try {
+            String json = nativeMenuStatus();
+            return json == null ? "" : json;
+        } catch (UnsatisfiedLinkError e) {
+            return "{\"wanted\":false,\"hook\":false,\"imgui\":false,\"live\":false,"
+                    + "\"open\":false,\"presents\":0,\"frames\":0,\"w\":0,\"h\":0,"
+                    + "\"reason\":\"the sweetloader library is not loaded\"}";
         }
     }
 
@@ -84,6 +112,24 @@ public final class PreloaderMenu {
             nativePushTouch(action, x, y, viewWidth, viewHeight);
         } catch (UnsatisfiedLinkError e) {
             AppLog.warnOnce(TAG, "PreloaderMenu:pushTouch", "The sweetloader is not loaded", e);
+        }
+    }
+
+    /** Forwards one controller button to the native menu's navigation. */
+    public static void pushPadButton(int button, boolean down) {
+        try {
+            nativePushPadButton(button, down);
+        } catch (UnsatisfiedLinkError e) {
+            AppLog.warnOnce(TAG, "PreloaderMenu:pushPadButton", "The sweetloader is not loaded", e);
+        }
+    }
+
+    /** Forwards the left stick (each axis in [-1, 1]) to the native menu's navigation. */
+    public static void pushPadStick(float x, float y) {
+        try {
+            nativePushPadStick(x, y);
+        } catch (UnsatisfiedLinkError e) {
+            AppLog.warnOnce(TAG, "PreloaderMenu:pushPadStick", "The sweetloader is not loaded", e);
         }
     }
 
@@ -135,6 +181,12 @@ public final class PreloaderMenu {
     private static native void nativeInstallMenu();
 
     private static native boolean nativeIsMenuLive();
+
+    private static native String nativeMenuStatus();
+
+    private static native void nativePushPadButton(int button, boolean down);
+
+    private static native void nativePushPadStick(float x, float y);
 
     private static native void nativeSetMenuOpen(boolean open);
 

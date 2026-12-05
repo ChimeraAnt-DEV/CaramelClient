@@ -3,6 +3,8 @@ package org.chimeramc.client.launcher.core.mods.inbuilt.overlay;
 import org.chimeramc.client.util.AppLog;
 
 import android.app.Activity;
+import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 
 import org.chimeramc.client.R;
@@ -47,6 +49,13 @@ public final class InGameMenuController {
     private final Activity activity;
     private final ModNotificationManager notifications;
     private final MenuOpenGate openGate = new MenuOpenGate();
+    /** How long a tap waits for the native menu before the compatibility menu opens instead. */
+    private static final long NATIVE_GRACE_MS = 2500L;
+    private JavaModMenuPanel javaPanel;
+    private long pendingSinceMs;
+    /** Controller state, so a held stick or hat turns into one press and not a flood. */
+    private int heldDirection = MenuPadMap.NONE;
+    private long nextRepeatMs;
     private boolean installed;
     /** Throttles the native install retry so a per-frame drain does not retry every frame. */
     private long lastInstallAttemptMs;
@@ -85,6 +94,7 @@ public final class InGameMenuController {
         if (current == null) return;
         if (activity != null && current.activity != activity) return;
         PreloaderMenu.setOpen(false);
+        if (current.javaPanel != null) current.javaPanel.hide();
         instance = null;
     }
 
@@ -104,30 +114,45 @@ public final class InGameMenuController {
         return PreloaderMenu.isMenuLive();
     }
 
-    /** Whether the native menu is currently open. */
+    /** Whether a menu, native or compatibility, is currently open. */
     public boolean isMenuOpen() {
-        return PreloaderMenu.isOpen();
+        return PreloaderMenu.isOpen() || isJavaMenuOpen();
     }
 
-    /** Opens the native menu, refreshing the catalogue first. */
+    /** Whether the view-based compatibility menu is open. It owns every touch while it is. */
+    public boolean isJavaMenuOpen() {
+        return javaPanel != null && javaPanel.isShowing();
+    }
+
+    /**
+     * Opens the menu. The native menu when it is up; otherwise, if it cannot arrive soon, the
+     * view-based compatibility menu, so a tap never ends in a dead end.
+     */
     public void show() {
         ensureNativeInstalled();
-        if (!openGate.request(PreloaderMenu.isMenuLive())) {
-            // The present hook is not up yet. Queue the request: the hook is version-independent,
-            // so the menu opens on the first frame it reports live rather than being refused.
-            AppLog.info(TAG, "The in-game menu is not live yet; queued the open request");
-            notifications.showNotice(activity.getString(R.string.mod_menu_unavailable),
-                    activity.getString(R.string.mod_menu_pending_body));
+        if (openGate.request(PreloaderMenu.isMenuLive())) {
+            pushCatalogue();
+            PreloaderMenu.setOpen(true);
             return;
         }
-        pushCatalogue();
-        PreloaderMenu.setOpen(true);
+        final MenuStatus status = MenuStatus.parse(PreloaderMenu.status());
+        AppLog.info(TAG, "The native menu is not live: " + status.reason);
+        if (status.nativeMayStillArrive()) {
+            // The present hook is running, so the first menu frame is a few presents away. Hold the
+            // request; drainAndApply opens it, or falls back after the grace period.
+            pendingSinceMs = SystemClock.elapsedRealtime();
+            return;
+        }
+        // No present hook (a Vulkan renderer, or libEGL not found): waiting cannot help.
+        openGate.clear();
+        showJavaPanel(status);
     }
 
     /** Closes the native menu. */
     public void hide() {
         openGate.clear();
         PreloaderMenu.setOpen(false);
+        if (javaPanel != null) javaPanel.hide();
     }
 
     /** Opens the menu when it is closed, closes it when it is open. */
@@ -146,7 +171,7 @@ public final class InGameMenuController {
      *     also see it.
      */
     public boolean handleTouch(MotionEvent event) {
-        if (event == null || !isMenuOpen()) return false;
+        if (event == null || !PreloaderMenu.isOpen()) return false;
         final float x = event.getX();
         final float y = event.getY();
         // The game view's size is the surface the menu draws into, so the coordinate maps 1:1. The
@@ -157,9 +182,104 @@ public final class InGameMenuController {
 
     /** Forwards a back/close request (the back button or a controller's B). */
     public boolean handleBack() {
-        if (!isMenuOpen()) return false;
+        if (isJavaMenuOpen()) {
+            javaPanel.hide();
+            return true;
+        }
+        if (!PreloaderMenu.isOpen()) return false;
         PreloaderMenu.pushBack();
         return true;
+    }
+
+    /**
+     * Routes one controller key to whichever menu is open.
+     *
+     * <p>Called at the top of the game's key dispatch, so the menu gets the press before the game
+     * can act on it. While a menu is open every pad button is swallowed, so a button the menu does
+     * not use cannot also jump or attack in the world behind it.
+     *
+     * @return true when the key was consumed.
+     */
+    public boolean handleControllerKey(int keyCode, int action) {
+        final boolean nativeOpen = PreloaderMenu.isOpen();
+        final boolean javaOpen = isJavaMenuOpen();
+        if (!nativeOpen && !javaOpen) return false;
+        final int button = MenuPadMap.buttonFor(keyCode);
+        if (button == MenuPadMap.NONE) return MenuPadMap.isPadKey(keyCode);
+        final boolean down = action == KeyEvent.ACTION_DOWN;
+        if (button == MenuPadMap.CLOSE) {
+            if (down) handleBack();
+            return true;
+        }
+        if (javaOpen) {
+            if (down) javaPanel.handlePad(button);
+            return true;
+        }
+        PreloaderMenu.pushPadButton(button, down);
+        return true;
+    }
+
+    /**
+     * Routes the left stick and d-pad hat to the open menu.
+     *
+     * <p>The native menu takes the stick as an analogue value, and ImGui applies its own repeat. The
+     * compatibility menu turns it into a direction press with a repeat delay of its own.
+     *
+     * @return true when the motion was consumed, so the game does not also treat it as look input.
+     */
+    public boolean handleControllerMotion(MotionEvent event) {
+        if (event == null) return false;
+        final boolean nativeOpen = PreloaderMenu.isOpen();
+        final boolean javaOpen = isJavaMenuOpen();
+        if (!nativeOpen && !javaOpen) return false;
+        if ((event.getSource() & android.view.InputDevice.SOURCE_JOYSTICK)
+                != android.view.InputDevice.SOURCE_JOYSTICK) return false;
+        if (event.getActionMasked() != MotionEvent.ACTION_MOVE) return false;
+        float x = event.getAxisValue(MotionEvent.AXIS_X);
+        float y = event.getAxisValue(MotionEvent.AXIS_Y);
+        final float hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X);
+        final float hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y);
+        if (hatX != 0f || hatY != 0f) {
+            x = hatX;
+            y = hatY;
+        }
+        if (nativeOpen) {
+            PreloaderMenu.pushPadStick(x, y);
+            return true;
+        }
+        final int direction = MenuPadMap.directionOf(x, y);
+        final long now = SystemClock.elapsedRealtime();
+        if (direction == MenuPadMap.NONE) {
+            heldDirection = MenuPadMap.NONE;
+        } else if (direction != heldDirection) {
+            heldDirection = direction;
+            nextRepeatMs = now + 380L;                 // first repeat waits, then it is quick
+            javaPanel.handlePad(direction);
+        } else if (now >= nextRepeatMs) {
+            nextRepeatMs = now + 110L;
+            javaPanel.handlePad(direction);
+        }
+        return true;
+    }
+
+    private void showJavaPanel(MenuStatus status) {
+        if (javaPanel == null) {
+            javaPanel = new JavaModMenuPanel(activity, new JavaModMenuPanel.Host() {
+                @Override
+                public String catalogueJson() {
+                    return buildCatalogueJson(loadMods(), favoriteKeys(), emptyReason(),
+                            InGameMenuController.this::reasonMessage);
+                }
+
+                @Override
+                public boolean applyEvent(JSONObject event) {
+                    return InGameMenuController.this.applyEvent(event);
+                }
+            });
+        }
+        AppLog.info(TAG, "Opened the compatibility menu because the native menu is unavailable: "
+                + status.reason);
+        javaPanel.show(activity.getString(R.string.mod_menu_fallback_banner, status.reason));
     }
 
     /**
@@ -173,6 +293,11 @@ public final class InGameMenuController {
         if (openGate.shouldOpenNow(PreloaderMenu.isMenuLive())) {
             pushCatalogue();
             PreloaderMenu.setOpen(true);
+        } else if (openGate.isPending() && !PreloaderMenu.isMenuLive()
+                && SystemClock.elapsedRealtime() - pendingSinceMs >= NATIVE_GRACE_MS) {
+            // The hook is running but the menu still did not come up: do not leave the tap hanging.
+            openGate.clear();
+            showJavaPanel(MenuStatus.parse(PreloaderMenu.status()));
         }
         if (!installed) return;
         final String json = PreloaderMenu.drainEvents();

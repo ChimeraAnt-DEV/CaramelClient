@@ -506,6 +506,9 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
             startInbuiltModServices()
         }
         attachControllerMonitor()
+        // Connecting a controller leaves touch mode; without this the platform paints its default
+        // focus highlight (a translucent white layer) over whichever view takes focus.
+        org.chimeramc.client.launcher.core.mods.inbuilt.overlay.FocusHighlightGuard.install(this)
     }
 
     /**
@@ -661,8 +664,14 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         // An open Mod Menu owns every touch: it is a full-screen overlay drawn into the game's
         // back buffer, so the game must not also receive the tap.
-        if (org.chimeramc.client.launcher.core.mods.inbuilt.overlay.InGameMenuController.getInstance()
-                ?.handleTouch(event) == true) {
+        val menuController =
+            org.chimeramc.client.launcher.core.mods.inbuilt.overlay.InGameMenuController.getInstance()
+        if (menuController?.isJavaMenuOpen() == true) {
+            // The compatibility menu is an ordinary view and owns every touch while it is open, so
+            // the event goes to the view tree before any of the game's input paths can take it.
+            return super.dispatchTouchEvent(event)
+        }
+        if (menuController?.handleTouch(event) == true) {
             return true
         }
 

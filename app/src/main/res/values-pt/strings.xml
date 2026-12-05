@@ -1662,4 +1662,5 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
     <string name="caramel_instance_apply_preset">Aplicar predefinição Desempenho</string>
     <string name="caramel_instance_apply_preset_desc">Muda para a predefinição Desempenho antes de iniciar esta instância.</string>
     <string name="mod_menu_pending_body">O menu abrirá assim que o jogo estiver pronto.</string>
+    <string name="mod_menu_fallback_banner">Menu de compatibilidade. O menu do jogo não pôde iniciar (%1$s).</string>
 </resources>

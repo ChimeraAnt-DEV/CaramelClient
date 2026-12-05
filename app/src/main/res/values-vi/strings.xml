@@ -1692,4 +1692,5 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_instance_apply_preset">Áp dụng cấu hình Hiệu năng</string>
     <string name="caramel_instance_apply_preset_desc">Chuyển sang cấu hình Hiệu năng trước khi khởi chạy phiên bản này.</string>
     <string name="mod_menu_pending_body">Menu sẽ mở ngay khi trò chơi sẵn sàng.</string>
+    <string name="mod_menu_fallback_banner">Menu tương thích. Không thể khởi động menu trong game (%1$s).</string>
 </resources>

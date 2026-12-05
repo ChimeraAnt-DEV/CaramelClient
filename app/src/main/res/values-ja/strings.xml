@@ -1659,4 +1659,5 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_instance_apply_preset">パフォーマンスプリセットを適用</string>
     <string name="caramel_instance_apply_preset_desc">このインスタンスの起動前にパフォーマンスプリセットに切り替えます。</string>
     <string name="mod_menu_pending_body">ゲームの準備ができ次第、メニューが開きます。</string>
+    <string name="mod_menu_fallback_banner">互換メニューです。ゲーム内メニューを起動できませんでした (%1$s)。</string>
 </resources>

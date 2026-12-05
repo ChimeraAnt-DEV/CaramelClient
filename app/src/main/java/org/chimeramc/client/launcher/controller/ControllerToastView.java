@@ -19,7 +19,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import org.chimeramc.client.R;
-import org.chimeramc.client.ui.animation.DynamicAnim;
 import org.chimeramc.client.util.PersonalizationManager;
 import org.chimeramc.client.util.MainThread;
 
@@ -147,10 +146,14 @@ public final class ControllerToastView {
 
         view.setAlpha(0f);
         view.setTranslationY(-dp(40));
+        // A notice must never take focus: a focused view gets the platform's focus highlight.
+        view.setFocusable(false);
+        view.setDefaultFocusHighlightEnabled(false);
         root.addView(view, params);
 
-        DynamicAnim.springAlphaTo(view, 1f);
-        DynamicAnim.springTranslationYTo(view, 0f);
+        // The springs used here were created but never started, so the pill stayed at alpha 0 and
+        // was never seen. A plain property animation is started explicitly and cannot be lost.
+        view.animate().alpha(1f).translationY(0f).setDuration(SLIDE_MS).start();
 
         attachSwipeToDismiss(allowTapToSettings);
 
@@ -191,7 +194,7 @@ public final class ControllerToastView {
                         if (dragged && v.getTranslationY() < -dp(24)) {
                             dismiss(true);
                         } else {
-                            DynamicAnim.springTranslationYTo(v, 0f);
+                            v.animate().translationY(0f).setDuration(SLIDE_MS).start();
                             if (!dragged && tapOpensSettings) openControllerSettings();
                         }
                         return true;
@@ -222,9 +225,11 @@ public final class ControllerToastView {
             remove(target);
             return;
         }
-        DynamicAnim.springTranslationYTo(target, -dp(48));
-        DynamicAnim.springAlphaTo(target, 0f);
-        handler.postDelayed(() -> remove(target), SLIDE_MS);
+        target.animate().alpha(0f).translationY(-dp(48)).setDuration(SLIDE_MS)
+                .withEndAction(() -> remove(target)).start();
+        // The end action does not run if the animation is cancelled or the view is detached, so a
+        // second, independent removal guarantees the pill can never be left on screen.
+        handler.postDelayed(() -> remove(target), SLIDE_MS + 200L);
     }
 
     private void remove(View target) {
