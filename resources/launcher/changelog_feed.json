@@ -1,14 +1,14 @@
 {
  "schemaVersion": 1,
  "newest": {
-  "version": "BETA15",
-  "headline": "Play Games joins the sign-in chain",
+  "version": "BETA16",
+  "headline": "Mod Menu freeze fixed, and a launcher polish pass",
   "items": [
-   "The Play Games classes Minecraft's sign-in binds by name are in the APK again, so the identity chain can finish instead of failing at the first lookup.",
-   "com.google.pgsnativesdk.AndroidUtils ships as a stub, so the game's Play Games overlay call finds a class.",
-   "The version catalog entry, the manifest APP_ID and the keep rule now point at a real dependency.",
-   "A regression test fails the build if any of it is dropped.",
-   "The stub tree is at parity with the launcher that signs in on 26.60."
+   "The Mod Menu present hook no longer deadlocks when the menu is opened or closed.",
+   "Controller navigation is in the same menu again.",
+   "CurseForge pages through 100 results and ships with the client's own key.",
+   "Version rows show real names, the Mods screen imports mods, and instance settings has a Resource Packs tab.",
+   "Developer mode gains a Force Java planner switch and a Show instance ids switch."
   ],
   "banner": "berryapi"
  },

@@ -1,52 +1,92 @@
 {
  "schemaVersion": 1,
- "releasedAt": "2026-12-05T00:20:00Z",
+ "releasedAt": "2026-12-05T14:30:00Z",
  "supportUntil": "2027-06-04T00:00:00Z",
- "headline": "CaramelClient BETA15 — the Play Games classes Minecraft's sign-in binds are in the APK again",
- "summary": "Minecraft 26.52+ signs in through a chain of identities, and Play Games is one of them: the game's native code looks up com.google.android.gms.games.PlayGames, GamesSignInClient, AuthResponse, AuthScope and com.google.pgsnativesdk.AndroidUtils by name. The version catalog entry, the manifest APP_ID and the R8 keep rule were all in place, but the library was never applied to the app, so every one of those lookups failed and the chain could not finish. That is what \"press Sign in, it comes back, still signed out\" looks like from outside. BETA15 applies the library and ships the one helper class it does not contain. The unit suite pins the binding; a phone with a real Microsoft account is still the check that closes it.",
+ "headline": "CaramelClient BETA16 — the Mod Menu stops freezing, and the launcher gets its polish pass",
+ "summary": "BETA16 lands the Mod Menu present-hook fix: the menu now runs its frame while it is wanted, not only while it is open or live, so opening and closing it no longer deadlocks the game thread. Controller navigation comes with it, and SweetLoader points at the merged main that carries both. The launcher pass adds CurseForge paging (100 results per page), real names on version rows instead of folder ids, an Import mod button, a Resource Packs tab in instance settings, and a Developer section with two switches that actually do something. The CurseForge tab also ships with the client's own key, so it works without any setup.",
  "sections": [
   {
-   "title": "Microsoft sign-in",
+   "title": "Mod Menu",
    "kind": "fixed",
    "items": [
     {
-     "text": "The Play Games library the game's identity layer binds is now in the APK, so PlayGames.getGamesSignInClient, GamesSignInClient.isAuthenticated/signIn/requestServerSideAccess, AuthResponse and AuthScope resolve instead of failing at the first JNI lookup.",
+     "text": "The present hook runs the menu frame while the menu is wanted, not only while it is open or live. That is the deadlock: the frame that would have cleared the pending state was the one being skipped.",
      "url": ""
     },
     {
-     "text": "com.google.pgsnativesdk.AndroidUtils ships as a stub, so the game's launchIntent call for the Play Games overlay finds a class. A failed lookup leaves the JNI thread with a pending ClassNotFoundException, which is why the call after it failed too.",
+     "text": "Controller navigation is in the same change: the touch screen and the VIP screen are one menu again, and a controller can move through it.",
      "url": ""
     },
     {
-     "text": "The three pieces that had been sitting here unused — the catalog entry, the manifest APP_ID and the keep rule — now point at a real dependency instead of at nothing.",
+     "text": "SweetLoader now points at the merged main (PR #44 and #45), which includes the menu-theme test fixture.",
      "url": ""
     }
    ]
   },
   {
-   "title": "Under the hood",
+   "title": "CurseForge",
    "kind": "added",
    "items": [
     {
-     "text": "play-services-games-v2 21.0.0 is a direct dependency: the same version the launcher that signs in on 26.60 applies, and the same surface the game's own dex carries.",
+     "text": "The tab pages through 100 results per page (two 50-result API calls) and draws a page strip when there is more than one page.",
      "url": ""
     },
     {
-     "text": "PlayGamesBindingTest fails the build if the dependency, the four GamesSignInClient signatures, the AndroidUtils method, the manifest APP_ID or either keep rule goes missing again.",
+     "text": "The active query and class survive a page change, so the next page is the same search, not a reset.",
+     "url": ""
+    },
+    {
+     "text": "The client ships its own default CurseForge key, so the tab works out of the box; a Developer-mode field still overrides it per device.",
      "url": ""
     }
    ]
   },
   {
-   "title": "Kept in release builds",
+   "title": "Instances and mods",
    "kind": "changed",
    "items": [
     {
-     "text": "R8 keeps com.google.pgsnativesdk.**, so the helper the game looks up by name survives minification in release builds.",
+     "text": "Version rows show the profile's display name. An import no longer appears as a UUID, and an imported instance uses the picked file name or the APK's version name.",
      "url": ""
     },
     {
-     "text": "The game-side stub tree is now at parity with the launcher that signs in on 26.60; the only remaining differences are this repo's own fixes.",
+     "text": "The Mods screen has an Import mod button: it opens the document picker and hands .so, .universe and .singularity files to the existing handler.",
+     "url": ""
+    },
+    {
+     "text": "The instance-settings Mods tab duplicated the Mods screen. It is now Resource Packs: it lists the instance's packs and imports .mcpack/.zip.",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "title": "Developer settings",
+   "kind": "added",
+   "items": [
+    {
+     "text": "Settings gains a Developer section, shown only when Developer mode is on.",
+     "url": ""
+    },
+    {
+     "text": "Force Java Rusty planner: skip libcaramel_rusty and use the Java planner, for diagnosing a native mismatch.",
+     "url": ""
+    },
+    {
+     "text": "Show instance ids: append the storage id to version rows when a folder needs identifying.",
+     "url": ""
+    },
+    {
+     "text": "The launch-log and logcat toggles moved under Developer, where they belong.",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "title": "Translations",
+   "kind": "changed",
+   "items": [
+    {
+     "text": "The new mod-import and resource-pack strings are translated into all ten locales; the four developer diagnostics are marked non-translatable.",
      "url": ""
     }
    ]
@@ -56,11 +96,11 @@
    "kind": "known",
    "items": [
     {
-     "text": "A phone with a real Microsoft account is still the check that closes the sign-in loop. The game cannot be run in the build container: the x86_64 emulator's ARM translation aborts before the title screen.",
+     "text": "The new Import buttons and the controller menu still need a real-device pass; the build container has no KVM, so the x86_64 emulator cannot reach the title screen.",
      "url": ""
     },
     {
-     "text": "If the game still shows Connecting, capture adb logcat and read the identity chain: the \"Failed to find GamesSignInClient class\" and \"GetClass(AndroidUtils)\" lines must be gone, and the next failure names what is left.",
+     "text": "The CurseForge key is a shared key baked into the APK. Treat it as public; a per-device override lives in Developer mode.",
      "url": ""
     }
    ]
