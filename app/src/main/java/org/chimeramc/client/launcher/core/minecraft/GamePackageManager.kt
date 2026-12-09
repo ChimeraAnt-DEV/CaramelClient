@@ -1224,22 +1224,17 @@ class GamePackageManager private constructor(
 
         /**
          * The extraction version this launcher build expects, as written to the
-         * `native_extraction_version` marker. Combining the manual pipeline version with the
-         * app version code means a launcher update automatically invalidates stale extracted
-         * libs without a manual bump.
+         * `native_extraction_version` marker.
+         *
+         * Only the extractor generation counts. It used to include the app version code, so every
+         * launcher update wiped each instance's libraries and asked for a re-extraction, which
+         * needs the original package and free space again and surfaced as an "unable to extract"
+         * error on launch. Extraction is one-time; the hash record and manifest still catch a
+         * damaged cache.
          */
         @JvmStatic
-        fun calculateNativeExtractionVersion(): Int {
-            val appVersion = try {
-                BuildConfig.VERSION_CODE
-            } catch (_: Throwable) {
-                0
-            }
-            return ExtractionCachePolicy.extractionVersion(
-                ExtractionCachePolicy.EXTRACTOR_VERSION,
-                appVersion
-            )
-        }
+        fun calculateNativeExtractionVersion(): Int =
+            ExtractionCachePolicy.extractionVersion(ExtractionCachePolicy.EXTRACTOR_VERSION)
 
         /**
          * True when the extraction cache for this version still holds the expected marker and
@@ -1397,7 +1392,9 @@ class GamePackageManager private constructor(
                 val abis = listOf("arm64", "arm", "x86_64", "x86")
                 for (abi in abis) {
                     val versionFile = File(File(dir, abi), "native_extraction_version")
-                    if (versionFile.isFile && versionFile.readText().trim() == expected.toString()) {
+                    if (versionFile.isFile &&
+                        ExtractionCachePolicy.markerMatches(versionFile.readText(), expected)
+                    ) {
                         return true
                     }
                 }

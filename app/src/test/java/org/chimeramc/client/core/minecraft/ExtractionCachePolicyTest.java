@@ -21,34 +21,51 @@ import java.util.List;
 public class ExtractionCachePolicyTest {
 
     @Test
-    public void aLauncherUpdateInvalidatesTheCacheEvenWithNoPipelineChange() {
+    public void aLauncherUpdateDoesNotInvalidateTheCache() {
+        // Extraction is one-time. A new app version used to change the marker, wipe every
+        // instance's libraries and force a re-extraction that could fail on launch.
         int before = ExtractionCachePolicy.extractionVersion(4, 100);
         int after = ExtractionCachePolicy.extractionVersion(4, 101);
-        assertTrue("a new app version must produce a new extraction version", before != after);
+        assertEquals("an app update must not change the extraction version", before, after);
     }
 
     @Test
-    public void aPipelineBumpInvalidatesTheCacheEvenWithNoAppUpdate() {
-        int before = ExtractionCachePolicy.extractionVersion(4, 100);
-        int after = ExtractionCachePolicy.extractionVersion(5, 100);
+    public void aPipelineBumpStillInvalidatesTheCache() {
+        int before = ExtractionCachePolicy.extractionVersion(4);
+        int after = ExtractionCachePolicy.extractionVersion(5);
         assertTrue("bumping the extractor must produce a new extraction version", before != after);
     }
 
     @Test
-    public void theExtractionVersionKeepsThePipelineInTheHighBits() {
-        // The app version code is 16-bit-masked, so it must never bleed into the pipeline half.
+    public void theExtractionVersionKeepsOnlyThePipeline() {
         assertEquals(4, ExtractionCachePolicy.extractionVersion(4, 70000) >>> 16);
-        assertEquals(4, ExtractionCachePolicy.extractionVersion(4, 0) >>> 16);
+        assertEquals(0, ExtractionCachePolicy.extractionVersion(4, 70000) & 0xffff);
     }
 
     @Test
-    public void aMarkerOnlyMatchesTheExactVersion() {
-        assertTrue(ExtractionCachePolicy.markerMatches("262244", 262244));
-        assertTrue(ExtractionCachePolicy.markerMatches("  262244\n", 262244));
-        assertFalse(ExtractionCachePolicy.markerMatches("262243", 262244));
-        assertFalse(ExtractionCachePolicy.markerMatches(null, 262244));
-        assertFalse(ExtractionCachePolicy.markerMatches("", 262244));
-        assertFalse(ExtractionCachePolicy.markerMatches("not a number", 262244));
+    public void aMarkerMatchesItsExtractorGeneration() {
+        int expected = ExtractionCachePolicy.extractionVersion(4);
+        assertTrue(ExtractionCachePolicy.markerMatches(String.valueOf(expected), expected));
+        assertTrue(ExtractionCachePolicy.markerMatches("  " + expected + "\n", expected));
+        assertFalse(ExtractionCachePolicy.markerMatches(null, expected));
+        assertFalse(ExtractionCachePolicy.markerMatches("", expected));
+        assertFalse(ExtractionCachePolicy.markerMatches("not a number", expected));
+    }
+
+    @Test
+    public void aMarkerWrittenByAnEarlierLauncherStillMatches() {
+        // Earlier launchers wrote the app version into the low 16 bits. Caches written then must
+        // keep matching, or the update that fixes this would re-extract everything once more.
+        int legacy = (4 << 16) | 4321;
+        assertTrue(ExtractionCachePolicy.markerMatches(String.valueOf(legacy),
+                ExtractionCachePolicy.extractionVersion(4)));
+    }
+
+    @Test
+    public void aMarkerFromAnotherGenerationDoesNotMatch() {
+        int older = ExtractionCachePolicy.extractionVersion(3);
+        assertFalse(ExtractionCachePolicy.markerMatches(String.valueOf(older),
+                ExtractionCachePolicy.extractionVersion(4)));
     }
 
     @Test

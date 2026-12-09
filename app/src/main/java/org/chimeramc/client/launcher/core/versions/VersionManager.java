@@ -658,8 +658,11 @@ public class VersionManager {
                 try (FileInputStream in = new FileInputStream(marker)) {
                     byte[] raw = new byte[(int) Math.min(marker.length(), 64L)];
                     int read = in.read(raw);
-                    if (read > 0 && new String(raw, 0, read, java.nio.charset.StandardCharsets.UTF_8)
-                            .trim().equals(expectedMarker)) {
+                    // Generation only: a marker written by an earlier launcher still counts, so an
+                    // update does not mark every instance "needs repair".
+                    if (read > 0 && org.chimeramc.client.core.minecraft.ExtractionCachePolicy.markerMatches(
+                            new String(raw, 0, read, java.nio.charset.StandardCharsets.UTF_8),
+                            Integer.parseInt(expectedMarker))) {
                         return true;
                     }
                 } catch (IOException e) {

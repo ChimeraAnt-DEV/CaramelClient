@@ -30,19 +30,34 @@ object ExtractionCachePolicy {
     /**
      * The value written beside the extracted libraries.
      *
-     * <p>The manual extractor version in the high bits and the app version code in the low bits, so
-     * either a pipeline change or an ordinary launcher update changes the value and invalidates the
-     * cache. `appVersionCode` is masked to 16 bits because it only has to differ between updates,
-     * not to be a faithful copy of it.
+     * <p>The extractor generation lives in the high bits. The low 16 bits used to carry the app
+     * version code, which made every launcher update change the value, wipe the cache and force a
+     * full re-extraction of every instance. Extraction is a one-time cost: the library hash record
+     * and the package manifest already catch a damaged or changed cache, so an ordinary update has
+     * no reason to throw working libraries away. Bump [EXTRACTOR_VERSION] when the extraction
+     * logic itself changes and a re-extract is genuinely needed.
+     *
+     * <p>[appVersionCode] is still accepted so older callers compile, but it is ignored.
      */
     @JvmStatic
-    fun extractionVersion(extractorVersion: Int, appVersionCode: Int): Int =
-        (extractorVersion shl 16) or (appVersionCode and 0xffff)
+    @JvmOverloads
+    @Suppress("UNUSED_PARAMETER")
+    fun extractionVersion(extractorVersion: Int, appVersionCode: Int = 0): Int =
+        extractorVersion shl 16
 
-    /** True when a marker read from disk names [expected], on any extractor version. */
+    /**
+     * True when a marker read from disk was written by the same extractor generation as
+     * [expected].
+     *
+     * <p>Only the generation is compared. Markers written by earlier launchers carry an app
+     * version in the low bits; they still match, so the update that introduces this rule does not
+     * re-extract anything that was already extracted.
+     */
     @JvmStatic
-    fun markerMatches(stored: String?, expected: Int): Boolean =
-        stored != null && stored.trim() == expected.toString()
+    fun markerMatches(stored: String?, expected: Int): Boolean {
+        val value = stored?.trim()?.toIntOrNull() ?: return false
+        return (value ushr 16) == (expected ushr 16)
+    }
 
     /**
      * True when a cache written by an older extractor must be wiped before reuse.
