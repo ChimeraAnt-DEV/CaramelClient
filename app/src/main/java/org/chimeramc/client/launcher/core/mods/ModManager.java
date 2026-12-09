@@ -519,44 +519,77 @@ public class ModManager {
         }
 
         List<Mod> mods = new ArrayList<>();
+        java.util.Set<String> emitted = new java.util.HashSet<>();
         for (int i = 0; i < modOrder.size(); i++) {
             String modId = modOrder.get(i);
             ModDescriptor descriptor = descriptorMap.get(modId);
             if (descriptor == null) {
                 continue;
             }
-            mods.add(new Mod(
-                    descriptor.id,
-                    descriptor.fileName,
-                    descriptor.entryPath,
-                    descriptor.displayName,
-                    descriptor.minecraftVersions,
-                    descriptor.author,
-                    descriptor.version,
-                    descriptor.iconPath,
-                    descriptor.manifestPath,
-                    descriptor.description,
-                    descriptor.modRoot.getAbsolutePath(),
-                    descriptor.configDir.getAbsolutePath(),
-                    descriptor.configFileCount > 0,
-                    descriptor.configFileCount,
-                    descriptor.declaredSha256,
-                    descriptor.verified,
-                    enabledMap.getOrDefault(modId, true),
-                    i
-            ));
+            emitted.add(modId);
+            mods.add(toMod(descriptor, enabledMap.getOrDefault(modId, true), i));
+        }
+        // A discovered package must appear even when the config's order list is missing its id
+        // (an older config, a repaired directory, or a write that landed between discovery and
+        // save). Hiding it made the Mods tab look empty with real packages on disk.
+        for (ModDescriptor descriptor : descriptors) {
+            if (emitted.contains(descriptor.id)) continue;
+            mods.add(toMod(descriptor, enabledMap.getOrDefault(descriptor.id, true), mods.size()));
         }
 
         return mods;
     }
 
+    private static Mod toMod(ModDescriptor descriptor, boolean enabled, int order) {
+        return new Mod(
+                descriptor.id,
+                descriptor.fileName,
+                descriptor.entryPath,
+                descriptor.displayName,
+                descriptor.minecraftVersions,
+                descriptor.author,
+                descriptor.version,
+                descriptor.iconPath,
+                descriptor.manifestPath,
+                descriptor.description,
+                descriptor.modRoot.getAbsolutePath(),
+                descriptor.configDir.getAbsolutePath(),
+                descriptor.configFileCount > 0,
+                descriptor.configFileCount,
+                descriptor.declaredSha256,
+                descriptor.verified,
+                enabled,
+                order
+        );
+    }
+
     public synchronized void setModEnabled(String modId, boolean enabled) {
-        if (modsDir == null) return;
-        if (enabledMap.containsKey(modId)) {
-            enabledMap.put(modId, enabled);
-            saveConfig();
-            notifyModsChanged();
+        if (modsDir == null || modId == null) return;
+        reconcileModsState();
+        String resolved = enabledMap.containsKey(modId) ? modId : resolveModId(modId);
+        if (resolved == null) return;
+        enabledMap.put(resolved, enabled);
+        if (!modOrder.contains(resolved)) modOrder.add(resolved);
+        saveConfig();
+        notifyModsChanged();
+    }
+
+    /**
+     * Resolves a display name or file name to the stable id the config is keyed on.
+     *
+     * <p>The Compose row used to pass its display name here, so toggling a mod whose name differed
+     * from its directory id silently did nothing. The row now carries the id, and this fallback
+     * keeps any older caller working.
+     */
+    private String resolveModId(String nameOrId) {
+        for (ModDescriptor descriptor : discoverMods()) {
+            if (nameOrId.equals(descriptor.id)
+                    || nameOrId.equals(descriptor.displayName)
+                    || nameOrId.equals(descriptor.fileName)) {
+                return descriptor.id;
+            }
         }
+        return null;
     }
 
     private void loadConfig() {
@@ -862,8 +895,8 @@ public class ModManager {
 
             String type = manifest.get("type").getAsString();
             ModPackageFormat format = ModPackageFormat.fromManifestType(type);
-            boolean enginePackage = format != null && format.isEnginePackage();
-            if (!PRELOAD_NATIVE_TYPE.equals(type) && !enginePackage) {
+            boolean declaredEngine = format != null && format.isEnginePackage();
+            if (!PRELOAD_NATIVE_TYPE.equals(type) && !declaredEngine) {
                 return null;
             }
 
@@ -875,6 +908,12 @@ public class ModManager {
                 return null;
             }
 
+            // The entry point, not the manifest's type string, says which runtime owns the
+            // package. Older engine packs ship type "preload-native" with a .universe entry, and
+            // treating those as legacy libraries made them disappear from the Mods tab.
+            ModPackageFormat entryFormat = ModPackageFormat.fromFileName(entryPath);
+            boolean enginePackage = entryFormat != null && entryFormat.isEnginePackage();
+
             File entryFile = new File(modDirectory, entryPath);
             if (!entryFile.isFile()) {
                 Log.w(TAG, "Ignoring mod with missing entry file: " + entryFile.getAbsolutePath());
@@ -885,7 +924,12 @@ public class ModManager {
                 // validates and extracts it at run time. Discovery only checks the file is present
                 // and named for the format the manifest claims, so a `.universe` directory whose
                 // entry was renamed to `.singularity` is refused rather than listed.
-                if (!ModPackageFormat.entryMatchesFormat(format, entryFile.getName())) {
+                if (declaredEngine && entryFormat != format) {
+                    Log.w(TAG, "Ignoring engine package that contradicts its manifest type: "
+                            + entryFile.getAbsolutePath());
+                    return null;
+                }
+                if (!ModPackageFormat.entryMatchesFormat(entryFormat, entryFile.getName())) {
                     Log.w(TAG, "Ignoring engine package with mismatched entry: "
                             + entryFile.getAbsolutePath());
                     return null;

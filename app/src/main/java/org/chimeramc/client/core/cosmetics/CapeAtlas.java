@@ -6,9 +6,9 @@ package org.chimeramc.client.core.cosmetics;
  * <p>The preview drew the cape with the procedural weave only, so an authored cape — the whole point
  * of the hand-designed set — never appeared in the preview: the player picked artwork and saw a
  * template. This maps normalised cloth coordinates onto the visible panel of the sheet, so the
- * preview and the in-game texture show the same art. The panel is the box "front" face at
- * {@code x=1..10, y=1..16} (see {@link CapeTexturePainter}), which is the face the player sees once
- * the vanilla cape bone's 180-degree turn is applied.
+ * preview and the in-game texture show the same art. The panel is the back panel at
+ * {@code x=12..21, y=1..16} (see {@link CapeTexturePainter}), the primary design area in the
+ * Minecraft Wiki cape layout.
  *
  * <p>Pure: it takes an int[] ARGB atlas and returns a colour, so the mapping is unit-tested without a
  * device.
@@ -16,7 +16,7 @@ package org.chimeramc.client.core.cosmetics;
 public final class CapeAtlas {
 
     /** The visible panel's left column in the sheet. */
-    public static final int PANEL_X = 1;
+    public static final int PANEL_X = 12;
     /** The visible panel's top row in the sheet. */
     public static final int PANEL_Y = 1;
     /** The panel's width in pixels (the vanilla 10-px cape). */

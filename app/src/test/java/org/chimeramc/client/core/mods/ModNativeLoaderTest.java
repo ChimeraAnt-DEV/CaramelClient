@@ -25,6 +25,40 @@ public class ModNativeLoaderTest {
     }
 
     @Test
+    public void leadingZeroBuildNumbersAreTheSameVersion() {
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60.4", "1.26.60.04"));
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60.04", "1.26.60.4"));
+        assertFalse(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60.4", "1.26.60.5"));
+    }
+
+    @Test
+    public void aBaseVersionMatchesItsBuilds() {
+        // Manifests commonly pin the base game version while the engine reports the full build.
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60", "1.26.60.4"));
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60", "1.26.60.04"));
+        assertFalse(ModNativeLoader.matchesMinecraftVersionPattern("1.26.61", "1.26.60.4"));
+    }
+
+    @Test
+    public void theLeadingEpochIsOptional() {
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("26.60*", "1.26.60.4"));
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60*", "26.60.4"));
+    }
+
+    @Test
+    public void aCompleteVersionWildcardMatchesTheLeadingZeroBuild() {
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60.4*", "1.26.60.04"));
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60.04*", "1.26.60.4"));
+        assertFalse(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60.4*", "1.26.60.05"));
+    }
+
+    @Test
+    public void aBareWildcardAcceptsEveryBuild() {
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("*", "1.26.60.04"));
+        assertTrue(ModNativeLoader.matchesMinecraftVersionPattern("1.26.60*", "1.26.60.04"));
+    }
+
+    @Test
     public void anyPatternCanMatch() {
         assertTrue(ModNativeLoader.isCompatibleWithMinecraftVersion(
                 Arrays.asList("1.25.*", "1.26.2*", "1.27.0"),
@@ -36,6 +70,14 @@ public class ModNativeLoaderTest {
         assertTrue(ModNativeLoader.isCompatibleWithMinecraftVersion((java.util.List<String>) null, "1.26.21"));
         assertTrue(ModNativeLoader.isCompatibleWithMinecraftVersion(Collections.emptyList(), "1.26.21"));
         assertTrue(ModNativeLoader.isCompatibleWithMinecraftVersion(Arrays.asList("", "   "), "1.26.21"));
+    }
+
+    @Test
+    public void anUnknownRunningVersionDoesNotRejectEveryPattern() {
+        assertTrue(ModNativeLoader.isCompatibleWithMinecraftVersion(
+                Collections.singletonList("1.26.60.28"), ""));
+        assertTrue(ModNativeLoader.isCompatibleWithMinecraftVersion(
+                Collections.singletonList("1.26.60.28"), "unknown"));
     }
 
     @Test

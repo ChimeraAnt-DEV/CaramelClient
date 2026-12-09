@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -24,11 +25,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The in-game loading UI ships, is a real resource pack, and is installed below user packs.
+ * The in-game loading UI ships, is a real resource pack, and is installed above the default UI.
  *
  * <p>Two failures are invisible without a device: a pack whose manifest is not a resources module
- * (the game silently ignores it) and a pack placed above the player's own UI pack (the client would
- * override the user instead of the other way round). Both are pinned against the real asset files.
+ * (the game silently ignores it) and a pack placed below another active pack, which lets the
+ * default loading screen win. Both are pinned against the real asset files.
  */
 public class CaramelLoadingUiPackTest {
 
@@ -78,14 +79,34 @@ public class CaramelLoadingUiPackTest {
         assertFalse("the JSON UI pack must not carry native offsets",
                 screen.toLowerCase(java.util.Locale.ROOT).contains("libminecraftpe"));
         JsonObject document = JsonParser.parseString(screen).getAsJsonObject();
+        // A resource pack cannot register a custom renderer. Naming one that the engine does not
+        // know draws nothing (the broken loading screen), so every control uses image primitives.
+        assertFalse("the pack must not name an unregistered custom renderer",
+                screen.contains("gradient_renderer"));
+        assertFalse("the pack must not replace vanilla's custom progress renderer with an unknown one",
+                screen.contains("progress_bar_renderer"));
         assertEquals("progress", document.get("namespace").getAsString());
         JsonObject root = document.getAsJsonObject("progress_screen@common.base_screen");
         assertTrue("the loading screen must route to the Caramel content",
                 root.get("$screen_content").getAsString()
                         .equals("progress.caramel_progress_content"));
-        // The world-loading screen extends the progress screen, so it has to resolve too or the
-        // in-game loading screen would be missing when a world opens.
-        assertTrue(document.has("world_loading_progress_screen@progress.progress_screen"));
+        // World loading is full-screen and inherits this screen, so it gets the same branded
+        // content. The small in-game modal keeps a compact layout of its own: redirecting it at the
+        // full-screen content is what made the progress dialog look broken. Both screens must be
+        // re-declared, because a pack replaces this file instead of merging with vanilla.
+        assertTrue("the world-loading screen must use the branded content",
+                document.has("world_loading_progress_screen@progress.progress_screen"));
+        assertFalse("the in-game modal must not be redirected at the full-screen content",
+                document.has("modal_progress_screen@progress.progress_screen"));
+        assertTrue("the in-game modal must be re-declared compactly",
+                document.has("modal_progress_screen@common.base_screen"));
+        assertTrue("world deletion must keep a modal",
+                document.has("delete_progress_screen@progress.modal_progress_screen"));
+        assertTrue("the branded bars still apply to the vanilla dialogs",
+                document.has("fancy_progress_loading_bars"));
+        assertTrue("the in-game modal must still exist after whole-file replacement",
+                document.has("modal_progress_screen@common.base_screen"));
+        assertTrue(document.has("caramel_modal_content"));
         assertTrue(document.has("caramel_progress_content"));
     }
 
@@ -100,7 +121,34 @@ public class CaramelLoadingUiPackTest {
     }
 
     @Test
-    public void theBuiltInPackInstallsAndSitsBelowUserPacks() throws Exception {
+    public void theProgressWidgetsAreCentredAndTheBarHasNoFixedEndKnob() throws IOException {
+        JsonObject document = JsonParser.parseString(
+                read(PACK.resolve("ui/progress_screen.json"))).getAsJsonObject();
+        JsonObject spinner = document.getAsJsonObject("progress_loading_spinner");
+        assertEquals("center", spinner.get("anchor_from").getAsString());
+        assertEquals("center", spinner.get("anchor_to").getAsString());
+        JsonObject bars = document.getAsJsonObject("progress_loading_bars");
+        assertEquals("center", bars.get("anchor_from").getAsString());
+        assertEquals("center", bars.get("anchor_to").getAsString());
+        // A knob anchored to the bar's right edge sits at 100% even at 0%, which is the broken
+        // look this pins. The progress_bar_renderer and the clipped fill draw the real position.
+        assertFalse("the branded bar must not pin a knob to its end",
+                containsControlNamed(document, "knob"));
+        assertTrue("the file must still declare the branded bar",
+                document.has("fancy_progress_loading_bars"));
+        // A 1024x48 bar stretched into a 12px-tall row reads as a flat smear. The image keeps its
+        // ratio, and the indeterminate bar keeps vanilla's #bar_animation_visible binding.
+        JsonObject dialogBar = document.getAsJsonObject("fancy_progress_loading_bars");
+        JsonObject fill = dialogBar.getAsJsonArray("controls").get(1).getAsJsonObject()
+                .getAsJsonObject("fill");
+        assertTrue("the progress fill must preserve its aspect", fill.get("keep_ratio").getAsBoolean());
+        JsonObject indeterminate = document.getAsJsonObject("progress_loading_bars");
+        assertTrue(indeterminate.getAsJsonArray("bindings").toString()
+                .contains("#bar_animation_visible"));
+    }
+
+    @Test
+    public void theBuiltInPackInstallsAndSitsAboveUserPacks() throws Exception {
         File root = temp.newFolder("root");
         File minecraftPe = new File(root, "minecraftpe");
         assertTrue(minecraftPe.mkdirs());
@@ -121,14 +169,33 @@ public class CaramelLoadingUiPackTest {
                 .getAsJsonArray();
         assertEquals(2, entries.size());
         String builtIn = entries.get(0).getAsJsonObject().get("pack_id").getAsString();
-        assertNotEquals("the built-in pack must not replace the user's entry", userUuid, builtIn);
-        // Bedrock applies bottom-up: the last entry wins, so the user's pack must come last.
-        assertEquals(userUuid,
+        assertNotEquals("the built-in pack must have its own entry", userUuid, builtIn);
+        // global_resource_packs.json is top-first: the first entry has the highest priority. The
+        // client's loading UI sits first so neither vanilla nor a user UI pack covers it.
+        assertEquals(builtIn, entries.get(0).getAsJsonObject().get("pack_id").getAsString());
+        assertEquals("the user's entry must be kept below the built-in pack", userUuid,
                 entries.get(1).getAsJsonObject().get("pack_id").getAsString());
         assertTrue("the pack must be copied under a managed name",
                 new File(root, "resource_packs/chimeralauncher_rp_" + builtIn).isDirectory());
         assertTrue(new File(root, "resource_packs/chimeralauncher_rp_" + builtIn
                 + "/ui/progress_screen.json").isFile());
+    }
+
+    /** True when a JSON UI object tree contains a control key with this name. */
+    private static boolean containsControlNamed(JsonElement element, String name) {
+        if (element == null) return false;
+        if (element.isJsonObject()) {
+            for (java.util.Map.Entry<String, JsonElement> entry
+                    : element.getAsJsonObject().entrySet()) {
+                if (name.equals(entry.getKey())) return true;
+                if (containsControlNamed(entry.getValue(), name)) return true;
+            }
+        } else if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                if (containsControlNamed(child, name)) return true;
+            }
+        }
+        return false;
     }
 
     private static String read(Path path) throws IOException {

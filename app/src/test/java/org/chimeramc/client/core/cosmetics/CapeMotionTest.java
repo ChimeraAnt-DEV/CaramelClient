@@ -43,7 +43,11 @@ public class CapeMotionTest {
 
     @Test
     public void aStillCapeIsUnaffectedByTime() {
-        CosmeticCatalog.Cape still = CosmeticCatalog.equippedCape("void_black");
+        // The catalogue now animates every cape, matching BerryAPI. A cape constructed as still
+        // still opts out, which is the contract the painter and the weave have to keep.
+        CosmeticCatalog.Cape still = new CosmeticCatalog.Cape(
+                "still_test", "Still Test", 0xFF101010, 0xFF303030, 0xFF505050,
+                CosmeticCatalog.CapePattern.SOLID, false, false);
         assertEquals("a non-animated cape must ignore the clock",
                 CapeWeave.colorAt(still, 0.3f, 0.6f, 0.0),
                 CapeWeave.colorAt(still, 0.3f, 0.6f, 12.7));

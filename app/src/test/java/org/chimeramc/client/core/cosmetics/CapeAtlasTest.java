@@ -31,13 +31,13 @@ public class CapeAtlasTest {
     @Test
     public void theSamplerReadsTheVisiblePanelNotTheWholeSheet() {
         int[] atlas = atlasByPosition();
-        // u,v = 0,0 is the top-left of the visible panel, which is x=1,y=1 in the sheet.
+        // u,v = 0,0 is the top-left of the visible back panel, which is x=12,y=1 in the sheet.
         assertEquals("the top-left sample must come from the panel origin",
-                0xFF000000 | (1 << 8) | 1,
+                0xFF000000 | (12 << 8) | 1,
                 CapeAtlas.sample(atlas, 64, 32, 0f, 0f));
-        // u,v = 1,1 is the bottom-right of the 10x16 panel: x=10, y=16.
+        // u,v = 1,1 is the bottom-right of the 10x16 panel: x=21, y=16.
         assertEquals("the bottom-right sample must come from the panel end",
-                0xFF000000 | (10 << 8) | 16,
+                0xFF000000 | (21 << 8) | 16,
                 CapeAtlas.sample(atlas, 64, 32, 1f, 1f));
     }
 
@@ -62,8 +62,8 @@ public class CapeAtlasTest {
 
     @Test
     public void thePanelConstantsMatchTheVanillaLayout() {
-        // The visible panel is the box "front" face at x=1..10, y=1..16, per CapeTexturePainter.
-        assertEquals(1, CapeAtlas.PANEL_X);
+        // The visible panel is the back panel at x=12..21, y=1..16, per CapeTexturePainter.
+        assertEquals(12, CapeAtlas.PANEL_X);
         assertEquals(1, CapeAtlas.PANEL_Y);
         assertEquals(10, CapeAtlas.PANEL_WIDTH);
         assertEquals(16, CapeAtlas.PANEL_HEIGHT);

@@ -67,3 +67,11 @@ edits.
   image-loader signature is build-specific. They are kept (with `CapeImagePipelineTest` pinning the
   no-engine fallback) as the documented seam for a future engine-owned pixel substitution тАФ do not
   describe them as a working feature.
+- **Every catalogue cape is animated.** `CosmeticCatalog.Cape.animated` is true for every entry; the
+  flags used to leave most capes static. `NativeCosmeticsRuntime` advances the cape sheet every
+  `CAPE_ANIM_INTERVAL_MS` (160 ms) and `NativeCosmeticsBridge.publishAnimatedCape` builds the sheet
+  once, then hands the same RGBA to the engine texture substitution, the role-keyed piece atlas and
+  the cape registry. Publishing only one of the three left visible paths showing a still frame.
+- **The preview is vanilla-sized.** The cloth uses `CAPE_PIXELS_PER_BLOCK = 16`, so the rendered cape
+  is 10x16x1 model pixels (a 0.1-pixel rim) instead of the 11.1x17.8-pixel slab the old
+  `PIXELS_TO_BLOCKS` conversion produced.

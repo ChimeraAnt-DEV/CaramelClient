@@ -17,6 +17,20 @@ public final class PreviewCapeScene {
     public static final float ANCHOR_Y = 24f;
     public static final float ANCHOR_Z = CosmeticLayering.CAPE_Z;
 
+    /**
+     * Model pixels per block for the cape.
+     *
+     * <p>A vanilla cape is a 10x16x1-pixel box: 10/16 block wide, 1 block tall, 1/16 block deep.
+     * {@link SkinModel#PIXELS_TO_BLOCKS} is calibrated for a 32-pixel-tall player at 1.8 blocks,
+     * which is not the cape's own scale; using it here inflated the cloth to 11.1x17.8 pixels with
+     * an 1.1-pixel rim, which reads as an oversized, chunky slab next to the body.
+     */
+    private static final float CAPE_PIXELS_PER_BLOCK = 16f;
+
+    /** The cape slab's thickness, in the same model pixels as {@link #ANCHOR_Y}. */
+    public static final float THICKNESS_PIXELS = CapeSimulator.THICKNESS_BLOCKS * CAPE_PIXELS_PER_BLOCK;
+
+
     private PreviewCapeScene() {
     }
 
@@ -68,9 +82,9 @@ public final class PreviewCapeScene {
         // Model-space corner for a particle: the simulator works in blocks; lift to the shoulders.
         float[][] p = new float[cols * rows][3];
         for (int i = 0; i < cols * rows; i++) {
-            p[i][0] = cloth.x(i) / SkinModel.PIXELS_TO_BLOCKS;
-            p[i][1] = ANCHOR_Y + cloth.y(i) / SkinModel.PIXELS_TO_BLOCKS;
-            p[i][2] = ANCHOR_Z + cloth.z(i) / SkinModel.PIXELS_TO_BLOCKS;
+            p[i][0] = cloth.x(i) * CAPE_PIXELS_PER_BLOCK;
+            p[i][1] = ANCHOR_Y + cloth.y(i) * CAPE_PIXELS_PER_BLOCK;
+            p[i][2] = ANCHOR_Z + cloth.z(i) * CAPE_PIXELS_PER_BLOCK;
         }
 
         // Per-cell colours and normals, computed once so the front sheet, the back sheet and the
@@ -91,7 +105,14 @@ public final class PreviewCapeScene {
                 int clothColor;
                 if (authored) {
                     clothColor = CapeAtlas.sample(atlas, atlasW, atlasH, u, wv);
-                    if ((clothColor >>> 24) == 0) clothColor = CapeWeave.colorAt(cape, u, wv, seconds);
+                    if ((clothColor >>> 24) == 0) {
+                        clothColor = CapeWeave.colorAt(cape, u, wv, seconds);
+                    } else {
+                        // Authored art is sampled before the weave, so the sweep has to be applied
+                        // here too. Every cape animates by default (BerryAPI animates every cape),
+                        // so this is not gated on the per-cape flag.
+                        clothColor = CapeMotion.apply(clothColor, u, wv, seconds);
+                    }
                 } else {
                     clothColor = CapeWeave.colorAt(cape, u, wv, seconds);
                 }
@@ -102,7 +123,7 @@ public final class PreviewCapeScene {
         // A cape is a 16x10x1 slab, not a plane: give the sheet a real thickness so its edge shows a
         // rim from the side instead of collapsing to a hairline. Each vertex is pushed back along the
         // average of the cell normals around it, so the back face follows the same fold as the front.
-        float thickness = CapeSimulator.THICKNESS_BLOCKS / SkinModel.PIXELS_TO_BLOCKS;
+        float thickness = THICKNESS_PIXELS;
         float[][] back = new float[cols * rows][3];
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {

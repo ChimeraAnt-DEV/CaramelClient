@@ -206,6 +206,12 @@ public class ModNativeLoader {
         if (patterns == null || patterns.isEmpty()) {
             return true;
         }
+        if (isUnknownMinecraftVersion(minecraftVersion)) {
+            // The instance did not record its build (a custom package with no version.txt, or a
+            // failed probe). Reporting every pattern as incompatible in that case is a lie: the
+            // check could not run at all, so let the mod try and let a real load failure speak.
+            return true;
+        }
 
         boolean hasValidPattern = false;
         for (String pattern : patterns) {
@@ -226,24 +232,143 @@ public class ModNativeLoader {
         return !hasValidPattern;
     }
 
+    private static boolean isUnknownMinecraftVersion(String minecraftVersion) {
+        if (minecraftVersion == null) {
+            return true;
+        }
+        String trimmed = minecraftVersion.trim();
+        return trimmed.isEmpty()
+                || "unknown".equalsIgnoreCase(trimmed)
+                || "undefined".equalsIgnoreCase(trimmed);
+    }
+
     public static boolean matchesMinecraftVersionPattern(String pattern, String minecraftVersion) {
         if (pattern == null || minecraftVersion == null) {
             return false;
         }
 
-        String normalizedPattern = pattern.trim();
-        String normalizedVersion = minecraftVersion.trim();
+        String normalizedPattern = stripVersionPrefix(pattern.trim());
+        String normalizedVersion = stripVersionPrefix(minecraftVersion.trim());
         if (normalizedPattern.isEmpty() || normalizedVersion.isEmpty()) {
             return false;
         }
+        if (matchesNormalizedPattern(normalizedPattern, normalizedVersion)) {
+            return true;
+        }
+        // A few manifests name the build without the leading `1.` (`26.60.4`) while the engine
+        // reports `1.26.60.4`, and vice versa. Retry both directions so a package is not refused
+        // over a notation the same build is written with in different places.
+        String patternWithoutEpoch = stripMinecraftEpoch(normalizedPattern);
+        String versionWithoutEpoch = stripMinecraftEpoch(normalizedVersion);
+        if (!patternWithoutEpoch.equals(normalizedPattern)
+                && matchesNormalizedPattern(patternWithoutEpoch, normalizedVersion)) {
+            return true;
+        }
+        return !versionWithoutEpoch.equals(normalizedVersion)
+                && matchesNormalizedPattern(normalizedPattern, versionWithoutEpoch);
+    }
 
-        int wildcardIndex = normalizedPattern.indexOf('*');
+    private static boolean matchesNormalizedPattern(String pattern, String version) {
+        int wildcardIndex = pattern.indexOf('*');
         if (wildcardIndex < 0) {
-            return normalizedVersion.equals(normalizedPattern);
+            return equalVersionNumbers(pattern, version);
         }
 
-        String prefix = normalizedPattern.substring(0, wildcardIndex);
-        return normalizedVersion.startsWith(prefix);
+        String prefix = pattern.substring(0, wildcardIndex);
+        if (prefix.isEmpty()) {
+            return true;
+        }
+        if (version.startsWith(prefix)) {
+            return true;
+        }
+        // A wildcard after a complete version (1.26.60.4*) should still match the same build
+        // written with a leading zero (1.26.60.04). Only apply this when the prefix is a whole
+        // numeric version, so a mid-segment wildcard (1.26.2*) keeps its documented prefix rule.
+        if (prefix.endsWith(".")) {
+            return false;
+        }
+        String[] prefixSegments = prefix.split("\\.", -1);
+        String[] versionSegments = version.split("\\.", -1);
+        if (prefixSegments.length > versionSegments.length) {
+            return false;
+        }
+        for (int i = 0; i < prefixSegments.length; i++) {
+            if (!equalVersionSegment(prefixSegments[i], versionSegments[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Compares two dotted version strings segment by segment, treating leading zeroes as equal.
+     *
+     * <p>A shorter pinned version is a prefix of the running one: a mod that declares
+     * {@code 1.26.60} is compatible with the {@code 1.26.60.4} build. Bedrock writes the same
+     * build as {@code 1.26.60.04} in one place and {@code 1.26.60.4} in another, so both the
+     * leading-zero and the missing-build-component cases are treated as equal here.
+     */
+    private static boolean equalVersionNumbers(String left, String right) {
+        String[] leftSegments = left.split("\\.", -1);
+        String[] rightSegments = right.split("\\.", -1);
+        int count = Math.min(leftSegments.length, rightSegments.length);
+        if (count == 0) {
+            return false;
+        }
+        for (int i = 0; i < count; i++) {
+            if (!equalVersionSegment(leftSegments[i], rightSegments[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean equalVersionSegment(String left, String right) {
+        if (left.equals(right)) {
+            return true;
+        }
+        if (!isDigits(left) || !isDigits(right)) {
+            return false;
+        }
+        return stripLeadingZeroes(left).equals(stripLeadingZeroes(right));
+    }
+
+    private static boolean isDigits(String value) {
+        if (value.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            if (!Character.isDigit(value.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String stripLeadingZeroes(String value) {
+        int first = 0;
+        while (first < value.length() - 1 && value.charAt(first) == '0') {
+            first++;
+        }
+        return value.substring(first);
+    }
+
+    private static String stripVersionPrefix(String version) {
+        if (!version.isEmpty() && (version.charAt(0) == 'v' || version.charAt(0) == 'V')) {
+            return version.substring(1).trim();
+        }
+        return version;
+    }
+
+    /** Drops the leading {@code 1.} of a Bedrock version, so {@code 26.60.4} and {@code 1.26.60.4} can meet. */
+    private static String stripMinecraftEpoch(String version) {
+        if (version.startsWith("1.") && version.length() > 2) {
+            String remainder = version.substring(2);
+            if (!remainder.isEmpty() && Character.isDigit(remainder.charAt(0))) {
+                return remainder;
+            }
+        }
+        return version;
     }
 
     private static void notifySkipped(LoadListener listener, Mod mod, String minecraftVersion) {

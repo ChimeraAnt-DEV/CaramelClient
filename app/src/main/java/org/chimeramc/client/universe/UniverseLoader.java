@@ -28,6 +28,8 @@ public final class UniverseLoader {
 
     private static boolean attempted;
     private static boolean loaded;
+    /** True once this build's version has been stamped into the Rust loader. */
+    private static boolean versionInitialised;
 
     private UniverseLoader() {
     }
@@ -75,12 +77,30 @@ public final class UniverseLoader {
      *
      * @return an empty string on success, or a human-readable refusal reason.
      */
-    public static String init(long berryApiPointer, String clientVersion) {
+    public static synchronized String init(long berryApiPointer, String clientVersion) {
         if (!ensureLoaded()) return "the .universe loader library is not available";
         try {
-            return nativeInit(berryApiPointer, clientVersion == null ? "" : clientVersion);
+            String refusal = nativeInit(berryApiPointer, clientVersion == null ? "" : clientVersion);
+            versionInitialised = refusal == null || refusal.isEmpty();
+            return refusal;
         } catch (UnsatisfiedLinkError e) {
             return "the .universe loader library is not available";
+        }
+    }
+
+    /**
+     * Stamps the running build's version before a version gate runs.
+     *
+     * <p>{@link #validate} and {@link #checkVersion} used to run before anyone called {@link #init},
+     * so the Rust loader compared a package's {@code min_client_version} against its own crate
+     * version ({@code 1.0.0}) instead of this build. A package requiring a newer release was then
+     * refused at import with a reason that named a version the user was not running.
+     */
+    private static synchronized void ensureVersionInitialised() {
+        if (versionInitialised) return;
+        String refusal = init(0L, BuildConfig.VERSION_NAME);
+        if (refusal != null && !refusal.isEmpty()) {
+            AppLog.warn(TAG, "Could not stamp the client version into the loader: " + refusal);
         }
     }
 
@@ -88,6 +108,7 @@ public final class UniverseLoader {
     public static String validate(File packageFile) {
         if (!ensureLoaded()) return "the .universe loader library is not available";
         if (packageFile == null) return "no package file";
+        ensureVersionInitialised();
         try {
             return nativeValidate(packageFile.getAbsolutePath());
         } catch (UnsatisfiedLinkError e) {
@@ -138,6 +159,7 @@ public final class UniverseLoader {
     public static String readManifest(File packageFile) {
         if (!ensureLoaded()) return "the .universe loader library is not available";
         if (packageFile == null) return "no package file";
+        ensureVersionInitialised();
         try {
             return nativeReadManifest(packageFile.getAbsolutePath());
         } catch (UnsatisfiedLinkError e) {
@@ -148,6 +170,7 @@ public final class UniverseLoader {
     /** Checks a manifest's required {@code min_client_version} against this build's own version. */
     public static String checkVersion(String minClientVersion) {
         if (!ensureLoaded()) return "the .universe loader library is not available";
+        ensureVersionInitialised();
         try {
             return nativeCheckVersion(minClientVersion == null ? "" : minClientVersion);
         } catch (UnsatisfiedLinkError e) {

@@ -74,7 +74,7 @@ public class OptifineCapeTest {
         // texel must exist there.
         boolean found = false;
         for (int y = 1; y < 17 && !found; y++) {
-            for (int x = 1; x < 11; x++) {
+            for (int x = 12; x < 22; x++) {
                 // The PNG is RGBA on the wire, so the decoded ARGB must be compared on RGB only
                 // (alpha is 255 for every painted texel, but a translucent one would not match).
                 if ((pixels[y * 64 + x] & 0x00FFFFFF) == (cape.accentColor & 0x00FFFFFF)) {

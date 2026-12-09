@@ -115,6 +115,7 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     public static final String EXTRA_INITIAL_TAB = "main_initial_tab";
 
     private MutableState<CaramelLauncherState> launcherState;
+    private MainViewModel launcherViewModel;
     private VersionManager versionManager;
     private MinecraftLauncher minecraftLauncher;
     private ContentManager contentManager;
@@ -223,6 +224,15 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         emergencyNewsListener = () -> runOnUiThread(this::refreshState);
         org.chimeramc.client.core.news.EmergencyNews.addListener(emergencyNewsListener);
         launcherState = CaramelLauncherHost.state();
+        // The Mods tab is rebuilt here, but an import or a file dropped into the mods folder
+        // outside the activity only reaches the manager's LiveData. Observing it keeps the grid
+        // from staying empty until the next resume.
+        launcherViewModel = new ViewModelProvider(this, new MainViewModelFactory(getApplication()))
+                .get(MainViewModel.class);
+        launcherViewModel.getModsLiveData().observe(this, mods -> {
+            CaramelLauncherState s = launcherState.getValue();
+            if (s != null) s.setMods(buildMods(mods));
+        });
         serverFavourites = ServerFavouritesStore.load(this);
         applyInitialTab(getIntent());
         setContentView(buildComposeHost());
@@ -307,9 +317,14 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
 
     private void initVersionManager() {
         VersionManager.initializeAsync(this, manager -> {
-            versionManager = manager;
-            refreshContentDirectories();
-            refreshState();
+            // The init runs on the disk executor. Compose state writes and the mod-manager
+            // attachment must happen on the main thread, or the first UI pass can keep the empty
+            // mod list the activity built before the version manager existed.
+            runOnUiThread(() -> {
+                versionManager = manager;
+                refreshContentDirectories();
+                refreshState();
+            });
         });
     }
 
@@ -518,6 +533,11 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     private void refreshState() {
         CaramelLauncherState s = launcherState.getValue();
         GameVersion selected = selectedVersion();
+        // The Mods tab reads the manager's current instance. It used to be attached only by the
+        // launch preparer, so an imported mod stayed invisible until the user launched once.
+        if (selected != null) {
+            ModManager.getInstance().setCurrentVersion(selected);
+        }
         s.setVersions(buildVersions());
         if (selected != null) {
             s.setVersion(new CaramelVersion(versionId(selected), isBeta(selected), displayLabel(selected)));
@@ -631,9 +651,13 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     }
 
     private List<CaramelModInfo> buildMods() {
+        return buildMods(ModManager.getInstance().getMods());
+    }
+
+    private static List<CaramelModInfo> buildMods(List<Mod> mods) {
         List<CaramelModInfo> out = new ArrayList<>();
         try {
-            for (Mod m : ModManager.getInstance().getMods()) {
+            for (Mod m : mods) {
                 ModRowPresentation.Kind kind = ModRowPresentation.kindOf(m);
                 out.add(new CaramelModInfo(
                         m.getDisplayName() != null ? m.getDisplayName() : m.getFileName(),
@@ -642,7 +666,8 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                         m.getDescription() != null ? m.getDescription() : "",
                         m.isEnabled(),
                         kind.label,
-                        ModRowPresentation.isRuntimeWired(kind)));
+                        ModRowPresentation.isRuntimeWired(kind),
+                        m.getId()));
             }
         } catch (Throwable t) {
             AppLog.warnOnce(TAG, "buildMods", "Could not read the mod list", t);
@@ -887,7 +912,10 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     @Override
     public void toggleMod(CaramelModInfo mod, boolean on) {
         try {
-            ModManager.getInstance().setModEnabled(mod.getName(), on);
+            // setModEnabled keys on the manager's stable id; a display name is not unique and the
+            // old call was a silent no-op for every mod whose name differed from its directory id.
+            String id = mod.getId();
+            ModManager.getInstance().setModEnabled(id == null || id.isEmpty() ? mod.getName() : id, on);
         } catch (Throwable t) {
             AppLog.warnOnce(TAG, "toggleMod", "Could not toggle the mod", t);
         }
@@ -1448,7 +1476,8 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         try {
             ModManager manager = ModManager.getInstance();
             for (CaramelModInfo mod : launcherState.getValue().getMods()) {
-                manager.setModEnabled(mod.getName(), true);
+                String id = mod.getId();
+                manager.setModEnabled(id == null || id.isEmpty() ? mod.getName() : id, true);
             }
         } catch (Throwable t) {
             AppLog.warnOnce(TAG, "resumeSafeMode", "Could not re-enable the mods", t);
@@ -1723,8 +1752,11 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         Intent intent = new Intent();
         intent.setClipData(clip);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        MainViewModel viewModel = new ViewModelProvider(this, new MainViewModelFactory(getApplication()))
-                .get(MainViewModel.class);
+        MainViewModel viewModel = launcherViewModel;
+        if (viewModel == null) {
+            viewModel = new ViewModelProvider(this, new MainViewModelFactory(getApplication()))
+                    .get(MainViewModel.class);
+        }
         new FileHandler(this, viewModel, versionManager).processIncomingFilesWithConfirmation(
                 intent,
                 new FileHandler.FileOperationCallback() {
@@ -1732,6 +1764,12 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                     public void onSuccess(int processedFiles) {
                         runOnUiThread(() -> {
                             toast(getString(R.string.caramel_import_mod_done, processedFiles));
+                            // The import wrote new package directories. Reload through the view
+                            // model so the Mods tab's LiveData observer sees them immediately,
+                            // rather than only after the next resume.
+                            if (launcherViewModel != null) {
+                                launcherViewModel.reloadMods();
+                            }
                             refreshState();
                         });
                     }

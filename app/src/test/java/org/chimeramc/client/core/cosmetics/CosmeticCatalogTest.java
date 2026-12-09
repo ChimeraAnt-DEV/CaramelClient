@@ -24,6 +24,13 @@ public class CosmeticCatalogTest {
     }
 
     @Test
+    public void everyCapeCarriesTheSweep() {
+        for (CosmeticCatalog.Cape c : CosmeticCatalog.capes()) {
+            assertTrue(c.id + " must animate like BerryAPI does by default", c.animated);
+        }
+    }
+
+    @Test
     public void everyCapeHasADistinctIdAndAName() {
         int count = 0;
         for (CosmeticCatalog.Cape c : CosmeticCatalog.capes()) {

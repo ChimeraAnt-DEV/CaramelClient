@@ -157,7 +157,7 @@ public final class UniverseRuntime {
             if (report != null && !report.isEmpty()) {
                 android.util.Log.i(TAG, "engine load report: " + report);
             }
-            liveModsPresent = report != null && report.contains("\"live\":[\"");
+            liveModsPresent = hasLiveMods(report);
             return report == null ? "" : report;
         } catch (UnsatisfiedLinkError e) {
             AppLog.warn(TAG, "the engine load entry point is not available", e);
@@ -195,6 +195,25 @@ public final class UniverseRuntime {
             return report == null ? "" : report;
         } catch (UnsatisfiedLinkError e) {
             return "";
+        }
+    }
+
+    /**
+     * Whether the loader's JSON report lists at least one live mod.
+     *
+     * <p>This used to be a substring test for {@code "live":["}, which the report's pretty-printed
+     * form ({@code "live": [}) never matched. The report then said the mod loaded while the frame
+     * tick was disabled, so a live mod was never ticked. Parse the array instead.
+     */
+    static boolean hasLiveMods(String report) {
+        if (report == null || report.isEmpty()) return false;
+        try {
+            JsonElement root = JsonParser.parseString(report);
+            if (!root.isJsonObject()) return false;
+            JsonElement live = root.getAsJsonObject().get("live");
+            return live != null && live.isJsonArray() && live.getAsJsonArray().size() > 0;
+        } catch (RuntimeException ignored) {
+            return false;
         }
     }
 

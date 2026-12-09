@@ -226,15 +226,17 @@ public final class NativeCosmeticsRuntime {
             if (cape != null && !capeTextureApplied) {
                 capeTextureApplied = NativeCosmeticsBridge.publishCapeTexture(context, cape);
             }
-            // An animated cape's light band is baked into the sheet, so it must be re-uploaded as the
-            // sweep advances or the cape sits still. Throttled to ~6 Hz: the band crosses the cloth
-            // in seconds, so a few uploads a second reads as continuous motion, while the extra
-            // per-frame bitmap work a 60 Hz repaint would cost is avoided.
-            if (cape != null && cape.animated && capeTextureApplied
+            // The light band is baked into the sheet, so it must be re-uploaded as the sweep
+            // advances or the cape sits still. Every cape animates by default (matching BerryAPI,
+            // which animates every cape), so this is deliberately not gated on the per-cape flag.
+            // Throttled to ~6 Hz: the band crosses the cloth in seconds, so a few uploads a second
+            // reads as continuous motion, while the extra per-frame bitmap work a 60 Hz repaint
+            // would cost is avoided.
+            if (cape != null && capeTextureApplied
                     && nowMs - lastCapeAnimMs >= CAPE_ANIM_INTERVAL_MS) {
                 lastCapeAnimMs = nowMs;
                 double seconds = nowMs / 1000.0;
-                NativeCosmeticsBridge.publishCapeTexture(context, cape, seconds);
+                NativeCosmeticsBridge.publishAnimatedCape(context, cape, seconds);
             }
 
             CosmeticFrame frame = CosmeticFrame.build(cape, accessory, pet, pose,

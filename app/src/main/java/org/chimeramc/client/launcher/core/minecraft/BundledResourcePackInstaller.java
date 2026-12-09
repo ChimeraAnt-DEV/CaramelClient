@@ -343,15 +343,17 @@ final class BundledResourcePackInstaller {
             }
         }
         JsonArray output = new JsonArray();
-        // Bedrock applies active packs bottom-up: the last entry wins. The client's own loading UI
-        // therefore goes first, so a user pack placed after it still overrides the loading screen.
+        // global_resource_packs.json is ordered top-first, highest priority first (the file the
+        // Vanilla RTX launcher writes its packs to the top of for exactly this reason). The client's
+        // loading UI goes first so it replaces the default screen even when the player or a mod has
+        // another UI pack active.
         for (Pack pack : desired) {
             if (pack.type == PackType.RESOURCE && pack.builtIn) output.add(globalEntry(pack));
         }
-        for (JsonElement entry : userEntries) output.add(entry);
         for (Pack pack : desired) {
             if (pack.type == PackType.RESOURCE && !pack.builtIn) output.add(globalEntry(pack));
         }
+        for (JsonElement entry : userEntries) output.add(entry);
         writeJsonAtomic(globalFile, output);
     }
 

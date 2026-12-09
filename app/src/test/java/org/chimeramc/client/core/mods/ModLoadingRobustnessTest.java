@@ -67,8 +67,9 @@ public class ModLoadingRobustnessTest {
         assertTrue(ModNativeLoader.mayLoad(plain));
         assertTrue(ModNativeLoader.isCompatibleWithMinecraftVersion(plain, "1.26.60"));
 
-        // A null version string is a refusal, not a crash.
-        assertFalse(ModNativeLoader.isCompatibleWithMinecraftVersion(
+        // A null version string is "the check could not run", so the mod is allowed to try
+        // rather than being reported as incompatible. It must not throw.
+        assertTrue(ModNativeLoader.isCompatibleWithMinecraftVersion(
                 Arrays.asList("1.26.*"), null));
         assertNotNull(ModLoadDiagnostics.Classifier.describe(
                 new UnsatisfiedLinkError("dlopen failed: library not found")));

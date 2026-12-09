@@ -133,7 +133,11 @@ public final class CosmeticCatalog {
         /** Secondary colour used by patterned weaves. */
         public final int accentColor;
         public final CapePattern pattern;
-        /** Whether the brand mark crawls across the cape. */
+        /**
+         * Whether the cape carries the moving light band. Every catalogue cape is animated by
+         * default, matching BerryAPI's behaviour; the flag is kept so a still cape can still be
+         * constructed explicitly (the painter and the weave both honour it).
+         */
         public final boolean animated;
         /** Whether the cape carries the CaramelClient brand mark at all. */
         public final boolean branded;
@@ -395,25 +399,25 @@ public final class CosmeticCatalog {
         List<Cape> capes = new ArrayList<>();
 
         // The flagship cape keeps its exact id and stays first, animated and branded, so the
-        // section opens on the one piece of motion it is meant to show off.
+        // section opens on the motion every cape now carries.
         capes.add(new Cape("chimera", "Caramel Prime", 0xFF6236E8, 0xFFA88CFF, 0xFFFFD86B,
                 CapePattern.SOLID, true, true));
 
         // The classic ids are preserved verbatim so existing selections keep resolving. Their
         // display names are upgraded to the designed naming the rest of the catalogue uses.
         capes.add(new Cape("void_black", "Sovereign of the Void", 0xFF141418, 0xFF3A3A44, 0xFF8F979F,
-                CapePattern.SOLID, false, false));
+                CapePattern.SOLID, true, false));
         capes.add(new Cape("magenta_flux", "Fluxweave Aurora", 0xFFA82E9E, 0xFFE070C0, 0xFFFFE1F4,
-                CapePattern.GRADIENT, false, false));
+                CapePattern.GRADIENT, true, false));
         capes.add(new Cape("verdant", "Wildwood Sovereign", 0xFF1F7A4D, 0xFF63D69B, 0xFFE9FFF3,
-                CapePattern.SOLID, false, false));
+                CapePattern.SOLID, true, false));
 
         // The built-in Optifine capes: black cloth, an "OF" monogram. The trim and accent are the
         // monogram colours. They are never branded with the Caramel mark.
         capes.add(new Cape(OPTIFINE_RED_ID, "Optifine Cape (Red)", 0xFF0A0A0C, 0xFFD8202A, 0xFFD8202A,
-                CapePattern.OPTIFINE, false, false));
+                CapePattern.OPTIFINE, true, false));
         capes.add(new Cape(OPTIFINE_BLUE_ID, "Optifine Cape (Blue)", 0xFF0A0A0C, 0xFF2A6FD8, 0xFF2A6FD8,
-                CapePattern.OPTIFINE, false, false));
+                CapePattern.OPTIFINE, true, false));
 
         // Hand-designed capes: real authored images (see AuthoredCapeTextures), each with its own
         // name, so the cape section is not only palette recolours. Their ids match both the
@@ -434,7 +438,7 @@ public final class CosmeticCatalog {
                 if (isHandAuthored(id) || AuthoredCapeTextures.hasAuthoredTexture(id)) continue;
                 boolean branded = "Caramel".equals(stem) && pattern == CapePattern.SPLIT;
                 capes.add(new Cape(id, capePatternName(p, pattern),
-                        pal[0], pal[1], pal[2], pattern, false, branded));
+                        pal[0], pal[1], pal[2], pattern, true, branded));
             }
         }
         CAPES = Collections.unmodifiableList(capes);
@@ -606,53 +610,53 @@ public final class CosmeticCatalog {
      */
     private static void addAuthoredCapes(List<Cape> capes) {
         capes.add(new Cape("aurora_borealis", "Aurora Borealis", 0xFF0B2A3A, 0xFF9FF7DC, 0xFF43E8B0,
-                CapePattern.GRADIENT, false, false));
+                CapePattern.GRADIENT, true, false));
         capes.add(new Cape("ember_forge", "Ember Forge", 0xFF2A0B08, 0xFFFFC46B, 0xFFFF7A1A,
-                CapePattern.CHECKER, false, false));
+                CapePattern.CHECKER, true, false));
         capes.add(new Cape("glacial_veil", "Glacial Veil", 0xFF0E2A44, 0xFFE6F6FF, 0xFF8FD4FF,
-                CapePattern.SPLIT, false, false));
+                CapePattern.SPLIT, true, false));
         capes.add(new Cape("void_rift", "Void Rift", 0xFF0A0614, 0xFFC7A8FF, 0xFF7C4DFF,
-                CapePattern.SPLIT, false, false));
+                CapePattern.SPLIT, true, false));
         capes.add(new Cape("solar_flare", "Solar Flare", 0xFF3A1A00, 0xFFFFF2A8, 0xFFFFC400,
-                CapePattern.GRADIENT, false, false));
+                CapePattern.GRADIENT, true, false));
         capes.add(new Cape("midnight_rose", "Midnight Rose", 0xFF1A0716, 0xFFFFB8DC, 0xFFE0409A,
-                CapePattern.CAMO, false, false));
+                CapePattern.CAMO, true, false));
         capes.add(new Cape("toxic_bloom", "Toxic Bloom", 0xFF0C1A08, 0xFFD6FF9E, 0xFF8CE63A,
-                CapePattern.GRADIENT, false, false));
+                CapePattern.GRADIENT, true, false));
         capes.add(new Cape("deep_current", "Deep Current", 0xFF04182A, 0xFFB0EBFF, 0xFF1FA8E0,
-                CapePattern.HORIZONTAL_STRIPES, false, false));
+                CapePattern.HORIZONTAL_STRIPES, true, false));
         capes.add(new Cape("golden_ash", "Golden Ash", 0xFF241C10, 0xFFFFE7A8, 0xFFD8A83A,
-                CapePattern.CAMO, false, false));
+                CapePattern.CAMO, true, false));
         capes.add(new Cape("phantom_shroud", "Phantom Shroud", 0xFF14141E, 0xFFC0C0E8, 0xFF6E6E9E,
-                CapePattern.GRADIENT, false, false));
+                CapePattern.GRADIENT, true, false));
         capes.add(new Cape("crimson_tide", "Crimson Tide", 0xFF2A0608, 0xFFFFA0B0, 0xFFD81E3A,
-                CapePattern.HORIZONTAL_STRIPES, false, false));
+                CapePattern.HORIZONTAL_STRIPES, true, false));
         capes.add(new Cape("frostbite", "Frostbite", 0xFF10222E, 0xFFFFFFFF, 0xFFB0E8FF,
-                CapePattern.SPLIT, false, false));
+                CapePattern.SPLIT, true, false));
         capes.add(new Cape("obsidian_wing", "Obsidian Wing", 0xFF0A0A0E, 0xFF9E8FD8, 0xFF5A4A8A,
-                CapePattern.CHECKER, false, false));
+                CapePattern.CHECKER, true, false));
         capes.add(new Cape("meadow_light", "Meadow Light", 0xFF0E2410, 0xFFE8FFC0, 0xFF7ED957,
-                CapePattern.HORIZONTAL_STRIPES, false, false));
+                CapePattern.HORIZONTAL_STRIPES, true, false));
         capes.add(new Cape("storm_caller", "Storm Caller", 0xFF121826, 0xFFE0ECFF, 0xFF9AC0FF,
-                CapePattern.SPLIT, false, false));
+                CapePattern.SPLIT, true, false));
         capes.add(new Cape("royal_scepter", "Royal Scepter", 0xFF160B2E, 0xFFD8B8FF, 0xFF8A4DFF,
-                CapePattern.SPLIT, false, false));
+                CapePattern.SPLIT, true, false));
         capes.add(new Cape("shadow_fade", "Shadow Fade", 0xFF0C0C10, 0xFF8A8AA0, 0xFF3A3A48,
-                CapePattern.GRADIENT, false, false));
+                CapePattern.GRADIENT, true, false));
         capes.add(new Cape("coral_reef", "Coral Reef", 0xFF2A0E12, 0xFFFFC0A8, 0xFFFF6E5A,
-                CapePattern.CAMO, false, false));
+                CapePattern.CAMO, true, false));
         capes.add(new Cape("neon_grid", "Neon Grid", 0xFF06060E, 0xFFFF00D0, 0xFF00E5FF,
-                CapePattern.CHECKER, false, false));
+                CapePattern.CHECKER, true, false));
         capes.add(new Cape("bronze_scale", "Bronze Scale", 0xFF241A0C, 0xFFE8C88A, 0xFFB87A32,
-                CapePattern.CHECKER, false, false));
+                CapePattern.CHECKER, true, false));
         capes.add(new Cape("skyline", "Skyline", 0xFF0A1420, 0xFFB8DCFF, 0xFF4A9EFF,
-                CapePattern.HORIZONTAL_STRIPES, false, false));
+                CapePattern.HORIZONTAL_STRIPES, true, false));
         capes.add(new Cape("amethyst_geode", "Amethyst Geode", 0xFF180A28, 0xFFE0C0FF, 0xFFA85CFF,
-                CapePattern.SPLIT, false, false));
+                CapePattern.SPLIT, true, false));
         capes.add(new Cape("honey_drift", "Honey Drift", 0xFF2A1E06, 0xFFFFEBA8, 0xFFFFC83A,
-                CapePattern.CHECKER, false, false));
+                CapePattern.CHECKER, true, false));
         capes.add(new Cape("ink_brush", "Ink Brush", 0xFF0A0A0A, 0xFFD0D0E0, 0xFF50506A,
-                CapePattern.GRADIENT, false, false));
+                CapePattern.GRADIENT, true, false));
     }
 
     private static boolean isHandAuthored(String id) {

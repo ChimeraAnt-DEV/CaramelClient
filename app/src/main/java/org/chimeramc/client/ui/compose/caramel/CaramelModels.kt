@@ -130,6 +130,8 @@ data class CaramelModInfo(
      * row shows "preview only" rather than a green "Enabled" that lies.
      */
     val runnable: Boolean = true,
+    /** The manager's stable id. Toggling must use this, not the display name. */
+    val id: String = name,
 )
 
 /** One saved server: what the Servers tab draws. [online] and [ping] are only set when measured. */

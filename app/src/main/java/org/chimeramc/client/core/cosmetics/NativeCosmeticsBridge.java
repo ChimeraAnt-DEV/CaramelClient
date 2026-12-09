@@ -41,6 +41,11 @@ public final class NativeCosmeticsBridge {
      */
     public static final String LOCAL_PLAYER_ID = "local";
 
+    /** One authored cape PNG, so the 6 Hz animation tick does not re-read the asset every frame. */
+    private static final Object CAPE_ASSET_LOCK = new Object();
+    private static String cachedCapeId;
+    private static byte[] cachedCapePng;
+
     private NativeCosmeticsBridge() {
     }
 
@@ -207,14 +212,10 @@ public final class NativeCosmeticsBridge {
     private static void uploadPieceAtlases(Context context, CosmeticCatalog.Cape cape,
                                            CosmeticCatalog.Accessory accessory,
                                            CosmeticCatalog.Pet pet) {
-        // Cape.
-        if (cape == null) {
-            PreloaderInput.setPieceAtlas(PIECE_CAPE, null, 0, 0);
-        } else {
-            byte[] png = CapeTexturePainter.paint(cape.color, cape.trimColor, cape.accentColor,
-                    cape.pattern, cape.branded);
-            uploadPiecePng(PIECE_CAPE, png);
-        }
+        // Cape. Authored artwork wins, and the animated sweep is baked in so the native geometry
+        // path shows the same moving cloth as the engine texture swap. BerryAPI animates every
+        // cape by default, so the sweep is not gated on the per-cape flag.
+        uploadCapeAtlas(context, cape, 0.0);
         // Hat: prefer the authored texture that ships beside the authored mesh.
         if (accessory == null || accessory.kind == CosmeticCatalog.AccessoryKind.NONE) {
             PreloaderInput.setPieceAtlas(PIECE_HAT, null, 0, 0);
@@ -240,6 +241,72 @@ public final class NativeCosmeticsBridge {
             }
             uploadPiecePng(PIECE_PET, png);
         }
+    }
+
+    private static void uploadCapeAtlas(Context context, CosmeticCatalog.Cape cape, double seconds) {
+        if (cape == null) {
+            PreloaderInput.setPieceAtlas(PIECE_CAPE, null, 0, 0);
+            return;
+        }
+        Bitmap image = capeSheet(context, cape, seconds);
+        if (image == null) {
+            PreloaderInput.setPieceAtlas(PIECE_CAPE, null, 0, 0);
+            return;
+        }
+        byte[] rgba = toRgba(image);
+        if (rgba == null) {
+            PreloaderInput.setPieceAtlas(PIECE_CAPE, null, 0, 0);
+            return;
+        }
+        PreloaderInput.setPieceAtlas(PIECE_CAPE, rgba, image.getWidth(), image.getHeight());
+    }
+
+    /**
+     * Publishes one animated cape frame to every native consumer at once.
+     *
+     * <p>The engine texture substitution, the role-keyed piece atlas and the cape registry all
+     * read the same sheet. Building and decoding it three times per tick wasted work and could let
+     * the three paths drift to different frames; this builds the sheet once and hands the same
+     * RGBA to all three.
+     */
+    public static void publishAnimatedCape(Context context, CosmeticCatalog.Cape cape,
+                                           double seconds) {
+        if (cape == null) return;
+        try {
+            Bitmap image = capeSheet(context, cape, seconds);
+            if (image == null) return;
+            byte[] rgba = toRgba(image);
+            if (rgba == null) return;
+            int width = image.getWidth();
+            int height = image.getHeight();
+            PreloaderInput.setCapeSubstitution(rgba, width, height);
+            PreloaderInput.setPieceAtlas(PIECE_CAPE, rgba, width, height);
+            PreloaderInput.setCapeOverride(localKey(), rgba, width, height);
+        } catch (Throwable ignored) {
+            AppLog.warnOnce("CaramelClient", "NativeCosmeticsBridge:publishAnimatedCape",
+                    "Ignored a failure in publishAnimatedCape", ignored);
+        }
+    }
+
+    /** The authored or procedural 2:1 cape sheet, with the animated band baked in. */
+    private static Bitmap capeSheet(Context context, CosmeticCatalog.Cape cape, double seconds) {
+        byte[] png;
+        synchronized (CAPE_ASSET_LOCK) {
+            if (cachedCapeId == null || !cachedCapeId.equals(cape.id)) {
+                cachedCapeId = cape.id;
+                cachedCapePng = context == null ? null
+                        : AuthoredCapeTextures.loadFromAssets(assetOpener(context), cape.id);
+            }
+            png = cachedCapePng;
+        }
+        boolean authored = png != null;
+        if (png == null) {
+            png = CapeTexturePainter.paint(cape.color, cape.trimColor, cape.accentColor,
+                    cape.pattern, cape.branded, true, seconds);
+        }
+        Bitmap image = decode(png);
+        if (image != null && authored) applySweepToBitmap(image, seconds);
+        return image;
     }
 
     /** Decodes a piece PNG and hands the RGBA to the native slot. */
@@ -696,16 +763,33 @@ public final class NativeCosmeticsBridge {
         if (context != null) {
             png = AuthoredCapeTextures.loadFromAssets(assetOpener(context), cape.id);
         }
+        boolean authored = png != null;
         if (png == null) {
             png = CapeTexturePainter.paint(cape.color, cape.trimColor, cape.accentColor,
                     cape.pattern, cape.branded, cape.animated, seconds);
         }
         Bitmap image = decode(png);
         if (image == null) return false;
+        // BerryAPI animates every cape, including authored artwork; a still cape is the exception,
+        // not the default, so the sweep is applied to an authored sheet unconditionally.
+        if (authored) {
+            applySweepToBitmap(image, seconds);
+        }
         byte[] rgba = toRgba(image);
         if (rgba == null) return false;
         PreloaderInput.setCapeSubstitution(rgba, image.getWidth(), image.getHeight());
         return true;
+    }
+
+    /** Bakes the animated light band into an authored cape bitmap at {@code seconds}. */
+    private static void applySweepToBitmap(Bitmap image, double seconds) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        if (width <= 0 || height <= 0) return;
+        int[] pixels = new int[width * height];
+        image.getPixels(pixels, 0, width, 0, 0, width, height);
+        CapeTexturePainter.applySweep(pixels, width, height, seconds);
+        image.setPixels(pixels, 0, width, 0, 0, width, height);
     }
 
     /** Removes the local cape substitution, leaving every other substitution intact. */

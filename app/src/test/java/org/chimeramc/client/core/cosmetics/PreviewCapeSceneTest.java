@@ -53,6 +53,21 @@ public class PreviewCapeSceneTest {
     }
 
     @Test
+    public void theClothIsTheVanillaTenBySixteenBox() {
+        PreviewScene scene = new PreviewScene();
+        PreviewCapeScene.addCape(scene, cape(), settledCloth());
+        float[] bounds = scene.bounds();
+        assertEquals("the cape is 10 pixels wide", 10f, bounds[3] - bounds[0], 0.05f);
+        assertEquals("the slab is one texel thick", 1f, PreviewCapeScene.THICKNESS_PIXELS, 0.0001f);
+        // The resting 5-degree lean means the world-Z extent is the slab plus the lean, so the
+        // bounds cannot equal the thickness itself; they must stay near one texel plus that lean.
+        assertTrue("the cape is too deep front-to-back: " + (bounds[5] - bounds[2]),
+                bounds[5] - bounds[2] <= PreviewCapeScene.THICKNESS_PIXELS + 1.5f);
+        assertEquals("the cape hangs 16 pixels from the hinge", 16f, bounds[4] - bounds[1], 0.15f);
+        assertEquals("the top is the hinge", PreviewCapeScene.ANCHOR_Y, bounds[4], 0.1f);
+    }
+
+    @Test
     public void theClothHangsBelowItsAnchor() {
         PreviewScene scene = new PreviewScene();
         PreviewCapeScene.addCape(scene, cape(), settledCloth());

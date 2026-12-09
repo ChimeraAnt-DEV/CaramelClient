@@ -5,21 +5,20 @@ package org.chimeramc.client.core.cosmetics;
  *
  * <p>Bedrock's cape and elytra share one 64x32 image. The standard box UV for the cape
  * (10 wide, 16 tall, 1 deep, {@code uv:[0,0]}) lays the faces out as
- * {@code [left 1][front 10][right 1][back 10]} starting at x=0, so the face at <b>x=1..11 is the
- * box "front" face</b> and the face at <b>x=12..22 is the box "back" face</b>.
+ * {@code [left 1][inside 10][right 1][outside 10]} starting at x=0, so the face at
+ * <b>x=1..10 is the inside panel</b> and the face at <b>x=12..21 is the visible back panel</b>.
  *
- * <p><b>Orientation trap.</b> The vanilla cape bone carries {@code rotation:[0,180,0]}, which
- * spins the box about its pivot so the box's <em>front</em> face ends up facing <em>away</em> from
- * the player and the box's <em>back</em> face ends up pressed against their back. The player
- * therefore sees the face painted at <b>x=1</b>. Painting the artwork at x=12 (the box back)
- * hides it against the torso — the "cape texture on the wrong side" bug — so the visible panel
- * is deliberately the one at {@link #VISIBLE_X}.
+ * <p>The Minecraft Wiki layout is the authority here: the primary design area is the back panel
+ * at {@code x=12, y=1} (10x16) and the inside panel is {@code x=1, y=1} (10x16). Painting the
+ * artwork at x=1 hides it against the torso, which is the "flat dark cape" bug, so the visible
+ * panel is deliberately the one at {@link #VISIBLE_X}.
  *
- * <p>Around the visible panel sit the edge strips (top y=0, bottom y=17..22, and the two 1px side
- * columns) which are sampled when the cape swings and folds. This class fills the whole cape
- * region including those strips, because a texture that only paints the flat panel shows
+ * <p>Around the visible panel sit the edge strips (top y=0, the last row of the box, and the two
+ * 1px side columns) which are sampled when the cape swings and folds. This class fills the whole
+ * cape region including those strips, because a texture that only paints the flat panel shows
  * unpainted black edges the moment the cape moves. For the elytra it writes the same palette into
- * the wing rectangle so a cape equipped over an elytra does not flash a second, unrelated colour.
+ * the wing rectangle (starting at x=22, per the wiki) so a cape equipped over an elytra does not
+ * flash a second, unrelated colour.
  *
  * <p>Pure integer maths and {@link PngWriter}, so the output is byte-inspectable in a unit test
  * without Android or a device.
@@ -29,10 +28,10 @@ public final class CapeTexturePainter {
     public static final int TEXTURE_WIDTH = 64;
     public static final int TEXTURE_HEIGHT = 32;
 
-    /** The outward-facing panel the player sees; the box "front" face of the standard layout. */
-    static final int VISIBLE_X = 1;
-    /** The panel pressed against the player's back; the box "back" face. */
-    static final int INNER_X = 12;
+    /** The outward-facing panel the player sees; the Minecraft Wiki back panel. */
+    static final int VISIBLE_X = 12;
+    /** The panel pressed against the player's back; the inside panel. */
+    static final int INNER_X = 1;
 
     /** Visible cloth, and the strips the game samples when the cape sways. */
     static final int CLOTH_X = VISIBLE_X;
@@ -95,11 +94,37 @@ public final class CapeTexturePainter {
      * the player sees — the inner panel and the edge strips stay at their resting shade.
      */
     private static void paintAnimatedSweep(int[] pixels, double seconds) {
-        for (int row = 0; row < CLOTH_HEIGHT; row++) {
-            float v = row / (float) (CLOTH_HEIGHT - 1);
-            for (int col = 0; col < CLOTH_WIDTH; col++) {
-                float u = col / (float) (CLOTH_WIDTH - 1);
-                int i = (CLOTH_Y + row) * TEXTURE_WIDTH + (CLOTH_X + col);
+        applySweep(pixels, TEXTURE_WIDTH, TEXTURE_HEIGHT, seconds);
+    }
+
+    /**
+     * Applies the animated light band to any cape sheet, including an authored HD one.
+     *
+     * <p>The authored capes bypass {@link #paint} and are decoded straight into the engine's
+     * texture, so without this they would be the only static capes left. The panel scales with the
+     * sheet, so a 64x32 vanilla cape and a 2048x1024 authored one animate over the same cloth
+     * region. Pixels outside the visible panel are left untouched.
+     */
+    public static void applySweep(int[] pixels, int width, int height, double seconds) {
+        if (pixels == null || width <= 0 || height <= 0
+                || pixels.length < width * height) {
+            return;
+        }
+        float scaleX = width / (float) TEXTURE_WIDTH;
+        float scaleY = height / (float) TEXTURE_HEIGHT;
+        int panelX = Math.round(CLOTH_X * scaleX);
+        int panelY = Math.round(CLOTH_Y * scaleY);
+        int panelW = Math.max(1, Math.round(CLOTH_WIDTH * scaleX));
+        int panelH = Math.max(1, Math.round(CLOTH_HEIGHT * scaleY));
+        for (int row = 0; row < panelH; row++) {
+            float v = panelH == 1 ? 0f : row / (float) (panelH - 1);
+            int y = panelY + row;
+            if (y < 0 || y >= height) continue;
+            for (int col = 0; col < panelW; col++) {
+                float u = panelW == 1 ? 0f : col / (float) (panelW - 1);
+                int x = panelX + col;
+                if (x < 0 || x >= width) continue;
+                int i = y * width + x;
                 pixels[i] = CapeMotion.apply(pixels[i], u, v, seconds);
             }
         }
@@ -109,19 +134,18 @@ public final class CapeTexturePainter {
      * Fills the cape half of the sheet.
      *
      * <p>The cape is a thin 10x16 box, so the sheet is laid out as faces rather than one flat
-     * rectangle. With {@code rotation:[0,180,0]} the box "front" face (painted at
-     * {@link #VISIBLE_X}) is what the player sees from behind; the box "back" face
-     * ({@link #INNER_X}) sits against their back. The side strips are the single columns at x=0
-     * and x=11; the top and bottom edges are the single rows at y=0 and y=17. Every face the game
-     * can sample while the cape swings is painted, because leaving one transparent makes the cape
-     * show holes and read as a flapping paper sheet instead of cloth.
+     * rectangle. The back panel ({@link #VISIBLE_X}) is what the player sees from behind; the
+     * inside panel ({@link #INNER_X}) sits against their back. The side strips are the single
+     * columns at x=0 and x=11; the top and bottom edges are the single rows at y=0 and y=17. Every
+     * face the game can sample while the cape swings is painted, because leaving one transparent
+     * makes the cape show holes and read as a flapping paper sheet instead of cloth.
      */
     private static void paintCapeRegion(int[] pixels, int baseColor, int trimColor,
                                         int accentColor, CosmeticCatalog.CapePattern pattern,
                                         boolean branded) {
         // The whole cape box first, in a mid shade: this covers the top/bottom edge rows and the
         // two side columns, which are only sampled at a glancing angle but are visible then.
-        fillRect(pixels, 0, 0, 22, 17, shade(baseColor, 0.85f));
+        fillRect(pixels, 0, 0, 22, 18, shade(baseColor, 0.85f));
 
         // Inner panel, against the player's back: darker so the cape has two distinct sides.
         fillRect(pixels, INNER_X, 1, 10, 16, shade(baseColor, 0.72f));
@@ -198,10 +222,11 @@ public final class CapeTexturePainter {
      * worn, and matching the cape keeps the two from clashing if the player has both.
      */
     private static void paintElytraRegion(int[] pixels, int baseColor, int trimColor) {
-        fillRect(pixels, 32, 0, 32, 16, baseColor);
+        // The wing area starts at x=22, immediately to the right of the cape box (Minecraft Wiki).
+        fillRect(pixels, 22, 0, 32, 16, baseColor);
         // Wing outline so the two wings stay visually separate in flight.
-        fillRect(pixels, 32, 0, 32, 1, trimColor);
-        fillRect(pixels, 47, 0, 1, 16, trimColor);
+        fillRect(pixels, 22, 0, 32, 1, trimColor);
+        fillRect(pixels, 37, 0, 1, 16, trimColor);
     }
 
     /**
