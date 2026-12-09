@@ -928,6 +928,7 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun onDestroy() {
+        org.chimeramc.client.core.minecraft.RustyRuntime.stop()
         GameStartOverlay.hide(startOverlay)
         startOverlay = null
         // A game that never reached a frame must still release the launch screen behind it.
@@ -1023,6 +1024,8 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
         overlayManager?.tick()
         // Pick up a skin changed in the Dressing Room, so the launcher's Cosmetics tab follows it.
         org.chimeramc.client.core.cosmetics.SkinSync.poll(this)
+        // Rusty mode's live governor: one volatile read when it is off.
+        org.chimeramc.client.core.minecraft.RustyRuntime.onFrame(System.nanoTime())
         // Apply whatever the native menu raised this frame (a toggle, a config change, a favourite)
         // on the main thread, where the launcher's own module changes also happen.
         org.chimeramc.client.launcher.core.mods.inbuilt.overlay.InGameMenuController.getInstance()

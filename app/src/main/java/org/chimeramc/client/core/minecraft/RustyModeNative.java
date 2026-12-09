@@ -52,6 +52,21 @@ public final class RustyModeNative {
         }
     }
 
+    /**
+     * One step of the live governor, or null when the library is absent or the call fails. The
+     * caller then uses {@link RustyGovernor#step}.
+     */
+    public static String govern(String input) {
+        if (!isAvailable() || input == null) return null;
+        try {
+            return nativeGovern(input);
+        } catch (Throwable t) {
+            org.chimeramc.client.util.AppLog.warnOnce(TAG, "govern",
+                    "The Rust governor failed; using the Java governor", t);
+            return null;
+        }
+    }
+
     /** The crate version, for the diagnostics screen, or null when the library is absent. */
     public static String version() {
         if (!isAvailable()) return null;
@@ -65,6 +80,8 @@ public final class RustyModeNative {
     }
 
     private static native String nativePlan(String input);
+
+    private static native String nativeGovern(String input);
 
     private static native String nativeVersion();
 }

@@ -11,6 +11,8 @@
 //! this library is absent (a 32-bit build, a failed load). The Rust implementation is the source
 //! of truth; the Java mirror is pinned against it by `RustyModePlanTest`.
 
+pub mod governor;
+
 use std::collections::BTreeMap;
 
 use jni::objects::{JClass, JString};
@@ -252,6 +254,21 @@ pub extern "system" fn Java_org_chimeramc_client_core_minecraft_RustyModeNative_
     };
     let plan = plan_string(&text);
     to_jstring(&mut env, &plan)
+}
+
+/// One step of the live governor (see `governor.rs`). Input and output are the wire form.
+#[no_mangle]
+pub extern "system" fn Java_org_chimeramc_client_core_minecraft_RustyModeNative_nativeGovern<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    input: JString<'local>,
+) -> jstring {
+    let text: String = match env.get_string(&input) {
+        Ok(value) => value.into(),
+        Err(_) => return std::ptr::null_mut(),
+    };
+    let answer = governor::govern_string(&text);
+    to_jstring(&mut env, &answer)
 }
 
 #[no_mangle]

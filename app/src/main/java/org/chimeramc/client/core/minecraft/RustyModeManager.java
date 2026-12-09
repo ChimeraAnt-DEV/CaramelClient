@@ -76,6 +76,7 @@ public final class RustyModeManager {
         if (!isModuleEnabled(context)
                 || !InstancePreferences.isRustyModeEnabled(context, instanceId)) {
             FpsModulesService.applyRustyIntervals(-1, -1);
+            RustyRuntime.stop();
             return false;
         }
         return applyPlan(context, version);
@@ -114,6 +115,9 @@ public final class RustyModeManager {
                     "BATTERY".equals(plan.preset)
                             ? PerformancePresetManager.Preset.BATTERY
                             : PerformancePresetManager.Preset.PERFORMANCE);
+            // From here the launcher also reacts while the game runs: it watches the frame rate and
+            // sheds its own work as soon as the game starts to struggle or the device runs hot.
+            RustyRuntime.start(targetFps(context, version));
             AppLog.info(TAG, "Applied " + RustyModePlan.describe(plan)
                     + (wrote ? " (options written)" : " (options unchanged)"));
             return true;
