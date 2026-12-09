@@ -54,6 +54,11 @@ public final class InGameMenuController {
     private static final long NATIVE_GRACE_MS = 2500L;
     private JavaModMenuPanel javaPanel;
     private HudEditorBar hudBar;
+    /** The last-world card is refreshed when the menu opens, at most this often. */
+    private static final long LAST_WORLD_REFRESH_MS = 20_000L;
+    private long lastWorldAtMs;
+    private final java.util.concurrent.atomic.AtomicBoolean lastWorldLoading =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
     private long pendingSinceMs;
     /** Controller state, so a held stick or hat turns into one press and not a flood. */
     private int heldDirection = MenuPadMap.NONE;
@@ -139,6 +144,34 @@ public final class InGameMenuController {
     }
 
     /**
+     * Reads the instance's last world off the main thread and hands it to the menu.
+     *
+     * <p>Reads folders and decodes a picture, so it runs on the disk pool, and it is throttled: the
+     * card only needs to be fresh when the menu opens.
+     */
+    private void pushLastWorld() {
+        final long now = SystemClock.elapsedRealtime();
+        if (now - lastWorldAtMs < LAST_WORLD_REFRESH_MS) return;
+        if (!lastWorldLoading.compareAndSet(false, true)) return;
+        lastWorldAtMs = now;
+        final String profileId = org.chimeramc.client.core.cosmetics.SkinSync.activeProfile();
+        org.chimeramc.client.util.AppExecutors.run(org.chimeramc.client.util.AppExecutors.Kind.DISK,
+                "menu-last-world", () -> {
+                    try {
+                        final LastWorldProvider.Info info = LastWorldProvider.find(activity, profileId);
+                        if (info == null) {
+                            PreloaderMenu.setLastWorld(false, "", "", "", 0, 0, null);
+                        } else {
+                            PreloaderMenu.setLastWorld(true, info.name, info.line1, info.line2,
+                                    info.width, info.height, info.rgba);
+                        }
+                    } finally {
+                        lastWorldLoading.set(false);
+                    }
+                });
+    }
+
+    /**
      * Closes the menu and puts the HUD overlays into their edit mode.
      *
      * <p>The HUD modules are the launcher's own overlays, which already know how to be dragged,
@@ -169,6 +202,7 @@ public final class InGameMenuController {
      */
     public void show() {
         ensureNativeInstalled();
+        pushLastWorld();
         if (openGate.request(PreloaderMenu.isMenuLive())) {
             pushCatalogue();
             PreloaderMenu.setOpen(true);

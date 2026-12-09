@@ -55,6 +55,11 @@ public final class SkinSync {
         activeProfileId = profileId;
     }
 
+    /** The instance the running game belongs to, or null when no game is running. */
+    public static String activeProfile() {
+        return activeProfileId;
+    }
+
     /** The instance picked in the launcher, whose skin the Cosmetics tab shows. */
     public static void setSelectedProfile(String profileId) {
         selectedProfileId = profileId;

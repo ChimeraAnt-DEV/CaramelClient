@@ -1706,4 +1706,6 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_curseforge_file">फ़ाइल: %1$s</string>
     <string name="mod_menu_hud_editor_hint">किसी मॉड्यूल को खींचकर हिलाएँ, फिर हो गया दबाएँ।</string>
     <string name="mod_menu_hud_editor_done">हो गया</string>
+    <string name="mod_menu_last_world_played">आखिरी बार खेला: %1$s</string>
+    <string name="mod_menu_last_world_hours">इस इंस्टेंस में %1$s</string>
 </resources>

@@ -1678,4 +1678,6 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
     <string name="caramel_curseforge_file">Arquivo: %1$s</string>
     <string name="mod_menu_hud_editor_hint">Arraste um módulo para movê-lo e toque em Concluído.</string>
     <string name="mod_menu_hud_editor_done">Concluído</string>
+    <string name="mod_menu_last_world_played">Última vez jogado %1$s</string>
+    <string name="mod_menu_last_world_hours">%1$s nesta instância</string>
 </resources>

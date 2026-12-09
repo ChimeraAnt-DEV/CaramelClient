@@ -1675,4 +1675,6 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_curseforge_file">ファイル: %1$s</string>
     <string name="mod_menu_hud_editor_hint">モジュールをドラッグして移動し、「完了」をタップします。</string>
     <string name="mod_menu_hud_editor_done">完了</string>
+    <string name="mod_menu_last_world_played">最後にプレイ: %1$s</string>
+    <string name="mod_menu_last_world_hours">このインスタンスで %1$s</string>
 </resources>

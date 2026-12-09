@@ -1717,4 +1717,6 @@
     <string name="caramel_curseforge_file">Файл: %1$s</string>
     <string name="mod_menu_hud_editor_hint">Перетащите модуль, чтобы переместить его, затем нажмите «Готово».</string>
     <string name="mod_menu_hud_editor_done">Готово</string>
+    <string name="mod_menu_last_world_played">Последний раз играли %1$s</string>
+    <string name="mod_menu_last_world_hours">%1$s в этом экземпляре</string>
 </resources>

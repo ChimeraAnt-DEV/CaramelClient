@@ -128,6 +128,20 @@ public final class PreloaderMenu {
         }
     }
 
+    /**
+     * Sets the "last world" card on the Mods tab. {@code rgba} is {@code width} x {@code height}
+     * 8-bit RGBA, or null for a world with no picture; {@code present} false clears the card.
+     */
+    public static boolean setLastWorld(boolean present, String name, String line1, String line2,
+                                       int width, int height, byte[] rgba) {
+        try {
+            return nativeSetLastWorld(present, name, line1, line2, width, height, rgba);
+        } catch (UnsatisfiedLinkError e) {
+            AppLog.warnOnce(TAG, "PreloaderMenu:setLastWorld", "The sweetloader is not loaded", e);
+            return false;
+        }
+    }
+
     /** Forwards one controller button to the native menu's navigation. */
     public static void pushPadButton(int button, boolean down) {
         try {
@@ -198,6 +212,9 @@ public final class PreloaderMenu {
     private static native String nativeMenuStatus();
 
     private static native boolean nativeSetAppearance(String encoded);
+
+    private static native boolean nativeSetLastWorld(boolean present, String name, String line1,
+                                                     String line2, int width, int height, byte[] rgba);
 
     private static native void nativePushPadButton(int button, boolean down);
 

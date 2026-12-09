@@ -3178,4 +3178,6 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_curseforge_file">File: %1$s</string>
     <string name="mod_menu_hud_editor_hint">Drag a module to move it, then tap Done.</string>
     <string name="mod_menu_hud_editor_done">Done</string>
+    <string name="mod_menu_last_world_played">Last played %1$s</string>
+    <string name="mod_menu_last_world_hours">%1$s in this instance</string>
 </resources>

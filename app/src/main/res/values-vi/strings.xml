@@ -1708,4 +1708,6 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_curseforge_file">Tệp: %1$s</string>
     <string name="mod_menu_hud_editor_hint">Kéo một mô-đun để di chuyển, rồi chạm Xong.</string>
     <string name="mod_menu_hud_editor_done">Xong</string>
+    <string name="mod_menu_last_world_played">Chơi lần cuối %1$s</string>
+    <string name="mod_menu_last_world_hours">%1$s trong phiên bản này</string>
 </resources>

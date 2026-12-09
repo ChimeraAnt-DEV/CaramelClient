@@ -1705,4 +1705,6 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_curseforge_file">Dosya: %1$s</string>
     <string name="mod_menu_hud_editor_hint">Taşımak için bir modülü sürükleyin, sonra Bitti’ye dokunun.</string>
     <string name="mod_menu_hud_editor_done">Bitti</string>
+    <string name="mod_menu_last_world_played">Son oynanma: %1$s</string>
+    <string name="mod_menu_last_world_hours">Bu örnekte %1$s</string>
 </resources>
