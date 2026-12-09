@@ -77,7 +77,10 @@ fun CaramelLaunchMenuOverlay(
                         state.versions,
                         state.version,
                         onSelect = { onSelectVersion(it.id) },
-                        onImportInstance = onImportInstance,
+                        // The launch menu is a Popup, a window of its own, and a window always paints
+                        // above the main tree where the import progress modal lives. Leaving it open
+                        // is what trapped the progress UI behind the menu, so it closes first.
+                        onImportInstance = { state.launchMenu = false; onImportInstance() },
                     )
                     Spacer(Modifier.width(8.dp))
                     GlassButton(null, { state.launchMenu = false }, icon = Icons.Rounded.Close, height = 32, description = stringResource(R.string.close))

@@ -3,6 +3,7 @@ package org.chimeramc.client.ui.compose.caramel.launcher
 import androidx.compose.animation.AnimatedContent
 import org.chimeramc.client.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -126,6 +127,11 @@ fun CaramelLauncherScreen(
                     }
                 }
             }
+        }
+        // Belt and braces for the same bug: whatever started the import, no menu popup may still be
+        // open once progress begins, because a popup would hide the progress modal behind it.
+        LaunchedEffect(state.importProgress >= 0) {
+            if (state.importProgress >= 0) state.launchMenu = false
         }
         CaramelLaunchMenuOverlay(
             state,
