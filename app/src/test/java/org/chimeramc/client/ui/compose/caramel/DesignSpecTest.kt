@@ -39,9 +39,14 @@ class DesignSpecTest {
     }
 
     private fun colour(token: String, light: Boolean): String {
-        val m = Regex("val $token: Color get\\(\\) = if \\(light\\) Color\\(0xFF([0-9A-Fa-f]{6})\\) else Color\\(0xFF([0-9A-Fa-f]{6})\\)")
-            .find(theme.readText()) ?: error("colour $token not found")
-        return m.groupValues[if (light) 1 else 2].uppercase()
+        // A text token may key on `CaramelContrast.useLightText(light)`, which is true for the
+        // dark pair, so the captured halves swap relative to `light`.
+        val m = Regex(
+            "val $token: Color get\\(\\) = if \\((light|CaramelContrast\\.useLightText\\(light\\))\\) " +
+                "Color\\(0xFF([0-9A-Fa-f]{6})\\) else Color\\(0xFF([0-9A-Fa-f]{6})\\)"
+        ).find(theme.readText()) ?: error("colour $token not found")
+        val firstIsLightMode = m.groupValues[1] == "light"
+        return m.groupValues[if (firstIsLightMode == light) 2 else 3].uppercase()
     }
 
     @Test

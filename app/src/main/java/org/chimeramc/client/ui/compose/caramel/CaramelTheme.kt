@@ -92,9 +92,11 @@ object CaramelColors {
     val Red: Color get() = if (light) Color(0xFFC62B3E) else Color(0xFFFF5468)
     val Orange: Color get() = if (light) Color(0xFFB86A00) else Color(0xFFFF9F2E)
     val Yellow: Color get() = if (light) Color(0xFFC08A00) else Color(0xFFFFD040)
-    val Text: Color get() = if (light) Color(0xFF0C1430) else Color(0xFFEAF0FF)
-    val Text2: Color get() = if (light) Color(0xFF48567A) else Color(0xFF9AA8D0)
-    val Text3: Color get() = if (light) Color(0xFF7784A4) else Color(0xFF66749E)
+    // Which pair to use follows the background image when there is one (see CaramelContrast), and
+    // the theme otherwise. "Light text" is the pair the dark theme has always used.
+    val Text: Color get() = if (CaramelContrast.useLightText(light)) Color(0xFFEAF0FF) else Color(0xFF0C1430)
+    val Text2: Color get() = if (CaramelContrast.useLightText(light)) Color(0xFF9AA8D0) else Color(0xFF48567A)
+    val Text3: Color get() = if (CaramelContrast.useLightText(light)) Color(0xFF66749E) else Color(0xFF7784A4)
 
     /**
      * What captions actually read: [Text3], or [Text2] when high contrast is on.

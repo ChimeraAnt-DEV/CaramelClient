@@ -1,5 +1,6 @@
 package org.chimeramc.client.ui.compose.caramel
 
+import androidx.compose.runtime.SideEffect
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -214,9 +215,38 @@ fun CaramelBackgroundImage(modifier: Modifier = Modifier) {
             null
         }
     }
-    if (bitmap == null) return
+    if (bitmap == null) {
+        // No picture: the theme decides the text colour again.
+        SideEffect { CaramelContrast.clear() }
+        return
+    }
     val brightness = pm.getBackgroundImageBrightness() / 100f
     val veil = (pm.getBackgroundImageBlur() / 25f) * 0.5f
+    // Pick the text colour that contrasts with what is really behind it: this picture, dimmed by the
+    // brightness and blur settings, under the glass at the chosen transparency.
+    val imageLuminance = remember(bitmap) {
+        try {
+            val sample = android.graphics.Bitmap.createScaledBitmap(bitmap, 16, 16, true)
+            val pixels = IntArray(16 * 16)
+            sample.getPixels(pixels, 0, 16, 0, 0, 16, 16)
+            if (sample !== bitmap) sample.recycle()
+            CaramelContrast.averageLuminance(pixels)
+        } catch (t: Throwable) {
+            0.18f
+        }
+    }
+    val glassOpacity = glassFill(caramelPrefs.uiTransparency)
+    val themeIsLight = C.light
+    SideEffect {
+        CaramelContrast.update(
+            imageLuminance = imageLuminance,
+            brightness = brightness,
+            veil = veil,
+            scrimLuminance = if (themeIsLight) 0.90f else 0.006f,
+            glassOpacity = glassOpacity,
+            panelLuminance = if (themeIsLight) 0.93f else 0.006f,
+        )
+    }
     // Dimming is a scrim drawn over the image, not a `ColorFilter.tint`: a tint with alpha 0 is a
     // SrcIn blend whose result is transparent, so the default brightness of 100% erased the image
     // entirely — which is why picking a background looked like nothing happened.

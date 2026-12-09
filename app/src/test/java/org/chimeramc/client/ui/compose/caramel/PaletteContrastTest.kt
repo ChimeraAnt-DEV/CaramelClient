@@ -92,10 +92,17 @@ class PaletteContrastTest {
     private fun palette(light: Boolean): Map<String, Int> {
         val source = File("src/main/java/org/chimeramc/client/ui/compose/caramel/CaramelTheme.kt")
             .readText()
-        val token = Regex("val (\\w+): Color get\\(\\) = if \\(light\\) Color\\(0xFF([0-9A-Fa-f]{6})\\) else Color\\(0xFF([0-9A-Fa-f]{6})\\)")
+        // Text tokens may key on `CaramelContrast.useLightText(light)` instead of `light`: that
+        // condition is true when the *dark* pair is wanted, so the colour halves swap.
+        val token = Regex(
+            "val (\\w+): Color get\\(\\) = if \\((light|CaramelContrast\\.useLightText\\(light\\))\\) " +
+                "Color\\(0xFF([0-9A-Fa-f]{6})\\) else Color\\(0xFF([0-9A-Fa-f]{6})\\)"
+        )
         val out = mutableMapOf<String, Int>()
         for (m in token.findAll(source)) {
-            out[m.groupValues[1]] = m.groupValues[if (light) 2 else 3].toInt(16)
+            val firstIsLightMode = m.groupValues[2] == "light"
+            val index = if (firstIsLightMode == light) 3 else 4
+            out[m.groupValues[1]] = m.groupValues[index].toInt(16)
         }
         check(out.isNotEmpty()) { "Could not read the palette from CaramelTheme.kt" }
         return out
