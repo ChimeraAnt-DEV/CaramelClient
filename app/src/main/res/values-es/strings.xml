@@ -1671,4 +1671,9 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="caramel_no_resource_packs_title">Aún no hay paquetes de recursos</string>
     <string name="caramel_no_resource_packs_body">Importa un .mcpack o .zip para instalar uno en esta instancia.</string>
     <string name="caramel_section_resource_packs">Packs de Recursos</string>
+    <string name="caramel_curseforge_back">Atrás</string>
+    <string name="caramel_curseforge_open_site">Ver en CurseForge</string>
+    <string name="caramel_curseforge_description">Acerca de este proyecto</string>
+    <string name="caramel_curseforge_description_failed">No se pudo cargar la descripción completa.</string>
+    <string name="caramel_curseforge_file">Archivo: %1$s</string>
 </resources>

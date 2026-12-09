@@ -1692,4 +1692,9 @@
     <string name="caramel_no_resource_packs_title">还没有资源包</string>
     <string name="caramel_no_resource_packs_body">导入 .mcpack 或 .zip 以为此实例安装资源包。</string>
     <string name="caramel_section_resource_packs">资源包</string>
+    <string name="caramel_curseforge_back">返回</string>
+    <string name="caramel_curseforge_open_site">在 CurseForge 上查看</string>
+    <string name="caramel_curseforge_description">关于此项目</string>
+    <string name="caramel_curseforge_description_failed">无法加载完整描述。</string>
+    <string name="caramel_curseforge_file">文件：%1$s</string>
 </resources>

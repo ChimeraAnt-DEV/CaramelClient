@@ -1710,4 +1710,9 @@
     <string name="caramel_no_resource_packs_title">Пакетов ресурсов пока нет</string>
     <string name="caramel_no_resource_packs_body">Импортируйте .mcpack или .zip, чтобы установить пакет для этого экземпляра.</string>
     <string name="caramel_section_resource_packs">Наборы ресурсов</string>
+    <string name="caramel_curseforge_back">Назад</string>
+    <string name="caramel_curseforge_open_site">Открыть на CurseForge</string>
+    <string name="caramel_curseforge_description">Об этом проекте</string>
+    <string name="caramel_curseforge_description_failed">Не удалось загрузить полное описание.</string>
+    <string name="caramel_curseforge_file">Файл: %1$s</string>
 </resources>

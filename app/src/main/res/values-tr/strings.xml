@@ -1698,4 +1698,9 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_no_resource_packs_title">Henüz kaynak paketi yok</string>
     <string name="caramel_no_resource_packs_body">Bu örneğe kurmak için bir .mcpack veya .zip içe aktarın.</string>
     <string name="caramel_section_resource_packs">Kaynak Paketleri</string>
+    <string name="caramel_curseforge_back">Geri</string>
+    <string name="caramel_curseforge_open_site">CurseForge’da görüntüle</string>
+    <string name="caramel_curseforge_description">Bu proje hakkında</string>
+    <string name="caramel_curseforge_description_failed">Tam açıklama yüklenemedi.</string>
+    <string name="caramel_curseforge_file">Dosya: %1$s</string>
 </resources>

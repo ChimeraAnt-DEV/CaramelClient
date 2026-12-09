@@ -1701,4 +1701,9 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_no_resource_packs_title">Chưa có gói tài nguyên</string>
     <string name="caramel_no_resource_packs_body">Nhập tệp .mcpack hoặc .zip để cài đặt cho phiên bản này.</string>
     <string name="caramel_section_resource_packs">Gói tài nguyên</string>
+    <string name="caramel_curseforge_back">Quay lại</string>
+    <string name="caramel_curseforge_open_site">Xem trên CurseForge</string>
+    <string name="caramel_curseforge_description">Giới thiệu dự án</string>
+    <string name="caramel_curseforge_description_failed">Không thể tải mô tả đầy đủ.</string>
+    <string name="caramel_curseforge_file">Tệp: %1$s</string>
 </resources>

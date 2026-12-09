@@ -1695,4 +1695,9 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_no_resource_packs_title">Belum ada paket resource</string>
     <string name="caramel_no_resource_packs_body">Impor .mcpack atau .zip untuk memasangnya di instans ini.</string>
     <string name="caramel_section_resource_packs">Paket Sumber Daya</string>
+    <string name="caramel_curseforge_back">Kembali</string>
+    <string name="caramel_curseforge_open_site">Lihat di CurseForge</string>
+    <string name="caramel_curseforge_description">Tentang proyek ini</string>
+    <string name="caramel_curseforge_description_failed">Tidak dapat memuat deskripsi lengkap.</string>
+    <string name="caramel_curseforge_file">Berkas: %1$s</string>
 </resources>

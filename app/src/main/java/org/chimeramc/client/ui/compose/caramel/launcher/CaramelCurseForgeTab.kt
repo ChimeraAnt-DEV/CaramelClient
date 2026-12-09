@@ -19,6 +19,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
@@ -84,7 +89,19 @@ fun CaramelCurseForgeScreen(
     onBrowse: (CurseForgeSection, String) -> Unit,
     onDownload: (CaramelCurseForgeItem) -> Unit,
     onPage: (Int) -> Unit = {},
+    /** Fetches a project's long description (HTML) by id; the callback gets null on failure. */
+    onDescription: (Int, (String?) -> Unit) -> Unit = { _, done -> done(null) },
 ) {
+    // The project whose detail page is open, or null for the listing.
+    var selected by remember { mutableStateOf<CaramelCurseForgeItem?>(null) }
+    // One list state for the listing, so a page change can return it to the top.
+    val listState = rememberLazyListState()
+    // Moving to another page replaces the rows. Without this the list kept its old scroll offset,
+    // so "next page" landed in the middle of the new results and the first ones were off screen.
+    // Keyed on the page and on the first row, so it also fires when a search swaps the rows.
+    LaunchedEffect(state.curseForgePage, state.curseForgeResults.firstOrNull()?.id) {
+        listState.scrollToItem(0)
+    }
     // Keyed on the state value: a reset from the host must reach the field, and a bare remember
     // kept the first value forever.
     var query by remember(state.curseForgeQuery) { mutableStateOf(state.curseForgeQuery) }
@@ -96,6 +113,19 @@ fun CaramelCurseForgeScreen(
         }
     }
     CaramelPage(stringResource(R.string.caramel_curseforge_title), stringResource(R.string.caramel_curseforge_sub)) {
+        val open = selected
+        if (open != null) {
+            CurseForgeDetail(
+                item = open,
+                downloading = state.curseForgeDownloadingId == open.id,
+                enabled = !state.curseForgeBusy,
+                onBack = { selected = null },
+                onDownload = { onDownload(open) },
+                onDescription = onDescription,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
+            return@CaramelPage
+        }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             items(CurseForgeSection.entries, key = { it.name }) { section ->
                 FilterChip(
@@ -142,6 +172,7 @@ fun CaramelCurseForgeScreen(
         } else {
             LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
+                state = listState,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(state.curseForgeResults, key = { it.id }) { item ->
@@ -150,6 +181,7 @@ fun CaramelCurseForgeScreen(
                         downloading = state.curseForgeDownloadingId == item.id,
                         enabled = !state.curseForgeBusy,
                         onDownload = { onDownload(item) },
+                        onOpen = { selected = item },
                     )
                 }
             }
@@ -238,10 +270,13 @@ private fun CurseForgeRow(
     downloading: Boolean,
     enabled: Boolean,
     onDownload: () -> Unit,
+    onOpen: () -> Unit = {},
 ) {
     GlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(18.dp), elevation = 6.dp) {
         Row(
-            Modifier.fillMaxWidth().padding(14.dp),
+            // The whole row opens the project's page; the Download button inside keeps its own
+            // click, so downloading straight from the list still works.
+            Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -295,7 +330,7 @@ private fun CurseForgeRow(
  * the same bounded cache the account avatar uses, so scrolling a listing does not re-download.
  */
 @Composable
-private fun CurseForgeThumb(url: String) {
+private fun CurseForgeThumb(url: String, size: Dp = 52.dp) {
     val context = LocalContext.current
     val bitmap = produceState<Bitmap?>(initialValue = null, url) {
         value = if (CaramelAvatarLoader.isLoadable(url)) {
@@ -303,7 +338,7 @@ private fun CurseForgeThumb(url: String) {
         } else null
     }.value
     Box(
-        Modifier.size(52.dp).clip(RoundedCornerShape(13.dp))
+        Modifier.size(size).clip(RoundedCornerShape(13.dp))
             .background(C.Orange.copy(0.16f))
             .border(1.dp, C.Orange.copy(0.5f), RoundedCornerShape(13.dp)),
         Alignment.Center,
@@ -312,18 +347,132 @@ private fun CurseForgeThumb(url: String) {
             Image(
                 bitmap = bitmap.asImageBitmap(),
                 contentDescription = null,
-                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(13.dp)),
+                modifier = Modifier.size(size).clip(RoundedCornerShape(13.dp)),
                 contentScale = ContentScale.Crop,
             )
         } else {
             Image(
                 painterResource(R.drawable.ic_brand_curseforge),
                 contentDescription = null,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(size * 0.54f),
             )
         }
     }
 }
+
+/**
+ * One project's page: the picture, the facts the listing already carried, the long description
+ * fetched on demand, and the two actions a person wants (download it, or read more on the site).
+ *
+ * <p>The description is a separate request so opening a page is instant and a failed fetch leaves
+ * everything else usable.
+ */
+@Composable
+private fun CurseForgeDetail(
+    item: CaramelCurseForgeItem,
+    downloading: Boolean,
+    enabled: Boolean,
+    onBack: () -> Unit,
+    onDownload: () -> Unit,
+    onDescription: (Int, (String?) -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var description by remember(item.id) { mutableStateOf<String?>(null) }
+    var failed by remember(item.id) { mutableStateOf(false) }
+    var loading by remember(item.id) { mutableStateOf(true) }
+    LaunchedEffect(item.id) {
+        loading = true
+        failed = false
+        onDescription(item.id) { html ->
+            // May arrive on a network thread; snapshot state writes are safe from any thread.
+            if (html == null) failed = true else description = htmlToPlainText(html)
+            loading = false
+        }
+    }
+    val uriHandler = LocalUriHandler.current
+    Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        GlassButton(
+            stringResource(R.string.caramel_curseforge_back),
+            onBack,
+            icon = Icons.Rounded.KeyboardArrowLeft,
+            height = 36,
+        )
+        GlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(20.dp), elevation = 6.dp) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    CurseForgeThumb(item.logoUrl, 84.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(item.name, style = T.Subtitle.copy(fontWeight = FontWeight.SemiBold))
+                        if (item.author.isNotEmpty()) {
+                            Text(stringResource(R.string.caramel_mod_by, item.author), style = T.Caption)
+                        }
+                        Text(
+                            stringResource(R.string.caramel_curseforge_downloads, formatCount(item.downloads)),
+                            style = T.Caption,
+                        )
+                        if (item.fileName.isNotEmpty()) {
+                            Text(stringResource(R.string.caramel_curseforge_file, item.fileName), style = T.Caption)
+                        }
+                    }
+                }
+                Text(item.summary, style = T.Body)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (downloading) {
+                        CircularProgressIndicator(color = C.Accent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                    } else {
+                        PrimaryButton(
+                            stringResource(R.string.caramel_curseforge_download),
+                            onDownload,
+                            Modifier.width(170.dp),
+                            tone = Tone.Caramel,
+                            icon = Icons.Rounded.Download,
+                            height = 40,
+                            muted = !(enabled && item.downloadable),
+                        )
+                    }
+                    if (item.websiteUrl.isNotEmpty()) {
+                        GlassButton(
+                            stringResource(R.string.caramel_curseforge_open_site),
+                            { runCatching { uriHandler.openUri(item.websiteUrl) } },
+                            height = 40,
+                        )
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.caramel_curseforge_description), style = T.Subtitle)
+        when {
+            loading -> CircularProgressIndicator(color = C.Accent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+            failed || description.isNullOrBlank() -> Text(
+                stringResource(R.string.caramel_curseforge_description_failed),
+                style = T.Body.copy(color = C.Text2),
+            )
+            else -> Text(description.orEmpty(), style = T.Body)
+        }
+    }
+}
+
+/**
+ * A readable plain-text version of the HTML CurseForge returns for a description.
+ *
+ * <p>Not a renderer: it turns block ends into line breaks, drops every tag, decodes the handful of
+ * entities these pages use and caps the length so a huge page cannot stall the composition. Pure,
+ * so it is unit-tested.
+ */
+internal fun htmlToPlainText(html: String, maxChars: Int = 6000): String {
+    var text = html
+        .replace(Regex("(?is)<(script|style)[^>]*>.*?</\\1>"), "")
+        .replace(Regex("(?i)<br\\s*/?>"), "\n")
+        .replace(Regex("(?i)</(p|div|li|h[1-6]|tr|ul|ol)>"), "\n")
+        .replace(Regex("(?i)<li[^>]*>"), "• ")
+        .replace(Regex("<[^>]+>"), "")
+    text = text
+        .replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+        .replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'").replace("&rsquo;", "’")
+    text = text.lines().joinToString("\n") { it.trim() }.replace(Regex("\\n{3,}"), "\n\n").trim()
+    return if (text.length > maxChars) text.substring(0, maxChars).trimEnd() + "…" else text
+}
+
 
 /** "1.2M", "34.5k", "912": a download count a person can read at a glance. */
 private fun formatCount(value: Long): String {

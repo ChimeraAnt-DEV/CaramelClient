@@ -119,6 +119,7 @@ fun CaramelLauncherScreen(
                             onBrowse = { section, query -> actions.searchCurseForge(query, section.classId) },
                             onDownload = actions::downloadCurseForge,
                             onPage = actions::curseForgePage,
+                            onDescription = actions::curseForgeDescription,
                         )
                         CaramelTab.Store -> CaramelStoreScreen(state)
                         CaramelTab.Settings -> CaramelSettingsTabScreen(settings)

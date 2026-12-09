@@ -2002,6 +2002,24 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     }
 
     @Override
+    public void curseForgeDescription(int id,
+            kotlin.jvm.functions.Function1<? super String, kotlin.Unit> callback) {
+        org.chimeramc.client.core.curseforge.CurseForgeClient.getInstance(this)
+                .getContentDescription(id,
+                        new org.chimeramc.client.core.curseforge.CurseForgeClient.CurseForgeCallback<String>() {
+                            @Override
+                            public void onSuccess(String html) {
+                                callback.invoke(html == null ? "" : html);
+                            }
+
+                            @Override
+                            public void onError(Throwable t) {
+                                callback.invoke(null);
+                            }
+                        });
+    }
+
+    @Override
     public void curseForgePage(int page) {
         CaramelLauncherState s = launcherState.getValue();
         runCurseForgeSearch(s.getCurseForgeQueryActive(), s.getCurseForgeClassIdActive(),

@@ -1668,4 +1668,9 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_no_resource_packs_title">リソースパックはまだありません</string>
     <string name="caramel_no_resource_packs_body">このインスタンスにインストールするには、.mcpack または .zip をインポートしてください。</string>
     <string name="caramel_section_resource_packs">リソースパック</string>
+    <string name="caramel_curseforge_back">戻る</string>
+    <string name="caramel_curseforge_open_site">CurseForge で見る</string>
+    <string name="caramel_curseforge_description">このプロジェクトについて</string>
+    <string name="caramel_curseforge_description_failed">詳細な説明を読み込めませんでした。</string>
+    <string name="caramel_curseforge_file">ファイル: %1$s</string>
 </resources>

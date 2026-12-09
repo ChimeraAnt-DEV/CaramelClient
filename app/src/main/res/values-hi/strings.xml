@@ -1699,4 +1699,9 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_no_resource_packs_title">अभी कोई संसाधन पैक नहीं</string>
     <string name="caramel_no_resource_packs_body">इस इंस्टेंस के लिए एक इंस्टॉल करने हेतु .mcpack या .zip आयात करें।</string>
     <string name="caramel_section_resource_packs">रिसोर्स पैक्स</string>
+    <string name="caramel_curseforge_back">वापस</string>
+    <string name="caramel_curseforge_open_site">CurseForge पर देखें</string>
+    <string name="caramel_curseforge_description">इस प्रोजेक्ट के बारे में</string>
+    <string name="caramel_curseforge_description_failed">पूरा विवरण लोड नहीं हो सका।</string>
+    <string name="caramel_curseforge_file">फ़ाइल: %1$s</string>
 </resources>

@@ -1671,4 +1671,9 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="caramel_no_resource_packs_title">Aucun pack de ressources pour l\'instant</string>
     <string name="caramel_no_resource_packs_body">Importez un .mcpack ou .zip pour en installer un pour cette instance.</string>
     <string name="caramel_section_resource_packs">Packs de ressources</string>
+    <string name="caramel_curseforge_back">Retour</string>
+    <string name="caramel_curseforge_open_site">Voir sur CurseForge</string>
+    <string name="caramel_curseforge_description">À propos de ce projet</string>
+    <string name="caramel_curseforge_description_failed">Impossible de charger la description complète.</string>
+    <string name="caramel_curseforge_file">Fichier : %1$s</string>
 </resources>

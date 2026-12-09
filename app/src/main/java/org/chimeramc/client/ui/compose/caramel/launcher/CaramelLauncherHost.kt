@@ -101,6 +101,11 @@ object CaramelLauncherHost {
         fun curseForgePage(page: Int)
         /** Downloads [item]'s newest file and imports it into the selected instance. */
         fun downloadCurseForge(item: CaramelCurseForgeItem)
+        /**
+         * Fetches the long description (HTML) of CurseForge project [id] for its detail page.
+         * [callback] gets the HTML, or null when the request failed or no key is configured.
+         */
+        fun curseForgeDescription(id: Int, callback: (String?) -> Unit)
         /** Opens the package picker and imports a `.so` / `.universe` / `.singularity` mod. */
         fun importMod()
         /** Opens the picker and imports a resource pack into the selected instance. */
