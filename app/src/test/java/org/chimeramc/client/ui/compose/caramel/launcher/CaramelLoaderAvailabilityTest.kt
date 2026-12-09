@@ -9,22 +9,22 @@ import java.io.File
 import java.nio.charset.StandardCharsets
 
 /**
- * The loader picker must offer exactly one preloader that can actually start a game.
+ * The loader picker must offer only preloaders that can actually start a game.
  *
- * <p>The three tiles used to be interchangeable, so picking "Rust" or "Lightning" looked like a
- * real choice and launched the same SweetLoader path anyway. Only SweetLoader exists, so only it is
- * selectable; these tests pin that, the names the user asked for, and that both places that draw the
- * picker use the shared one (so the greyed tiles cannot be shown without the note that explains
- * them).
+ * <p>SweetLoader is the shipped path and RustyLoader is the second, independent library; Lightning
+ * and Road have no build, so they stay greyed. These tests pin that, the names the user asked for,
+ * and that both places that draw the picker use the shared one (so the greyed tiles cannot be shown
+ * without the note that explains them).
  */
 class CaramelLoaderAvailabilityTest {
 
     @Test
-    fun sweetLoaderIsTheOnlySelectablePreloader() {
-        assertEquals(1, CaramelLoader.entries.count { it.available })
+    fun sweetLoaderAndRustyLoaderAreTheOnlySelectablePreloaders() {
+        assertEquals(2, CaramelLoader.entries.count { it.available })
         assertTrue(CaramelLoader.Bedrock.available)
-        assertFalse(CaramelLoader.Rust.available)
+        assertTrue(CaramelLoader.Rust.available)
         assertFalse(CaramelLoader.Lightning.available)
+        assertFalse(CaramelLoader.Road.available)
     }
 
     @Test
