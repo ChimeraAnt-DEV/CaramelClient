@@ -337,9 +337,34 @@ public final class InGameMenuController {
      * change is unit-tested.
      */
     boolean applyEvent(JSONObject event) {
+        final long startedNs = System.nanoTime();
+        final boolean changed = applyEventUntimed(event);
+        // A change makes the cached module list stale: the next catalogue must read the new state.
+        if (changed) invalidateMods();
+        final long tookMs = (System.nanoTime() - startedNs) / 1_000_000L;
+        if (tookMs >= SLOW_EVENT_MS) {
+            // A slow toggle is what the player feels as a delay, so say which one and how long.
+            AppLog.info(TAG, "Menu event '" + event.optString("kind", "?") + "' for '"
+                    + event.optString("key", "") + "' took " + tookMs + " ms");
+        }
+        return changed;
+    }
+
+    private boolean applyEventUntimed(JSONObject event) {
         final String kind = event.optString("kind", "");
         final String key = event.optString("key", "");
         final String value = event.optString("value", "");
+        if ("close".equals(kind)) {
+            // The menu's X button. It carries no module key, so it has to be handled before the
+            // empty-key check below, which used to discard it: the close case further down was
+            // unreachable. The native side has already closed its own state; this drops a queued
+            // open request and the compatibility menu so the next tap on the open button starts
+            // from a clean slate.
+            openGate.clear();
+            PreloaderMenu.setOpen(false);
+            if (javaPanel != null) javaPanel.hide();
+            return false;
+        }
         if (key.isEmpty()) return false;
         final UnifiedMod mod = findMod(key);
         if (mod == null) return false;
@@ -393,10 +418,39 @@ public final class InGameMenuController {
         return null;
     }
 
+    /** Events slower than this are logged, so a laggy toggle names itself. */
+    private static final long SLOW_EVENT_MS = 80L;
+    /** How long a loaded module list is trusted before it is read again. */
+    private static final long MODS_TTL_MS = 1500L;
+    private List<UnifiedMod> cachedMods;
+    private long cachedModsAtMs;
+
+    /**
+     * The module list, reused for a short while.
+     *
+     * <p>Building it creates every inbuilt and external module (strings, configs, saved state), and
+     * the menu used to do that two or three times for a single toggle: once to find the module,
+     * once to re-send the catalogue, and again for anything else that asked. On the game's main
+     * thread that is the delay between tapping a switch and the module turning on. It is read once
+     * and kept for {@link #MODS_TTL_MS}, and dropped as soon as an event changes something.
+     */
     private List<UnifiedMod> loadMods() {
+        final long now = SystemClock.elapsedRealtime();
+        if (cachedMods != null && now - cachedModsAtMs < MODS_TTL_MS) return cachedMods;
+        final long startedNs = System.nanoTime();
         List<UnifiedMod> mods = new ArrayList<>(InbuiltModuleProvider.load(activity));
         mods.addAll(ExternalModuleProvider.load(activity));
+        cachedMods = mods;
+        cachedModsAtMs = now;
+        final long tookMs = (System.nanoTime() - startedNs) / 1_000_000L;
+        if (tookMs >= SLOW_EVENT_MS) {
+            AppLog.info(TAG, "Loading " + mods.size() + " modules took " + tookMs + " ms");
+        }
         return mods;
+    }
+
+    private void invalidateMods() {
+        cachedMods = null;
     }
 
     /** Rebuilds and sends the catalogue, unless it is unchanged since the last send. */
