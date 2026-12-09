@@ -591,7 +591,39 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
             )
     }
 
+    /**
+     * Trips when the controller input path keeps throwing. A fault used to propagate out of the
+     * activity and close the game; now it is logged and the event takes the platform's default
+     * route, and repeated faults switch the controller extras off for the session.
+     */
+    private val controllerFaults =
+        org.chimeramc.client.launcher.controller.InputFaultBreaker(5, 10_000L)
+
+    private fun noteControllerFault(where: String, t: Throwable) {
+        val tripped = controllerFaults.record(
+            android.os.SystemClock.elapsedRealtime(), where + ": " + t)
+        org.chimeramc.client.util.AppLog.warnOnce(
+            "MinecraftActivity", "controller-fault:" + where,
+            "Controller input failed in $where; the event was passed through", t)
+        if (tripped) {
+            org.chimeramc.client.util.AppLog.warn(
+                "MinecraftActivity",
+                "Controller input faulted repeatedly (first: " + controllerFaults.firstFault() +
+                    "); the controller extras are off for this session")
+        }
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (controllerFaults.isOpen) return super.dispatchKeyEvent(event)
+        return try {
+            dispatchKeyEventWithController(event)
+        } catch (t: Throwable) {
+            noteControllerFault("key", t)
+            super.dispatchKeyEvent(event)
+        }
+    }
+
+    private fun dispatchKeyEventWithController(event: KeyEvent): Boolean {
         // An open Mod Menu takes controller navigation next. It is drawn natively (there is no
         // Android view to focus), so it is offered the raw key here, before the sweetloader can
         // swallow the press for the game.
@@ -721,6 +753,16 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (controllerFaults.isOpen) return super.dispatchGenericMotionEvent(event)
+        return try {
+            dispatchGenericMotionEventWithController(event)
+        } catch (t: Throwable) {
+            noteControllerFault("motion", t)
+            super.dispatchGenericMotionEvent(event)
+        }
+    }
+
+    private fun dispatchGenericMotionEventWithController(event: MotionEvent): Boolean {
         if (shouldConsumeMouseMotion(event)) {
             return true
         }

@@ -259,10 +259,24 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
 
     public native boolean nativeKeyHandler(final int keycode, final int action, final int source);
 
+    /**
+     * Which key handler this engine exports: 0 not known yet, 1 the three-argument form, 2 the
+     * older two-argument form. Learned once. Without this, an engine that only exports one form
+     * threw and caught an UnsatisfiedLinkError on every single key event, and a controller sends a
+     * steady stream of them, which showed up as lag.
+     */
+    private static volatile int keyHandlerForm;
+
     private boolean dispatchNativeKey(int keycode, int action, int source) {
+        if (keyHandlerForm == 2) {
+            return nativeKeyHandler(keycode, action);
+        }
         try {
-            return nativeKeyHandler(keycode, action, source);
+            boolean handled = nativeKeyHandler(keycode, action, source);
+            keyHandlerForm = 1;
+            return handled;
         } catch (UnsatisfiedLinkError olderEngine) {
+            keyHandlerForm = 2;
             return nativeKeyHandler(keycode, action);
         }
     }
