@@ -156,7 +156,22 @@ public final class InGameMenuController {
     }
 
     /** Opens the menu when it is closed, closes it when it is open. */
+    /** Taps closer together than this are one tap (a double-delivered touch must not open then close). */
+    private static final long TOGGLE_DEBOUNCE_MS = 250L;
+    private long lastToggleMs;
+
     public void toggle() {
+        final long now = SystemClock.elapsedRealtime();
+        if (now - lastToggleMs < TOGGLE_DEBOUNCE_MS) {
+            AppLog.info(TAG, "Ignored a menu toggle that arrived " + (now - lastToggleMs) + " ms after the last one");
+            return;
+        }
+        lastToggleMs = now;
+        AppLog.info(TAG, "Menu toggle: open=" + isMenuOpen() + " live=" + PreloaderMenu.isMenuLive());
+        toggleNow();
+    }
+
+    private void toggleNow() {
         if (isMenuOpen()) {
             hide();
         } else {
@@ -342,6 +357,12 @@ public final class InGameMenuController {
             case "toggle_favorite":
                 return toggleFavorite(mod);
             case "close":
+                // The menu's X button raises this. The native side closes its own state, but the
+                // launcher must also drop a queued open request and the compatibility menu, or the
+                // next tap on the open button would see a stale "pending" and do nothing.
+                openGate.clear();
+                PreloaderMenu.setOpen(false);
+                if (javaPanel != null) javaPanel.hide();
                 return false;
             default:
                 return false;
