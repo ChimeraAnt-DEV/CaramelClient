@@ -1,0 +1,48 @@
+package org.chimeramc.client.launcher.core.mods.inbuilt.overlay;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.util.regex.Pattern;
+
+/**
+ * Saves the Mod Menu's appearance (accent, panel colour, glass, text contrast).
+ *
+ * <p>The menu draws in the sweetloader, which has no storage of its own, so it raises an
+ * "appearance" event with an encoded string and the launcher keeps it here. The string is checked
+ * before it is stored or handed back, because it is pushed into native code on every launch.
+ */
+final class MenuAppearanceStore {
+
+    private static final String PREFS = "mod_menu_appearance";
+    private static final String KEY = "encoded";
+    /** {@code accent=RRGGBB;panel=RRGGBB;glass=N;on=0|1;text=0|1|2}, any subset, in any order. */
+    private static final Pattern VALID = Pattern.compile(
+            "(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2])(?:;(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2]))*;?");
+
+    private MenuAppearanceStore() {
+    }
+
+    /** Whether {@code encoded} is a well-formed appearance string of sane length. */
+    static boolean isValid(String encoded) {
+        return encoded != null && encoded.length() <= 96 && VALID.matcher(encoded).matches();
+    }
+
+    /** The saved string, or null when nothing valid is saved. */
+    static String load(Context context) {
+        if (context == null) return null;
+        String saved = prefs(context).getString(KEY, null);
+        return isValid(saved) ? saved : null;
+    }
+
+    /** Saves {@code encoded} if it is well formed. Returns whether it was stored. */
+    static boolean save(Context context, String encoded) {
+        if (context == null || !isValid(encoded)) return false;
+        prefs(context).edit().putString(KEY, encoded).apply();
+        return true;
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+}

@@ -115,6 +115,19 @@ public final class PreloaderMenu {
         }
     }
 
+    /**
+     * Pushes the player's saved appearance (accent, panel colour, glass, text contrast) to the
+     * native menu. Returns whether the native side accepted it.
+     */
+    public static boolean setAppearance(String encoded) {
+        try {
+            return nativeSetAppearance(encoded);
+        } catch (UnsatisfiedLinkError e) {
+            AppLog.warnOnce(TAG, "PreloaderMenu:setAppearance", "The sweetloader is not loaded", e);
+            return false;
+        }
+    }
+
     /** Forwards one controller button to the native menu's navigation. */
     public static void pushPadButton(int button, boolean down) {
         try {
@@ -183,6 +196,8 @@ public final class PreloaderMenu {
     private static native boolean nativeIsMenuLive();
 
     private static native String nativeMenuStatus();
+
+    private static native boolean nativeSetAppearance(String encoded);
 
     private static native void nativePushPadButton(int button, boolean down);
 

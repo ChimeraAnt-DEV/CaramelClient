@@ -1700,4 +1700,6 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_curseforge_description">Tentang proyek ini</string>
     <string name="caramel_curseforge_description_failed">Tidak dapat memuat deskripsi lengkap.</string>
     <string name="caramel_curseforge_file">Berkas: %1$s</string>
+    <string name="mod_menu_hud_editor_hint">Seret modul untuk memindahkannya, lalu ketuk Selesai.</string>
+    <string name="mod_menu_hud_editor_done">Selesai</string>
 </resources>

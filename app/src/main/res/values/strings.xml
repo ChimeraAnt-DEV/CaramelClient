@@ -3176,4 +3176,6 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_curseforge_description">About this project</string>
     <string name="caramel_curseforge_description_failed">Couldn’t load the full description.</string>
     <string name="caramel_curseforge_file">File: %1$s</string>
+    <string name="mod_menu_hud_editor_hint">Drag a module to move it, then tap Done.</string>
+    <string name="mod_menu_hud_editor_done">Done</string>
 </resources>

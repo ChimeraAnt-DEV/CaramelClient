@@ -13,6 +13,7 @@ import org.chimeramc.client.core.mods.inbuilt.InbuiltModuleProvider;
 import org.chimeramc.client.core.mods.inbuilt.UnifiedMod;
 import org.chimeramc.client.core.mods.inbuilt.manager.InbuiltModManager;
 import org.chimeramc.client.core.mods.inbuilt.model.ModAvailability;
+import org.chimeramc.client.core.mods.inbuilt.overlay.InbuiltOverlayManager;
 import org.chimeramc.client.core.mods.inbuilt.overlay.ModNotificationManager;
 import org.chimeramc.client.preloader.PreloaderMenu;
 
@@ -52,6 +53,7 @@ public final class InGameMenuController {
     /** How long a tap waits for the native menu before the compatibility menu opens instead. */
     private static final long NATIVE_GRACE_MS = 2500L;
     private JavaModMenuPanel javaPanel;
+    private HudEditorBar hudBar;
     private long pendingSinceMs;
     /** Controller state, so a held stick or hat turns into one press and not a flood. */
     private int heldDirection = MenuPadMap.NONE;
@@ -95,6 +97,7 @@ public final class InGameMenuController {
         if (activity != null && current.activity != activity) return;
         PreloaderMenu.setOpen(false);
         if (current.javaPanel != null) current.javaPanel.hide();
+        if (current.hudBar != null) current.hudBar.hide();
         instance = null;
     }
 
@@ -107,6 +110,12 @@ public final class InGameMenuController {
         if (now - lastInstallAttemptMs < 500L) return;
         lastInstallAttemptMs = now;
         installed = PreloaderMenu.install();
+        if (installed) {
+            // The menu is drawn by the sweetloader, which keeps nothing between launches: hand it
+            // the player's saved colours as soon as it exists.
+            final String saved = MenuAppearanceStore.load(activity);
+            if (saved != null) PreloaderMenu.setAppearance(saved);
+        }
     }
 
     /** True when the native menu's ImGui context is up in the game process. */
@@ -121,7 +130,37 @@ public final class InGameMenuController {
 
     /** Whether the view-based compatibility menu is open. It owns every touch while it is. */
     public boolean isJavaMenuOpen() {
-        return javaPanel != null && javaPanel.isShowing();
+        return (javaPanel != null && javaPanel.isShowing()) || isHudEditorOpen();
+    }
+
+    /** Whether the HUD layout editor is active. */
+    public boolean isHudEditorOpen() {
+        return hudBar != null && hudBar.isShowing();
+    }
+
+    /**
+     * Closes the menu and puts the HUD overlays into their edit mode.
+     *
+     * <p>The HUD modules are the launcher's own overlays, which already know how to be dragged,
+     * snap to a grid and save their position. This only gives the menu a way in, and the bar a way
+     * out.
+     */
+    private boolean startHudEditor() {
+        final InbuiltOverlayManager manager = InbuiltOverlayManager.getInstance();
+        if (manager == null) return false;
+        hide();
+        manager.setHudEditorMode(true);
+        if (hudBar == null) hudBar = new HudEditorBar(activity);
+        hudBar.show(this::finishHudEditor);
+        return true;
+    }
+
+    /** Leaves the HUD editor and returns to the menu. */
+    private void finishHudEditor() {
+        final InbuiltOverlayManager manager = InbuiltOverlayManager.getInstance();
+        if (manager != null) manager.setHudEditorMode(false);
+        if (hudBar != null) hudBar.hide();
+        show();
     }
 
     /**
@@ -197,6 +236,10 @@ public final class InGameMenuController {
 
     /** Forwards a back/close request (the back button or a controller's B). */
     public boolean handleBack() {
+        if (isHudEditorOpen()) {
+            finishHudEditor();
+            return true;
+        }
         if (isJavaMenuOpen()) {
             javaPanel.hide();
             return true;
@@ -226,6 +269,7 @@ public final class InGameMenuController {
             if (down) handleBack();
             return true;
         }
+        if (isHudEditorOpen()) return true; // the editor is touch-driven; the pad only leaves it
         if (javaOpen) {
             if (down) javaPanel.handlePad(button);
             return true;
@@ -262,6 +306,8 @@ public final class InGameMenuController {
             PreloaderMenu.pushPadStick(x, y);
             return true;
         }
+        // The HUD editor is touch-driven: a stick has nothing to move there, but must not leak through.
+        if (javaPanel == null || !javaPanel.isShowing()) return true;
         final int direction = MenuPadMap.directionOf(x, y);
         final long now = SystemClock.elapsedRealtime();
         if (direction == MenuPadMap.NONE) {
@@ -354,6 +400,15 @@ public final class InGameMenuController {
         final String kind = event.optString("kind", "");
         final String key = event.optString("key", "");
         final String value = event.optString("value", "");
+        if ("appearance".equals(kind)) {
+            // Saved so the colours survive a restart. The menu already shows them, so nothing else
+            // has to change.
+            MenuAppearanceStore.save(activity, value);
+            return false;
+        }
+        if ("edit_hud".equals(kind)) {
+            return startHudEditor();
+        }
         if ("close".equals(kind)) {
             // The menu's X button. It carries no module key, so it has to be handled before the
             // empty-key check below, which used to discard it: the close case further down was

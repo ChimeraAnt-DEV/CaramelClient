@@ -1697,4 +1697,6 @@
     <string name="caramel_curseforge_description">关于此项目</string>
     <string name="caramel_curseforge_description_failed">无法加载完整描述。</string>
     <string name="caramel_curseforge_file">文件：%1$s</string>
+    <string name="mod_menu_hud_editor_hint">拖动模块即可移动，然后点按“完成”。</string>
+    <string name="mod_menu_hud_editor_done">完成</string>
 </resources>

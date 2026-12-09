@@ -1704,4 +1704,6 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_curseforge_description">इस प्रोजेक्ट के बारे में</string>
     <string name="caramel_curseforge_description_failed">पूरा विवरण लोड नहीं हो सका।</string>
     <string name="caramel_curseforge_file">फ़ाइल: %1$s</string>
+    <string name="mod_menu_hud_editor_hint">किसी मॉड्यूल को खींचकर हिलाएँ, फिर हो गया दबाएँ।</string>
+    <string name="mod_menu_hud_editor_done">हो गया</string>
 </resources>

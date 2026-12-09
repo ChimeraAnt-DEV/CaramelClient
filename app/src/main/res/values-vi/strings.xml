@@ -1706,4 +1706,6 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_curseforge_description">Giới thiệu dự án</string>
     <string name="caramel_curseforge_description_failed">Không thể tải mô tả đầy đủ.</string>
     <string name="caramel_curseforge_file">Tệp: %1$s</string>
+    <string name="mod_menu_hud_editor_hint">Kéo một mô-đun để di chuyển, rồi chạm Xong.</string>
+    <string name="mod_menu_hud_editor_done">Xong</string>
 </resources>
