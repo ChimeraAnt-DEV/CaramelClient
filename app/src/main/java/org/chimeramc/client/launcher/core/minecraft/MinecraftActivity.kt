@@ -264,6 +264,8 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
             registerGameBackend()
             MinecraftActivityState.onCreated(this)
             startPlaytimeSession(storageProfileId)
+            // The skin captured in this session belongs to this instance.
+            org.chimeramc.client.core.cosmetics.SkinSync.setActiveProfile(storageProfileId)
             applyHighRefreshRateMode()
         } catch (throwable: Throwable) {
             trace.error("Post-init hook failed", formatLaunchFailure(throwable))
@@ -1019,6 +1021,8 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
         flushLookDelta()
         super.tick()
         overlayManager?.tick()
+        // Pick up a skin changed in the Dressing Room, so the launcher's Cosmetics tab follows it.
+        org.chimeramc.client.core.cosmetics.SkinSync.poll(this)
         // Apply whatever the native menu raised this frame (a toggle, a config change, a favourite)
         // on the main thread, where the launcher's own module changes also happen.
         org.chimeramc.client.launcher.core.mods.inbuilt.overlay.InGameMenuController.getInstance()

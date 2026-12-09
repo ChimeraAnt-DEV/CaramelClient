@@ -550,6 +550,8 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         } else if (s.getVersion() == null && !s.getVersions().isEmpty()) {
             s.setVersion(s.getVersions().get(0));
         }
+        org.chimeramc.client.core.cosmetics.SkinSync.setSelectedProfile(
+                selected != null ? selected.getStorageProfileId() : null);
         s.setInstanceName(selected != null && selected.displayName != null ? selected.displayName : "");
         s.setInstanceNotes(selected != null && selected.notes != null ? selected.notes : "");
         s.setSafeModeActive(ModSafeMode.isSafeModeActive(this));

@@ -1,7 +1,16 @@
 package org.chimeramc.client.ui.compose.caramel.launcher
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.chimeramc.client.core.cosmetics.SkinSync
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import org.chimeramc.client.core.cosmetics.CosmeticStore
@@ -25,6 +34,17 @@ import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 fun CaramelSkinPreview(state: CaramelLauncherState, modifier: Modifier = Modifier) {
     val equippedKey = state.cosmetics.filter { it.equipped }.joinToString("|") { it.id }
     val binder = remember { SkinPreviewBinder() }
+    // Watch the selected instance's synced skin. The stamp is a file timestamp, so checking it every
+    // couple of seconds is cheap, and a skin changed in the game (or a different instance being
+    // selected) rebuilds the preview without anything else prompting it.
+    val context = LocalContext.current
+    var skinStamp by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(state.version?.id) {
+        while (true) {
+            skinStamp = withContext(Dispatchers.IO) { SkinSync.selectedStamp(context) }
+            delay(2000L)
+        }
+    }
     AndroidView(
         modifier = modifier,
         factory = { context ->
@@ -33,7 +53,7 @@ fun CaramelSkinPreview(state: CaramelLauncherState, modifier: Modifier = Modifie
                 startPreview()
             }
         },
-        update = { view -> binder.bind(view, equippedKey) },
+        update = { view -> binder.bind(view, equippedKey, skinStamp) },
         onRelease = { it.release() },
     )
 }
@@ -41,8 +61,15 @@ fun CaramelSkinPreview(state: CaramelLauncherState, modifier: Modifier = Modifie
 /** Binds the equipped cosmetics into a [CapePreviewView] once per distinct equipped set. */
 private class SkinPreviewBinder {
     private var boundKey: String? = null
+    private var boundSkinStamp: Long = -1L
 
-    fun bind(view: CapePreviewView, key: String) {
+    fun bind(view: CapePreviewView, key: String, skinStamp: Long) {
+        // The skin is re-resolved on its own whenever its stamp moves, even if the equipped
+        // cosmetics did not change.
+        if (skinStamp != boundSkinStamp) {
+            boundSkinStamp = skinStamp
+            view.refreshSkin()
+        }
         if (key == boundKey) return
         boundKey = key
         val store = CosmeticStore(view.context)

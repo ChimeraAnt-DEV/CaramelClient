@@ -70,6 +70,9 @@ public final class GameSkinFeed implements GameSkinSource.Provider {
                 // Cache the live capture, so the launcher (which runs before the game) can show the
                 // real skin after the first session.
                 cacheFrom(skin);
+                // And keep a copy for the instance the game belongs to, so the Cosmetics tab shows
+                // the skin of the instance that is selected rather than whichever played last.
+                SkinSync.onCapture(context, skin);
             }
             return skin;
         } catch (Throwable t) {
@@ -114,7 +117,8 @@ public final class GameSkinFeed implements GameSkinSource.Provider {
             skin.bitmap.getPixels(argb, 0, w, 0, 0, w, h);
             String identity = identityHash(context);
             LocalSkinCache.Entry entry = new LocalSkinCache.Entry(w, h,
-                    SkinCaptureValidator.ArmModel.WIDE, "", System.currentTimeMillis(),
+                    skin.slim ? SkinCaptureValidator.ArmModel.SLIM : SkinCaptureValidator.ArmModel.WIDE,
+                    "", System.currentTimeMillis(),
                     identity, argb);
             // Write into the bounded LRU store, and keep the single-entry cache in step so
             // a reader that predates the store still finds the latest capture.

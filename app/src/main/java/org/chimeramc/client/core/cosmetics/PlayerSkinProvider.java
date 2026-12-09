@@ -186,7 +186,9 @@ public final class PlayerSkinProvider {
         //    still shows the real skin after the first session.
         SkinBitmap game = GameSkinSource.read(context);
         if (game == null || game.bitmap == null) {
-            game = GameSkinFeed.readCachedStatic(context);
+            // The synced skin of the selected instance. The old fallback was one global capture,
+            // which a different instance, or a guest session, overwrote with the wrong character.
+            game = SkinSync.readSelected(context);
         }
 
         // 4. The applied skin pack's first texture.
