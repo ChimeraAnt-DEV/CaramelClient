@@ -164,10 +164,12 @@ public class ModManager {
 
             sweetloaderLoadAttempted = true;
             try {
-                System.loadLibrary("sweetloader");
+                if (!org.chimeramc.client.preloader.PreloaderLibrary.load()) {
+                    throw new UnsatisfiedLinkError("preloader library unavailable");
+                }
                 sweetloaderLoaded = true;
             } catch (UnsatisfiedLinkError e) {
-                Log.e(TAG, "Failed to load sweetloader in launcher process", e);
+                Log.e(TAG, "Failed to load the preloader in the launcher process", e);
             }
             return sweetloaderLoaded;
         }

@@ -36,6 +36,11 @@ public final class RustyModeManager {
     public static final String CONFIG_WRITE_OPTIONS = "rusty_write_options";
 
     private static volatile RustyModePlan.Plan sLastPlan;
+    /**
+     * Set when the RustyLoader launch path applied the plan. {@link #applyOnLaunch} consumes it so
+     * the module gate cannot run afterwards and reset the host intervals the profile just set.
+     */
+    private static volatile boolean sLoaderProfileApplied;
 
     private RustyModeManager() {
     }
@@ -63,12 +68,38 @@ public final class RustyModeManager {
      */
     public static boolean applyOnLaunch(Context context, GameVersion version) {
         if (context == null || version == null) return false;
+        if (sLoaderProfileApplied) {
+            sLoaderProfileApplied = false;
+            return true;
+        }
         String instanceId = instanceId(version);
         if (!isModuleEnabled(context)
                 || !InstancePreferences.isRustyModeEnabled(context, instanceId)) {
             FpsModulesService.applyRustyIntervals(-1, -1);
             return false;
         }
+        return applyPlan(context, version);
+    }
+
+    /**
+     * Applies the device-aware performance plan for a launch that chose RustyLoader.
+     *
+     * <p>The loader is the performance choice, so its contract is the profile; the Rusty mode
+     * module switch is not required. The plan is still a visible settings write: it lowers the
+     * instance's view and particle distance, caps the frame rate and turns off clouds, fancy skies,
+     * smooth lighting and view bobbing in {@code options.txt}, which the game applies on its next
+     * load. It is the same rule {@link #applyOnLaunch} uses, not a second policy.
+     *
+     * @return true when a plan was applied (the options file may still have been unwritable)
+     */
+    public static boolean applyForRustyLoader(Context context, GameVersion version) {
+        if (context == null || version == null) return false;
+        boolean applied = applyPlan(context, version);
+        if (applied) sLoaderProfileApplied = true;
+        return applied;
+    }
+
+    private static boolean applyPlan(Context context, GameVersion version) {
         try {
             RustyModePlan.Plan plan = planFor(context, version);
             sLastPlan = plan;
@@ -87,7 +118,7 @@ public final class RustyModeManager {
                     + (wrote ? " (options written)" : " (options unchanged)"));
             return true;
         } catch (Throwable t) {
-            AppLog.warnOnce(TAG, "applyOnLaunch", "Rusty mode could not apply its plan", t);
+            AppLog.warnOnce(TAG, "applyPlan", "The performance plan could not be applied", t);
             return false;
         }
     }

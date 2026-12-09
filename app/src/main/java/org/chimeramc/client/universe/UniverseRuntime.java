@@ -97,10 +97,12 @@ public final class UniverseRuntime {
         if (sweetloaderAttempted) return false;
         sweetloaderAttempted = true;
         try {
-            System.loadLibrary("sweetloader");
+            if (!org.chimeramc.client.preloader.PreloaderLibrary.load()) {
+                throw new UnsatisfiedLinkError("preloader library unavailable");
+            }
             sweetloaderLoaded = true;
         } catch (UnsatisfiedLinkError e) {
-            AppLog.warn(TAG, "libsweetloader.so is not available; engine packages cannot run", e);
+            AppLog.warn(TAG, "the preloader library is not available; engine packages cannot run", e);
         }
         return sweetloaderLoaded;
     }

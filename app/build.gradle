@@ -80,6 +80,7 @@ static def getVersionCodeByTimestamp() {
 // broken assembly reach the APK.
 def requiredSubmoduleCmake = [
         new File("${projectDir}/src/main/cpp/sweetloader/CMakeLists.txt"),
+        new File("${projectDir}/src/main/cpp/rustyloader/CMakeLists.txt"),
         new File("${projectDir}/src/main/cpp/libHttpClient/Build/libHttpClient.Android/CMakeLists.txt"),
 ]
 

@@ -69,6 +69,9 @@ object MinecraftRuntimePreparer {
         listener: ProgressListener = noopListener
     ): PreparedRuntime {
         val launchContext = context.applicationContext
+        // The game process is fresh: read the launcher's preloader choice before the first
+        // PreloaderInput call, or the process would load the default library instead.
+        org.chimeramc.client.preloader.PreloaderLibrary.init(launchContext)
         val fileListener = FileMirroringListener(listener, launchContext)
         LaunchLog.append(launchContext, "==== Minecraft launch preparation started ====")
         val trace = LaunchTrace.ensure(launchIntent)

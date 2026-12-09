@@ -22,7 +22,7 @@ public final class NativeMapper {
      * @return null when it mapped, or the linker's error message
      */
     public static String dlopenGlobal(String absolutePath) {
-        System.loadLibrary("sweetloader");
+        org.chimeramc.client.preloader.PreloaderLibrary.load();
         return nativeDlopenGlobal(absolutePath);
     }
 

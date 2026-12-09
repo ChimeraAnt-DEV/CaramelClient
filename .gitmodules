@@ -4,3 +4,7 @@
 [submodule "app/src/main/cpp/libHttpClient"]
 	path = app/src/main/cpp/libHttpClient
 	url = https://github.com/microsoft/libHttpClient
+
+[submodule "app/src/main/cpp/rustyloader"]
+        path = app/src/main/cpp/rustyloader
+        url = https://github.com/Lynxifyy/RustyLoader

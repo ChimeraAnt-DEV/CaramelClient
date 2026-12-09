@@ -224,6 +224,12 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         emergencyNewsListener = () -> runOnUiThread(this::refreshState);
         org.chimeramc.client.core.news.EmergencyNews.addListener(emergencyNewsListener);
         launcherState = CaramelLauncherHost.state();
+        org.chimeramc.client.preloader.PreloaderLibrary.init(this);
+        if (org.chimeramc.client.preloader.PreloaderLibrary.RUSTYLOADER.equals(
+                org.chimeramc.client.preloader.PreloaderLibrary.selected())) {
+            launcherState.getValue().setLoader(
+                    org.chimeramc.client.ui.compose.caramel.CaramelLoader.Rust);
+        }
         // The Mods tab is rebuilt here, but an import or a file dropped into the mods folder
         // outside the activity only reaches the manager's LiveData. Observing it keeps the grid
         // from staying empty until the next resume.
@@ -865,6 +871,22 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     public void launch() {
         GameVersion selected = selectedVersion();
         if (selected == null) return;
+        CaramelLauncherState launchState = launcherState.getValue();
+        if (launchState != null) {
+            org.chimeramc.client.preloader.PreloaderLibrary.select(
+                    this, launchState.getLoader().getLibrary());
+            // Load the chosen library now, before the launch path makes its first PreloaderInput
+            // call. The game activity runs in this process, so this is the copy it will use.
+            org.chimeramc.client.preloader.PreloaderLibrary.load();
+            // Choosing the performance loader is choosing its profile: the plan lowers the
+            // instance's view/particle distance and turns off the expensive cosmetic options before
+            // the game process reads options.txt. It is the same device-aware rule Rusty mode uses.
+            if (launchState.getLoader()
+                    == org.chimeramc.client.ui.compose.caramel.CaramelLoader.Rust) {
+                org.chimeramc.client.core.minecraft.RustyModeManager
+                        .applyForRustyLoader(this, selected);
+            }
+        }
         mutateState(s -> s.setLaunching(true));
         minecraftLauncher.launch(getIntent(), selected, new MinecraftLauncher.LaunchCallback() {
             @Override

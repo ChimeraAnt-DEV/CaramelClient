@@ -36,18 +36,25 @@ data class CaramelVersion(val id: String, val beta: Boolean, val label: String =
 /**
  * The preloaders a game can be started with.
  *
- * <p>Only [Bedrock] exists: it is the shipped SweetLoader path the launcher actually runs. The
- * others are named so the choice is visible and are marked unavailable, because a loader that has
- * not been built cannot be started — offering it as a working option would be a lie the launch
- * could not keep.
+ * <p>[Bedrock] is the shipped SweetLoader path. [Rust] is RustyLoader, built from the
+ * `rustyloader` submodule as a second, independent library. Both export the same JNI surface, so
+ * the launcher loads exactly the one selected here and never both in one process.
  *
- * <p>[Road] is a loader that is still in development. Unlike the other unavailable choices it is
- * clickable, because pressing it is how the user is told what is happening: the tile shakes, its
- * timer turns red and the launcher raises a notice naming the development state.
+ * <p>[Lightning] is named but unavailable: it has not been built, and offering it as a working
+ * option would be a lie the launch could not keep. [Road] is still in development. Unlike the
+ * unavailable choice it is clickable, because pressing it is how the user is told what is
+ * happening: the tile shakes, its timer turns red and the launcher raises a notice naming the
+ * development state.
  */
-enum class CaramelLoader(val title: String, val available: Boolean, val inDevelopment: Boolean = false) {
+enum class CaramelLoader(
+    val title: String,
+    val available: Boolean,
+    val inDevelopment: Boolean = false,
+    /** The `System.loadLibrary` name this choice selects. */
+    val library: String = "sweetloader",
+) {
     Bedrock("SweetLoader", true),
-    Rust("RustyLoader", false),
+    Rust("RustyLoader", true, library = "rustyloader"),
     Lightning("LightningLoader", false),
     Road("RoadLoader", false, inDevelopment = true),
 }
