@@ -1,5 +1,8 @@
 package org.chimeramc.client.ui.compose.caramel
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.horizontalScroll
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -228,6 +231,48 @@ private class SwitchSpec(
 )
 
 /** One settings row: a title, its description and a trailing control. */
+/** The settings pages. Each section of the panel belongs to exactly one. */
+internal enum class SettingsPage(@StringRes val title: Int) {
+    General(R.string.caramel_section_general),
+    Appearance(R.string.caramel_appearance),
+    Performance(R.string.performance_preset_title),
+    Client(R.string.caramel_section_client),
+    Storage(R.string.settings_tab_storage),
+    Updates(R.string.settings_tab_updates),
+    About(R.string.settings_tab_about),
+}
+
+/**
+ * Whether a section belongs on screen: always while searching (a search must reach every page),
+ * otherwise only on its own page.
+ */
+internal fun sectionVisible(section: SettingsPage, selected: SettingsPage, searching: Boolean): Boolean =
+    searching || section == selected
+
+/** One settings section, shown only when [sectionVisible]. */
+@Composable
+private fun SettingsSection(
+    section: SettingsPage,
+    selected: SettingsPage,
+    searching: Boolean,
+    content: @Composable () -> Unit,
+) {
+    if (sectionVisible(section, selected, searching)) content()
+}
+
+/** The row of page buttons. Scrolls sideways when the pages do not fit. */
+@Composable
+private fun SettingsPageTabs(selected: SettingsPage, onSelect: (SettingsPage) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SettingsPage.entries.forEach { p ->
+            GlassButton(stringResource(p.title), { onSelect(p) }, active = p == selected, height = 34)
+        }
+    }
+}
+
 @Composable
 private fun ToggleRow(title: String, desc: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     SettingRow(title, desc) { CaramelToggle(checked, onChange) }
@@ -265,6 +310,9 @@ fun CaramelSettingsPanel(
     val (fontKeys, fontLabels) = fontCatalogue()
     var query by remember { mutableStateOf("") }
     val q = query.trim().lowercase()
+    // The page being shown. Settings used to be one long scroll of every section; each section now
+    // belongs to a page, and a search still looks across all of them.
+    var page by rememberSaveable { mutableStateOf(SettingsPage.General) }
 
     fun matches(title: String, desc: String): Boolean =
         q.isEmpty() || title.lowercase().contains(q) || desc.lowercase().contains(q)
@@ -291,11 +339,23 @@ fun CaramelSettingsPanel(
             stringResource(R.string.theme_dark),
         )
 
+
+        // Shared by the Client and Developer sections, so they are declared once, up here.
+        val visibleFlags = state.flags.filter { matches(it.title, it.desc) }
+        val clientFlags = visibleFlags.filter { !it.developer }
+        val developerFlags = visibleFlags.filter { it.developer }
+        val cosmeticSyncTitle = stringResource(R.string.cosmetics_sync_setting_title)
+        val showCosmeticSync = matches(cosmeticSyncTitle, stringResource(R.string.cosmetics_sync_setting_desc))
+
+        val searching = q.isNotEmpty()
+        SettingsSection(SettingsPage.General, page, searching) {
         SectionHeader(stringResource(R.string.caramel_section_general))
         general.forEach { spec ->
             if (matches(spec.title, spec.desc)) ToggleRow(spec.title, spec.desc, spec.value, spec.set)
         }
+        }
 
+        SettingsSection(SettingsPage.Appearance, page, searching) {
         SectionHeader(stringResource(R.string.caramel_appearance))
         if (matches(
                 stringResource(R.string.settings_high_contrast),
@@ -496,7 +556,9 @@ fun CaramelSettingsPanel(
                 )
             }
         }
+        }
 
+        SettingsSection(SettingsPage.General, page, searching) {
         val languageTitle = stringResource(R.string.language)
         if (matches(languageTitle, languageTitle)) {
             SectionHeader(languageTitle)
@@ -515,6 +577,9 @@ fun CaramelSettingsPanel(
         // The performance preset sets several switches at once, so it lives in its own section
         // above them: the three choices are the store's own, and the note says what a preset is
         // (a starting point) rather than implying it pins the individual switches.
+        }
+
+        SettingsSection(SettingsPage.Performance, page, searching) {
         val presetTitle = stringResource(R.string.performance_preset_title)
         if (matches(presetTitle, stringResource(R.string.performance_preset_note))) {
             SectionHeader(presetTitle)
@@ -534,6 +599,9 @@ fun CaramelSettingsPanel(
 
         // Storage and retention. Both write to stores outside FeatureSettings, so they are drawn
         // here rather than carried in the registry's flag list.
+        }
+
+        SettingsSection(SettingsPage.Storage, page, searching) {
         val storageTitle = stringResource(R.string.settings_tab_storage)
         if (matches(storageTitle, storageTitle)) {
             SectionHeader(storageTitle)
@@ -577,6 +645,9 @@ fun CaramelSettingsPanel(
         // Scheduled world backups: the switch, the interval, the destination and "Back up now".
         // The status line under them is the same value the scheduler uses, so the panel cannot
         // claim a backup is scheduled when the alarm was never set.
+        }
+
+        SettingsSection(SettingsPage.Storage, page, searching) {
         val worldBackupTitle = stringResource(R.string.settings_world_backup_title)
         if (matches(worldBackupTitle, stringResource(R.string.settings_world_backup_desc))) {
             SectionHeader(worldBackupTitle)
@@ -635,6 +706,9 @@ fun CaramelSettingsPanel(
 
         // Runtime data and the CurseForge key: both live outside FeatureSettings, so they are
         // drawn here rather than carried as registry flags.
+        }
+
+        SettingsSection(SettingsPage.Client, page, searching) {
         if (matches(stringResource(R.string.sweetloader_sigs_title), stringResource(R.string.sweetloader_sigs_last_update))) {
             SectionHeader(stringResource(R.string.sweetloader_sigs_title))
             SettingRow(
@@ -662,6 +736,9 @@ fun CaramelSettingsPanel(
         }
 
         // Migration: the historical-directory cleanup, drawn only when there is something to say.
+        }
+
+        SettingsSection(SettingsPage.Storage, page, searching) {
         val migrationTitle = stringResource(R.string.settings_tab_migration)
         if (matches(migrationTitle, migrationTitle)
             || matches(stringResource(R.string.migration_cleanup_title), stringResource(R.string.migration_cleanup_desc))) {
@@ -679,13 +756,10 @@ fun CaramelSettingsPanel(
                 )
             }
         }
+        }
 
+        SettingsSection(SettingsPage.Client, page, searching) {
         val clientTitle = stringResource(R.string.caramel_section_client)
-        val visibleFlags = state.flags.filter { matches(it.title, it.desc) }
-        val clientFlags = visibleFlags.filter { !it.developer }
-        val developerFlags = visibleFlags.filter { it.developer }
-        val cosmeticSyncTitle = stringResource(R.string.cosmetics_sync_setting_title)
-        val showCosmeticSync = matches(cosmeticSyncTitle, stringResource(R.string.cosmetics_sync_setting_desc))
         if (clientFlags.isNotEmpty() || showCosmeticSync) {
             SectionHeader(clientTitle)
             if (showCosmeticSync) {
@@ -699,7 +773,9 @@ fun CaramelSettingsPanel(
                 ToggleRow(flag.title, flag.desc, flag.value) { actions.setFlag(flag.id, it) }
             }
         }
+        }
 
+        SettingsSection(SettingsPage.Updates, page, searching) {
         SectionHeader(stringResource(R.string.settings_tab_updates))
         if (matches(stringResource(R.string.caramel_menu_check_updates), stringResource(R.string.caramel_check_updates_desc))) {
             SettingRow(
@@ -727,7 +803,9 @@ fun CaramelSettingsPanel(
                 }
             }
         }
+        }
 
+        SettingsSection(SettingsPage.About, page, searching) {
         SectionHeader(stringResource(R.string.settings_tab_about))
         if (matches(stringResource(R.string.caramel_version), stringResource(R.string.caramel_version))) {
             SettingRow(stringResource(R.string.caramel_version), null) {
@@ -754,6 +832,9 @@ fun CaramelSettingsPanel(
                 state.developerMode,
             ) { actions.setDeveloperMode(it) }
         }
+        }
+
+        SettingsSection(SettingsPage.About, page, searching) {
         if (state.developerMode) {
             SectionHeader(stringResource(R.string.settings_developer_mode))
             ToggleRow(
@@ -774,10 +855,13 @@ fun CaramelSettingsPanel(
                 height = 34,
             )
         }
+        }
+
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SearchField(query, { query = it }, stringResource(R.string.caramel_search), Modifier.fillMaxWidth())
+        if (q.isEmpty()) SettingsPageTabs(page) { page = it }
         if (state.busyMessage.isNotEmpty()) {
             Text(state.busyMessage, style = T.Body.copy(color = C.Caramel))
         }
