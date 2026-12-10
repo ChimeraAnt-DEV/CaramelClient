@@ -167,20 +167,11 @@ private fun Aurora() {
 @Composable
 private fun WizardHeader(state: SetupWizardState) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Brush.linearGradient(listOf(C.Caramel, C.CaramelDark))),
-        ) {
-            Text(
-                "C",
-                modifier = Modifier.align(Alignment.Center),
-                color = C.Navy,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Black,
-            )
-        }
+        androidx.compose.foundation.Image(
+            painterResource(R.drawable.ic_caramel_logo),
+            contentDescription = null,
+            modifier = Modifier.size(38.dp),
+        )
         Spacer(Modifier.width(12.dp))
         Column {
             Text("CARAMEL", style = T.Title, color = C.Text, letterSpacing = 2.sp)
@@ -231,11 +222,9 @@ private fun WizardFooter(state: SetupWizardState, actions: SetupWizardActions) {
             GhostButton(stringResource(R.string.setup_back), enabled = true, showArrow = true) { actions.back() }
         }
         Spacer(Modifier.weight(1f))
-        if (step == SetupWizard.Step.FINISH) {
-            PrimaryButton(stringResource(R.string.setup_welcome_enter), enabled = true) {
-                actions.finishSetup()
-            }
-        } else {
+        // The finish page owns its "Enter" button. Drawing a second one here gave the last screen
+        // two buttons that did the same thing.
+        if (step != SetupWizard.Step.FINISH) {
             PrimaryButton(
                 stringResource(R.string.setup_next),
                 enabled = canProceed,

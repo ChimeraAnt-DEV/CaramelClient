@@ -140,6 +140,7 @@ fun CaramelLauncherScreen(
             onSelectVersion = actions::selectVersion,
             onImportInstance = actions::importInstance,
             onSetProfile = { actions.setInstanceIsolation(it == CaramelProfileMode.Isolated) },
+            onSetLoader = actions::setLoader,
         )
         CaramelModDetailModal(state, actions::toggleMod)
         CaramelAppMenu(state, actions)

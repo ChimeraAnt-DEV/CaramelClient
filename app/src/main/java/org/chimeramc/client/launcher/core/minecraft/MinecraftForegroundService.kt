@@ -115,7 +115,7 @@ class MinecraftForegroundService : Service() {
     }
 
     private fun createNotification(): Notification {
-        val gameIntent = Intent(this, MinecraftActivity::class.java).apply {
+        val gameIntent = Intent(this, MinecraftGameActivity.forCurrentProcess()).apply {
             addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
         val pendingIntentFlags = PendingIntent.FLAG_UPDATE_CURRENT or

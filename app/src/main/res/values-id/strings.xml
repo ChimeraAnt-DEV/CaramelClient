@@ -1753,4 +1753,5 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="mod_server_risk_title">Gunakan dengan risiko sendiri</string>
     <string name="mod_server_risk_detail">Peringatan ini ditampilkan sekali. Larangan server dan tindakan akun adalah tanggung jawab Anda sendiri.</string>
     <string name="mod_server_risk_enable">Aktifkan saja</string>
+    <string name="caramel_loader_restart_needed">%1$s telah disimpan dan akan berjalan saat CaramelClient dibuka berikutnya. Sesi ini tetap memakai preloader yang sudah dimuat.</string>
 </resources>

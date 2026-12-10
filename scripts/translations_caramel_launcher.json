@@ -142,7 +142,8 @@
     "caramel_profile_isolated": "Perfil de instancia aislado",
     "caramel_unlocked": "Desbloqueado",
     "caramel_news_title": "Noticias",
-    "caramel_store_title": "Tienda"
+    "caramel_store_title": "Tienda",
+    "caramel_loader_restart_needed": "%1$s se ha guardado y se iniciará la próxima vez que abras CaramelClient. Esta sesión mantiene el precargador que ya está cargado."
   },
   "fr": {
     "caramel_user_badge": "CaramelClient user",
@@ -287,7 +288,8 @@
     "caramel_profile_isolated": "Profil d'instance isolé",
     "caramel_unlocked": "Déverrouillé",
     "caramel_news_title": "Nouvelles",
-    "caramel_store_title": "Boutique"
+    "caramel_store_title": "Boutique",
+    "caramel_loader_restart_needed": "%1$s est enregistré et démarrera à la prochaine ouverture de CaramelClient. Cette session garde le préchargeur déjà chargé."
   },
   "hi": {
     "caramel_user_badge": "CaramelClient user",
@@ -432,7 +434,8 @@
     "caramel_profile_isolated": "पृथक इंस्टेंस प्रोफ़ाइल",
     "caramel_unlocked": "अनलॉक",
     "caramel_news_title": "ख़बरें",
-    "caramel_store_title": "स्टोर"
+    "caramel_store_title": "स्टोर",
+    "caramel_loader_restart_needed": "%1$s सहेज लिया गया है और CaramelClient अगली बार खुलने पर शुरू होगा। यह सत्र पहले से लोड किए गए प्रीलोडर का ही उपयोग करेगा।"
   },
   "id": {
     "caramel_user_badge": "CaramelClient user",
@@ -577,7 +580,8 @@
     "caramel_profile_isolated": "Profil instans terpisah",
     "caramel_unlocked": "Terbuka",
     "caramel_news_title": "Berita",
-    "caramel_store_title": "Toko"
+    "caramel_store_title": "Toko",
+    "caramel_loader_restart_needed": "%1$s telah disimpan dan akan berjalan saat CaramelClient dibuka berikutnya. Sesi ini tetap memakai preloader yang sudah dimuat."
   },
   "ja": {
     "caramel_user_badge": "CaramelClient user",
@@ -722,7 +726,8 @@
     "caramel_profile_isolated": "分離インスタンスプロファイル",
     "caramel_unlocked": "ロック解除",
     "caramel_news_title": "ニュース",
-    "caramel_store_title": "ストア"
+    "caramel_store_title": "ストア",
+    "caramel_loader_restart_needed": "%1$s を保存しました。次回 CaramelClient を起動したときに有効になります。このセッションでは、すでに読み込まれているプリローダーを使い続けます。"
   },
   "pt": {
     "caramel_user_badge": "CaramelClient user",
@@ -867,7 +872,8 @@
     "caramel_profile_isolated": "Perfil de instância isolado",
     "caramel_unlocked": "Desbloqueado",
     "caramel_news_title": "Notícias",
-    "caramel_store_title": "Loja"
+    "caramel_store_title": "Loja",
+    "caramel_loader_restart_needed": "%1$s foi guardado e será iniciado na próxima vez que abrir o CaramelClient. Esta sessão mantém o pré-carregador já carregado."
   },
   "ru": {
     "caramel_user_badge": "CaramelClient user",
@@ -1012,7 +1018,8 @@
     "caramel_profile_isolated": "Изолированный профиль экземпляра",
     "caramel_unlocked": "Разблокировано",
     "caramel_news_title": "Новости",
-    "caramel_store_title": "Магазин"
+    "caramel_store_title": "Магазин",
+    "caramel_loader_restart_needed": "%1$s сохранён и начнёт работать при следующем запуске CaramelClient. В этом сеансе остаётся уже загруженный прелоадер."
   },
   "tr": {
     "caramel_user_badge": "CaramelClient user",
@@ -1157,7 +1164,8 @@
     "caramel_profile_isolated": "Yalıtılmış örnek profili",
     "caramel_unlocked": "Kilidi açık",
     "caramel_news_title": "Haberler",
-    "caramel_store_title": "Mağaza"
+    "caramel_store_title": "Mağaza",
+    "caramel_loader_restart_needed": "%1$s kaydedildi ve CaramelClient bir sonraki açılışında başlayacak. Bu oturum, hâlihazırda yüklenmiş olan ön yükleyiciyi kullanmaya devam eder."
   },
   "vi": {
     "caramel_user_badge": "CaramelClient user",
@@ -1302,7 +1310,8 @@
     "caramel_profile_isolated": "Hồ sơ phiên bản riêng biệt",
     "caramel_unlocked": "Đã mở khóa",
     "caramel_news_title": "Tin tức",
-    "caramel_store_title": "Cửa hàng"
+    "caramel_store_title": "Cửa hàng",
+    "caramel_loader_restart_needed": "%1$s đã được lưu và sẽ chạy vào lần mở CaramelClient tiếp theo. Phiên này vẫn dùng bộ nạp trước đã được tải."
   },
   "zh-rCN": {
     "caramel_user_badge": "CaramelClient user",
@@ -1447,6 +1456,7 @@
     "caramel_profile_isolated": "隔离实例配置文件",
     "caramel_unlocked": "未锁定",
     "caramel_news_title": "消息",
-    "caramel_store_title": "商店"
+    "caramel_store_title": "商店",
+    "caramel_loader_restart_needed": "%1$s 已保存，将在下次打开 CaramelClient 时启动。本次会话仍使用已经加载的预加载器。"
   }
 }

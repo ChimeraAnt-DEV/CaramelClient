@@ -2,7 +2,6 @@ package org.chimeramc.client.core.mods.inbuilt.overlay;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.chimeramc.client.R;
@@ -24,10 +23,11 @@ import javax.xml.parsers.DocumentBuilderFactory;
 /**
  * The in-game menu button's glyph.
  *
- * <p>The button floats over the game and lands in every screenshot, so its icon decides whether the
- * client announces itself. It wore the Caramel apple; it now wears a plain handle. These tests pin
- * that choice and the three properties the handle needs to be legible on an arbitrary game scene:
- * it is a vector, it draws something, and it is a single flat white so it survives any backdrop.
+ * <p>The button wears the Caramel block. It briefly wore a plain handle instead, so that the button
+ * would not brand every screenshot; that was the product owner's call to reverse, and the block is
+ * what he asked for. The handle is still shipped for the module toasts. These tests pin the button's
+ * choice and the three properties the handle needs to be legible on an arbitrary game scene: it is
+ * a vector, it draws something, and it is a single flat white so it survives any backdrop.
  */
 public class ModMenuButtonIconTest {
 
@@ -47,10 +47,9 @@ public class ModMenuButtonIconTest {
     }
 
     @Test
-    public void theButtonDoesNotWearTheClientsBrandMark() {
-        assertNotEquals("the floating button must not use the apple again",
+    public void theButtonWearsTheCaramelBlock() {
+        assertEquals("the floating button wears the Caramel block",
                 R.drawable.mod_menu_icon, ModMenuButtonOverlay.iconResource());
-        assertEquals(R.drawable.mod_menu_handle, ModMenuButtonOverlay.iconResource());
     }
 
     @Test

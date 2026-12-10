@@ -60,6 +60,7 @@ fun CaramelLaunchMenuOverlay(
     onSelectVersion: (String) -> Unit,
     onImportInstance: () -> Unit,
     onSetProfile: (CaramelProfileMode) -> Unit,
+    onSetLoader: (String) -> Unit,
 ) {
     if (!state.launchMenu) return
     // A tap outside a menu must not throw it away — the same rule the modals follow, and the one the
@@ -103,7 +104,7 @@ fun CaramelLaunchMenuOverlay(
                             stringResource(R.string.caramel_roadloader_soon)
                         CaramelLoaderPicker(
                             state.loader,
-                            { state.loader = it },
+                            { state.loader = it; onSetLoader(it.library) },
                             onUnavailable = {
                                 state.notice = CaramelNotice(loaderUnavailable, warning = true)
                             },

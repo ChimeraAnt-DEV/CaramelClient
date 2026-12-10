@@ -26,13 +26,11 @@ public class ModMenuButtonOverlay extends BaseOverlayButton {
     }
 
     /**
-     * The drawable the floating button wears.
-     *
-     * <p>A plain three-bar handle, not the client's apple: the button sits on top of the game and
-     * every screenshot, and the brand mark there announced the client rather than the menu.
+     * The drawable the floating button wears: the client's caramel block, transparent so it sits on
+     * the game without a tile behind it.
      */
     static int iconResource() {
-        return R.drawable.mod_menu_handle;
+        return R.drawable.mod_menu_icon;
     }
 
     @Override

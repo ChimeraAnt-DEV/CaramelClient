@@ -3048,6 +3048,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_recent_server">Join %1$s</string>
     <string name="settings_developer_mode">Developer mode</string>
     <string name="settings_developer_mode_desc">Shows advanced options, including the CurseForge API key.</string>
+    <string name="caramel_loader_restart_needed">%1$s is saved and starts the next time CaramelClient opens. This session keeps the preloader it already loaded.</string>
     <string name="caramel_loaders_note">Only SweetLoader is built. RustyLoader and LightningLoader are not ready yet.</string>
     <string name="caramel_no_versions_match">No versions match</string>
     <string name="caramel_open_config">Open config</string>

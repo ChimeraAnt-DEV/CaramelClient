@@ -1729,4 +1729,5 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="mod_server_risk_title">À utiliser à vos risques et périls</string>
     <string name="mod_server_risk_detail">Cet avertissement n’est affiché qu’une fois. Les bannissements de serveur et les actions sur le compte sont de votre responsabilité.</string>
     <string name="mod_server_risk_enable">Activer quand même</string>
+    <string name="caramel_loader_restart_needed">%1$s est enregistré et démarrera à la prochaine ouverture de CaramelClient. Cette session garde le préchargeur déjà chargé.</string>
 </resources>

@@ -38,7 +38,7 @@ public final class MinecraftImportIntents {
         }
 
         Intent minecraftIntent = new Intent(originalIntent);
-        minecraftIntent.setClass(context, MinecraftActivity.class);
+        minecraftIntent.setClass(context, MinecraftGameActivity.forCurrentProcess());
         minecraftIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                 | Intent.FLAG_ACTIVITY_SINGLE_TOP
                 | Intent.FLAG_GRANT_READ_URI_PERMISSION);

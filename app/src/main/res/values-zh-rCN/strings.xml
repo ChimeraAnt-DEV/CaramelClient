@@ -1750,4 +1750,5 @@
     <string name="mod_server_risk_title">风险自负</string>
     <string name="mod_server_risk_detail">此警告只显示一次。服务器封禁和账户操作由你自行负责。</string>
     <string name="mod_server_risk_enable">仍然启用</string>
+    <string name="caramel_loader_restart_needed">%1$s 已保存，将在下次打开 CaramelClient 时启动。本次会话仍使用已经加载的预加载器。</string>
 </resources>

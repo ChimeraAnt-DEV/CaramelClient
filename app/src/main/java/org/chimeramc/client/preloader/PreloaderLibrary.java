@@ -51,6 +51,18 @@ public final class PreloaderLibrary {
     }
 
     /**
+     * The library this process actually runs on: the loaded one when something already loaded it,
+     * the saved choice otherwise.
+     *
+     * <p>Callers that pick an activity whose manifest names a library must use this, not
+     * {@link #selected()}: after a mid-process change the saved choice and the loaded library
+     * disagree, and the activity has to match what is mapped or a second preloader gets loaded.
+     */
+    public static synchronized String active() {
+        return loaded != null ? loaded : selected;
+    }
+
+    /**
      * Loads the selected library once.
      *
      * @return true when this process has a preloader JNI surface; false when the selected library

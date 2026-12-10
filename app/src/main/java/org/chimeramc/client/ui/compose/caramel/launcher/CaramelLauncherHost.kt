@@ -92,6 +92,8 @@ object CaramelLauncherHost {
         fun setInstanceKeepScreenOn(enabled: Boolean)
         /** Toggles applying the Performance preset before this instance launches. */
         fun setInstanceApplyPerformancePreset(enabled: Boolean)
+        /** Saves the chosen preloader library (`sweetloader` / `rustyloader`). */
+        fun setLoader(library: String)
         /**
          * Browses [classId] (0 for every section) with [query], publishing the results into the
          * state. An empty query is the tab's default listing, not an error.

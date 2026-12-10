@@ -257,7 +257,7 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
     private fun prepareAndEnterGame() {
         try {
             val gameIntent = Intent(intent).apply {
-                setClass(this@MinecraftLoadingActivity, MinecraftActivity::class.java)
+                setClass(this@MinecraftLoadingActivity, MinecraftGameActivity.forCurrentProcess())
             }
             val preparedRuntime = MinecraftRuntimePreparer.prepare(this, gameIntent, this)
             MinecraftLaunchSession.setPreparedRuntime(preparedRuntime)

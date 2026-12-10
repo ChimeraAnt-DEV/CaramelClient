@@ -56,7 +56,14 @@ enum class CaramelLoader(
     Bedrock("SweetLoader", true),
     Rust("RustyLoader", true, library = "rustyloader"),
     Lightning("LightningLoader", false),
-    Road("RoadLoader", false, inDevelopment = true),
+    Road("RoadLoader", false, inDevelopment = true);
+
+    companion object {
+        /** The tile for a saved `System.loadLibrary` name; SweetLoader when it is unknown. */
+        @JvmStatic
+        fun fromLibrary(library: String?): CaramelLoader =
+            entries.firstOrNull { it.library == library } ?: Bedrock
+    }
 }
 
 /** The instance profile mode: a shared "Open" profile or an isolated one. */

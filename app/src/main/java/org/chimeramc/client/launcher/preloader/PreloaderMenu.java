@@ -185,6 +185,47 @@ public final class PreloaderMenu {
     }
 
     /**
+     * Replaces the cosmetic catalogue the Cosmetics tab shows.
+     *
+     * @param json a {@code {"cosmetics":[{"key","name","category","equipped"}]}} document.
+     * @return true when the catalogue was accepted; false when it was rejected as malformed.
+     */
+    public static boolean setCosmetics(String json) {
+        try {
+            return nativeSetCosmetics(json);
+        } catch (UnsatisfiedLinkError e) {
+            return false;
+        }
+    }
+
+    /**
+     * Reports whether a controller is connected and the active profile's name. The Controller tab
+     * is only shown while {@code connected} is true.
+     */
+    public static void setControllerState(boolean connected, String profileName) {
+        setControllerState(connected, profileName, new String[0], 0);
+    }
+
+    /**
+     * Reports the connected pad, its active profile, and every profile saved for that pad type.
+     *
+     * <p>The Controller tab needs the whole list to offer a choice, and the index to show which one
+     * is active; without them the tab could only ever report a name.
+     */
+    public static void setControllerState(boolean connected, String profileName,
+                                          String[] profileNames, int activeIndex) {
+        try {
+            nativeSetControllerState(connected, profileName == null ? "" : profileName,
+                    profileNames == null ? new String[0] : profileNames, activeIndex);
+        } catch (UnsatisfiedLinkError e) {
+            // A missing symbol is a different problem from a missing library: it means this
+            // launcher and this sweetloader were built apart, and the tab would stay hidden.
+            AppLog.warnOnce(TAG, "menu-controller-state",
+                    "The sweetloader has no controller-state entry point", e);
+        }
+    }
+
+    /**
      * Drains the interactions the menu raised since the last call, as a JSON array of
      * {@code {"kind":...,"key":...,"value":...}} objects.
      */
@@ -230,6 +271,11 @@ public final class PreloaderMenu {
     private static native void nativePushBack();
 
     private static native boolean nativeSetCatalogue(String json);
+
+    private static native boolean nativeSetCosmetics(String json);
+
+    private static native void nativeSetControllerState(boolean connected, String profileName,
+                                                        String[] profileNames, int activeIndex);
 
     private static native String nativeDrainEvents();
 

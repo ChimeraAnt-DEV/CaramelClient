@@ -1756,4 +1756,5 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="mod_server_risk_title">Risk size ait olmak üzere kullanın</string>
     <string name="mod_server_risk_detail">Bu uyarı bir kez gösterilir. Sunucu yasakları ve hesap işlemleri sizin sorumluluğunuzdadır.</string>
     <string name="mod_server_risk_enable">Yine de etkinleştir</string>
+    <string name="caramel_loader_restart_needed">%1$s kaydedildi ve CaramelClient bir sonraki açılışında başlayacak. Bu oturum, hâlihazırda yüklenmiş olan ön yükleyiciyi kullanmaya devam eder.</string>
 </resources>

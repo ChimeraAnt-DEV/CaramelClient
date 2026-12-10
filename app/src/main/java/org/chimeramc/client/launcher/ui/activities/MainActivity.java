@@ -225,11 +225,6 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         org.chimeramc.client.core.news.EmergencyNews.addListener(emergencyNewsListener);
         launcherState = CaramelLauncherHost.state();
         org.chimeramc.client.preloader.PreloaderLibrary.init(this);
-        if (org.chimeramc.client.preloader.PreloaderLibrary.RUSTYLOADER.equals(
-                org.chimeramc.client.preloader.PreloaderLibrary.selected())) {
-            launcherState.getValue().setLoader(
-                    org.chimeramc.client.ui.compose.caramel.CaramelLoader.Rust);
-        }
         // The Mods tab is rebuilt here, but an import or a file dropped into the mods folder
         // outside the activity only reaches the manager's LiveData. Observing it keeps the grid
         // from staying empty until the next resume.
@@ -555,6 +550,10 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
             // cleared rather than left showing the instance that no longer exists.
             s.setVersion(null);
         }
+        // The saved preloader is the one the picker must show, on every refresh: the choice outlives
+        // the process even though the loaded library cannot.
+        s.setLoader(org.chimeramc.client.ui.compose.caramel.CaramelLoader.fromLibrary(
+                org.chimeramc.client.preloader.PreloaderLibrary.selected()));
         org.chimeramc.client.core.cosmetics.SkinSync.setSelectedProfile(
                 selected != null ? selected.getStorageProfileId() : null);
         s.setInstanceName(selected != null && selected.displayName != null ? selected.displayName : "");
@@ -1698,6 +1697,30 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         org.chimeramc.client.core.minecraft.InstancePreferences.setApplyPerformancePresetEnabled(
                 this, org.chimeramc.client.core.minecraft.RustyModeManager.instanceId(selected),
                 enabled);
+        refreshState();
+    }
+
+    /**
+     * Saves the chosen preloader.
+     *
+     * <p>Persisted here rather than only at launch: a choice made in the instance modal used to be
+     * lost if the app was restarted before the first launch, so the picker looked like it did
+     * nothing. The already-loaded library keeps the process until the next start, which
+     * {@link org.chimeramc.client.preloader.PreloaderLibrary#select} logs.
+     */
+    @Override
+    public void setLoader(String library) {
+        org.chimeramc.client.preloader.PreloaderLibrary.select(this, library);
+        // A preloader's JNI surface cannot be swapped in a live process: the one loaded first owns
+        // the symbols. Saying so is the difference between "the picker is broken" and "the choice
+        // starts next time", and the launch path uses the loaded library, never the saved one.
+        final String active = org.chimeramc.client.preloader.PreloaderLibrary.active();
+        if (!active.equals(library)) {
+            final String name = org.chimeramc.client.ui.compose.caramel.CaramelLoader
+                    .fromLibrary(library).getTitle();
+            org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus.post(this,
+                    getString(R.string.caramel_loader_restart_needed, name), false);
+        }
         refreshState();
     }
 

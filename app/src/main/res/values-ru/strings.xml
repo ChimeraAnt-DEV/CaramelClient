@@ -1768,4 +1768,5 @@
     <string name="mod_server_risk_title">Используйте на свой риск</string>
     <string name="mod_server_risk_detail">Это предупреждение показывается один раз. Баны на сервере и действия с аккаунтом — ваша ответственность.</string>
     <string name="mod_server_risk_enable">Всё равно включить</string>
+    <string name="caramel_loader_restart_needed">%1$s сохранён и начнёт работать при следующем запуске CaramelClient. В этом сеансе остаётся уже загруженный прелоадер.</string>
 </resources>

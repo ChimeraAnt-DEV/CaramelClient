@@ -1757,4 +1757,5 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="mod_server_risk_title">अपने जोखिम पर उपयोग करें</string>
     <string name="mod_server_risk_detail">यह चेतावनी एक बार दिखाई जाती है। सर्वर बैन और खाता कार्रवाई आपकी अपनी जिम्मेदारी है।</string>
     <string name="mod_server_risk_enable">फिर भी सक्षम करें</string>
+    <string name="caramel_loader_restart_needed">%1$s सहेज लिया गया है और CaramelClient अगली बार खुलने पर शुरू होगा। यह सत्र पहले से लोड किए गए प्रीलोडर का ही उपयोग करेगा।</string>
 </resources>

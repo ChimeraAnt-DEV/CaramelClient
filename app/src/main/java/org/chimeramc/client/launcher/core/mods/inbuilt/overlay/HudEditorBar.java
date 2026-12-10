@@ -4,10 +4,10 @@ import android.app.Activity;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import org.chimeramc.client.R;
@@ -24,13 +24,14 @@ final class HudEditorBar {
 
     private final Activity activity;
     private FrameLayout bar;
+    private PopupWindow popup;
 
     HudEditorBar(Activity activity) {
         this.activity = activity;
     }
 
     boolean isShowing() {
-        return bar != null && bar.getParent() != null;
+        return popup != null && popup.isShowing();
     }
 
     void show(Runnable onDone) {
@@ -67,19 +68,27 @@ final class HudEditorBar {
         row.addView(done, doneParams);
 
         bar = new FrameLayout(activity);
+        bar.setPadding(0, dp(12), 0, 0);
         bar.addView(row, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL));
-        final FrameLayout.LayoutParams barParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
-        barParams.topMargin = dp(12);
-        activity.addContentView(bar, barParams);
+        // A PopupWindow is its own window, so it paints above the game's surface view. Added as a
+        // content child the bar could sit under the GL surface, which is what left the editor with
+        // no visible way out.
+        popup = new PopupWindow(bar, ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, false);
+        popup.setBackgroundDrawable(null);
+        popup.setOutsideTouchable(false);
+        popup.setTouchable(true);
+        popup.setClippingEnabled(false);
+        popup.showAtLocation(activity.getWindow().getDecorView(), Gravity.TOP, 0, 0);
     }
 
     void hide() {
-        if (bar == null) return;
-        final ViewGroup parent = (ViewGroup) bar.getParent();
-        if (parent != null) parent.removeView(bar);
+        if (popup != null) {
+            popup.dismiss();
+            popup = null;
+        }
         bar = null;
     }
 
@@ -95,10 +104,5 @@ final class HudEditorBar {
     private int dp(int v) {
         return Math.round(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, v, activity.getResources().getDisplayMetrics()));
-    }
-
-    /** For the layout code that wants to know without importing View. */
-    View view() {
-        return bar;
     }
 }

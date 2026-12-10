@@ -1726,4 +1726,5 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="mod_server_risk_title">自己責任で使用</string>
     <string name="mod_server_risk_detail">この警告は一度だけ表示されます。サーバーからの BAN やアカウント措置は自己責任です。</string>
     <string name="mod_server_risk_enable">それでも有効にする</string>
+    <string name="caramel_loader_restart_needed">%1$s を保存しました。次回 CaramelClient を起動したときに有効になります。このセッションでは、すでに読み込まれているプリローダーを使い続けます。</string>
 </resources>

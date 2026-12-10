@@ -1,13 +1,19 @@
 package org.chimeramc.client.launcher.core.mods.inbuilt.overlay;
 
 import org.chimeramc.client.util.AppLog;
+import org.chimeramc.client.util.MainThread;
 
 import android.app.Activity;
+import android.os.Handler;
 import android.os.SystemClock;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
 import org.chimeramc.client.R;
+import org.chimeramc.client.core.cosmetics.CosmeticCatalog;
+import org.chimeramc.client.core.cosmetics.CosmeticStore;
+import org.chimeramc.client.core.cosmetics.NativeCosmeticsRuntime;
 import org.chimeramc.client.core.mods.inbuilt.ExternalModuleProvider;
 import org.chimeramc.client.core.mods.inbuilt.InbuiltModuleProvider;
 import org.chimeramc.client.core.mods.inbuilt.UnifiedMod;
@@ -15,6 +21,11 @@ import org.chimeramc.client.core.mods.inbuilt.manager.InbuiltModManager;
 import org.chimeramc.client.core.mods.inbuilt.model.ModAvailability;
 import org.chimeramc.client.core.mods.inbuilt.overlay.InbuiltOverlayManager;
 import org.chimeramc.client.core.mods.inbuilt.overlay.ModNotificationManager;
+import org.chimeramc.client.launcher.controller.ControllerConnectionMonitor;
+import org.chimeramc.client.launcher.controller.ControllerInputProcessor;
+import org.chimeramc.client.launcher.controller.ControllerProfile;
+import org.chimeramc.client.launcher.controller.ControllerProfileManager;
+import org.chimeramc.client.launcher.controller.ControllerType;
 import org.chimeramc.client.preloader.PreloaderMenu;
 
 import org.json.JSONArray;
@@ -57,6 +68,11 @@ public final class InGameMenuController {
     /** The last-world card is refreshed when the menu opens, at most this often. */
     private static final long LAST_WORLD_REFRESH_MS = 20_000L;
     private long lastWorldAtMs;
+    /** The controller pill state is re-read at this cadence while the menu is open. */
+    private static final long CONTROLLER_STATE_REFRESH_MS = 1000L;
+    private long lastControllerStateAtMs;
+    /** The last cosmetics document sent, so an unchanged catalogue is not re-sent every frame. */
+    private int lastCosmeticsHash;
     private final java.util.concurrent.atomic.AtomicBoolean lastWorldLoading =
             new java.util.concurrent.atomic.AtomicBoolean(false);
     private long pendingSinceMs;
@@ -68,10 +84,41 @@ public final class InGameMenuController {
     private long lastInstallAttemptMs;
     /** The catalogue revision last sent, so an unchanged list is not rebuilt every tick. */
     private int lastCatalogueHash;
+    /**
+     * The drain loop's cadence. The game's own tick can stall while a pause screen owns the frame,
+     * and a toggle applied only on that tick is what the player feels as a delay. A 50 ms main
+     * thread drain makes a module switch land in the next frame regardless of the game's loop.
+     */
+    private static final long DRAIN_INTERVAL_MS = 50L;
+    private final Handler drainHandler = MainThread.handler();
+    private boolean drainLoopRunning;
+    private final Runnable drainTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!drainLoopRunning) return;
+            try {
+                drainAndApply();
+            } catch (Throwable t) {
+                AppLog.warnOnce(TAG, "menu-drain", "Draining Mod Menu events failed", t);
+            }
+            drainHandler.postDelayed(this, DRAIN_INTERVAL_MS);
+        }
+    };
 
     private InGameMenuController(Activity activity) {
         this.activity = activity;
         this.notifications = new ModNotificationManager(activity);
+    }
+
+    /**
+     * The instance this session runs, so a controller profile picked in the menu is bound to it
+     * rather than to the app as a whole. Set at launch; empty when the session has no instance.
+     */
+    private static volatile String sessionInstanceId = "";
+
+    /** Records the instance this session runs. Called from the game activity at launch. */
+    public static void setSessionInstanceId(String instanceId) {
+        sessionInstanceId = instanceId == null ? "" : instanceId.trim();
     }
 
     /** The controller for an activity, or null before one is installed. */
@@ -92,6 +139,7 @@ public final class InGameMenuController {
         controller.ensureNativeInstalled();
         controller.registerFonts();
         controller.pushCatalogue();
+        controller.startDrainLoop();
         return controller;
     }
 
@@ -100,10 +148,22 @@ public final class InGameMenuController {
         InGameMenuController current = instance;
         if (current == null) return;
         if (activity != null && current.activity != activity) return;
+        current.stopDrainLoop();
         PreloaderMenu.setOpen(false);
         if (current.javaPanel != null) current.javaPanel.hide();
         if (current.hudBar != null) current.hudBar.hide();
         instance = null;
+    }
+
+    private void startDrainLoop() {
+        if (drainLoopRunning) return;
+        drainLoopRunning = true;
+        drainHandler.post(drainTick);
+    }
+
+    private void stopDrainLoop() {
+        drainLoopRunning = false;
+        drainHandler.removeCallbacks(drainTick);
     }
 
     private void ensureNativeInstalled() {
@@ -171,6 +231,27 @@ public final class InGameMenuController {
                 });
     }
 
+    private boolean hudEditing;
+
+    /** True while the HUD layout editor owns the screen. */
+    public boolean isHudEditing() {
+        return hudEditing;
+    }
+
+    /**
+     * Leaves the HUD editor on the system back gesture.
+     *
+     * <p>The editor used to have only its Done button, so if the bar was hidden behind the game
+     * surface there was no way out at all. Back is the second, always-present exit.
+     *
+     * @return true when the press was consumed
+     */
+    public boolean onBackPressed() {
+        if (!hudEditing) return false;
+        finishHudEditor();
+        return true;
+    }
+
     /**
      * Closes the menu and puts the HUD overlays into their edit mode.
      *
@@ -182,6 +263,7 @@ public final class InGameMenuController {
         final InbuiltOverlayManager manager = InbuiltOverlayManager.getInstance();
         if (manager == null) return false;
         hide();
+        hudEditing = true;
         manager.setHudEditorMode(true);
         if (hudBar == null) hudBar = new HudEditorBar(activity);
         hudBar.show(this::finishHudEditor);
@@ -190,6 +272,7 @@ public final class InGameMenuController {
 
     /** Leaves the HUD editor and returns to the menu. */
     private void finishHudEditor() {
+        hudEditing = false;
         final InbuiltOverlayManager manager = InbuiltOverlayManager.getInstance();
         if (manager != null) manager.setHudEditorMode(false);
         if (hudBar != null) hudBar.hide();
@@ -226,13 +309,17 @@ public final class InGameMenuController {
         openGate.clear();
         PreloaderMenu.setOpen(false);
         if (javaPanel != null) javaPanel.hide();
+        // A notice raised by the last toggle must not outlive the menu: a window whose dismiss
+        // callback is lost (a detached token, a stalled choreographer) would otherwise sit on the
+        // game screen until the activity dies.
+        notifications.hideAll();
     }
 
-    /** Opens the menu when it is closed, closes it when it is open. */
     /** Taps closer together than this are one tap (a double-delivered touch must not open then close). */
     private static final long TOGGLE_DEBOUNCE_MS = 250L;
     private long lastToggleMs;
 
+    /** Opens the menu when it is closed, closes it when it is open. */
     public void toggle() {
         final long now = SystemClock.elapsedRealtime();
         if (now - lastToggleMs < TOGGLE_DEBOUNCE_MS) {
@@ -390,6 +477,8 @@ public final class InGameMenuController {
         ensureNativeInstalled();
         if (openGate.shouldOpenNow(PreloaderMenu.isMenuLive())) {
             pushCatalogue();
+            pushCosmetics();
+            pushControllerState();
             PreloaderMenu.setOpen(true);
         } else if (openGate.isPending() && !PreloaderMenu.isMenuLive()
                 && SystemClock.elapsedRealtime() - pendingSinceMs >= NATIVE_GRACE_MS) {
@@ -398,6 +487,14 @@ public final class InGameMenuController {
             showJavaPanel(MenuStatus.parse(PreloaderMenu.status()));
         }
         if (!installed) return;
+        // A pad can arrive or leave while the menu is open, and the Controller tab must follow it.
+        if (PreloaderMenu.isOpen()) {
+            final long now = SystemClock.elapsedRealtime();
+            if (now - lastControllerStateAtMs >= CONTROLLER_STATE_REFRESH_MS) {
+                lastControllerStateAtMs = now;
+                pushControllerState();
+            }
+        }
         final String json = PreloaderMenu.drainEvents();
         if (json == null || json.isEmpty() || "[]".equals(json)) return;
         boolean changed = false;
@@ -457,6 +554,8 @@ public final class InGameMenuController {
             if (javaPanel != null) javaPanel.hide();
             return false;
         }
+        if ("toggle_cosmetic".equals(kind)) return applyCosmetic(key);
+        if ("controller_profile".equals(kind)) return applyControllerProfile(value);
         if (key.isEmpty()) return false;
         final UnifiedMod mod = findMod(key);
         if (mod == null) return false;
@@ -564,6 +663,185 @@ public final class InGameMenuController {
         if (hash == lastCatalogueHash) return;
         lastCatalogueHash = hash;
         PreloaderMenu.setCatalogue(json);
+    }
+
+    /**
+     * Rebuilds and sends the cosmetic catalogue, unless it is unchanged since the last send.
+     *
+     * <p>The Cosmetics tab used to be a placeholder with no data and no action. The launcher owns
+     * the real catalogue ({@link CosmeticCatalog}) and the equipped selection
+     * ({@link CosmeticStore}), so the menu shows those and equipping goes back through the same
+     * store the launcher's own cosmetics screen writes.
+     */
+    public void pushCosmetics() {
+        if (!installed) return;
+        final String json = buildCosmeticsJson(activity);
+        final int hash = json.hashCode();
+        if (hash == lastCosmeticsHash) return;
+        lastCosmeticsHash = hash;
+        PreloaderMenu.setCosmetics(json);
+    }
+
+    /** Builds the {@code {"cosmetics":[...]}} document the native Cosmetics tab reads. */
+    static String buildCosmeticsJson(android.content.Context context) {
+        final CosmeticStore store = new CosmeticStore(context);
+        final String cape = store.getEquippedCapeId();
+        final String accessory = store.getEquippedAccessoryId();
+        final String pet = store.getEquippedPetId();
+        final JSONArray rows = new JSONArray();
+        for (CosmeticCatalog.Cape c : CosmeticCatalog.capes()) {
+            addCosmetic(rows, "cape", c.id, c.name, c.id.equals(cape));
+        }
+        for (CosmeticCatalog.Accessory a : CosmeticCatalog.accessories()) {
+            addCosmetic(rows, "accessory", a.id, a.name, a.id.equals(accessory));
+        }
+        for (CosmeticCatalog.Pet p : CosmeticCatalog.pets()) {
+            addCosmetic(rows, "pet", p.id, p.name, p.id.equals(pet));
+        }
+        final JSONObject root = new JSONObject();
+        try {
+            root.put("cosmetics", rows);
+        } catch (Exception e) {
+            AppLog.warnOnce(TAG, "buildCosmeticsJson", "Could not build the cosmetics document", e);
+        }
+        return root.toString();
+    }
+
+    private static void addCosmetic(JSONArray rows, String category, String id, String name,
+                                    boolean equipped) {
+        try {
+            rows.put(new JSONObject().put("key", category + ":" + id)
+                    .put("name", name).put("category", category).put("equipped", equipped));
+        } catch (Exception e) {
+            // A single malformed row must not empty the whole catalogue, but a row that always
+            // fails is a bug worth naming once.
+            AppLog.warnOnce(TAG, "cosmetic-row", "A cosmetics row could not be built", e);
+        }
+    }
+
+    /**
+     * Equips or unequips one cosmetic and applies it live.
+     *
+     * <p>Tapping the equipped item clears the slot (the same toggle rule the launcher's screen
+     * uses), so there is a way back to "None" without a second control.
+     */
+    private boolean applyCosmetic(String stableKey) {
+        final int sep = stableKey.indexOf(':');
+        if (sep <= 0) return false;
+        final String category = stableKey.substring(0, sep);
+        final String id = stableKey.substring(sep + 1);
+        final CosmeticStore store = new CosmeticStore(activity);
+        switch (category) {
+            case "cape":
+                store.setEquippedCape(id.equals(store.getEquippedCapeId())
+                        ? CosmeticCatalog.NONE : id);
+                break;
+            case "pet":
+                store.setEquippedPet(id.equals(store.getEquippedPetId())
+                        ? CosmeticCatalog.NONE : id);
+                break;
+            case "accessory":
+                store.setEquippedAccessory(id.equals(store.getEquippedAccessoryId())
+                        ? CosmeticCatalog.NONE : id);
+                break;
+            default:
+                return false;
+        }
+        try {
+            NativeCosmeticsRuntime.syncEquipped(activity);
+        } catch (Throwable t) {
+            AppLog.warnOnce(TAG, "applyCosmetic", "Could not apply the cosmetic live", t);
+        }
+        pushCosmetics();
+        return false;
+    }
+
+    /**
+     * Reports the connected pad and its active profile to the menu.
+     *
+     * <p>The Controller tab is only shown while a gamepad is present, so the menu has to be told
+     * both facts; a touch-only player never sees a tab with nothing behind it.
+     */
+    public void pushControllerState() {
+        if (!installed) return;
+        boolean connected = false;
+        ControllerType type = null;
+        try {
+            for (int id : InputDevice.getDeviceIds()) {
+                final InputDevice device = InputDevice.getDevice(id);
+                if (device != null && ControllerConnectionMonitor.isGamepad(device)) {
+                    connected = true;
+                    type = ControllerType.from(device);
+                    break;
+                }
+            }
+        } catch (Throwable t) {
+            // A missing InputManager is not fatal: report "no controller" and move on.
+            AppLog.warnOnce(TAG, "controller-scan", "Could not list the input devices", t);
+        }
+        String name = "";
+        String[] profileNames = new String[0];
+        int activeSlot = 0;
+        if (connected && type != null) {
+            try {
+                ControllerProfileManager manager = new ControllerProfileManager(activity);
+                List<ControllerProfile> profiles = manager.getProfiles(type);
+                profileNames = new String[profiles.size()];
+                for (int i = 0; i < profiles.size(); i++) {
+                    profileNames[i] = profiles.get(i).getName();
+                }
+                activeSlot = Math.max(0, Math.min(manager.getActiveSlot(type), profiles.size() - 1));
+                name = profiles.get(activeSlot).getName();
+            } catch (Throwable t) {
+                // An unreadable profile still leaves the tab present with the default name.
+                AppLog.warnOnce(TAG, "controller-profile", "Could not read the active profile", t);
+            }
+        }
+        PreloaderMenu.setControllerState(connected, name == null ? "" : name, profileNames,
+                activeSlot);
+    }
+
+    /**
+     * Applies a profile the player picked in the Controller tab.
+     *
+     * <p>The pick is saved for the instance that is running, not for the whole app: that is what
+     * makes two instances able to use two different pads' setups. Without a known instance id the
+     * choice still becomes the active profile, so the tap is never a no-op.
+     */
+    boolean applyControllerProfile(String profileName) {
+        if (profileName == null || profileName.trim().isEmpty()) return false;
+        final ControllerType type = connectedControllerType();
+        if (type == null) return false;
+        final ControllerProfileManager manager = new ControllerProfileManager(activity);
+        final List<ControllerProfile> profiles = manager.getProfiles(type);
+        for (int slot = 0; slot < profiles.size(); slot++) {
+            final ControllerProfile profile = profiles.get(slot);
+            if (!profileName.equals(profile.getName())) continue;
+            manager.setActiveSlot(type, slot);
+            final String instance = sessionInstanceId;
+            if (instance != null && !instance.isEmpty()) manager.bindInstance(instance, type, slot);
+            ControllerInputProcessor.setActiveProfile(type, profile);
+            pushControllerState();
+            return false;
+        }
+        AppLog.warn(TAG, "The menu asked for a controller profile that is not saved: "
+                + profileName);
+        return false;
+    }
+
+    /** The pad type of the first connected gamepad, or null when none is connected. */
+    private ControllerType connectedControllerType() {
+        try {
+            for (int id : InputDevice.getDeviceIds()) {
+                final InputDevice device = InputDevice.getDevice(id);
+                if (device != null && ControllerConnectionMonitor.isGamepad(device)) {
+                    return ControllerType.from(device);
+                }
+            }
+        } catch (Throwable t) {
+            AppLog.warnOnce(TAG, "controller-scan", "Could not list the input devices", t);
+        }
+        return null;
     }
 
     private Set<String> favoriteKeys() {

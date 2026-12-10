@@ -1759,4 +1759,5 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="mod_server_risk_title">Dùng với rủi ro của riêng bạn</string>
     <string name="mod_server_risk_detail">Cảnh báo này chỉ hiển thị một lần. Lệnh cấm máy chủ và hành động với tài khoản là trách nhiệm của bạn.</string>
     <string name="mod_server_risk_enable">Vẫn bật</string>
+    <string name="caramel_loader_restart_needed">%1$s đã được lưu và sẽ chạy vào lần mở CaramelClient tiếp theo. Phiên này vẫn dùng bộ nạp trước đã được tải.</string>
 </resources>

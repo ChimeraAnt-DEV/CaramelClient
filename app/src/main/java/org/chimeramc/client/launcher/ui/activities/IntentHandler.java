@@ -5,7 +5,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 
-import org.chimeramc.client.core.minecraft.MinecraftActivity;
+import org.chimeramc.client.core.minecraft.MinecraftGameActivity;
 import org.chimeramc.client.core.minecraft.MinecraftActivityState;
 import org.chimeramc.client.core.minecraft.MinecraftImportIntents;
 import org.chimeramc.client.util.InstanceBackupManager;
@@ -80,7 +80,7 @@ public class IntentHandler extends BaseActivity {
                     | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         }
         if (isMinecraftActivityRunning()) {
-            newIntent.setClass(this, MinecraftActivity.class);
+            newIntent.setClass(this, MinecraftGameActivity.forCurrentProcess());
             newIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         } else {
 
@@ -108,7 +108,7 @@ public class IntentHandler extends BaseActivity {
         newIntent.putExtra("MINECRAFT_URI_ACTION", parsedUri != null ? parsedUri.action : "");
         
         if (isMinecraftActivityRunning()) {
-            newIntent.setClass(this, MinecraftActivity.class);
+            newIntent.setClass(this, MinecraftGameActivity.forCurrentProcess());
             newIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(newIntent);
         } else {

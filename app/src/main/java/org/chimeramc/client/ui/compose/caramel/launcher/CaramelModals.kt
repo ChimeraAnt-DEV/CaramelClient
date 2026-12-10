@@ -866,7 +866,7 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                                     stringResource(R.string.caramel_roadloader_soon)
                                 org.chimeramc.client.ui.compose.caramel.CaramelLoaderPicker(
                                     state.loader,
-                                    { state.loader = it },
+                                    { state.loader = it; actions.setLoader(it.library) },
                                     onUnavailable = {
                                         state.notice = CaramelNotice(loaderUnavailable, warning = true)
                                     },

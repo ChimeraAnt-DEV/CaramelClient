@@ -45,7 +45,7 @@ import org.chimeramc.pojavcontrols.PojavControlsHost
 import java.io.File
 import java.io.FileOutputStream
 
-class MinecraftActivity : MainActivity(), PojavControlsHost {
+open class MinecraftActivity : MainActivity(), PojavControlsHost {
 
     companion object {
         private const val PRELOADER_DOCUMENT_REQUEST = 0x4C50
@@ -256,6 +256,10 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
             // and the attach is once-only, so a bad early attempt could not be retried and the game
             // window froze before its first frame. The deferred pump is the single call site.
             val storageProfileId = intent.getStringExtra(MinecraftLauncher.EXTRA_STORAGE_PROFILE_ID)
+            // The Mod Menu's Controller tab binds the profile it picks to this instance, so the
+            // controller has to know which instance the session runs.
+            org.chimeramc.client.launcher.core.mods.inbuilt.overlay.InGameMenuController
+                .setSessionInstanceId(storageProfileId)
             // A per-instance controller binding takes precedence over plain pad detection, so
             // an instance can bring its own controller setup into the session.
             if (!ControllerInputProcessor.applyInstanceBinding(this, storageProfileId)) {
@@ -492,6 +496,14 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun onBackPressed() {
+        // The HUD editor's Done bar can be covered by the game surface on some devices, so back
+        // must leave the editor too. It is checked before the control editor so a back press while
+        // both are somehow active still leaves the HUD editor first.
+        if (org.chimeramc.client.launcher.core.mods.inbuilt.overlay.InGameMenuController.getInstance()
+                ?.onBackPressed() == true
+        ) {
+            return
+        }
         if (PojavControls.closeEditor()) return
         super.onBackPressed()
     }
