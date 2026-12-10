@@ -40,6 +40,8 @@ BATCHES = [
     ROOT / "scripts/translations_caramel_tools.json",
     ROOT / "scripts/translations_cinematic.json",
     ROOT / "scripts/translations_setup_changelog.json",
+    ROOT / "scripts/translations_setup_wizard.json",
+    ROOT / "scripts/translations_mod_risk.json",
     ROOT / "scripts/translations_about_people.json",
     ROOT / "scripts/translations_launch_changelog.json",
     ROOT / "scripts/translations_native_replay.json",

@@ -1,0 +1,62 @@
+{
+  "es": {
+    "mod_server_risk_warning": "Resultado decidido por el servidor. Activarlo puede infringir las normas del servidor.",
+    "mod_server_risk_title": "Úsalo bajo tu responsabilidad",
+    "mod_server_risk_detail": "Este aviso se muestra una vez. Las expulsiones del servidor y las acciones sobre la cuenta son tu responsabilidad.",
+    "mod_server_risk_enable": "Activar de todos modos"
+  },
+  "fr": {
+    "mod_server_risk_warning": "Résultat décidé par le serveur. L’activer peut enfreindre les règles du serveur.",
+    "mod_server_risk_title": "À utiliser à vos risques et périls",
+    "mod_server_risk_detail": "Cet avertissement n’est affiché qu’une fois. Les bannissements de serveur et les actions sur le compte sont de votre responsabilité.",
+    "mod_server_risk_enable": "Activer quand même"
+  },
+  "hi": {
+    "mod_server_risk_warning": "परिणाम सर्वर तय करता है। इसे सक्षम करने से सर्वर नियम टूट सकते हैं।",
+    "mod_server_risk_title": "अपने जोखिम पर उपयोग करें",
+    "mod_server_risk_detail": "यह चेतावनी एक बार दिखाई जाती है। सर्वर बैन और खाता कार्रवाई आपकी अपनी जिम्मेदारी है।",
+    "mod_server_risk_enable": "फिर भी सक्षम करें"
+  },
+  "id": {
+    "mod_server_risk_warning": "Hasil ditentukan server. Mengaktifkannya dapat melanggar aturan server.",
+    "mod_server_risk_title": "Gunakan dengan risiko sendiri",
+    "mod_server_risk_detail": "Peringatan ini ditampilkan sekali. Larangan server dan tindakan akun adalah tanggung jawab Anda sendiri.",
+    "mod_server_risk_enable": "Aktifkan saja"
+  },
+  "ja": {
+    "mod_server_risk_warning": "結果はサーバーが決定します。有効にするとサーバールールに違反する可能性があります。",
+    "mod_server_risk_title": "自己責任で使用",
+    "mod_server_risk_detail": "この警告は一度だけ表示されます。サーバーからの BAN やアカウント措置は自己責任です。",
+    "mod_server_risk_enable": "それでも有効にする"
+  },
+  "pt": {
+    "mod_server_risk_warning": "Resultado decidido pelo servidor. Ativá-lo pode violar as regras do servidor.",
+    "mod_server_risk_title": "Use por sua conta e risco",
+    "mod_server_risk_detail": "Este aviso é mostrado uma vez. Banimentos de servidor e ações na conta são da sua responsabilidade.",
+    "mod_server_risk_enable": "Ativar mesmo assim"
+  },
+  "ru": {
+    "mod_server_risk_warning": "Результат решает сервер. Включение может нарушить правила сервера.",
+    "mod_server_risk_title": "Используйте на свой риск",
+    "mod_server_risk_detail": "Это предупреждение показывается один раз. Баны на сервере и действия с аккаунтом — ваша ответственность.",
+    "mod_server_risk_enable": "Всё равно включить"
+  },
+  "tr": {
+    "mod_server_risk_warning": "Sonucu sunucu belirler. Bunu etkinleştirmek sunucu kurallarını ihlal edebilir.",
+    "mod_server_risk_title": "Risk size ait olmak üzere kullanın",
+    "mod_server_risk_detail": "Bu uyarı bir kez gösterilir. Sunucu yasakları ve hesap işlemleri sizin sorumluluğunuzdadır.",
+    "mod_server_risk_enable": "Yine de etkinleştir"
+  },
+  "vi": {
+    "mod_server_risk_warning": "Kết quả do máy chủ quyết định. Bật tính năng này có thể vi phạm quy tắc máy chủ.",
+    "mod_server_risk_title": "Dùng với rủi ro của riêng bạn",
+    "mod_server_risk_detail": "Cảnh báo này chỉ hiển thị một lần. Lệnh cấm máy chủ và hành động với tài khoản là trách nhiệm của bạn.",
+    "mod_server_risk_enable": "Vẫn bật"
+  },
+  "zh-rCN": {
+    "mod_server_risk_warning": "结果由服务器决定。启用此功能可能违反服务器规则。",
+    "mod_server_risk_title": "风险自负",
+    "mod_server_risk_detail": "此警告只显示一次。服务器封禁和账户操作由你自行负责。",
+    "mod_server_risk_enable": "仍然启用"
+  }
+}
