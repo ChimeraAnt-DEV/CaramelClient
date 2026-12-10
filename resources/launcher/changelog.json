@@ -1,92 +1,240 @@
 {
  "schemaVersion": 1,
- "releasedAt": "2026-12-05T14:30:00Z",
- "supportUntil": "2027-06-04T00:00:00Z",
- "headline": "CaramelClient BETA16 — the Mod Menu stops freezing, and the launcher gets its polish pass",
- "summary": "BETA16 lands the Mod Menu present-hook fix: the menu now runs its frame while it is wanted, not only while it is open or live, so opening and closing it no longer deadlocks the game thread. Controller navigation comes with it, and SweetLoader points at the merged main that carries both. The launcher pass adds CurseForge paging (100 results per page), real names on version rows instead of folder ids, an Import mod button, a Resource Packs tab in instance settings, and a Developer section with two switches that actually do something. The CurseForge tab also ships with the client's own key, so it works without any setup.",
+ "releasedAt": "2026-12-10T02:00:00Z",
+ "supportUntil": "2027-06-10T00:00:00Z",
+ "headline": "CaramelClient OV.3 — the biggest official build yet",
+ "summary": "OV.3 rolls everything from BETA3 through BETA16 into one official release, then adds the final audit pass: a Mod Menu that opens, closes, scrolls and saves, a seven-step first-run wizard, honest module states, per-instance game language, a rebuilt launcher UI, a fixed Microsoft sign-in path, and a much stronger launch pipeline for modern Minecraft Bedrock builds.",
  "sections": [
   {
-   "title": "Mod Menu",
+   "title": "The Mod Menu",
    "kind": "fixed",
    "items": [
     {
-     "text": "The present hook runs the menu frame while the menu is wanted, not only while it is open or live. That is the deadlock: the frame that would have cleared the pending state was the one being skipped.",
+     "text": "The X button closes the menu again. The native side now clears its own open state instead of waiting for a Java event that was being discarded.",
      "url": ""
     },
     {
-     "text": "Controller navigation is in the same change: the touch screen and the VIP screen are one menu again, and a controller can move through it.",
+     "text": "Opening the menu is debounced, so a touch delivered twice no longer opens and immediately closes it.",
      "url": ""
     },
     {
-     "text": "SweetLoader now points at the merged main (PR #44 and #45), which includes the menu-theme test fixture.",
+     "text": "The module grid scrolls with a finger-sized scrollbar, the mouse wheel and the controller pad. More than six modules are reachable now.",
+     "url": ""
+    },
+    {
+     "text": "A Ready filter hides modules that cannot run on this build, and the Last world card fills the empty space on the right.",
+     "url": ""
+    },
+    {
+     "text": "The Settings tab is real: accent presets, a colour maker, a separate panel colour, glass intensity and a text-contrast mode. Choices apply live and survive a restart.",
+     "url": ""
+    },
+    {
+     "text": "The HUD layout editor is reachable from the menu, with drag, snapping, outlines and a Done button that returns to the menu.",
+     "url": ""
+    },
+    {
+     "text": "Server-decided modules such as Crystal Optimizer are no longer silently refused. They show a one-time use-at-your-own-risk warning, then enable normally.",
+     "url": ""
+    },
+    {
+     "text": "Modules that genuinely lack game data keep their badge and their refused toggle, with the reason shown.",
+     "url": ""
+    },
+    {
+     "text": "Controller and keyboard navigation work across the menu, and the touch and VIP screens are one menu again.",
+     "url": ""
+    },
+    {
+     "text": "The module list is reused for 1.5 seconds and dropped when an event changes something, so a toggle no longer rebuilds every module two or three times.",
+     "url": ""
+    },
+    {
+     "text": "Events slower than 80 ms are logged by name, so the next performance report points at the real step.",
      "url": ""
     }
    ]
   },
   {
-   "title": "CurseForge",
-   "kind": "added",
+   "title": "Launching the game",
+   "kind": "fixed",
    "items": [
     {
-     "text": "The tab pages through 100 results per page (two 50-result API calls) and draws a page strip when there is more than one page.",
+     "text": "The Microsoft sign-in loop on 1.26.52 and newer is fixed. Refresh-token rotation is folded back into the chain before a token is redeemed.",
      "url": ""
     },
     {
-     "text": "The active query and class survive a page change, so the next page is the same search, not a reset.",
+     "text": "The XAL export now writes the device key in the game's alphabet and mints the services token at sign-in.",
      "url": ""
     },
     {
-     "text": "The client ships its own default CurseForge key, so the tab works out of the box; a Developer-mode field still overrides it per device.",
+     "text": "The Play Games library the game's sign-in binds to is applied, and PairIP is mapped before any bundled library opens.",
+     "url": ""
+    },
+    {
+     "text": "Modern Bedrock builds through 1.26.66 are covered by the signature rules, including 1.26.60.04 and 1.26.62.01.",
+     "url": ""
+    },
+    {
+     "text": "Native library loading follows the launcher's pinned copies, with libc++_shared first and the game's extracted copies ignored.",
+     "url": ""
+    },
+    {
+     "text": "libmcfix and libMallocRedirect are mapped as native dependencies instead of being loaded blindly.",
+     "url": ""
+    },
+    {
+     "text": "A launch that hangs on the game main thread is detected and recovered instead of leaving a black screen forever.",
+     "url": ""
+    },
+    {
+     "text": "The launch screen names the instance, keeps the screen awake, offers Cancel from the first second and shows a real progress bar.",
+     "url": ""
+    },
+    {
+     "text": "A launcher update no longer invalidates every extracted instance, so an existing install is not asked to re-extract its libraries.",
+     "url": ""
+    },
+    {
+     "text": "XAPK and zip imports install correctly, show progress, and close the launch popup that used to cover the progress UI.",
      "url": ""
     }
    ]
   },
   {
-   "title": "Instances and mods",
+   "title": "The launcher",
    "kind": "changed",
    "items": [
     {
-     "text": "Version rows show the profile's display name. An import no longer appears as a UUID, and an imported instance uses the picked file name or the APK's version name.",
+     "text": "Settings is split into seven searchable pages: General, Appearance, Performance, Client, Storage, Updates and About.",
      "url": ""
     },
     {
-     "text": "The Mods screen has an Import mod button: it opens the document picker and hands .so, .universe and .singularity files to the existing handler.",
+     "text": "A Developer section adds Force Java Rusty planner and Show instance ids, and the launch-log and logcat switches moved there.",
      "url": ""
     },
     {
-     "text": "The instance-settings Mods tab duplicated the Mods screen. It is now Resource Packs: it lists the instance's packs and imports .mcpack/.zip.",
+     "text": "CurseForge has a real project detail page, 100-result paging, section browsing and the client's own default API key.",
+     "url": ""
+    },
+    {
+     "text": "The Mods screen has an Import mod button for .so, .universe and .singularity files. Instance settings now has a Resource Packs tab.",
+     "url": ""
+    },
+    {
+     "text": "Version rows show readable profile names instead of folder ids, including imported instances.",
+     "url": ""
+    },
+    {
+     "text": "One search field covers pages, instances, mods and servers. Tabs can be reordered, and a wide window names them.",
+     "url": ""
+    },
+    {
+     "text": "The interface has a compact density, high-contrast mode, one focus ring, TalkBack labels, proper font scaling and Android 12+ modal blur.",
+     "url": ""
+    },
+    {
+     "text": "Text over a background picture now picks light or dark from the picture's measured luminance, not just the theme.",
+     "url": ""
+    },
+    {
+     "text": "The Home hero uses the measured launch record, a recent row sits one tap from the last instance and server, and a starred server pins itself to Quick Play.",
+     "url": ""
+    },
+    {
+     "text": "Crash-loop safe mode is surfaced on Home, and the diagnostics report lists the last three crashes.",
+     "url": ""
+    },
+    {
+     "text": "Instances can carry a note, deletion requires the name, and server addresses can be copied from their row.",
      "url": ""
     }
    ]
   },
   {
-   "title": "Developer settings",
+   "title": "Cosmetics and identity",
+   "kind": "fixed",
+   "items": [
+    {
+     "text": "Cosmetics render through the game's native player-render hook, with the resource-pack route removed.",
+     "url": ""
+    },
+    {
+     "text": "The cape is a 16-segment bone chain with cloth movement, and capes, hats and pets are built from authored models.",
+     "url": ""
+    },
+    {
+     "text": "The preview is sharper: alpha cutout, depth-correct occlusion, supersampling and a software rasteriser that no longer drops holes.",
+     "url": ""
+    },
+    {
+     "text": "Captured skins are stored per instance and only while a Microsoft account is signed in. A plain default skin is never stored.",
+     "url": ""
+    },
+    {
+     "text": "Slim (Alex) skins draw with 3-pixel arms, and the preview follows the selected instance.",
+     "url": ""
+    },
+    {
+     "text": "Cosmetics sync across players on LAN, the relay or a manual peer.",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "title": "Voice, replay and the engine",
    "kind": "added",
    "items": [
     {
-     "text": "Settings gains a Developer section, shown only when Developer mode is on.",
+     "text": "Proximity voice chat works on LAN and through a standalone relay, with public and private channels, join codes and a live mic meter.",
      "url": ""
     },
     {
-     "text": "Force Java Rusty planner: skip libcaramel_rusty and use the Java planner, for diagnosing a native mismatch.",
+     "text": "Replay can record, review, trim, stitch and share clips without leaving the world.",
      "url": ""
     },
     {
-     "text": "Show instance ids: append the storage id to version rows when a folder needs identifying.",
-     "url": ""
-    },
-    {
-     "text": "The launch-log and logcat toggles moved under Developer, where they belong.",
+     "text": "BerryAPI and RustyLoader are both selectable loaders, and the Rust engine accepts, verifies and runs .universe and .singularity packages.",
      "url": ""
     }
    ]
   },
   {
-   "title": "Translations",
+   "title": "First-run setup and language",
+   "kind": "added",
+   "items": [
+    {
+     "text": "A seven-step first-run wizard covers language, licence, Microsoft sign-in, GitHub, Discord, appearance and finish. Only the licence blocks Next.",
+     "url": ""
+    },
+    {
+     "text": "The wizard ships in all ten launcher locales, and the chosen game language is written to every instance's options.txt at launch.",
+     "url": ""
+    },
+    {
+     "text": "Existing installs skip the wizard even before the async version warm-up finishes, so an update never looks like a fresh install.",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "title": "Performance and stability",
    "kind": "changed",
    "items": [
     {
-     "text": "The new mod-import and resource-pack strings are translated into all ten locales; the four developer diagnostics are marked non-translatable.",
+     "text": "Rusty mode keeps a live governor running while the game plays, with a Java fallback pinned to the same rules.",
+     "url": ""
+    },
+    {
+     "text": "The FPS optimizer and the controller input path were tightened, including a learned native key-handler form and a circuit breaker for controller faults.",
+     "url": ""
+    },
+    {
+     "text": "Non-critical managers are deferred off the first frame, the backdrop brushes are cached and the news carousel no longer runs forever.",
+     "url": ""
+    },
+    {
+     "text": "The release APK is signed with the same key as the previous official build, so updating does not wipe worlds or settings.",
      "url": ""
     }
    ]
@@ -96,11 +244,15 @@
    "kind": "known",
    "items": [
     {
-     "text": "The new Import buttons and the controller menu still need a real-device pass; the build container has no KVM, so the x86_64 emulator cannot reach the title screen.",
+     "text": "The new Import buttons and the controller menu still need a real-device pass; the build container has no KVM, so the emulator cannot reach the title screen.",
      "url": ""
     },
     {
-     "text": "The CurseForge key is a shared key baked into the APK. Treat it as public; a per-device override lives in Developer mode.",
+     "text": "The bundled CurseForge key is shared and therefore public. A per-device override lives in Developer mode.",
+     "url": ""
+    },
+    {
+     "text": "Server-decided modules can still be arbitrated by the server. The menu warns once and leaves the choice to the player.",
      "url": ""
     }
    ]
