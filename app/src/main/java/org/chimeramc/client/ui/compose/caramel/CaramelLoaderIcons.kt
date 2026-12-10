@@ -7,8 +7,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -124,6 +123,7 @@ fun LoaderGlyph(loader: CaramelLoader, modifier: Modifier = Modifier.size(28.dp)
  * launcher's visual language and its reduce-motion setting, and the picker is drawn inside the
  * launcher's Compose tree where the notice is already mounted.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LoaderTile(
     loader: CaramelLoader,
@@ -138,7 +138,6 @@ fun LoaderTile(
     // A loader still in development answers a press: it shakes, its timer turns red and the host
     // raises the notice that says why it cannot be chosen. The other unavailable loaders stay inert
     // and explain themselves on a long press.
-    val interactive = loader.available || loader.inDevelopment
     val shake = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     var warned by remember { mutableStateOf(false) }
@@ -161,29 +160,28 @@ fun LoaderTile(
                 if (selected) C.Green else C.sheen(0.14f),
                 shape,
             )
-            .clickable(
-                source,
-                null,
-                enabled = interactive,
+            .combinedClickable(
+                interactionSource = source,
+                indication = null,
                 onClick = {
-                    if (loader.inDevelopment) {
-                        warned = true
-                        onInDevelopment()
-                        scope.launch {
-                            shake.snapTo(0f)
-                            shake.animateTo(1f, tween(620, easing = LinearEasing))
-                            shake.snapTo(0f)
+                    when {
+                        loader.available -> onClick()
+                        loader.inDevelopment -> {
+                            warned = true
+                            onInDevelopment()
+                            scope.launch {
+                                shake.snapTo(0f)
+                                shake.animateTo(1f, tween(620, easing = LinearEasing))
+                                shake.snapTo(0f)
+                            }
                         }
-                    } else {
-                        onClick()
+                        else -> onUnavailable()
                     }
                 },
-            )
-            .pointerInput(loader) {
-                detectTapGestures(onLongPress = {
+                onLongClick = {
                     if (!loader.available && !loader.inDevelopment) onUnavailable()
-                })
-            },
+                },
+            ),
         Alignment.Center,
     ) {
         Box(Modifier.alpha(if (loader.available) 1f else 0.35f)) {
