@@ -195,9 +195,14 @@ public class ModNotificationManager {
             .withEndAction(() -> removeNotification(entry));
         OverlayLayers.hardwareDuring(entry.view, animator);
         animator.start();
+        // The animation callback is the normal removal path, but a window whose animation never
+        // runs (a detached token, animations disabled by the system, a stalled choreographer)
+        // would otherwise leave the notice on screen forever. Remove it unconditionally.
+        handler.postDelayed(() -> removeNotification(entry), SLIDE_DURATION + 120L);
     }
 
     private void removeNotification(NotificationEntry entry) {
+        if (!activeNotifications.contains(entry)) return;
         if (entry.dismissRunnable != null) {
             handler.removeCallbacks(entry.dismissRunnable);
         }
