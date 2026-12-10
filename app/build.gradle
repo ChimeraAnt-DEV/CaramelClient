@@ -237,7 +237,6 @@ android {
             // the shrinker changed), so the channel that users download stays unminified until that
             // is diagnosed; `release` keeps R8 for when it is.
             initWith debug
-            resValue "string", "app_name", "Caramel Client Beta"
             buildConfigField "boolean", "IS_BETA", "true"
             matchingFallbacks = ["debug"]
             // A path to a keystore that does not exist fails validateSigningBeta, which is what a CI
