@@ -303,6 +303,9 @@ object MinecraftRuntimePreparer {
         gameManager: GamePackageManager,
         version: GameVersion
     ) {
+        // The wizard stores one language for the whole client; writing it here also covers an
+        // instance imported after the language was chosen.
+        org.chimeramc.client.core.minecraft.GameLanguageStore.apply(context.applicationContext, version)
         val profileId = MinecraftLauncher.getStorageProfileId(version)
         val versionIsolation = version.versionIsolation
         val filesDir = LauncherStorage.getStorageFilesRoot(context, profileId, versionIsolation, false)
