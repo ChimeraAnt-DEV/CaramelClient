@@ -57,7 +57,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -314,12 +313,9 @@ private fun LanguagePage(state: SetupWizardState, actions: SetupWizardActions) {
 
 @Composable
 private fun LicensePage(state: SetupWizardState, actions: SetupWizardActions) {
-    val context = LocalContext.current
-    val terms = remember {
-        HtmlCompat.fromHtml(
-            context.getString(R.string.setup_license_terms),
-            HtmlCompat.FROM_HTML_MODE_LEGACY,
-        ).toString()
+    val termsHtml = stringResource(R.string.setup_license_terms)
+    val terms = remember(termsHtml) {
+        HtmlCompat.fromHtml(termsHtml, HtmlCompat.FROM_HTML_MODE_LEGACY).toString()
     }
     LaunchedEffect(Unit) {
         delay(5000)
