@@ -18,16 +18,18 @@ public final class GameLibraryOpener {
 
     private static final String TAG = "GamePackageManager";
     private static final String PAIRIP_LIBRARY = "libpairipcore.so";
+    private static final String MCFIX_LIBRARY = "libmcfix.so";
+    private static final String MALLOC_LIBRARY = "libMallocRedirect.so";
 
     /**
-     * The pairip file already mapped into the process, or null.
+     * The dependencies already mapped into the process, by file name.
      *
      * <p>Mapping is a process-wide `dlopen` of a dependency every library in the bundle needs, so
      * doing it before each {@link System#load} took the linker lock for every library without
      * changing anything. The path (not a boolean) is remembered so a launch from a different
      * extracted directory still maps its own copy.
      */
-    private static String mappedPairIpPath;
+    private static final java.util.Map<String, String> mappedDependencies = new java.util.HashMap<>();
 
     private GameLibraryOpener() {
     }
@@ -52,7 +54,23 @@ public final class GameLibraryOpener {
         if (pairIp.isFile() || NativeLibraryVersionGate.shouldLoadPairIp(versionCode)) {
             mapDependencyOnce(pairIp);
         }
+        // 1.26.60/1.26.70 bundle a native fix-up library and a malloc redirect. Opening them with
+        // System.load runs their JNI_OnLoad and can leave the game's first frame white; mapping
+        // them as plain dependencies puts them in the global namespace for libminecraftpe without
+        // calling that hook. The malloc redirect must not be mapped while loading c++_shared,
+        // because c++_shared is the first library opened and the redirect is not present on every
+        // build.
+        mapIfPresent(new File(nativeDir, MCFIX_LIBRARY));
+        if (!"libc++_shared.so".equals(library.getName())) {
+            mapIfPresent(new File(nativeDir, MALLOC_LIBRARY));
+        }
         System.load(library.getAbsolutePath());
+    }
+
+    private static void mapIfPresent(File dependency) {
+        if (dependency.isFile() && dependency.length() > 0L) {
+            mapDependencyOnce(dependency);
+        }
     }
 
     private static void mapDependencyOnce(File dependency) {
@@ -63,11 +81,12 @@ public final class GameLibraryOpener {
             path = dependency.getAbsolutePath();
         }
         synchronized (GameLibraryOpener.class) {
-            if (path.equals(mappedPairIpPath)) {
+            String name = dependency.getName();
+            if (path.equals(mappedDependencies.get(name))) {
                 return;
             }
             mapDependency(dependency);
-            mappedPairIpPath = path;
+            mappedDependencies.put(name, path);
         }
     }
 
