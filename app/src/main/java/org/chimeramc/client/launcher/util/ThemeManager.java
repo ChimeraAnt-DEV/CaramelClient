@@ -74,6 +74,10 @@ public class ThemeManager {
         updateNightMode();
     }
 
+    public int getThemeMode() {
+        return prefs.getInt(THEME_MODE_KEY, DEFAULT_MODE);
+    }
+
     public void setThemeMode(int mode) {
         int previous = prefs.getInt(THEME_MODE_KEY, DEFAULT_MODE);
         prefs.edit().putInt(THEME_MODE_KEY, mode).apply();
