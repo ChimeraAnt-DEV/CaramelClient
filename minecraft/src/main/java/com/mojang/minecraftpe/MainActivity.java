@@ -658,6 +658,39 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         return super.dispatchKeyEvent(event);
     }
 
+    /**
+     * The engine's 1.26.70 surface view sends Ctrl-modified keys to the game instead of the IME,
+     * except for Tab, Backspace and Forward Delete. The native side binds this name, so it has to
+     * exist on every build even though only the newest surface view calls it.
+     */
+    public static boolean shouldBypassGameTextInput(KeyEvent event) {
+        int keyCode = event.getKeyCode();
+        if (keyCode == KeyEvent.KEYCODE_TAB || keyCode == KeyEvent.KEYCODE_DEL
+                || keyCode == KeyEvent.KEYCODE_FORWARD_DEL) {
+            return false;
+        }
+        return event.isCtrlPressed();
+    }
+
+    @Override
+    protected GameActivity.InputEnabledSurfaceView createSurfaceView() {
+        return new MinecraftSurfaceView(this);
+    }
+
+    protected class MinecraftSurfaceView extends GameActivity.InputEnabledSurfaceView {
+        MinecraftSurfaceView(GameActivity activity) {
+            super(activity);
+        }
+
+        @Override
+        public boolean dispatchKeyEvent(KeyEvent event) {
+            if (shouldBypassGameTextInput(event)) {
+                return false;
+            }
+            return super.dispatchKeyEvent(event);
+        }
+    }
+
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
         if (keyCode == 25 || keyCode == 24) {
