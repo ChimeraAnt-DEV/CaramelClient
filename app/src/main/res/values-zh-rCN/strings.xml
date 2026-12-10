@@ -1719,7 +1719,7 @@
     <string name="setup_github_title">为 CaramelClient 加星</string>
     <string name="setup_github_body">CaramelClient 公开构建。加星能让新玩家看到项目，也能让团队知道该继续开发哪些功能。</string>
     <string name="setup_github_star">在 GitHub 上加星</string>
-    <string name="setup_github_starred">已加星 — 谢谢</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">查看仓库</string>
     <string name="setup_github_footnote">打开 GitHub 会离开启动器；完成后请回来。</string>
     <string name="setup_discord_eyebrow">第 5 步 · 社区</string>

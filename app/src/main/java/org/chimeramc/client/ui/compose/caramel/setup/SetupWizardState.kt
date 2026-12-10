@@ -55,7 +55,8 @@ class SetupWizardState {
     var signInWebOpen by mutableStateOf(false)
     var busyMessage by mutableStateOf("")
 
-    var githubStarred by mutableStateOf(false)
+    /** True once the repository has been opened from here; a star itself cannot be observed. */
+    var githubOpened by mutableStateOf(false)
 
     var themeMode by mutableStateOf(2)
     var animations by mutableStateOf(true)

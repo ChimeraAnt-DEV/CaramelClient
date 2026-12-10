@@ -1726,7 +1726,7 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="setup_github_title">CaramelClient को स्टार करें</string>
     <string name="setup_github_body">CaramelClient खुले तौर पर बनाया जाता है। एक स्टार नए खिलाड़ियों तक परियोजना को दिखाता है और टीम को बताता है कि कौन सी सुविधाएँ बनानी हैं।</string>
     <string name="setup_github_star">GitHub पर स्टार करें</string>
-    <string name="setup_github_starred">स्टार किया — धन्यवाद</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">रिपॉज़िटरी देखें</string>
     <string name="setup_github_footnote">GitHub खोलने से लॉन्चर बंद हो जाएगा; काम पूरा होने पर वापस आएँ।</string>
     <string name="setup_discord_eyebrow">चरण 5 · समुदाय</string>

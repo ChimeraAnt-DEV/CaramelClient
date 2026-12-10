@@ -18,6 +18,7 @@ import org.chimeramc.client.core.mods.inbuilt.ExternalModuleProvider;
 import org.chimeramc.client.core.mods.inbuilt.InbuiltModuleProvider;
 import org.chimeramc.client.core.mods.inbuilt.UnifiedMod;
 import org.chimeramc.client.core.mods.inbuilt.manager.InbuiltModManager;
+import org.chimeramc.client.core.mods.inbuilt.manager.ModProfileStore;
 import org.chimeramc.client.core.mods.inbuilt.model.ModAvailability;
 import org.chimeramc.client.core.mods.inbuilt.overlay.InbuiltOverlayManager;
 import org.chimeramc.client.core.mods.inbuilt.overlay.ModNotificationManager;
@@ -576,6 +577,10 @@ public final class InGameMenuController {
                 return true;
             case "set_config":
                 return applyConfig(mod, value);
+            case "set_profile":
+                return applyModProfile(value);
+            case "save_profile":
+                return saveModProfile();
             case "toggle_favorite":
                 return toggleFavorite(mod);
             case "close":
@@ -589,6 +594,42 @@ public final class InGameMenuController {
             default:
                 return false;
         }
+    }
+
+    /**
+     * Enables exactly the modules a saved profile holds, and makes it the instance's active profile.
+     *
+     * <p>Modules the profile does not list are turned off, which is what makes the profiles distinct
+     * rather than additive: a PvP profile must not silently keep the building modules a Survival
+     * profile had enabled.
+     */
+    private boolean applyModProfile(String name) {
+        if (name == null || name.isEmpty()) return false;
+        final ModProfileStore store = new ModProfileStore(activity, sessionInstanceId);
+        final java.util.Set<String> wanted = store.enabledKeys(name);
+        for (UnifiedMod mod : loadMods()) {
+            if (!ModAvailability.isInteractive(mod.getId())) continue;
+            final boolean shouldBeOn = wanted.contains(mod.getStableKey());
+            if (mod.isEnabled() != shouldBeOn) mod.applyEnabled(shouldBeOn);
+        }
+        store.setActive(name);
+        invalidateMods();
+        return true;
+    }
+
+    /** Saves the currently enabled set as a new profile, named without needing a keyboard. */
+    private boolean saveModProfile() {
+        final ModProfileStore store = new ModProfileStore(activity, sessionInstanceId);
+        final List<UnifiedMod> mods = loadMods();
+        final List<String> enabled = new ArrayList<>();
+        for (UnifiedMod mod : mods) {
+            if (mod.isEnabled() && ModAvailability.isInteractive(mod.getId())) {
+                enabled.add(mod.getStableKey());
+            }
+        }
+        store.save(store.nextName(), enabled);
+        invalidateMods();
+        return true;
     }
 
     private boolean applyConfig(UnifiedMod mod, String keyValue) {
@@ -660,9 +701,24 @@ public final class InGameMenuController {
         final String json = buildCatalogueJson(mods, favorites, emptyReason(), this::reasonMessage,
                 this::warningMessage, riskAccepted);
         final int hash = json.hashCode();
-        if (hash == lastCatalogueHash) return;
-        lastCatalogueHash = hash;
-        PreloaderMenu.setCatalogue(json);
+        if (hash != lastCatalogueHash) {
+            lastCatalogueHash = hash;
+            PreloaderMenu.setCatalogue(json);
+        }
+        pushProfiles();
+    }
+
+    /**
+     * Sends this instance's mod profiles and marks the active one.
+     *
+     * <p>The Mods tab's Profiles column lists these; picking one enables exactly its set. It is
+     * pushed with the catalogue so the column and the switches cannot disagree.
+     */
+    private void pushProfiles() {
+        final ModProfileStore store = new ModProfileStore(activity, sessionInstanceId);
+        final List<String> names = store.names();
+        final String[] array = names.toArray(new String[0]);
+        PreloaderMenu.setProfiles(array, store.activeIndex());
     }
 
     /**

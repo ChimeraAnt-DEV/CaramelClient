@@ -277,6 +277,22 @@ public final class PreloaderMenu {
     private static native void nativeSetControllerState(boolean connected, String profileName,
                                                         String[] profileNames, int activeIndex);
 
+    /**
+     * Sends the instance's mod profiles and the active one's index.
+     *
+     * <p>The Mods tab's Profiles column is these names; before this existed it was a fixed list of
+     * three that changed nothing, so every instance showed the same profile.
+     */
+    public static void setProfiles(String[] names, int activeIndex) {
+        try {
+            nativeSetProfiles(names == null ? new String[0] : names, activeIndex);
+        } catch (UnsatisfiedLinkError e) {
+            AppLog.warnOnce(TAG, "profiles", "Mod Menu profile bridge is missing", e);
+        }
+    }
+
+    private static native void nativeSetProfiles(String[] names, int activeIndex);
+
     private static native String nativeDrainEvents();
 
     private static native boolean nativeRegisterFont(int role, byte[] data);

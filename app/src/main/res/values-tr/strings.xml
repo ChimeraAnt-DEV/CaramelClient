@@ -1725,7 +1725,7 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="setup_github_title">CaramelClient\'a yıldız verin</string>
     <string name="setup_github_body">CaramelClient açık olarak geliştiriliyor. Bir yıldız, projenin yeni oyuncular tarafından görülmesini sağlar ve ekibe hangi özellikleri geliştirmeye devam edeceğini gösterir.</string>
     <string name="setup_github_star">GitHub\'da yıldızla</string>
-    <string name="setup_github_starred">Yıldızlandı — teşekkürler</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">Depoyu görüntüle</string>
     <string name="setup_github_footnote">GitHub\'ı açmak başlatıcıdan çıkar; işiniz bitince geri dönün.</string>
     <string name="setup_discord_eyebrow">Adım 5 · Topluluk</string>

@@ -3,6 +3,7 @@ package org.chimeramc.client.launcher.core.mods.inbuilt.overlay;
 import android.app.Activity;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
+import android.view.View;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -81,13 +82,30 @@ final class HudEditorBar {
         popup.setOutsideTouchable(false);
         popup.setTouchable(true);
         popup.setClippingEnabled(false);
-        popup.showAtLocation(activity.getWindow().getDecorView(), Gravity.TOP, 0, 0);
+        try {
+            popup.showAtLocation(activity.getWindow().getDecorView(), Gravity.TOP, 0, 0);
+        } catch (RuntimeException e) {
+            // A window token that is not attached yet throws here, and an editor with no bar has no
+            // way out. The bar is then parented into the activity instead, where it is reachable
+            // even if it draws under the game surface: leaving the editor matters more than looks.
+            popup = null;
+            final View decor = activity.getWindow().getDecorView();
+            if (!(decor instanceof ViewGroup)) return;
+            final ViewGroup root = (ViewGroup) decor;
+            root.addView(bar, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP));
+            bar.setTag("hud-editor-bar");
+        }
     }
 
     void hide() {
         if (popup != null) {
             popup.dismiss();
             popup = null;
+        }
+        if (bar != null && bar.getParent() instanceof ViewGroup) {
+            ((ViewGroup) bar.getParent()).removeView(bar);
         }
         bar = null;
     }

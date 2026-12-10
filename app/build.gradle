@@ -84,6 +84,12 @@ def requiredSubmoduleCmake = [
         new File("${projectDir}/src/main/cpp/libHttpClient/Build/libHttpClient.Android/CMakeLists.txt"),
 ]
 
+// The launcher UI on a host emulator. sweetloader is arm64-only by design (its hooks carry arm64
+// offsets), so a plain x86_64 build cannot configure. `-PuiOnly` builds the app for x86_64 with no
+// native preloader at all: enough to exercise the launcher, the first-run wizard and the loading
+// screens on an emulator, and nothing else. It is never a release channel.
+def uiOnly = project.hasProperty('uiOnly')
+
 def verifySubmodules = tasks.register("verifyNativeSubmodules") {
     doFirst {
         def missing = requiredSubmoduleCmake.findAll { !it.isFile() }
@@ -167,7 +173,7 @@ android {
             // 64-bit only: 32-bit (armeabi-v7a) instances cannot run in this app
             // (Android processes lock in one bitness), so only ship arm64-v8a.
             // A separate 32-bit-focused launcher is planned for the future.
-            abiFilters 'arm64-v8a'
+            abiFilters(*(uiOnly ? ['x86_64'] : ['arm64-v8a']))
         }
         externalNativeBuild {
             cmake {
@@ -288,9 +294,11 @@ android {
         checkGeneratedSources = false
     }
 
-    externalNativeBuild {
-        cmake {
-            path "src/main/cpp/CMakeLists.txt"
+    if (!uiOnly) {
+        externalNativeBuild {
+            cmake {
+                path "src/main/cpp/CMakeLists.txt"
+            }
         }
     }
 
@@ -542,8 +550,12 @@ def buildRustyCore = tasks.register('buildRustyCore') {
 }
 
 // Only the APK assembly needs the packaged .so; a Java-only compile stays fast and device-free.
-tasks.matching { it.name in ['mergeDebugJniLibFolders', 'mergeReleaseJniLibFolders',
-        'mergeBetaJniLibFolders', 'mergeDebugNativeLibs', 'mergeReleaseNativeLibs',
-        'mergeBetaNativeLibs'] }.configureEach {
-    dependsOn buildRustEngine, buildRustyCore
+// The `uiOnly` emulator build carries no native preloader, so the Rust cross-compile is skipped
+// there (it targets aarch64-linux-android and has no x86_64 copy).
+if (!uiOnly) {
+    tasks.matching { it.name in ['mergeDebugJniLibFolders', 'mergeReleaseJniLibFolders',
+            'mergeBetaJniLibFolders', 'mergeDebugNativeLibs', 'mergeReleaseNativeLibs',
+            'mergeBetaNativeLibs'] }.configureEach {
+        dependsOn buildRustEngine, buildRustyCore
+    }
 }

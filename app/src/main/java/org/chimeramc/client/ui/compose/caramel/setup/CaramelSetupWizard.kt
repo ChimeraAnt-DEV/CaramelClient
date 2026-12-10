@@ -495,8 +495,8 @@ private fun GithubPage(state: SetupWizardState, actions: SetupWizardActions) {
         eyebrow = stringResource(R.string.setup_github_eyebrow),
         title = stringResource(R.string.setup_github_title),
         body = stringResource(R.string.setup_github_body),
-        primary = if (state.githubStarred) {
-            stringResource(R.string.setup_github_starred)
+        primary = if (state.githubOpened) {
+            stringResource(R.string.setup_github_open_again)
         } else {
             stringResource(R.string.setup_github_star)
         },
@@ -541,18 +541,17 @@ private fun CommunityPage(
         Modifier.fillMaxSize().padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(42.dp),
     ) {
-        Column(Modifier.weight(0.9f).fillMaxHeight()) {
+        Column(Modifier.weight(0.9f).fillMaxHeight().verticalScroll(rememberScrollState())) {
             Eyebrow(eyebrow)
             Text(title, style = T.Display, fontSize = 40.sp)
             Spacer(Modifier.height(14.dp))
             Text(body, style = T.Body, fontSize = 15.sp)
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(24.dp))
             Text(footnote, style = T.Caption, color = C.Text3)
         }
         GlassCard(Modifier.weight(1.1f).fillMaxHeight()) {
             Column(
-                Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.Center,
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
@@ -585,16 +584,16 @@ private fun CustomizePage(state: SetupWizardState, actions: SetupWizardActions) 
         Modifier.fillMaxSize().padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(42.dp),
     ) {
-        Column(Modifier.weight(0.9f).fillMaxHeight()) {
+        Column(Modifier.weight(0.9f).fillMaxHeight().verticalScroll(rememberScrollState())) {
             Eyebrow(stringResource(R.string.setup_customize_eyebrow))
             Text(stringResource(R.string.setup_customize_title), style = T.Display, fontSize = 40.sp)
             Spacer(Modifier.height(14.dp))
             Text(stringResource(R.string.setup_customize_body), style = T.Body, fontSize = 15.sp)
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(24.dp))
             Text(stringResource(R.string.setup_customize_hint), style = T.Caption, color = C.Text3)
         }
         Column(
-            Modifier.weight(1.1f).fillMaxHeight(),
+            Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             GlassCard(Modifier.fillMaxWidth()) {
