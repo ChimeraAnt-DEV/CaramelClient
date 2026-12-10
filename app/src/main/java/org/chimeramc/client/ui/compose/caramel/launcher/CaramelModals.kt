@@ -1,5 +1,6 @@
 package org.chimeramc.client.ui.compose.caramel.launcher
 
+import org.chimeramc.client.ui.compose.caramel.CaramelProfileMode
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -875,7 +876,10 @@ fun CaramelInstanceSettingsModal(state: CaramelLauncherState, actions: CaramelLa
                                 )
                             }
                             SettingRow(stringResource(R.string.caramel_profile_mode), stringResource(R.string.caramel_profile_open_desc)) {
-                                CaramelProfileDropdown(state.profile, { state.profile = it }, width = 240)
+                                CaramelProfileDropdown(state.profile, {
+                                    state.profile = it
+                                    actions.setInstanceIsolation(it == CaramelProfileMode.Isolated)
+                                }, width = 240)
                             }
                         }
                         1 -> {

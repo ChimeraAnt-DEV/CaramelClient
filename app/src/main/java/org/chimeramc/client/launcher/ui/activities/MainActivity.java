@@ -543,12 +543,17 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         // launch preparer, so an imported mod stayed invisible until the user launched once.
         if (selected != null) {
             ModManager.getInstance().setCurrentVersion(selected);
+        } else {
+            ModManager.getInstance().setCurrentVersion(null);
         }
         s.setVersions(buildVersions());
         if (selected != null) {
             s.setVersion(new CaramelVersion(versionId(selected), isBeta(selected), displayLabel(selected)));
-        } else if (s.getVersion() == null && !s.getVersions().isEmpty()) {
-            s.setVersion(s.getVersions().get(0));
+        } else {
+            // The selected instance was removed (or there was never one): the title bar, the
+            // version dropdown and the instance modal all read these fields, so they must be
+            // cleared rather than left showing the instance that no longer exists.
+            s.setVersion(null);
         }
         org.chimeramc.client.core.cosmetics.SkinSync.setSelectedProfile(
                 selected != null ? selected.getStorageProfileId() : null);
@@ -604,6 +609,9 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         s.setDeferredRenderSupported(
                 org.chimeramc.client.core.minecraft.DeferredRenderProbe.supported(this));
         s.setInstanceIsolation(selected != null && selected.versionIsolation);
+        s.setProfile(selected != null && selected.versionIsolation
+                ? org.chimeramc.client.ui.compose.caramel.CaramelProfileMode.Isolated
+                : org.chimeramc.client.ui.compose.caramel.CaramelProfileMode.Open);
         s.setInstanceLaunchVertical(selected != null && selected.launchVertically);
         s.setInstancePackChanger(selected != null && selected.inGamePackChangerEnabled);
         String instanceId = selected == null ? "default"

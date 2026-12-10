@@ -31,6 +31,7 @@ import androidx.compose.ui.window.PopupProperties
 import org.chimeramc.client.ui.compose.caramel.C
 import org.chimeramc.client.ui.compose.caramel.CaramelLauncherState
 import org.chimeramc.client.ui.compose.caramel.CaramelLoader
+import org.chimeramc.client.ui.compose.caramel.CaramelProfileMode
 import org.chimeramc.client.ui.compose.caramel.CaramelModInfo
 import org.chimeramc.client.ui.compose.caramel.CaramelToggle
 import org.chimeramc.client.ui.compose.caramel.CaramelModal
@@ -58,6 +59,7 @@ fun CaramelLaunchMenuOverlay(
     onLaunch: () -> Unit,
     onSelectVersion: (String) -> Unit,
     onImportInstance: () -> Unit,
+    onSetProfile: (CaramelProfileMode) -> Unit,
 ) {
     if (!state.launchMenu) return
     // A tap outside a menu must not throw it away — the same rule the modals follow, and the one the
@@ -111,7 +113,10 @@ fun CaramelLaunchMenuOverlay(
                         )
                     }
                 }
-                CaramelProfileDropdown(state.profile, { state.profile = it }, width = 328)
+                CaramelProfileDropdown(state.profile, {
+                    state.profile = it
+                    onSetProfile(it)
+                }, width = 328)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GlassButton(null, { state.launchMenu = false; state.instanceSettings = true }, icon = Icons.Rounded.Settings, height = 44, description = stringResource(R.string.settings))
                     PrimaryButton(stringResource(R.string.caramel_launch_game_action), { state.launchMenu = false; onLaunch() }, Modifier.weight(1f), icon = Icons.Rounded.RocketLaunch)

@@ -1,5 +1,6 @@
 package org.chimeramc.client.ui.compose.caramel.launcher
 
+import org.chimeramc.client.ui.compose.caramel.CaramelProfileMode
 import androidx.compose.animation.AnimatedContent
 import org.chimeramc.client.R
 import androidx.compose.ui.res.stringResource
@@ -138,6 +139,7 @@ fun CaramelLauncherScreen(
             actions::launch,
             onSelectVersion = actions::selectVersion,
             onImportInstance = actions::importInstance,
+            onSetProfile = { actions.setInstanceIsolation(it == CaramelProfileMode.Isolated) },
         )
         CaramelModDetailModal(state, actions::toggleMod)
         CaramelAppMenu(state, actions)
