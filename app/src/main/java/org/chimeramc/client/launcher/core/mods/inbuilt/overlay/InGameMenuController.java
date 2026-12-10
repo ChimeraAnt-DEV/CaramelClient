@@ -362,8 +362,11 @@ public final class InGameMenuController {
             javaPanel = new JavaModMenuPanel(activity, new JavaModMenuPanel.Host() {
                 @Override
                 public String catalogueJson() {
+                    InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+                    boolean accepted = manager != null && manager.isServerRiskAccepted();
                     return buildCatalogueJson(loadMods(), favoriteKeys(), emptyReason(),
-                            InGameMenuController.this::reasonMessage);
+                            InGameMenuController.this::reasonMessage,
+                            InGameMenuController.this::warningMessage, accepted);
                 }
 
                 @Override
@@ -458,6 +461,12 @@ public final class InGameMenuController {
         final UnifiedMod mod = findMod(key);
         if (mod == null) return false;
         switch (kind) {
+            case "accept_risk": {
+                InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+                if (manager == null) return false;
+                manager.setServerRiskAccepted(true);
+                return true;
+            }
             case "toggle_module":
                 if (!ModAvailability.isInteractive(mod.getId())) return false;
                 mod.applyEnabled("true".equals(value));
@@ -547,7 +556,10 @@ public final class InGameMenuController {
         if (!installed) return;
         final List<UnifiedMod> mods = loadMods();
         final Set<String> favorites = favoriteKeys();
-        final String json = buildCatalogueJson(mods, favorites, emptyReason(), this::reasonMessage);
+        InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+        final boolean riskAccepted = manager != null && manager.isServerRiskAccepted();
+        final String json = buildCatalogueJson(mods, favorites, emptyReason(), this::reasonMessage,
+                this::warningMessage, riskAccepted);
         final int hash = json.hashCode();
         if (hash == lastCatalogueHash) return;
         lastCatalogueHash = hash;
@@ -574,6 +586,12 @@ public final class InGameMenuController {
     private String reasonMessage(String reasonId) {
         int res = reasonStringRes(reasonId);
         return res == 0 ? "" : activity.getString(res);
+    }
+
+    /** The one-time warning shown before a server-decided module may be enabled. */
+    private String warningMessage(String modId) {
+        return ModAvailability.isServerDecided(modId)
+                ? activity.getString(R.string.mod_server_risk_warning) : "";
     }
 
     /** The string resource that words a reason id, or 0 when the id is unknown. */
@@ -603,10 +621,18 @@ public final class InGameMenuController {
     static String buildCatalogueJson(List<UnifiedMod> mods, Set<String> favorites,
                                      String emptyReason,
                                      java.util.function.Function<String, String> messageFor) {
+        return buildCatalogueJson(mods, favorites, emptyReason, messageFor, id -> "", false);
+    }
+
+    static String buildCatalogueJson(List<UnifiedMod> mods, Set<String> favorites,
+                                     String emptyReason,
+                                     java.util.function.Function<String, String> messageFor,
+                                     java.util.function.Function<String, String> warningFor,
+                                     boolean riskAccepted) {
         try {
             JSONArray array = new JSONArray();
             for (UnifiedMod mod : mods) {
-                array.put(moduleJson(mod, favorites, messageFor));
+                array.put(moduleJson(mod, favorites, messageFor, warningFor, riskAccepted));
             }
             JSONObject root = new JSONObject();
             root.put("modules", array);
@@ -620,6 +646,13 @@ public final class InGameMenuController {
     private static JSONObject moduleJson(UnifiedMod mod, Set<String> favorites,
                                          java.util.function.Function<String, String> messageFor)
             throws Exception {
+        return moduleJson(mod, favorites, messageFor, id -> "", false);
+    }
+
+    private static JSONObject moduleJson(UnifiedMod mod, Set<String> favorites,
+                                         java.util.function.Function<String, String> messageFor,
+                                         java.util.function.Function<String, String> warningFor,
+                                         boolean riskAccepted) throws Exception {
         JSONObject obj = new JSONObject();
         obj.put("stable_key", mod.getStableKey());
         obj.put("name", mod.getName());
@@ -631,6 +664,10 @@ public final class InGameMenuController {
         String reason = ModAvailability.unavailableReason(mod.getId());
         String message = reason == null ? "" : messageFor.apply(reason);
         obj.put("unavailable", message == null ? "" : message);
+        String warning = !riskAccepted && ModAvailability.isServerDecided(mod.getId())
+                ? warningFor.apply(mod.getId()) : "";
+        obj.put("risk_warning", warning == null ? "" : warning);
+        obj.put("risk_accepted", riskAccepted);
         obj.put("configs", configsJson(mod));
         return obj;
     }

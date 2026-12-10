@@ -35,18 +35,27 @@ public final class ModAvailability {
             // reads as unavailable only while the hook is absent on this build.
             return REASON_NO_HOOK;
         }
+        // A server-decided module is not unavailable: the player may still enable it, but the
+        // outcome belongs to the server. It gets a one-time "use at your own risk" confirmation
+        // instead of a refused toggle.
+        if (isServerDecided(modId)) return null;
         if (!ModIds.requiresGameData(modId)) return null;
-        // A catalogue entry is badged for one of two distinct causes, and telling them apart matters:
-        // an engine-hook module is waiting for a feed this build cannot yet read, while a
-        // server-decided module is not shipped on purpose because the server arbitrates the outcome
-        // (or automating it would be a ban risk). Saying "no game data" for the second would be
-        // factually wrong — there is no feed it is waiting for.
-        if (org.chimeramc.client.core.mods.pvp.PvpModuleCatalog.find(modId) != null
-                && org.chimeramc.client.core.mods.inbuilt.catalog.PvpModuleScopes.scopeOf(modId)
-                        == org.chimeramc.client.core.mods.inbuilt.catalog.ModuleScope.SERVER_DECIDED) {
-            return REASON_SERVER_DECIDED;
-        }
         return REASON_NO_GAME_DATA;
+    }
+
+    /**
+     * True when the module's outcome is decided by the server (reach, knockback, crits, TPS) or
+     * automating it would break server rules.
+     */
+    public static boolean isServerDecided(String modId) {
+        if (modId == null) return false;
+        // Crystal Optimizer is the one shipped module whose remaining outcome belongs to the
+        // server: the client can highlight a placement, but the server decides the detonation.
+        // Other shipped modules keep their own availability rule.
+        if (ModIds.CRYSTAL_OPTIMIZER.equals(modId)) return true;
+        return org.chimeramc.client.core.mods.pvp.PvpModuleCatalog.find(modId) != null
+                && org.chimeramc.client.core.mods.inbuilt.catalog.PvpModuleScopes.scopeOf(modId)
+                        == org.chimeramc.client.core.mods.inbuilt.catalog.ModuleScope.SERVER_DECIDED;
     }
 
     /**

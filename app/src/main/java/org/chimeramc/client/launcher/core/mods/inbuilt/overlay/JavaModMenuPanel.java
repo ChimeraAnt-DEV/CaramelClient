@@ -1,6 +1,7 @@
 package org.chimeramc.client.launcher.core.mods.inbuilt.overlay;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -340,8 +341,31 @@ final class JavaModMenuPanel {
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (unavailable.isEmpty()) {
             final Switch toggle = new Switch(activity);
+            final String riskWarning = m.optString("risk_warning", "");
+            final boolean[] reverting = {false};
             toggle.setChecked(m.optBoolean("enabled"));
             toggle.setOnCheckedChangeListener((b, checked) -> {
+                if (reverting[0]) {
+                    reverting[0] = false;
+                    return;
+                }
+                if (checked && !riskWarning.isEmpty()) {
+                    new AlertDialog.Builder(activity)
+                            .setTitle(R.string.mod_server_risk_title)
+                            .setMessage(riskWarning + "\n\n"
+                                    + activity.getString(R.string.mod_server_risk_detail))
+                            .setPositiveButton(R.string.mod_server_risk_enable, (dialog, which) -> {
+                                send("accept_risk", key, "true");
+                                send("toggle_module", key, "true");
+                                list.post(this::rebuild);
+                            })
+                            .setNegativeButton(android.R.string.cancel, (dialog, which) -> {
+                                reverting[0] = true;
+                                toggle.setChecked(false);
+                            })
+                            .show();
+                    return;
+                }
                 send("toggle_module", key, String.valueOf(checked));
                 list.post(this::rebuild);                // refresh enabled states and configs
             });

@@ -3,6 +3,7 @@ package org.chimeramc.client.core.mods.inbuilt.catalog;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.chimeramc.client.core.mods.inbuilt.model.ModAvailability;
@@ -20,16 +21,19 @@ import org.junit.Test;
 public class CatalogScopeReasonTest {
 
     @Test
-    public void aServerDecidedCatalogueEntryCarriesTheServerReason() {
+    public void aServerDecidedCatalogueEntryIsWarnedNotBadged() {
         int checked = 0;
         for (PvpModuleCatalog.Module entry : PvpModuleCatalog.modules()) {
             if (entry.linksToExisting()) continue;
             if (PvpModuleScopes.scopeOf(entry.id) != ModuleScope.SERVER_DECIDED) continue;
             checked++;
-            assertTrue("a server-decided entry must be badged: " + entry.id,
+            assertTrue("a server-decided entry must be recognised: " + entry.id,
+                    ModAvailability.isServerDecided(entry.id));
+            assertFalse("a server-decided entry must stay toggleable: " + entry.id,
                     ModAvailability.isUnavailable(entry.id));
-            assertEquals(entry.id + " must carry the server reason",
-                    ModAvailability.REASON_SERVER_DECIDED,
+            assertTrue("a server-decided entry must stay clickable: " + entry.id,
+                    ModAvailability.isInteractive(entry.id));
+            assertNull(entry.id + " must not carry a hard-unavailable reason",
                     ModAvailability.unavailableReason(entry.id));
         }
         assertTrue("expected the catalogue to declare server-decided entries", checked > 0);

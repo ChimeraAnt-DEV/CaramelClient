@@ -19,12 +19,23 @@ public class ModAvailabilityTest {
     @Test
     public void modulesNeedingGameDataAreUnavailable() {
         assertTrue(ModAvailability.isUnavailable(ModIds.ARMOR_HUD));
-        assertTrue(ModAvailability.isUnavailable(ModIds.CRYSTAL_OPTIMIZER));
         // Trajectory Prediction needs the held item and Custom Kill Effects needs the opponent
         // death feed; neither has a provider, so both must read as not working rather than
         // toggling to no effect.
         assertTrue(ModAvailability.isUnavailable(ModIds.TRAJECTORY_PREDICTION));
         assertTrue(ModAvailability.isUnavailable(ModIds.KILL_EFFECTS));
+    }
+
+    /**
+     * A server-decided module is not hard-unavailable: the server arbitrates the outcome, so the
+     * player may still enable it after a one-time warning.
+     */
+    @Test
+    public void serverDecidedModulesStayToggleableWithAWarning() {
+        assertTrue(ModAvailability.isServerDecided(ModIds.CRYSTAL_OPTIMIZER));
+        assertFalse(ModAvailability.isUnavailable(ModIds.CRYSTAL_OPTIMIZER));
+        assertTrue(ModAvailability.isInteractive(ModIds.CRYSTAL_OPTIMIZER));
+        assertNull(ModAvailability.unavailableReason(ModIds.CRYSTAL_OPTIMIZER));
     }
 
     @Test
@@ -101,8 +112,7 @@ public class ModAvailabilityTest {
     @Test
     public void unavailableModulesAllCarryTheNoGameDataReason() {
         for (String id : new String[]{
-                ModIds.ARMOR_HUD, ModIds.CRYSTAL_OPTIMIZER,
-                ModIds.TRAJECTORY_PREDICTION, ModIds.KILL_EFFECTS}) {
+                ModIds.ARMOR_HUD, ModIds.TRAJECTORY_PREDICTION, ModIds.KILL_EFFECTS}) {
             assertEquals(ModAvailability.REASON_NO_GAME_DATA, ModAvailability.unavailableReason(id));
             assertFalse(id + " must not be clickable", ModAvailability.isInteractive(id));
         }
@@ -122,9 +132,8 @@ public class ModAvailabilityTest {
         // The two must agree by construction: availability is derived from the game-data need,
         // so a module cannot be greyed out for one reason and excused for another.
         for (String id : new String[]{
-                ModIds.ARMOR_HUD, ModIds.CRYSTAL_OPTIMIZER,
-                ModIds.TRAJECTORY_PREDICTION, ModIds.KILL_EFFECTS, ModIds.HITBOX,
-                ModIds.AUTO_SPRINT, ModIds.HIT_REGISTRATION}) {
+                ModIds.ARMOR_HUD, ModIds.TRAJECTORY_PREDICTION, ModIds.KILL_EFFECTS,
+                ModIds.HITBOX, ModIds.AUTO_SPRINT, ModIds.HIT_REGISTRATION}) {
             assertEquals(ModIds.requiresGameData(id), ModAvailability.isUnavailable(id));
         }
     }

@@ -19,6 +19,8 @@ public class InbuiltModManager {
     private static final String KEY_MOD_CONFIG_PREFIX = "mod_config_";
     private static final String KEY_OVERLAY_OPACITY_PREFIX = "overlay_opacity_";
     private static final String KEY_MOD_MENU_ENABLED = "mod_menu_enabled";
+    /** One-time acknowledgement of the server-sided module warning. */
+    private static final String KEY_SERVER_RISK_ACCEPTED = "server_risk_accepted";
     private static final String KEY_NOTIFICATIONS_ENABLED = "notifications_enabled";
     private static final String KEY_MOD_MENU_OPACITY = "mod_menu_opacity";
     private static final String KEY_MOD_MENU_BUTTON_OPACITY = "mod_menu_button_opacity";
@@ -524,6 +526,16 @@ public class InbuiltModManager {
     public void setExternalModuleEnabled(String moduleId, boolean enabled) {
         if (moduleId == null || moduleId.isEmpty()) return;
         prefs.edit().putBoolean(KEY_EXTERNAL_MODULE_ENABLED_PREFIX + moduleId, enabled).apply();
+    }
+
+    /** Whether the player has already accepted the server-sided module warning. */
+    public boolean isServerRiskAccepted() {
+        return prefs.getBoolean(KEY_SERVER_RISK_ACCEPTED, false);
+    }
+
+    /** Records the one-time acceptance so no later toggle asks again. */
+    public void setServerRiskAccepted(boolean accepted) {
+        prefs.edit().putBoolean(KEY_SERVER_RISK_ACCEPTED, accepted).apply();
     }
 
     public int getZoomLevel() {
