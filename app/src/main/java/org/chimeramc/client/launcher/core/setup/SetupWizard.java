@@ -3,7 +3,7 @@ package org.chimeramc.client.launcher.core.setup;
 import java.util.Locale;
 
 /**
- * The first-run setup wizard's five steps, as a pure state machine.
+ * The first-run setup wizard's seven steps, as a pure state machine.
  *
  * <p>The wizard walks a new user through the five things that make the client usable: accepting the
  * licence, installing an instance, signing in to Microsoft, customising the UI, and seeing what is
@@ -21,27 +21,33 @@ public final class SetupWizard {
 
     /** The wizard's steps, in order. {@link #READY} is the end state, not a shown step. */
     public enum Step {
+        /** Choose the launcher and in-game language. */
+        LANGUAGE,
         /** Read and accept the licence. The only step that cannot be skipped. */
         LICENSE,
-        /** Install an instance (import or locate the game files). Skippable. */
-        INSTALL_INSTANCE,
         /** Sign in to Microsoft. Skippable. */
         SIGN_IN,
-        /** Customise the UI (theme, accent, animations). Skippable. */
+        /** Star the project on GitHub. Skippable. */
+        GITHUB,
+        /** Join the community Discord. Skippable. */
+        DISCORD,
+        /** Customise the UI (theme, animations, blur). Skippable. */
         CUSTOMIZE,
-        /** View the changelog and the Discord invite. Skippable. */
-        CHANGELOG_DISCORD,
+        /** The welcome page; finishing opens the launcher. */
+        FINISH,
         /** Setup is finished; the launcher opens normally. */
         READY,
     }
 
-    /** The five steps a user actually sees, in order. */
+    /** The seven steps a user actually sees, in order. */
     public static final Step[] STEPS = {
+            Step.LANGUAGE,
             Step.LICENSE,
-            Step.INSTALL_INSTANCE,
             Step.SIGN_IN,
+            Step.GITHUB,
+            Step.DISCORD,
             Step.CUSTOMIZE,
-            Step.CHANGELOG_DISCORD,
+            Step.FINISH,
     };
 
     /**
@@ -149,10 +155,12 @@ public final class SetupWizard {
     public static Step next(Step step) {
         if (step == null) return Step.LICENSE;
         switch (step) {
-            case LICENSE: return Step.INSTALL_INSTANCE;
-            case INSTALL_INSTANCE: return Step.SIGN_IN;
-            case SIGN_IN: return Step.CUSTOMIZE;
-            case CUSTOMIZE: return Step.CHANGELOG_DISCORD;
+            case LANGUAGE: return Step.LICENSE;
+            case LICENSE: return Step.SIGN_IN;
+            case SIGN_IN: return Step.GITHUB;
+            case GITHUB: return Step.DISCORD;
+            case DISCORD: return Step.CUSTOMIZE;
+            case CUSTOMIZE: return Step.FINISH;
             default: return Step.READY;
         }
     }
@@ -161,11 +169,13 @@ public final class SetupWizard {
     public static Step previous(Step step) {
         if (step == null) return Step.LICENSE;
         switch (step) {
-            case INSTALL_INSTANCE: return Step.LICENSE;
-            case SIGN_IN: return Step.INSTALL_INSTANCE;
-            case CUSTOMIZE: return Step.SIGN_IN;
-            case CHANGELOG_DISCORD: return Step.CUSTOMIZE;
-            default: return Step.LICENSE;
+            case LICENSE: return Step.LANGUAGE;
+            case SIGN_IN: return Step.LICENSE;
+            case GITHUB: return Step.SIGN_IN;
+            case DISCORD: return Step.GITHUB;
+            case CUSTOMIZE: return Step.DISCORD;
+            case FINISH: return Step.CUSTOMIZE;
+            default: return Step.LANGUAGE;
         }
     }
 

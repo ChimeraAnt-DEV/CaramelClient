@@ -41,28 +41,28 @@ public class SetupWizardRulesTest {
 
     @Test
     public void theVisibleIndexSkipsTheHiddenStep() {
-        // With sign-in on, CUSTOMIZE is index 3 of 5; with it off, index 2 of 4.
-        assertEquals(3, SetupWizard.visibleIndex(SetupWizard.Step.CUSTOMIZE, true));
-        assertEquals(2, SetupWizard.visibleIndex(SetupWizard.Step.CUSTOMIZE, false));
+        // With sign-in on, CUSTOMIZE is index 5 of 7; with it off, index 4 of 6.
+        assertEquals(5, SetupWizard.visibleIndex(SetupWizard.Step.CUSTOMIZE, true));
+        assertEquals(4, SetupWizard.visibleIndex(SetupWizard.Step.CUSTOMIZE, false));
         assertEquals("a hidden step has no visible index",
                 -1, SetupWizard.visibleIndex(SetupWizard.Step.SIGN_IN, false));
     }
 
     @Test
     public void nextVisibleSkipsTheSignInStepWhenItIsOff() {
-        // With sign-in off, Next from INSTALL_INSTANCE lands on CUSTOMIZE, not the dead-end sign-in.
-        assertEquals(SetupWizard.Step.CUSTOMIZE,
-                SetupWizard.nextVisible(SetupWizard.Step.INSTALL_INSTANCE, false));
+        // With sign-in off, Next from LICENSE lands on GITHUB, not the dead-end sign-in.
+        assertEquals(SetupWizard.Step.GITHUB,
+                SetupWizard.nextVisible(SetupWizard.Step.LICENSE, false));
         // With it on, the ordinary order is kept.
         assertEquals(SetupWizard.Step.SIGN_IN,
-                SetupWizard.nextVisible(SetupWizard.Step.INSTALL_INSTANCE, true));
+                SetupWizard.nextVisible(SetupWizard.Step.LICENSE, true));
     }
 
     @Test
     public void previousVisibleSkipsTheSignInStepWhenItIsOff() {
-        assertEquals(SetupWizard.Step.INSTALL_INSTANCE,
-                SetupWizard.previousVisible(SetupWizard.Step.CUSTOMIZE, false));
+        assertEquals(SetupWizard.Step.LICENSE,
+                SetupWizard.previousVisible(SetupWizard.Step.GITHUB, false));
         assertEquals(SetupWizard.Step.SIGN_IN,
-                SetupWizard.previousVisible(SetupWizard.Step.CUSTOMIZE, true));
+                SetupWizard.previousVisible(SetupWizard.Step.GITHUB, true));
     }
 }

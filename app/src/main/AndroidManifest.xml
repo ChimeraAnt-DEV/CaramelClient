@@ -78,9 +78,17 @@
         </activity>
 
         <!--
-            The first-run wizard (U13). Not exported and not a launcher entry: the splash opens it
-            only when the launcher has no installed instance, so an existing user never sees it.
+            The first-run wizard. Not exported and not a launcher entry: the splash opens it only
+            until it has been completed, so an existing user never sees it.
         -->
+        <activity
+            android:name="org.chimeramc.client.ui.activities.SetupWizardActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/SetupWizardTheme"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            tools:ignore="DiscouragedApi" />
+
         <activity
             android:name="org.chimeramc.client.ui.activities.MainActivity"
             android:exported="true"

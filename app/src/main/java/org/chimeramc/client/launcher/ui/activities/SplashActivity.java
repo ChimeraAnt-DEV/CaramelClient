@@ -115,7 +115,11 @@ public class SplashActivity extends BaseActivity {
         navigated = true;
         posts.remove(backstop);
         rememberOpening();
-        Intent intent = new Intent(this, MainActivity.class);
+        SetupWizardActivity.migrateExistingInstall(this);
+        Class<?> next = SetupWizardActivity.shouldShow(this)
+                ? SetupWizardActivity.class
+                : MainActivity.class;
+        Intent intent = new Intent(this, next);
         intent.putExtra(EXTRA_FROM_SPLASH, true);
         // Forward a share that arrived on the splash so MainActivity still sees it.
         if (getIntent() != null && getIntent().getData() != null) {
