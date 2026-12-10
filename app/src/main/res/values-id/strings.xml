@@ -1722,7 +1722,7 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="setup_github_title">Beri bintang CaramelClient</string>
     <string name="setup_github_body">CaramelClient dibangun secara terbuka. Bintang membantu proyek tetap terlihat oleh pemain baru dan menunjukkan fitur mana yang harus terus dikembangkan.</string>
     <string name="setup_github_star">Beri bintang di GitHub</string>
-    <string name="setup_github_starred">Diberi bintang — terima kasih</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">Lihat repositori</string>
     <string name="setup_github_footnote">Membuka GitHub akan meninggalkan launcher; kembali setelah selesai.</string>
     <string name="setup_discord_eyebrow">Langkah 5 · Komunitas</string>

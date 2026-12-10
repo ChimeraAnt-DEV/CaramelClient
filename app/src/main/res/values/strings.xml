@@ -2691,7 +2691,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="setup_github_title">Star CaramelClient</string>
     <string name="setup_github_body">CaramelClient is built in the open. A star is how the project stays visible to new players and how the team knows which features to keep building.</string>
     <string name="setup_github_star">Star on GitHub</string>
-    <string name="setup_github_starred">Starred — thank you</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">View repository</string>
     <string name="setup_github_footnote">Opening GitHub leaves the launcher; come back when you are done.</string>
     <string name="setup_discord_eyebrow">Step 5 · Community</string>

@@ -1698,7 +1698,7 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="setup_github_title">Destaca CaramelClient en GitHub</string>
     <string name="setup_github_body">CaramelClient se desarrolla abiertamente. Una estrella ayuda a que el proyecto sea visible para nuevos jugadores y muestra al equipo qué funciones seguir desarrollando.</string>
     <string name="setup_github_star">Dar estrella en GitHub</string>
-    <string name="setup_github_starred">Con estrella — gracias</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">Ver repositorio</string>
     <string name="setup_github_footnote">Abrir GitHub sale del launcher; vuelve cuando termines.</string>
     <string name="setup_discord_eyebrow">Paso 5 · Comunidad</string>

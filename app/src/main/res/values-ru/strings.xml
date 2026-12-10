@@ -1737,7 +1737,7 @@
     <string name="setup_github_title">Поставьте звезду CaramelClient</string>
     <string name="setup_github_body">CaramelClient развивается открыто. Звезда помогает новым игрокам находить проект и показывает команде, какие функции развивать дальше.</string>
     <string name="setup_github_star">Поставить звезду на GitHub</string>
-    <string name="setup_github_starred">Звезда поставлена — спасибо</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">Посмотреть репозиторий</string>
     <string name="setup_github_footnote">Открытие GitHub закроет лаунчер; вернитесь, когда закончите.</string>
     <string name="setup_discord_eyebrow">Шаг 5 · Сообщество</string>

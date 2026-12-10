@@ -1728,7 +1728,7 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="setup_github_title">Gắn sao CaramelClient</string>
     <string name="setup_github_body">CaramelClient được phát triển công khai. Một ngôi sao giúp dự án dễ được người chơi mới thấy và cho nhóm biết nên tiếp tục xây dựng tính năng nào.</string>
     <string name="setup_github_star">Gắn sao trên GitHub</string>
-    <string name="setup_github_starred">Đã gắn sao — cảm ơn</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">Xem kho lưu trữ</string>
     <string name="setup_github_footnote">Mở GitHub sẽ rời trình khởi chạy; hãy quay lại khi xong.</string>
     <string name="setup_discord_eyebrow">Bước 5 · Cộng đồng</string>

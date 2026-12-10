@@ -1695,7 +1695,7 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="setup_github_title">CaramelClient にスターを付ける</string>
     <string name="setup_github_body">CaramelClient はオープンに開発されています。スターは新しいプレイヤーにプロジェクトを見つけてもらい、チームが次に作る機能の参考になります。</string>
     <string name="setup_github_star">GitHub でスターを付ける</string>
-    <string name="setup_github_starred">スター済み — ありがとうございます</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">リポジトリを見る</string>
     <string name="setup_github_footnote">GitHub を開くとランチャーを離れます。終わったら戻ってください。</string>
     <string name="setup_discord_eyebrow">ステップ 5 · コミュニティ</string>

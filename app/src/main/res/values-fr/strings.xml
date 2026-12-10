@@ -1698,7 +1698,7 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="setup_github_title">Mettez une étoile à CaramelClient</string>
     <string name="setup_github_body">CaramelClient est développé ouvertement. Une étoile aide le projet à rester visible pour les nouveaux joueurs et montre à l’équipe quelles fonctionnalités continuer à développer.</string>
     <string name="setup_github_star">Mettre une étoile sur GitHub</string>
-    <string name="setup_github_starred">Étoile ajoutée — merci</string>
+    <string name="setup_github_open_again">Open GitHub again</string>
     <string name="setup_github_view">Voir le dépôt</string>
     <string name="setup_github_footnote">Ouvrir GitHub quitte le launcher ; revenez lorsque vous avez terminé.</string>
     <string name="setup_discord_eyebrow">Étape 5 · Communauté</string>

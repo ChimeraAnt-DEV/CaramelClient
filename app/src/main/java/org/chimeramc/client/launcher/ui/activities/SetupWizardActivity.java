@@ -53,7 +53,9 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
     private static final String TAG = "SetupWizard";
     private static final String PREFS = "settings";
     private static final String KEY_COMPLETED = "setup_wizard_completed";
-    private static final String KEY_STAR = "github_starred";
+    private static final String KEY_GITHUB_OPENED = "github_opened";
+    /** The name this flag had while it claimed a star; read so the upgrade does not reset it. */
+    private static final String KEY_STAR_LEGACY = "github_starred";
     private static final String GITHUB_URL = "https://github.com/ChimeraAnt-DEV/CaramelClient";
     private static final String DISCORD_URL = "https://discord.gg/r8d7ckEG53";
 
@@ -61,7 +63,7 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
     private static final String STATE_LICENSE = "license";
     private static final String STATE_LANGUAGE = "language";
     private static final String STATE_SIGNED_IN = "signed_in";
-    private static final String STATE_STARRED = "starred";
+    private static final String STATE_GITHUB_OPENED = "github_opened";
     private static final String STATE_THEME = "theme";
     private static final String STATE_ANIMATIONS = "animations";
     private static final String STATE_REDUCE_MOTION = "reduce_motion";
@@ -151,7 +153,7 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
             state.setLicenseAccepted(saved.getBoolean(STATE_LICENSE, false));
             state.setLanguageTag(saved.getString(STATE_LANGUAGE, currentLanguageTag()));
             state.setSignedInName(saved.getString(STATE_SIGNED_IN, activeAccountName()));
-            state.setGithubStarred(saved.getBoolean(STATE_STARRED, prefs.getBoolean(KEY_STAR, false)));
+            state.setGithubOpened(saved.getBoolean(STATE_GITHUB_OPENED, githubOpened(prefs)));
             state.setThemeMode(saved.getInt(STATE_THEME, new ThemeManager(this).getThemeMode()));
             state.setAnimations(saved.getBoolean(STATE_ANIMATIONS, true));
             state.setReduceMotion(saved.getBoolean(STATE_REDUCE_MOTION, false));
@@ -159,7 +161,7 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
         } else {
             state.setLanguageTag(currentLanguageTag());
             state.setSignedInName(activeAccountName());
-            state.setGithubStarred(prefs.getBoolean(KEY_STAR, false));
+            state.setGithubOpened(githubOpened(prefs));
             state.setThemeMode(new ThemeManager(this).getThemeMode());
             PersonalizationManager pm = new PersonalizationManager(this);
             state.setAnimations(pm.isShowAnimations());
@@ -202,7 +204,7 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
         outState.putBoolean(STATE_LICENSE, state.getLicenseAccepted());
         outState.putString(STATE_LANGUAGE, state.getLanguageTag());
         outState.putString(STATE_SIGNED_IN, state.getSignedInName());
-        outState.putBoolean(STATE_STARRED, state.getGithubStarred());
+        outState.putBoolean(STATE_GITHUB_OPENED, state.getGithubOpened());
         outState.putInt(STATE_THEME, state.getThemeMode());
         outState.putBoolean(STATE_ANIMATIONS, state.getAnimations());
         outState.putBoolean(STATE_REDUCE_MOTION, state.getReduceMotion());
@@ -308,10 +310,20 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
 
     @Override
     public void starRepo() {
+        // Opening GitHub is all this can observe. A star cannot be read back without the player's
+        // own GitHub session, so the wizard records the visit and never claims the star: the old
+        // flag said "starred" the moment the link opened, and every later visit showed "Starred —
+        // thank you" to someone who had not starred anything.
         if (UrlOpener.open(this, GITHUB_URL)) {
-            state.setGithubStarred(true);
-            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_STAR, true).apply();
+            state.setGithubOpened(true);
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putBoolean(KEY_GITHUB_OPENED, true).apply();
         }
+    }
+
+    private static boolean githubOpened(android.content.SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_GITHUB_OPENED, false)
+                || prefs.getBoolean(KEY_STAR_LEGACY, false);
     }
 
     @Override

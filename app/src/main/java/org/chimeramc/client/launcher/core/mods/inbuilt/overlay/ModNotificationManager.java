@@ -55,6 +55,7 @@ public class ModNotificationManager {
         Runnable dismissRunnable;
         ObjectAnimator progressAnimator;
         int index;
+        long shownAtMs;
     }
 
     public ModNotificationManager(Activity activity) {
@@ -83,6 +84,7 @@ public class ModNotificationManager {
     private void showInternal(String modName, String message, int iconRes) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
 
+        pruneStale();
         shiftNotificationsUp();
 
         try {
@@ -106,6 +108,7 @@ public class ModNotificationManager {
             wmParams.token = activity.getWindow().getDecorView().getWindowToken();
 
             NotificationEntry entry = new NotificationEntry();
+            entry.shownAtMs = android.os.SystemClock.uptimeMillis();
             entry.view = notificationView;
             entry.params = wmParams;
             entry.index = 0;
@@ -130,6 +133,22 @@ public class ModNotificationManager {
             handler.postDelayed(entry.dismissRunnable, DISPLAY_DURATION);
         } catch (Exception e) {
             AppLog.warn(TAG, "Showing a mod notification failed", e);
+        }
+    }
+
+    /**
+     * Removes notices whose dismissal timer should already have fired.
+     *
+     * <p>The timers are the normal path; this is the backstop for a notice whose timer was posted
+     * before the main looper stalled (a long frame, a paused activity) and would otherwise outlive
+     * the ones queued after it.
+     */
+    private void pruneStale() {
+        final long now = android.os.SystemClock.uptimeMillis();
+        for (NotificationEntry entry : new ArrayList<>(activeNotifications)) {
+            if (entry.shownAtMs > 0 && now - entry.shownAtMs > DISPLAY_DURATION * 2L) {
+                removeNotification(entry);
+            }
         }
     }
 
@@ -212,10 +231,20 @@ public class ModNotificationManager {
             entry.progressAnimator.cancel();
             entry.progressAnimator = null;
         }
+        // A window whose token was replaced (the game window is recreated on some surface
+        // changes) throws here, and the notice then stayed on screen forever: the entry was
+        // dropped from the list either way, so nothing could ever reach the view again. Hiding it
+        // first makes the leak invisible, and the immediate retry catches the token case.
         try {
             windowManager.removeView(entry.view);
         } catch (Exception ignored) {
             AppLog.warnOnce(TAG, "notif-remove", "Removing a notification view failed", ignored);
+            entry.view.setVisibility(View.GONE);
+            try {
+                windowManager.removeViewImmediate(entry.view);
+            } catch (Exception again) {
+                AppLog.warnOnce(TAG, "notif-remove2", "The notification view could not be removed", again);
+            }
         }
         activeNotifications.remove(entry);
     }
