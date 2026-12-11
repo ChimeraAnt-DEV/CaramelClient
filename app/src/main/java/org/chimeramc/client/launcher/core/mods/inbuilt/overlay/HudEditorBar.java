@@ -1,16 +1,18 @@
 package org.chimeramc.client.launcher.core.mods.inbuilt.overlay;
 
 import android.app.Activity;
+import android.content.Context;
+import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.PopupWindow;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -35,7 +37,8 @@ final class HudEditorBar {
     private final Activity activity;
     private final InbuiltOverlayManager manager;
     private FrameLayout bar;
-    private PopupWindow popup;
+    private WindowManager windowManager;
+    private boolean addedToWindowManager;
     private Spinner selector;
     private SeekBar sizeSlider;
     private SeekBar opacitySlider;
@@ -50,7 +53,7 @@ final class HudEditorBar {
     }
 
     boolean isShowing() {
-        return popup != null && popup.isShowing();
+        return bar != null && (addedToWindowManager || bar.getParent() != null);
     }
 
     void show(Runnable onDone) {
@@ -134,20 +137,28 @@ final class HudEditorBar {
         card.addView(centre, centreParams);
 
         bar = new FrameLayout(activity);
-        bar.setPadding(dp(12), 0, dp(12), dp(12));
+        bar.setPadding(dp(12), 0, dp(12), dp(24));
         bar.addView(card, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM));
-        popup = new PopupWindow(bar, ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, false);
-        popup.setBackgroundDrawable(null);
-        popup.setOutsideTouchable(false);
-        popup.setTouchable(true);
-        popup.setClippingEnabled(false);
+        // A PopupWindow can sit behind the game's SurfaceView on some devices, which is exactly
+        // the "editor opened but I cannot see or leave it" failure. Use the same application-panel
+        // window the HUD overlays use, so the bar is above the surface and owns its touches.
+        windowManager = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
+        final WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT);
+        params.gravity = Gravity.BOTTOM;
+        params.token = activity.getWindow().getDecorView().getWindowToken();
         try {
-            popup.showAtLocation(activity.getWindow().getDecorView(), Gravity.BOTTOM, 0, 0);
+            windowManager.addView(bar, params);
+            addedToWindowManager = true;
         } catch (RuntimeException e) {
-            popup = null;
             final View decor = activity.getWindow().getDecorView();
             if (!(decor instanceof ViewGroup)) return;
             ((ViewGroup) decor).addView(bar, new FrameLayout.LayoutParams(
@@ -211,13 +222,19 @@ final class HudEditorBar {
             manager.setHudEditorSelectionListener(null);
             listenerInstalled = false;
         }
-        if (popup != null) {
-            popup.dismiss();
-            popup = null;
+        if (bar != null) {
+            if (addedToWindowManager && windowManager != null) {
+                try {
+                    windowManager.removeView(bar);
+                } catch (RuntimeException ignored) {
+                    // The window may already have been detached with the activity.
+                }
+            } else if (bar.getParent() instanceof ViewGroup) {
+                ((ViewGroup) bar.getParent()).removeView(bar);
+            }
         }
-        if (bar != null && bar.getParent() instanceof ViewGroup) {
-            ((ViewGroup) bar.getParent()).removeView(bar);
-        }
+        addedToWindowManager = false;
+        windowManager = null;
         bar = null;
         selector = null;
         sizeSlider = null;
