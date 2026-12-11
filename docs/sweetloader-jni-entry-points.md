@@ -28,17 +28,18 @@ Column meanings:
 | `org.chimeramc.client.singularity.SingularityEngine` | `rust/singularity-jni/src/lib.rs` | 6 |
 | `org.chimeramc.client.core.nethernet.NativeNetherNet` | `rust/nethernet-jni/src/lib.rs` | 14 |
 | `org.chimeramc.client.core.minecraft.RustyModeNative` | `app/src/main/rust/rusty/src/lib.rs` | 2 |
+| `org.chimeramc.client.core.packguard.PackGuardNative` | `rust/packguard-jni/src/lib.rs` | 2 |
 |  | `src/pl/cosmetics/animation/AnimationJni.cpp` | 1 |
 |  | `src/pl/cosmetics/network/CosmeticSyncJni.cpp` | 3 |
 |  | `src/pl/runtime/GameCosmeticsJni.cpp` | 48 |
 |  | `src/pl/runtime/InputJni.cpp` | 22 |
 |  | `src/pl/runtime/OptifineJni.cpp` | 8 |
 
-Total: **166 exports** across **12 owner classes**.
+Total: **168 exports** across **13 owner classes**.
 
 The `rust/…-jni` rows are the native cdylibs: the `.universe` loader (`libcaramel_universe.so`), the
-`.singularity` engine (`libcaramel_singularity.so`) and the NetherNet transport
-(`libsweetloader_nethernet.so`). Their exports are Rust
+`.singularity` engine (`libcaramel_singularity.so`), the NetherNet transport
+(`libsweetloader_nethernet.so`) and PackGuard (`libcaramel_packguard.so`). Their exports are Rust
 (`#[no_mangle] … fn Java_org_chimeramc_client_…`), not C++; `scanCppExports` walks `.rs` files
 alongside `.cpp`/`.h` so the parity check covers both halves of the JNI surface.
 

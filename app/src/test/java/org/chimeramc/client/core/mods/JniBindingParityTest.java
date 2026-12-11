@@ -87,9 +87,7 @@ public class JniBindingParityTest {
      * sweetloader source. Listed by FQN; excluded from the Java side of the comparison only.
      */
     private static final Set<String> PREBUILT_BOUND_CLASSES = new HashSet<>(Arrays.asList(
-            "io.bambosan.mbloader.launcherUtils.LibBindings",
-            // Implemented by the Rust `libcaramel_packguard.so`, not by the sweetloader C++ tree.
-            "org.chimeramc.client.core.packguard.PackGuardNative"));
+            "io.bambosan.mbloader.launcherUtils.LibBindings"));
 
     /**
      * SweetLoader exports with no Java declaration. Empty: the last such export was removed from the
