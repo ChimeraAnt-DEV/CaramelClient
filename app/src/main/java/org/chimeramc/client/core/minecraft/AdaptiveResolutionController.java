@@ -2,8 +2,6 @@ package org.chimeramc.client.core.minecraft;
 
 import android.app.Activity;
 import android.graphics.Rect;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
@@ -11,6 +9,7 @@ import android.view.ViewGroup;
 
 import org.chimeramc.client.preloader.PreloaderInput;
 import org.chimeramc.client.util.AppLog;
+import org.chimeramc.client.util.MainThread;
 import org.json.JSONObject;
 
 /**
@@ -30,7 +29,7 @@ public final class AdaptiveResolutionController {
     private static final float EPSILON = 0.01f;
 
     private final Activity activity;
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final MainThread.Scope scope = MainThread.scope();
     private final Runnable poll = this::pollOnce;
     private SurfaceView surface;
     private float appliedScale = 1f;
@@ -43,12 +42,12 @@ public final class AdaptiveResolutionController {
     public void start() {
         if (running) return;
         running = true;
-        handler.post(poll);
+        scope.post(poll);
     }
 
     public void stop() {
         running = false;
-        handler.removeCallbacks(poll);
+        scope.close();
         restore();
     }
 
@@ -64,7 +63,7 @@ public final class AdaptiveResolutionController {
             AppLog.warnOnce("CaramelClient", "AdaptiveResolutionController:poll",
                     "Ignored a failure reading the adaptive resolution", error);
         } finally {
-            if (running) handler.postDelayed(poll, POLL_MS);
+            if (running) scope.postDelayed(poll, POLL_MS);
         }
     }
 
