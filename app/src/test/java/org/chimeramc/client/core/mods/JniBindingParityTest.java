@@ -250,9 +250,11 @@ public class JniBindingParityTest {
 
     private static Set<String> scanCppExports(Path repo) throws IOException {
         Set<String> symbols = new TreeSet<>();
-        // Two native roots: the sweetloader submodule (C++ and its own Rust cdylibs) and the
-        // launcher-owned Rusty mode crate, whose JNI exports are part of the same surface.
+        // The native roots: the upstream sweetloader submodule, the RustyLoader fork that ships
+        // beside it, and the launcher-owned Rusty mode crate. A symbol may be exported by either
+        // loader; the union is the surface the Java side can bind to.
         for (Path root : Arrays.asList(repo.resolve("app/src/main/cpp/sweetloader"),
+                repo.resolve("app/src/main/cpp/rustyloader"),
                 repo.resolve("app/src/main/rust"))) {
             if (!Files.isDirectory(root)) continue;
             try (Stream<Path> stream = Files.walk(root)) {
@@ -283,7 +285,8 @@ public class JniBindingParityTest {
         Path dir = Paths.get("").toAbsolutePath();
         for (int i = 0; i < 6 && dir != null; i++) {
             if (Files.exists(dir.resolve("settings.gradle"))
-                    && Files.isDirectory(dir.resolve("app/src/main/cpp/sweetloader"))) {
+                    && (Files.isDirectory(dir.resolve("app/src/main/cpp/sweetloader"))
+                        || Files.isDirectory(dir.resolve("app/src/main/cpp/rustyloader")))) {
                 return dir;
             }
             dir = dir.getParent();
