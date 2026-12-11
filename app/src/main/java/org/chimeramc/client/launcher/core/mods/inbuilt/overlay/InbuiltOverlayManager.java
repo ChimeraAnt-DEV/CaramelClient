@@ -1571,13 +1571,7 @@ public class InbuiltOverlayManager {
         notifySelectionListener();
     }
 
-    /**
-     * Every HUD control the studio can edit, in a stable order.
-     *
-     * The list is not just the currently shown overlays: a module the player turned off, or one
-     * that failed to appear, must still be selectable so its size, opacity and position can be
-     * repaired. A module with no live overlay is edited through its stored config id.
-     */
+    /** Every HUD control the studio can edit, including modules with no live overlay. */
     public java.util.List<String> hudEditorModIds() {
         java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>();
         for (BaseOverlayButton overlay : overlays) {
@@ -1598,13 +1592,7 @@ public class InbuiltOverlayManager {
         return new java.util.ArrayList<>(ids);
     }
 
-    /**
-     * The live draggable overlay for a config id, or null when the module is not currently shown.
-     *
-     * <p>FPS and CPS are display overlays, not {@link BaseOverlayButton}s; they are edited through
-     * the stored-config path ({@link #selectHudEditorDisplay}) so a size or opacity change reaches
-     * their own {@code applyConfigurationChanges} call.
-     */
+    /** The live draggable overlay for a config id; FPS/CPS use the stored-config path. */
     public BaseOverlayButton hudEditorOverlayFor(String modId) {
         if (modId == null) return null;
         for (BaseOverlayButton overlay : overlays) {
