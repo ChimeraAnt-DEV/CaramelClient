@@ -46,7 +46,6 @@ public final class PackGuardRuntime {
         init(context);
         if (gameDataDirs != null && gameDataDirs.length > 0) roots = gameDataDirs;
         enforceNow();
-        startJoinWatch();
     }
 
     public static PackGuardEnforcer.Result enforceNow() {
