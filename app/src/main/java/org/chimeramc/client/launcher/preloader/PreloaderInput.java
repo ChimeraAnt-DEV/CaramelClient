@@ -176,6 +176,19 @@ public class PreloaderInput {
     /** The number of accepted render-distance changes so far. */
     public static native int nativeRenderDistanceChangeCount();
 
+    /** Configures the adaptive render budget's resolution lever. */
+    public static native void nativeConfigureAdaptiveBudget(int targetFps, float minScale,
+                                                            float maxScale, float scaleStep);
+
+    /** The adaptive-budget reading as a small JSON object. */
+    public static native String nativeReadAdaptiveBudget();
+
+    /** Suppresses the optional present-frame pass while a server join is in flight. */
+    public static native void nativeSetJoinGrace(boolean active);
+
+    /** Whether the join grace window is active. */
+    public static native boolean nativeIsJoinGraceActive();
+
     /** The tick count the callback-trimming hook has observed. */
     public static native long nativeOptifineTickCount();
 
@@ -438,6 +451,40 @@ public class PreloaderInput {
             return nativeRenderDistanceChangeCount();
         } catch (UnsatisfiedLinkError e) {
             return 0;
+        }
+    }
+
+    public static void configureAdaptiveBudget(int targetFps, float minScale, float maxScale,
+                                               float scaleStep) {
+        try {
+            nativeConfigureAdaptiveBudget(targetFps, minScale, maxScale, scaleStep);
+        } catch (UnsatisfiedLinkError e) {
+            AppLog.warnOnce("CaramelClient", "PreloaderInput:configureAdaptiveBudget", "Ignored a failure in configureAdaptiveBudget", e);
+        }
+    }
+
+    /** The adaptive-budget reading, or null when the sweetloader is absent. */
+    public static String readAdaptiveBudget() {
+        try {
+            return nativeReadAdaptiveBudget();
+        } catch (UnsatisfiedLinkError e) {
+            return null;
+        }
+    }
+
+    public static void setJoinGrace(boolean active) {
+        try {
+            nativeSetJoinGrace(active);
+        } catch (UnsatisfiedLinkError e) {
+            // The guard is an optimisation; a build without the native half keeps working.
+        }
+    }
+
+    public static boolean isJoinGraceActive() {
+        try {
+            return nativeIsJoinGraceActive();
+        } catch (UnsatisfiedLinkError e) {
+            return false;
         }
     }
 

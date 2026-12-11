@@ -995,6 +995,10 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
             int port = server.getPort() > 0 ? server.getPort() : FeaturedServers.DEFAULT_PORT;
             org.chimeramc.client.core.minecraft.PendingGameUri.put(this,
                     MinecraftUriHandler.buildConnectServer(address.trim(), port).toString());
+            // Hold the launcher's own optional work back while the game joins and applies the
+            // server's pack. The guard clears itself once the game is drawing steadily, or after a
+            // timeout, so a failed join cannot pin the launcher.
+            org.chimeramc.client.core.minecraft.JoinGuard.begin();
         }
         launch();
     }

@@ -141,6 +141,10 @@ object MinecraftRuntimePreparer {
                 .apply(context.applicationContext)
             trace.mark("Optifine mode configured")
         }
+        // The join guard is started in the launcher before this library is open; push its state
+        // again now that the native half exists, so the optional present pass stands down for the
+        // server join.
+        org.chimeramc.client.core.minecraft.JoinGuard.applyNativeState()
         // Only configure the rules once the library handle is live. A failed load is surfaced by
         // the sweetloader's own "rules not delivered" guard at hook-install time; delivering into
         // the void here would leave the same silent state the crash came from.

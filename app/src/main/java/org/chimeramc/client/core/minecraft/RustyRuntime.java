@@ -57,6 +57,7 @@ public final class RustyRuntime {
 
     /** Stops governing and clears every override, so the launcher returns to its normal cadence. */
     public static synchronized void stop() {
+        JoinGuard.end();
         if (!active) return;
         active = false;
         FpsModulesService.applyRustyIntervals(-1L, -1L);
@@ -71,6 +72,19 @@ public final class RustyRuntime {
     /** Called once per game frame from the game tick. */
     public static void onFrame(long nowNs) {
         if (!active) return;
+        // A server join is the heaviest moment of the session: the game is applying a server pack
+        // while its own loading UI draws. Hold the launcher at the top shed level and skip the
+        // frame-rate window entirely, so the guard is judged on the join, not on the launcher.
+        if (JoinGuard.isActive()) {
+            if (state.level != RustyGovernor.MAX_LEVEL) {
+                state.level = RustyGovernor.MAX_LEVEL;
+                FpsModulesService.applyRustyIntervals(250L, 30_000L);
+                status = "join grace: launcher work paused";
+            }
+            lastFrameNs = nowNs;
+            count = 0;
+            return;
+        }
         if (lastFrameNs != 0L) {
             long dt = nowNs - lastFrameNs;
             if (dt > 0L && dt < MAX_FRAME_NS) {

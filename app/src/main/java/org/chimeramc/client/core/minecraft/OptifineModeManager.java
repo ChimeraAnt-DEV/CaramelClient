@@ -104,8 +104,13 @@ public final class OptifineModeManager {
                     RenderDistanceDefaults.FPS_THRESHOLD,
                     RenderDistanceDefaults.STEP_SIZE,
                     RenderDistanceDefaults.MIN_DWELL_MS);
+            // The budget shares the same present feed. Its resolution floor is deliberately above
+            // the point where text becomes unreadable; the effects decision is the part it can
+            // always apply.
+            PreloaderInput.configureAdaptiveBudget(
+                    RenderDistanceDefaults.FPS_THRESHOLD, 0.55f, 1.0f, 0.05f);
         } else {
-            Log.i(TAG, "SweetLoader unavailable; optifine configuration not pushed");
+            Log.i(TAG, "RustyLoader unavailable; optifine configuration not pushed");
         }
 
         // Record which items were enabled at this launch so a crash can be attributed to them.
