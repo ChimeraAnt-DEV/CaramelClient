@@ -64,6 +64,7 @@ open class MinecraftActivity : MainActivity(), PojavControlsHost {
     private lateinit var gameManager: GamePackageManager
     private lateinit var trace: LaunchTrace
     private var overlayManager: InbuiltOverlayManager? = null
+    private var adaptiveResolution: AdaptiveResolutionController? = null
     private var startOverlay: android.view.View? = null
 
     /** Scaled touch slop, resolved once; used to tell an attack tap from a camera drag. */
@@ -519,6 +520,9 @@ open class MinecraftActivity : MainActivity(), PojavControlsHost {
         if (overlayManager == null) {
             startInbuiltModServices()
         }
+        if (adaptiveResolution == null) {
+            adaptiveResolution = AdaptiveResolutionController(this).also { it.start() }
+        }
         attachControllerMonitor()
         // Connecting a controller leaves touch mode; without this the platform paints its default
         // focus highlight (a translucent white layer) over whichever view takes focus.
@@ -950,6 +954,8 @@ open class MinecraftActivity : MainActivity(), PojavControlsHost {
     }
 
     override fun onPause() {
+        adaptiveResolution?.stop()
+        adaptiveResolution = null
         GameBridge.releaseAll()
         lookDeltaCoalescer.reset()
         val shouldRestartAfterNormalExit = shouldRestartAfterNormalExit()
