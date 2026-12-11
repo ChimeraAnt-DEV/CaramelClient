@@ -20,6 +20,7 @@ import android.widget.TextView;
 import org.chimeramc.client.R;
 import org.chimeramc.client.core.mods.inbuilt.model.ModIds;
 import org.chimeramc.client.core.mods.inbuilt.overlay.InbuiltOverlayManager;
+import org.chimeramc.client.util.AppLog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -227,8 +228,9 @@ final class HudEditorBar {
             if (addedToWindowManager && windowManager != null) {
                 try {
                     windowManager.removeView(bar);
-                } catch (RuntimeException ignored) {
-                    // The window may already have been detached with the activity.
+                } catch (RuntimeException error) {
+                    AppLog.warnOnce("HudEditorBar", "remove",
+                            "Could not remove the HUD editor bar", error);
                 }
             } else if (bar.getParent() instanceof ViewGroup) {
                 ((ViewGroup) bar.getParent()).removeView(bar);
