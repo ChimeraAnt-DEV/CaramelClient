@@ -36,9 +36,6 @@
     ],
     "controls": [
       {
-        "background@progress.caramel_progress_background": {}
-      },
-      {
         "content": {
           "type": "panel",
           "size": [
@@ -50,6 +47,12 @@
               "logo": {
                 "type": "image",
                 "texture": "textures/ui/caramel_logo_leaf",
+                "color": [
+                  0.55,
+                  0.75,
+                  1.0,
+                  1.0
+                ],
                 "size": [
                   320,
                   94
@@ -91,12 +94,12 @@
                         "100%",
                         "100%"
                       ],
-                      "keep_ratio": true,
+                      "keep_ratio": false,
                       "color": [
-                        1.0,
-                        1.0,
-                        1.0,
-                        0.28
+                        0.18,
+                        0.35,
+                        0.75,
+                        0.45
                       ]
                     }
                   },
@@ -108,7 +111,7 @@
                         "100%",
                         "100%"
                       ],
-                      "keep_ratio": true,
+                      "keep_ratio": false,
                       "clip_direction": "left",
                       "clip_pixelperfect": false,
                       "bindings": [
@@ -333,7 +336,7 @@
             "100%",
             "100%"
           ],
-          "keep_ratio": true,
+          "keep_ratio": false,
           "color": [
             1.0,
             1.0,
@@ -350,7 +353,7 @@
             "100%",
             "100%"
           ],
-          "keep_ratio": true,
+          "keep_ratio": false,
           "clip_direction": "left",
           "clip_pixelperfect": false,
           "bindings": [
@@ -391,7 +394,7 @@
             "100%",
             "100%"
           ],
-          "keep_ratio": true,
+          "keep_ratio": false,
           "color": [
             1.0,
             1.0,
@@ -408,7 +411,7 @@
             "100%",
             "100%"
           ],
-          "keep_ratio": true,
+          "keep_ratio": false,
           "clip_direction": "left",
           "clip_pixelperfect": false,
           "bindings": [
@@ -506,12 +509,12 @@
                   "100%",
                   "100%"
                 ],
-                "keep_ratio": true,
+                "keep_ratio": false,
                 "color": [
-                  1.0,
-                  1.0,
-                  1.0,
-                  0.28
+                  0.18,
+                  0.35,
+                  0.75,
+                  0.45
                 ]
               }
             },
@@ -523,7 +526,7 @@
                   "100%",
                   "100%"
                 ],
-                "keep_ratio": true,
+                "keep_ratio": false,
                 "clip_direction": "left",
                 "bindings": [
                   {
