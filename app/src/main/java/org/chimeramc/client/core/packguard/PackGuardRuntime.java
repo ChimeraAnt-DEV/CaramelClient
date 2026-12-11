@@ -33,6 +33,7 @@ public final class PackGuardRuntime {
     private static volatile Context appContext;
     private static volatile File[] roots = new File[0];
     private static volatile PackGuardEnforcer.Result lastResult;
+    private static volatile long lastFingerprint;
 
     private PackGuardRuntime() {
     }
@@ -51,12 +52,44 @@ public final class PackGuardRuntime {
     public static PackGuardEnforcer.Result enforceNow() {
         File[] current = roots;
         if (current.length == 0) return new PackGuardEnforcer.Result(0, 0, 0, 0, new ArrayList<>());
+        // The join watcher runs every two seconds. Inspecting every texture each time would add the
+        // very I/O stall PackGuard exists to prevent, so skip a scan when the pack tree and the
+        // active lists are unchanged since the last one.
+        long fingerprint = fingerprint(current);
+        PackGuardEnforcer.Result previous = lastResult;
+        if (previous != null && fingerprint == lastFingerprint) return previous;
         PackGuardEnforcer.Result result = PackGuardEnforcer.enforce(appContext, current);
         lastResult = result;
+        lastFingerprint = fingerprint;
         if (result.checked > 0) {
             AppLog.info(TAG, "PackGuard " + result.summary());
         }
         return result;
+    }
+
+    /** Cheap change detector: pack directory names, mtimes and active-list mtimes. */
+    private static long fingerprint(File[] roots) {
+        long hash = 1125899906842597L;
+        for (File root : roots) {
+            File packs = new File(root, "resource_packs");
+            File[] children = packs.listFiles(File::isDirectory);
+            if (children != null) {
+                for (File child : children) {
+                    hash = 31 * hash + child.getName().hashCode();
+                    hash = 31 * hash + child.lastModified();
+                }
+            }
+            File minecraftPe = new File(root, "minecraftpe");
+            hash = 31 * hash + new File(minecraftPe, "global_resource_packs.json").lastModified();
+            File worlds = new File(root, "minecraftWorlds");
+            File[] worldDirs = worlds.listFiles(File::isDirectory);
+            if (worldDirs != null) {
+                for (File world : worldDirs) {
+                    hash = 31 * hash + new File(world, "world_resource_packs.json").lastModified();
+                }
+            }
+        }
+        return hash;
     }
 
     /** Starts the join-time watcher once. Safe to call from every launch path. */
