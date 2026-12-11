@@ -20,6 +20,9 @@ class LauncherApplication : Application() {
         // Point the failure reporter at the application context before anything else can fail, so
         // the first failure is durable rather than only reaching logcat.
         org.chimeramc.client.util.AppLog.install(applicationContext)
+        // PackGuard needs an application context before the first launch so the join watcher can
+        // find the active game-data root even when the preparer is still running.
+        org.chimeramc.client.core.packguard.PackGuardRuntime.init(applicationContext)
         // Catch main-thread disk/network work in debug builds. A no-op in release.
         org.chimeramc.client.util.StrictModeSetup.install(org.chimeramc.client.BuildConfig.DEBUG)
         // The critical path: only what a screen drawn on the first frame reads. Everything else is

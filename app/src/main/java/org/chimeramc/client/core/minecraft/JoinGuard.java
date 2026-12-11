@@ -48,6 +48,9 @@ public final class JoinGuard {
         active = true;
         startedMs = SystemClock.elapsedRealtime();
         PreloaderInput.setJoinGrace(true);
+        // A server pack is downloaded after the join starts, so the pre-launch scan cannot see it.
+        // Re-run PackGuard for the join window; it only edits the pack lists, never the game.
+        org.chimeramc.client.core.packguard.PackGuardRuntime.startJoinWatch();
         watchdog = AppExecutors.thread("caramel-join-guard", JoinGuard::watch);
         watchdog.start();
         AppLog.info(TAG, "join grace started");

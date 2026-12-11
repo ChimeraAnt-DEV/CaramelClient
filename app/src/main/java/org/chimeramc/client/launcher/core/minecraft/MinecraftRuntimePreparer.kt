@@ -216,6 +216,20 @@ object MinecraftRuntimePreparer {
             } else {
                 trace.mark("Bundled native-mod packs synchronized", packResult.packCount.toString())
             }
+
+            // PackGuard runs after the bundled packs are written and before the game starts. It only
+            // edits the active-pack lists; a pack over the device budget is disabled there and
+            // reported, never deleted. The join watcher covers a server pack downloaded later.
+            try {
+                org.chimeramc.client.core.packguard.PackGuardRuntime.prepareForLaunch(
+                    context, internalGameData, externalGameData
+                )
+            } catch (error: Throwable) {
+                trace.warning(
+                    "PackGuard preflight failed",
+                    error.message ?: error.javaClass.simpleName
+                )
+            }
         } catch (error: Throwable) {
             // Even an unexpected failure outside the per-root handling must not block a launch: the
             // packs are a cosmetic convenience, and a session that cannot start is far worse than a

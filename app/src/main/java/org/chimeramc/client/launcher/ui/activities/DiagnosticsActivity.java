@@ -70,6 +70,7 @@ public class DiagnosticsActivity extends BaseActivity {
         append(storageLine(getFilesDir()));
         append(storageLine(getCacheDir()));
         appendCrashes();
+        appendPackGuard();
     }
 
     /**
@@ -101,6 +102,16 @@ public class DiagnosticsActivity extends BaseActivity {
             append("");
             append(getString(R.string.caramel_diagnostics_newest_crash));
             append(newest.length() > 8000 ? newest.substring(0, 8000) + "\n…" : newest);
+        }
+    }
+
+    /** The last PackGuard decision: how many packs were checked and what the texture cost was. */
+    private void appendPackGuard() {
+        append("");
+        append("PackGuard");
+        for (String line : org.chimeramc.client.core.packguard.PackGuardRuntime
+                .diagnosticsLines(this)) {
+            append(line);
         }
     }
 

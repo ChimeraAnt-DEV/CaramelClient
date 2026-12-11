@@ -549,6 +549,65 @@ def buildRustyCore = tasks.register('buildRustyCore') {
     }
 }
 
+// PackGuard is a RustyLoader-owned crate. It is built from the RustyLoader submodule's workspace,
+// not the older sweetloader one, so the PackGuard policy that ships in the APK is the same crate
+// the RustyLoader host tests cover.
+def packGuardDir = layout.projectDirectory.dir('src/main/cpp/rustyloader/rust')
+def buildPackGuard = tasks.register('buildPackGuard') {
+    description = 'Cross-compiles the PackGuard JNI cdylib for arm64-v8a.'
+    group = 'build'
+    inputs.files(fileTree(packGuardDir) {
+        include '**/*.rs', '**/Cargo.toml', '**/Cargo.lock'
+    })
+    outputs.file(rustJniLibsDir.file('libcaramel_packguard.so'))
+    doLast {
+        def homeCargo = new File(System.getProperty('user.home'), '.cargo/bin/cargo')
+        def cargo = homeCargo.canExecute() ? homeCargo.absolutePath : 'cargo'
+        def cargoFound = homeCargo.canExecute() ||
+                ['sh', '-c', 'command -v cargo >/dev/null 2>&1'].execute().waitFor() == 0
+        if (!cargoFound) {
+            throw new GradleException("cargo was not found; PackGuard cannot be packaged. " +
+                    "Install the Rust toolchain or run a Java-only compile task.")
+        }
+        def ndkHome = System.getenv('ANDROID_NDK_HOME') ?: System.getenv('ANDROID_NDK_ROOT')
+        if (ndkHome == null) {
+            def sdk = System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+            def ndks = sdk == null ? [] : new File(sdk, 'ndk').listFiles()?.sort()
+            if (ndks) ndkHome = ndks.last().absolutePath
+        }
+        if (ndkHome == null) {
+            throw new GradleException("the Android NDK was not found; PackGuard cannot be " +
+                    "cross-compiled for arm64-v8a. Set ANDROID_NDK_HOME before assembling.")
+        }
+        def toolchain = new File(ndkHome, 'toolchains/llvm/prebuilt').listFiles()?.find {
+            it.isDirectory()
+        }
+        if (toolchain == null) {
+            throw new GradleException("no NDK LLVM toolchain under ${ndkHome}")
+        }
+        def api = 28
+        def clang = new File(toolchain, "bin/aarch64-linux-android${api}-clang")
+        exec {
+            workingDir packGuardDir.asFile
+            environment 'ANDROID_NDK_HOME', ndkHome
+            environment 'CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER', clang.absolutePath
+            environment 'CC_aarch64_linux_android', clang.absolutePath
+            environment 'AR_aarch64_linux_android', new File(toolchain, 'bin/llvm-ar').absolutePath
+            commandLine cargo, 'build', '-p', 'packguard-jni', '--target',
+                    'aarch64-linux-android', '--release'
+        }
+        def built = new File(packGuardDir.asFile,
+                'target/aarch64-linux-android/release/libcaramel_packguard.so')
+        if (!built.isFile()) {
+            throw new GradleException("the Rust build did not produce ${built}")
+        }
+        copy {
+            from built
+            into rustJniLibsDir
+        }
+    }
+}
+
 // Only the APK assembly needs the packaged .so; a Java-only compile stays fast and device-free.
 // The `uiOnly` emulator build carries no native preloader, so the Rust cross-compile is skipped
 // there (it targets aarch64-linux-android and has no x86_64 copy).
@@ -556,6 +615,6 @@ if (!uiOnly) {
     tasks.matching { it.name in ['mergeDebugJniLibFolders', 'mergeReleaseJniLibFolders',
             'mergeBetaJniLibFolders', 'mergeDebugNativeLibs', 'mergeReleaseNativeLibs',
             'mergeBetaNativeLibs'] }.configureEach {
-        dependsOn buildRustEngine, buildRustyCore
+        dependsOn buildRustEngine, buildRustyCore, buildPackGuard
     }
 }

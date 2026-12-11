@@ -200,6 +200,19 @@ public class ResourcePackManager {
                     skinCount = counts[2];
                 }
 
+                // Inspect the pack that was just imported before the next launch applies it. A
+                // malformed or over-budget archive is reported and, if it is active, disabled in
+                // the pack list; the files stay on disk so the user can free space and re-enable it.
+                try {
+                    File root = resourcePacksDirectory == null
+                            ? null : resourcePacksDirectory.getParentFile();
+                    if (root != null) {
+                        org.chimeramc.client.core.packguard.PackGuardEnforcer.enforce(context, root);
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "PackGuard could not inspect the imported pack", t);
+                }
+
                 int total = resourceCount + behaviorCount + skinCount;
                 if (total == 0) {
                     callback.onError("Invalid pack file - no valid packs found");
