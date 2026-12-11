@@ -1,22 +1,29 @@
 name: Test APK
 
-# Builds an installable, debug-signed APK for every push and pull request. The release workflow
-# only uploads an APK when the release key is present, which leaves testers with no artifact on a
-# branch that has not been signed. This workflow always produces one: a debug build is installable
-# beside a release install only after uninstalling, so it is for testing, never for shipping.
+# Builds an installable APK for every push and pull request.
+#
+# It is the *beta* (release-shaped) variant, signed with the release key when the secrets are
+# present. That matters more than it looks: a debug-signed APK cannot be installed over the shipped
+# one (Android rejects the signature change), so testing a debug build means uninstalling, which
+# wipes worlds and settings — or, more often, the install silently fails and the old app keeps
+# running, which looks exactly like "the fix did nothing". The beta variant installs as an update
+# over the shipped APK and is the same shape as what users run.
+#
+# `variant: debug` stays available for a quick check on a device that has nothing installed.
 on:
   push:
   pull_request:
   workflow_dispatch:
     inputs:
       variant:
-        description: "Build variant (debug or beta)"
+        description: "Build variant (beta, or debug for a throwaway device)"
         required: false
-        default: debug
+        default: beta
         type: choice
         options:
-          - debug
           - beta
+          - debug
+
 
 concurrency:
   group: test-apk-${{ github.ref }}
@@ -25,6 +32,9 @@ concurrency:
 jobs:
   test-apk:
     runs-on: ubuntu-latest
+    env:
+      # A secret cannot be read from a step `if:`, so its presence is turned into an env flag once.
+      HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEY_STORE != '' }}
     steps:
       - name: Checkout repository (with submodules)
         uses: actions/checkout@v7
@@ -70,10 +80,37 @@ jobs:
       - name: Grant execute permission to Gradle wrapper
         run: chmod +x ./gradlew
 
+      - name: Restore the release signing key
+        # Same key as the published beta, so this APK installs as an update instead of failing with
+        # INSTALL_FAILED_UPDATE_INCOMPATIBLE. Without the secrets (a fork pull request) the build
+        # falls back to debug signing, which only proves the tree compiles.
+        if: env.HAS_SIGNING_KEY == 'true'
+        env:
+          SIGNING_KEY_STORE: ${{ secrets.SIGNING_KEY_STORE }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          KEYSTORE="$RUNNER_TEMP/release.jks"
+          printf '%s' "$SIGNING_KEY_STORE" | base64 -d > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          {
+            echo "caramel.keystore.file=$KEYSTORE"
+            echo "caramel.keystore.storePassword=$SIGNING_STORE_PASSWORD"
+            echo "caramel.keystore.keyAlias=$SIGNING_KEY_ALIAS"
+            echo "caramel.keystore.keyPassword=$SIGNING_KEY_PASSWORD"
+          } >> local.properties
+
       - name: Build the test APK
         env:
-          VARIANT: ${{ github.event.inputs.variant || 'debug' }}
+          REQUESTED: ${{ github.event.inputs.variant || 'beta' }}
+          HAS_SIGNING_KEY: ${{ env.HAS_SIGNING_KEY }}
         run: |
+          VARIANT="$REQUESTED"
+          if [ "$VARIANT" = "beta" ] && [ "$HAS_SIGNING_KEY" != "true" ]; then
+            echo "::warning::No release key on this run; building debug, which cannot update an installed beta."
+            VARIANT=debug
+          fi
           if [ "$VARIANT" = "beta" ]; then
             ./gradlew :app:assembleBeta
             APK=$(ls app/build/outputs/apk/beta/*.apk | head -1)
@@ -84,6 +121,13 @@ jobs:
           test -n "$APK"
           echo "APK=$APK" >> "$GITHUB_ENV"
           echo "VARIANT=$VARIANT" >> "$GITHUB_ENV"
+
+      - name: Report the signing certificate
+        # The certificate digest is public (it is in every installed copy). Printing it lets a tester
+        # confirm the artifact carries the release key before installing.
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)" || true
 
       - name: Name the APK and write its digest
         run: |
