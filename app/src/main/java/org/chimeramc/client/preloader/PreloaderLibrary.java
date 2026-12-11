@@ -21,7 +21,9 @@ public final class PreloaderLibrary {
     private static final String PREFS = "caramel_preloader";
     private static final String KEY = "library";
 
-    private static volatile String selected = SWEETLOADER;
+    // RustyLoader is the client's own fork. A fresh install must run it, not the older SweetLoader
+    // it forked from; an explicit saved choice still wins.
+    private static volatile String selected = RUSTYLOADER;
     private static volatile String loaded;
 
     private PreloaderLibrary() {}
@@ -29,7 +31,7 @@ public final class PreloaderLibrary {
     /** Reads the saved choice. Call before the first JNI call in this process. */
     public static synchronized void init(Context context) {
         String stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(KEY, SWEETLOADER);
+                .getString(KEY, RUSTYLOADER);
         selected = normalize(stored);
     }
 
