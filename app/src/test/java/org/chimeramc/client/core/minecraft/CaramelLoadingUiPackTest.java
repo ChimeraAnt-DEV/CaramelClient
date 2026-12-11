@@ -156,6 +156,11 @@ public class CaramelLoadingUiPackTest {
         Files.write(new File(minecraftPe, "global_resource_packs.json").toPath(),
                 ("[{\"pack_id\":\"" + userUuid + "\",\"version\":[1,0,0]}]")
                         .getBytes(StandardCharsets.UTF_8));
+        File world = new File(root, "minecraftWorlds/world");
+        assertTrue(world.mkdirs());
+        Files.write(new File(world, "world_resource_packs.json").toPath(),
+                ("[{\"pack_id\":\"" + userUuid + "\",\"version\":[1,0,0]}]")
+                        .getBytes(StandardCharsets.UTF_8));
 
         BundledResourcePackInstaller.Result result = BundledResourcePackInstaller
                 .syncWithBuiltInPack(PACK.toFile(), Collections.emptyList(),
@@ -179,6 +184,14 @@ public class CaramelLoadingUiPackTest {
                 new File(root, "resource_packs/chimeralauncher_rp_" + builtIn).isDirectory());
         assertTrue(new File(root, "resource_packs/chimeralauncher_rp_" + builtIn
                 + "/ui/progress_screen.json").isFile());
+
+        // A world or server pack overrides the global list on Bedrock, so the built-in pack must
+        // also lead the world's own list or a server UI pack hides the branded screen on join.
+        JsonArray worldEntries = JsonParser.parseString(
+                read(new File(world, "world_resource_packs.json").toPath())).getAsJsonArray();
+        assertEquals(builtIn, worldEntries.get(0).getAsJsonObject().get("pack_id").getAsString());
+        assertEquals("the world's own pack must be kept below the built-in pack", userUuid,
+                worldEntries.get(1).getAsJsonObject().get("pack_id").getAsString());
     }
 
     /** True when a JSON UI object tree contains a control key with this name. */

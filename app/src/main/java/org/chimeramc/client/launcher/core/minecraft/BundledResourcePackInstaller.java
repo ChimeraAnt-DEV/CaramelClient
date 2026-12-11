@@ -270,6 +270,7 @@ final class BundledResourcePackInstaller {
         }
 
         mergeGlobalResourcePacks(new File(minecraftPeDir, GLOBAL_RESOURCE_PACKS), managedResourceUuids, desired);
+        mergeWorldResourcePacks(gameDataDir, desired);
         writeState(stateFile, desired);
         if (legacyStateFile.isFile() && !legacyStateFile.delete()) {
             throw new IOException("Failed to remove legacy bundled-pack state");
@@ -355,6 +356,56 @@ final class BundledResourcePackInstaller {
         }
         for (JsonElement entry : userEntries) output.add(entry);
         writeJsonAtomic(globalFile, output);
+    }
+
+    /**
+     * Puts the built-in loading UI at the top of every world's pack list.
+     *
+     * <p>A world or server pack overrides the global list on Bedrock, so a global-only built-in pack
+     * loses to a server's heavy UI pack exactly when the branded loading screen matters most. The
+     * entry is rewritten on every launch, so a server that replaced the list gets the UI back on the
+     * next join; a pack already present is moved to the top rather than duplicated.
+     */
+    private static void mergeWorldResourcePacks(File gameDataDir, List<Pack> desired) throws IOException {
+        Pack builtIn = null;
+        for (Pack pack : desired) {
+            if (pack.type == PackType.RESOURCE && pack.builtIn) {
+                builtIn = pack;
+                break;
+            }
+        }
+        if (builtIn == null) return;
+        File worlds = new File(gameDataDir, "minecraftWorlds");
+        File[] children = worlds.listFiles(File::isDirectory);
+        if (children == null) return;
+        for (File world : children) {
+            File file = new File(world, "world_resource_packs.json");
+            JsonArray output = new JsonArray();
+            output.add(globalEntry(builtIn));
+            if (file.isFile()) {
+                try (FileReader reader = new FileReader(file)) {
+                    JsonElement parsed = JsonParser.parseReader(reader);
+                    if (parsed.isJsonArray()) {
+                        for (JsonElement element : parsed.getAsJsonArray()) {
+                            if (element.isJsonObject()) {
+                                JsonObject object = element.getAsJsonObject();
+                                String uuid = object.has("pack_id")
+                                        ? object.get("pack_id").getAsString().toLowerCase(Locale.ROOT)
+                                        : "";
+                                if (builtIn.uuid.toLowerCase(Locale.ROOT).equals(uuid)) continue;
+                            }
+                            output.add(element.deepCopy());
+                        }
+                    }
+                } catch (Exception error) {
+                    // A malformed world list is replaced with the built-in entry rather than left
+                    // unreadable; the server will re-add its own packs on the next join.
+                    AppLog.warnOnce("CaramelClient", "BundledResourcePackInstaller:worldPacks",
+                            "Replaced an unreadable world_resource_packs.json", error);
+                }
+            }
+            writeJsonAtomic(file, output);
+        }
     }
 
     private static JsonObject globalEntry(Pack pack) {
