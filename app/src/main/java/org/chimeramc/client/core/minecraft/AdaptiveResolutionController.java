@@ -103,8 +103,9 @@ public final class AdaptiveResolutionController {
     private void restore(SurfaceView view) {
         try {
             view.getHolder().setSizeFromLayout();
-        } catch (Throwable ignored) {
-            // A destroyed surface has nothing to restore.
+        } catch (Throwable error) {
+            AppLog.warnOnce("CaramelClient", "AdaptiveResolutionController:restore",
+                    "Ignored a refused surface restore", error);
         }
         appliedScale = 1f;
     }

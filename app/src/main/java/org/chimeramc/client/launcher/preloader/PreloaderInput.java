@@ -476,7 +476,8 @@ public class PreloaderInput {
         try {
             nativeSetJoinGrace(active);
         } catch (UnsatisfiedLinkError e) {
-            // The guard is an optimisation; a build without the native half keeps working.
+            AppLog.warnOnce("CaramelClient", "PreloaderInput:setJoinGrace",
+                    "Ignored a failure in setJoinGrace", e);
         }
     }
 

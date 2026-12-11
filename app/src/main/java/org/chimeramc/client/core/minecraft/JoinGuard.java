@@ -3,6 +3,7 @@ package org.chimeramc.client.core.minecraft;
 import android.os.SystemClock;
 
 import org.chimeramc.client.preloader.PreloaderInput;
+import org.chimeramc.client.util.AppExecutors;
 import org.chimeramc.client.util.AppLog;
 
 /**
@@ -47,10 +48,8 @@ public final class JoinGuard {
         active = true;
         startedMs = SystemClock.elapsedRealtime();
         PreloaderInput.setJoinGrace(true);
-        Thread thread = new Thread(JoinGuard::watch, "caramel-join-guard");
-        thread.setDaemon(true);
-        watchdog = thread;
-        thread.start();
+        watchdog = AppExecutors.thread("caramel-join-guard", JoinGuard::watch);
+        watchdog.start();
         AppLog.info(TAG, "join grace started");
     }
 
