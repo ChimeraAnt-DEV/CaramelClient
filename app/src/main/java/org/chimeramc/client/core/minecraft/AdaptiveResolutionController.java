@@ -9,7 +9,7 @@ import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 
-import org.chimeramc.client.launcher.preloader.PreloaderInput;
+import org.chimeramc.client.preloader.PreloaderInput;
 import org.chimeramc.client.util.AppLog;
 import org.json.JSONObject;
 

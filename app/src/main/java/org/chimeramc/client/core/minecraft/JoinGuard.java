@@ -2,7 +2,7 @@ package org.chimeramc.client.core.minecraft;
 
 import android.os.SystemClock;
 
-import org.chimeramc.client.launcher.preloader.PreloaderInput;
+import org.chimeramc.client.preloader.PreloaderInput;
 import org.chimeramc.client.util.AppLog;
 
 /**
