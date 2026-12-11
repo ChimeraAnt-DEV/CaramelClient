@@ -353,7 +353,7 @@
             "100%",
             "100%"
           ],
-          "keep_ratio": false,
+          "keep_ratio": true,
           "clip_direction": "left",
           "clip_pixelperfect": false,
           "bindings": [
