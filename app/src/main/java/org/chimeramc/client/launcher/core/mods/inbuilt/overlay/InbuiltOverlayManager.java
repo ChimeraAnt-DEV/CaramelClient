@@ -1598,15 +1598,15 @@ public class InbuiltOverlayManager {
         return new java.util.ArrayList<>(ids);
     }
 
-    /** The live overlay for a config id, or null when the module is not currently shown. */
+    /**
+     * The live draggable overlay for a config id, or null when the module is not currently shown.
+     *
+     * <p>FPS and CPS are display overlays, not {@link BaseOverlayButton}s; they are edited through
+     * the stored-config path ({@link #selectHudEditorDisplay}) so a size or opacity change reaches
+     * their own {@code applyConfigurationChanges} call.
+     */
     public BaseOverlayButton hudEditorOverlayFor(String modId) {
         if (modId == null) return null;
-        if (fpsDisplayOverlay != null && modId.equals(fpsDisplayOverlay.getOverlayConfigKey())) {
-            return fpsDisplayOverlay;
-        }
-        if (cpsDisplayOverlay != null && modId.equals(cpsDisplayOverlay.getOverlayConfigKey())) {
-            return cpsDisplayOverlay;
-        }
         for (BaseOverlayButton overlay : overlays) {
             if (modId.equals(overlay.getOverlayConfigKey())) return overlay;
         }

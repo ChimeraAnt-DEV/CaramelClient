@@ -19,6 +19,7 @@ import android.widget.TextView;
 
 import org.chimeramc.client.R;
 import org.chimeramc.client.core.mods.inbuilt.model.ModIds;
+import org.chimeramc.client.core.mods.inbuilt.overlay.InbuiltOverlayManager;
 
 import java.util.ArrayList;
 import java.util.List;
