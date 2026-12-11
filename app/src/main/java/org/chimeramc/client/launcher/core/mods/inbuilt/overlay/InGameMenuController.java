@@ -72,8 +72,10 @@ public final class InGameMenuController {
     /** The controller pill state is re-read at this cadence while the menu is open. */
     private static final long CONTROLLER_STATE_REFRESH_MS = 1000L;
     private long lastControllerStateAtMs;
-    /** The last cosmetics document sent, so an unchanged catalogue is not re-sent every frame. */
+    /** The last cosmetics document sent, so an unchanged catalogue is not rebuilt every frame. */
     private int lastCosmeticsHash;
+    /** The equipped ids that produced that document; the document is rebuilt only when they move. */
+    private String lastCosmeticsKey;
     private final java.util.concurrent.atomic.AtomicBoolean lastWorldLoading =
             new java.util.concurrent.atomic.AtomicBoolean(false);
     private long pendingSinceMs;
@@ -736,6 +738,11 @@ public final class InGameMenuController {
      */
     public void pushCosmetics() {
         if (!installed) return;
+        final CosmeticStore store = new CosmeticStore(activity);
+        final String key = store.getEquippedCapeId() + "\u0000"
+                + store.getEquippedAccessoryId() + "\u0000" + store.getEquippedPetId();
+        if (key.equals(lastCosmeticsKey)) return;
+        lastCosmeticsKey = key;
         final String json = buildCosmeticsJson(activity);
         final int hash = json.hashCode();
         if (hash == lastCosmeticsHash) return;
