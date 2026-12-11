@@ -284,9 +284,11 @@ public final class PackGuardEnforcer {
 
     private static void writeArray(File file, JSONArray array) {
         try {
+            String text = array.toString(2);
+            if (file.isFile() && text.equals(readFile(file))) return;
             File temp = new File(file.getParentFile(), file.getName() + ".packguard_tmp");
             try (FileWriter writer = new FileWriter(temp, false)) {
-                writer.write(array.toString(2));
+                writer.write(text);
             }
             try {
                 Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING,
