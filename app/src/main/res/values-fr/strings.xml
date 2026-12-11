@@ -1053,7 +1053,7 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="diagnostics_field_berry_api">Backend BerryAPI</string>
     <string name="diagnostics_field_berry_cosmetics">Cosmétiques BerryAPI</string>
     <string name="about_backend_status">Backend : %1$s</string>
-    <string name="diagnostics_field_sweetloader_abi">ABI du sweetloader</string>
+    <string name="diagnostics_field_sweetloader_abi">ABI du RustyLoader</string>
     <string name="diagnostics_sweetloader_abi_ok">v%1$d (correspond au client)</string>
     <string name="diagnostics_sweetloader_abi_mismatch">v%1$d (le client attend v%2$d)</string>
     <string name="about_input_backend_status">Backend d’entrée : %1$s</string>
@@ -1565,7 +1565,7 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="caramel_about_fact_broken">Nous avons cassé ce client un nombre incalculable de fois.</string>
     <string name="caramel_about_fact_best">La meilleure expérience Bedrock possible.</string>
     <string name="caramel_loader_unavailable">Ce préchargeur n’est pas encore prêt.</string>
-    <string name="caramel_loaders_note">Seul SweetLoader est prêt. RustyLoader et LightningLoader ne sont pas encore disponibles.</string>
+    <string name="caramel_loaders_note">RustyLoader and SweetLoader are built; LightningLoader and RoadLoader are not ready.</string>
     <string name="splash_show_tagline">La meilleure expérience Bedrock possible</string>
     <string name="caramel_sign_in_page_title">Page de connexion Microsoft</string>
     <string name="caramel_cosmetics_signed_out_title">Connectez-vous pour utiliser les cosmétiques</string>

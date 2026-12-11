@@ -1077,7 +1077,7 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="diagnostics_field_berry_api">Backend BerryAPI</string>
     <string name="diagnostics_field_berry_cosmetics">Kosmetik BerryAPI</string>
     <string name="about_backend_status">Backend: %1$s</string>
-    <string name="diagnostics_field_sweetloader_abi">ABI sweetloader</string>
+    <string name="diagnostics_field_sweetloader_abi">ABI RustyLoader</string>
     <string name="diagnostics_sweetloader_abi_ok">v%1$d (cocok dengan klien)</string>
     <string name="diagnostics_sweetloader_abi_mismatch">v%1$d (klien mengharapkan v%2$d)</string>
     <string name="about_input_backend_status">Backend masukan: %1$s</string>
@@ -1589,7 +1589,7 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_about_fact_broken">Kami merusak klien ini berkali-kali.</string>
     <string name="caramel_about_fact_best">Pengalaman Bedrock terbaik yang bisa Anda dapatkan.</string>
     <string name="caramel_loader_unavailable">Pramuat ini belum dibuat.</string>
-    <string name="caramel_loaders_note">Hanya SweetLoader yang sudah dibuat. RustyLoader dan LightningLoader belum siap.</string>
+    <string name="caramel_loaders_note">RustyLoader and SweetLoader are built; LightningLoader and RoadLoader are not ready.</string>
     <string name="splash_show_tagline">Pengalaman Bedrock terbaik yang bisa kamu dapatkan</string>
     <string name="caramel_sign_in_page_title">Halaman masuk Microsoft</string>
     <string name="caramel_cosmetics_signed_out_title">Masuk untuk memakai kosmetik</string>

@@ -1083,7 +1083,7 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="diagnostics_field_berry_api">Phần nền BerryAPI</string>
     <string name="diagnostics_field_berry_cosmetics">Trang phục BerryAPI</string>
     <string name="about_backend_status">Phần nền: %1$s</string>
-    <string name="diagnostics_field_sweetloader_abi">ABI của sweetloader</string>
+    <string name="diagnostics_field_sweetloader_abi">ABI của RustyLoader</string>
     <string name="diagnostics_sweetloader_abi_ok">v%1$d (khớp với ứng dụng)</string>
     <string name="diagnostics_sweetloader_abi_mismatch">v%1$d (ứng dụng mong đợi v%2$d)</string>
     <string name="about_input_backend_status">Phần phụ trợ nhập: %1$s</string>
@@ -1595,7 +1595,7 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_about_fact_broken">Chúng tôi đã làm hỏng trình khách này rất nhiều lần.</string>
     <string name="caramel_about_fact_best">Trải nghiệm Bedrock tốt nhất mà bạn có thể có.</string>
     <string name="caramel_loader_unavailable">Trình tải trước này chưa được tạo.</string>
-    <string name="caramel_loaders_note">Chỉ SweetLoader đã được tạo. RustyLoader và LightningLoader chưa sẵn sàng.</string>
+    <string name="caramel_loaders_note">RustyLoader and SweetLoader are built; LightningLoader and RoadLoader are not ready.</string>
     <string name="splash_show_tagline">Trải nghiệm Bedrock tuyệt nhất bạn có thể có</string>
     <string name="caramel_sign_in_page_title">Trang đăng nhập Microsoft</string>
     <string name="caramel_cosmetics_signed_out_title">Đăng nhập để dùng trang phục</string>
