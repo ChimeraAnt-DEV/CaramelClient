@@ -118,7 +118,7 @@ public class ChickPetOverlay {
 
         wmParams = new WindowManager.LayoutParams(
             chickSize, chickSize,
-            WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
+            OverlayWindowType.type(activity),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                 | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                 | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
@@ -127,7 +127,7 @@ public class ChickPetOverlay {
         wmParams.gravity = Gravity.TOP | Gravity.START;
         wmParams.x = posX;
         wmParams.y = posY;
-        wmParams.token = activity.getWindow().getDecorView().getWindowToken();
+        OverlayWindowType.applyToken(wmParams, activity);
 
         chickView.setOnTouchListener(this::handleTouch);
 

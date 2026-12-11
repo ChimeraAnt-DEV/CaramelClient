@@ -138,7 +138,7 @@ public abstract class BaseOverlayButton {
             wmParams = new WindowManager.LayoutParams(
                 buttonWidth,
                 buttonHeight,
-                WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
+                OverlayWindowType.type(activity),
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                     | WindowManager.LayoutParams.FLAG_SPLIT_TOUCH
@@ -150,7 +150,7 @@ public abstract class BaseOverlayButton {
                 activity, startX, startY, buttonWidth, buttonHeight);
             wmParams.x = position.x;
             wmParams.y = position.y;
-            wmParams.token = activity.getWindow().getDecorView().getWindowToken();
+            OverlayWindowType.applyToken(wmParams, activity);
 
             overlayView.setOnTouchListener(this::handleTouch);
             // In game these are touch targets only. If one were focusable, a controller would

@@ -86,7 +86,7 @@ public final class HitTimingOverlay {
             wmParams = new WindowManager.LayoutParams(
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.WRAP_CONTENT,
-                    WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
+                    OverlayWindowType.type(activity),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                             | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                             | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
@@ -95,7 +95,7 @@ public final class HitTimingOverlay {
             OverlayBounds.Position position = OverlayBounds.clampPosition(activity, view, startX, startY);
             wmParams.x = position.x;
             wmParams.y = position.y;
-            wmParams.token = activity.getWindow().getDecorView().getWindowToken();
+            OverlayWindowType.applyToken(wmParams, activity);
             view.setOnTouchListener(this::handleTouch);
             windowManager.addView(view, wmParams);
             overlayView = view;

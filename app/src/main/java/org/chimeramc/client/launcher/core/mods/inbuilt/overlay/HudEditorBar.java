@@ -20,6 +20,7 @@ import android.widget.TextView;
 import org.chimeramc.client.R;
 import org.chimeramc.client.core.mods.inbuilt.model.ModIds;
 import org.chimeramc.client.core.mods.inbuilt.overlay.InbuiltOverlayManager;
+import org.chimeramc.client.core.mods.inbuilt.overlay.OverlayWindowType;
 import org.chimeramc.client.util.AppLog;
 
 import java.util.ArrayList;
@@ -87,6 +88,14 @@ final class HudEditorBar {
         doneBg.setCornerRadius(dp(16));
         done.setBackground(doneBg);
         done.setOnClickListener(v -> onDone.run());
+        final TextView close = text("\u2715", 16, 0xFFA6ADBB, true);
+        close.setGravity(Gravity.CENTER);
+        close.setPadding(dp(10), dp(4), dp(10), dp(4));
+        close.setOnClickListener(v -> onDone.run());
+        final LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        closeParams.setMarginEnd(dp(10));
+        header.addView(close, closeParams);
         header.addView(done);
         card.addView(header);
 
@@ -150,13 +159,12 @@ final class HudEditorBar {
         final WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                        | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                OverlayWindowType.type(activity),
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.BOTTOM;
-        params.token = activity.getWindow().getDecorView().getWindowToken();
+        OverlayWindowType.applyToken(params, activity);
         try {
             windowManager.addView(bar, params);
             addedToWindowManager = true;

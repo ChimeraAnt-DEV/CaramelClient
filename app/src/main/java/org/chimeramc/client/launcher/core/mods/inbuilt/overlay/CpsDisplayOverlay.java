@@ -161,7 +161,7 @@ public class CpsDisplayOverlay {
             wmParams = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
+                OverlayWindowType.type(activity),
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                     | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
@@ -170,7 +170,7 @@ public class CpsDisplayOverlay {
             wmParams.gravity = Gravity.TOP | Gravity.START;
             wmParams.x = startX;
             wmParams.y = startY;
-            wmParams.token = activity.getWindow().getDecorView().getWindowToken();
+            OverlayWindowType.applyToken(wmParams, activity);
 
             overlayView.setOnTouchListener(this::handleTouch);
             overlayView.setVisibility(View.GONE);
