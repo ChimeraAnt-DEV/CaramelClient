@@ -1571,6 +1571,86 @@ public class InbuiltOverlayManager {
         notifySelectionListener();
     }
 
+    /**
+     * Every HUD control the studio can edit, in a stable order.
+     *
+     * The list is not just the currently shown overlays: a module the player turned off, or one
+     * that failed to appear, must still be selectable so its size, opacity and position can be
+     * repaired. A module with no live overlay is edited through its stored config id.
+     */
+    public java.util.List<String> hudEditorModIds() {
+        java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>();
+        for (BaseOverlayButton overlay : overlays) {
+            if (overlay == modMenuButton) continue;
+            String id = overlay.getOverlayConfigKey();
+            if (id != null && !id.isEmpty()) ids.add(id);
+        }
+        // Shipped HUD modules that may not have a live overlay this session.
+        String[] shipped = {
+                ModIds.FPS_DISPLAY, ModIds.CPS_DISPLAY, ModIds.ARMOR_HUD, ModIds.HIT_TIMING,
+                ModIds.HITBOX, ModIds.REACH_INDICATOR, ModIds.TRAJECTORY_PREDICTION,
+                ModIds.HIT_PREDICTION, ModIds.KILL_EFFECTS, ModIds.VOICE_CHAT,
+                ModIds.LIST_PLAYERS, ModIds.DEBUG_MENU, ModIds.MOD_MENU
+        };
+        for (String id : shipped) {
+            if (id != null) ids.add(id);
+        }
+        return new java.util.ArrayList<>(ids);
+    }
+
+    /** The live overlay for a config id, or null when the module is not currently shown. */
+    public BaseOverlayButton hudEditorOverlayFor(String modId) {
+        if (modId == null) return null;
+        if (fpsDisplayOverlay != null && modId.equals(fpsDisplayOverlay.getOverlayConfigKey())) {
+            return fpsDisplayOverlay;
+        }
+        if (cpsDisplayOverlay != null && modId.equals(cpsDisplayOverlay.getOverlayConfigKey())) {
+            return cpsDisplayOverlay;
+        }
+        for (BaseOverlayButton overlay : overlays) {
+            if (modId.equals(overlay.getOverlayConfigKey())) return overlay;
+        }
+        return null;
+    }
+
+    /** Selects a module by id, whether or not it has a live overlay this session. */
+    public void selectHudEditorMod(String modId) {
+        if (!hudEditorMode || modId == null) return;
+        BaseOverlayButton overlay = hudEditorOverlayFor(modId);
+        if (overlay != null) {
+            selectHudEditorOverlay(overlay);
+        } else {
+            selectHudEditorDisplay(modId);
+        }
+    }
+
+    /** The selected module's id, or an empty string when nothing is selected. */
+    public String getSelectedHudEditorModId() {
+        if (selectedHudEditorOverlay != null) {
+            return selectedHudEditorOverlay.getOverlayConfigKey();
+        }
+        return selectedDisplayModId == null ? "" : selectedDisplayModId;
+    }
+
+    /**
+     * Centres the selected module.
+     *
+     * A live overlay moves immediately. A module with no overlay gets a centred stored position,
+     * so the next time it is shown it appears somewhere reachable rather than at a stale or
+     * off-screen coordinate.
+     */
+    public void centerSelectedHudEditorMod() {
+        if (selectedHudEditorOverlay != null) {
+            selectedHudEditorOverlay.centerInParent();
+            notifySelectionListener();
+            return;
+        }
+        if (selectedDisplayModId == null) return;
+        InbuiltModManager.getInstance(activity)
+                .setOverlayPositionFraction(selectedDisplayModId, 0.5f, 0.5f);
+        notifySelectionListener();
+    }
+
     private void notifySelectionListener() {
         if (hudEditorSelectionListener != null) {
             hudEditorSelectionListener.onHudEditorSelectionChanged(

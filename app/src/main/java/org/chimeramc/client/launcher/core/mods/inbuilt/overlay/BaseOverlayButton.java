@@ -323,6 +323,21 @@ public abstract class BaseOverlayButton {
         return InbuiltModManager.getInstance(activity).getOverlayButtonSize(getModId());
     }
 
+    /**
+     * Moves this overlay to the middle of the screen and stores that position.
+     *
+     * The HUD editor needs this for a module that was dragged off-screen or never had a position
+     * saved: selecting it in the studio must always give the player a reachable control again.
+     */
+    public void centerInParent() {
+        android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        int size = getButtonSizePx();
+        int x = Math.max(0, (metrics.widthPixels - size) / 2);
+        int y = Math.max(0, (metrics.heightPixels - size) / 2);
+        updatePosition(x, y);
+        savePosition(x, y);
+    }
+
     private void refreshHudEditorBackground() {
         if (overlayView != null) {
             if (isHudEditorMode) {

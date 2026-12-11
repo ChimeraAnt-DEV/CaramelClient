@@ -802,8 +802,8 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="optifine_item_entity_culling_desc">Measures the entity renderer\'s call rate. It does not skip entities yet: this build exposes no verified entity transform to test a cull against, and a guessed one would corrupt rendering.</string>
     <string name="optifine_item_particle_culling">Particle culling</string>
     <string name="optifine_item_particle_culling_desc">Measures the particle draw rate. It does not drop particles yet: this build exposes no verified particle position to cull by.</string>
-    <string name="optifine_item_render_distance">Dynamic render distance</string>
-    <string name="optifine_item_render_distance_desc">Steps the render distance down when the frame rate sits low for a sustained period, and back up when it recovers. Advanced: installs a game hook.</string>
+    <string name="optifine_item_render_distance">Adaptive render budget</string>
+    <string name="optifine_item_render_distance_desc">Drops the optional frame-effect pass first, then lowers the resolution scale and render distance when the frame rate sits low for a sustained period. Restores quality only after a long recovery. The effects decision is applied; the scale and distance are reported until the game exposes a setter.</string>
     <string name="optifine_item_callback_trimming">Callback trimming</string>
     <string name="optifine_item_callback_trimming_desc">Watches the per-frame callback and reports its rate to the render-distance governor. Advanced: installs a game hook.</string>
     <string name="optifine_item_oreui_stripping">OreUI stripping</string>
@@ -928,7 +928,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="mod_menu_favorites">Favorites</string>
     <string name="mod_menu_favorite">Add to favorites</string>
     <string name="mod_menu_unfavorite">Remove from favorites</string>
-    <string name="mod_menu_hud_editor">HUD Editor</string>
+    <string name="mod_menu_hud_editor">HUD Studio</string>
 
     <!-- Mod Menu row failure surfacing (M10). A module that cannot run says why, in one line, on
          the row itself. -->
@@ -3225,7 +3225,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_curseforge_description">About this project</string>
     <string name="caramel_curseforge_description_failed">Couldn’t load the full description.</string>
     <string name="caramel_curseforge_file">File: %1$s</string>
-    <string name="mod_menu_hud_editor_hint">Drag a module to move it, then tap Done.</string>
+    <string name="mod_menu_hud_editor_hint">Pick a module, drag it on screen, then set its size and opacity. Centre repairs an off-screen module.</string>
     <string name="mod_menu_hud_editor_done">Done</string>
     <string name="mod_menu_last_world_played">Last played %1$s</string>
     <string name="mod_menu_last_world_hours">%1$s in this instance</string>

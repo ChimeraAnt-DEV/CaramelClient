@@ -266,7 +266,7 @@ public final class InGameMenuController {
         hide();
         hudEditing = true;
         manager.setHudEditorMode(true);
-        if (hudBar == null) hudBar = new HudEditorBar(activity);
+        if (hudBar == null) hudBar = new HudEditorBar(activity, manager);
         hudBar.show(this::finishHudEditor);
         return true;
     }
@@ -490,6 +490,11 @@ public final class InGameMenuController {
         if (!installed) return;
         // A pad can arrive or leave while the menu is open, and the Controller tab must follow it.
         if (PreloaderMenu.isOpen()) {
+            // The menu can also open from its own in-game button or key, not only through
+            // openGate. Push the cosmetic catalogue whenever it is up; the hash guard means an
+            // unchanged list costs nothing, and a tab that opened without it no longer reads as
+            // empty.
+            pushCosmetics();
             final long now = SystemClock.elapsedRealtime();
             if (now - lastControllerStateAtMs >= CONTROLLER_STATE_REFRESH_MS) {
                 lastControllerStateAtMs = now;
