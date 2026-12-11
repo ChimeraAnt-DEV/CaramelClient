@@ -743,7 +743,13 @@ public final class InGameMenuController {
                 + store.getEquippedAccessoryId() + "\u0000" + store.getEquippedPetId();
         if (key.equals(lastCosmeticsKey)) return;
         lastCosmeticsKey = key;
-        final String json = buildCosmeticsJson(activity);
+        String json;
+        try {
+            json = buildCosmeticsJson(activity);
+        } catch (Throwable error) {
+            AppLog.warnOnce(TAG, "pushCosmetics", "Could not build the cosmetics catalogue", error);
+            return;
+        }
         final int hash = json.hashCode();
         if (hash == lastCosmeticsHash) return;
         lastCosmeticsHash = hash;
@@ -757,14 +763,27 @@ public final class InGameMenuController {
         final String accessory = store.getEquippedAccessoryId();
         final String pet = store.getEquippedPetId();
         final JSONArray rows = new JSONArray();
-        for (CosmeticCatalog.Cape c : CosmeticCatalog.capes()) {
-            addCosmetic(rows, "cape", c.id, c.name, c.id.equals(cape));
+        try {
+            for (CosmeticCatalog.Cape c : CosmeticCatalog.capes()) {
+                addCosmetic(rows, "cape", c.id, c.name, c.id.equals(cape));
+            }
+        } catch (Throwable error) {
+            // One broken catalogue source must not hide the other two tabs.
+            AppLog.warnOnce(TAG, "capeCatalogue", "Could not read the cape catalogue", error);
         }
-        for (CosmeticCatalog.Accessory a : CosmeticCatalog.accessories()) {
-            addCosmetic(rows, "accessory", a.id, a.name, a.id.equals(accessory));
+        try {
+            for (CosmeticCatalog.Accessory a : CosmeticCatalog.accessories()) {
+                addCosmetic(rows, "accessory", a.id, a.name, a.id.equals(accessory));
+            }
+        } catch (Throwable error) {
+            AppLog.warnOnce(TAG, "accessoryCatalogue", "Could not read the accessory catalogue", error);
         }
-        for (CosmeticCatalog.Pet p : CosmeticCatalog.pets()) {
-            addCosmetic(rows, "pet", p.id, p.name, p.id.equals(pet));
+        try {
+            for (CosmeticCatalog.Pet p : CosmeticCatalog.pets()) {
+                addCosmetic(rows, "pet", p.id, p.name, p.id.equals(pet));
+            }
+        } catch (Throwable error) {
+            AppLog.warnOnce(TAG, "petCatalogue", "Could not read the pet catalogue", error);
         }
         final JSONObject root = new JSONObject();
         try {
