@@ -86,6 +86,51 @@ public final class XboxFriendsClient {
         });
     }
 
+    /**
+     * Reads the official Minecraft Services friends list.
+     *
+     * <p>This is the endpoint the game itself uses, authenticated with the account's Minecraft
+     * Services bearer. It is tried before PeopleHub; a null graph with an error tells the caller to
+     * fall back, which keeps an account whose services list is not served on the old path.
+     */
+    public void fetchMinecraftServices(String bearer, GraphCallback callback) {
+        if (bearer == null || bearer.isEmpty()) {
+            callback.onResult(null, NOT_SIGNED_IN);
+            return;
+        }
+        executor.execute(() -> {
+            XboxPeopleHub.Graph graph = null;
+            String error = null;
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(MinecraftFriends.URL).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setRequestProperty("Authorization",
+                        bearer.startsWith("Bearer ") ? bearer : "Bearer " + bearer);
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setConnectTimeout(TIMEOUT_MS);
+                connection.setReadTimeout(TIMEOUT_MS);
+
+                int code = connection.getResponseCode();
+                String body = read(code >= 400 ? connection.getErrorStream()
+                        : connection.getInputStream());
+                if (code >= 200 && code < 300) {
+                    graph = MinecraftFriends.parse(body);
+                    if (graph == null) error = "The friends response could not be read.";
+                } else {
+                    error = "Minecraft Services returned " + code + ".";
+                }
+            } catch (Throwable t) {
+                error = "Could not reach Minecraft Services.";
+                AppLog.warnOnce("CaramelClient", "XboxFriendsClient:minecraft",
+                        "Reading the Minecraft Services friends list failed", t);
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+            callback.onResult(graph, error);
+        });
+    }
+
     private static boolean usable(String xuid, String userHash, String token) {
         return xuid != null && !xuid.isEmpty()
                 && userHash != null && !userHash.isEmpty()
