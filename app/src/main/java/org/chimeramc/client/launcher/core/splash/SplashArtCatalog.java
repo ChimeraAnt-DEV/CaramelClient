@@ -5,13 +5,12 @@ import org.chimeramc.client.R;
 /**
  * The bundled key art the splash can show.
  *
- * <p>The art is the Minecraft key-art wallpapers, from The Garden Awakens onward, re-encoded to
+ * <p>The art is the Minecraft key-art wallpapers, from the Deep Freeze drop onward, re-encoded to
  * 1280x720 JPEG and drawn as a full-bleed cover. They are {@code drawable-nodpi} because they are
  * photographic and scale by aspect, not by density.
  *
  * <p>This is the one list: adding a picture is one entry here, and the splash picks from whatever
- * length this array has. The order is the order the source page lists them in, oldest drop last, so
- * the first entry is the newest key art.
+ * length this array has. The order is the order the source page lists them in, newest drop first.
  */
 public final class SplashArtCatalog {
 
@@ -27,13 +26,6 @@ public final class SplashArtCatalog {
             R.drawable.splash_bg_09,
             R.drawable.splash_bg_10,
             R.drawable.splash_bg_11,
-            R.drawable.splash_bg_12,
-            R.drawable.splash_bg_13,
-            R.drawable.splash_bg_14,
-            R.drawable.splash_bg_15,
-            R.drawable.splash_bg_16,
-            R.drawable.splash_bg_17,
-            R.drawable.splash_bg_18,
     };
 
     private SplashArtCatalog() {}
