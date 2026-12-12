@@ -62,6 +62,21 @@ class SetupWizardState {
     var animations by mutableStateOf(true)
     var reduceMotion by mutableStateOf(false)
     var blurIntensity by mutableStateOf(50)
+    var dynamicColor by mutableStateOf(false)
+    var highContrast by mutableStateOf(false)
+    var glowEffects by mutableStateOf(true)
+    var haptics by mutableStateOf(true)
+    var animationSpeed by mutableStateOf(1f)
+    var cardRounding by mutableStateOf(16)
+    var fontScale by mutableStateOf(1f)
+    var uiDensity by mutableStateOf(0)
+
+    /** The preloader this install will start with; empty until the post-wizard picker is done. */
+    var preloaderChoice by mutableStateOf("")
+    var preloaderPickerOpen by mutableStateOf(false)
+
+    /** True once the picker has been answered in this wizard run, so it only opens once. */
+    var preloaderConfirmed by mutableStateOf(false)
 
     val step: SetupWizard.Step
         get() = SetupWizard.STEPS[stepIndex.coerceIn(0, SetupWizard.STEPS.size - 1)]
@@ -83,5 +98,18 @@ interface SetupWizardActions {
     fun setAnimations(enabled: Boolean)
     fun setReduceMotion(enabled: Boolean)
     fun setBlurIntensity(percent: Int)
+    fun setDynamicColor(enabled: Boolean)
+    fun setHighContrast(enabled: Boolean)
+    fun setGlowEffects(enabled: Boolean)
+    fun setHaptics(enabled: Boolean)
+    fun setAnimationSpeed(speed: Float)
+    fun setCardRounding(radiusDp: Int)
+    fun setFontScale(scale: Float)
+    fun setUiDensity(compact: Boolean)
+
+    /** Finishes the wizard, opening the preloader picker first when it has not been answered. */
     fun finishSetup()
+
+    /** Saves [library] as the preloader and completes the wizard. */
+    fun usePreloader(library: String)
 }

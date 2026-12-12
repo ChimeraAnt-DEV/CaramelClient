@@ -1,7 +1,9 @@
 package org.chimeramc.client.ui.compose.caramel.setup
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -16,6 +18,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +53,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +76,8 @@ import kotlinx.coroutines.delay
 import org.chimeramc.client.R
 import org.chimeramc.client.launcher.core.setup.SetupWizard
 import org.chimeramc.client.ui.compose.caramel.C
+import org.chimeramc.client.ui.compose.caramel.CaramelLoader
+import org.chimeramc.client.ui.compose.caramel.LoaderGlyph
 import org.chimeramc.client.ui.compose.caramel.CaramelType
 import org.chimeramc.client.ui.compose.caramel.T
 import org.chimeramc.client.ui.compose.caramel.launcher.CaramelSignInWebView
@@ -117,6 +124,9 @@ fun CaramelSetupWizard(state: SetupWizardState, actions: SetupWizardActions) {
                 }
             }
             WizardFooter(state, actions)
+        }
+        if (state.preloaderPickerOpen) {
+            PreloaderPicker(state, actions)
         }
     }
 }
@@ -582,20 +592,17 @@ private fun CommunityPage(
 private fun CustomizePage(state: SetupWizardState, actions: SetupWizardActions) {
     Row(
         Modifier.fillMaxSize().padding(vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(42.dp),
+        horizontalArrangement = Arrangement.spacedBy(32.dp),
     ) {
-        Column(Modifier.weight(0.9f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-            Eyebrow(stringResource(R.string.setup_customize_eyebrow))
-            Text(stringResource(R.string.setup_customize_title), style = T.Display, fontSize = 40.sp)
-            Spacer(Modifier.height(14.dp))
-            Text(stringResource(R.string.setup_customize_body), style = T.Body, fontSize = 15.sp)
-            Spacer(Modifier.height(24.dp))
-            Text(stringResource(R.string.setup_customize_hint), style = T.Caption, color = C.Text3)
-        }
         Column(
-            Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+            Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Eyebrow(stringResource(R.string.setup_customize_eyebrow))
+            Text(stringResource(R.string.setup_customize_title), style = T.Display, fontSize = 38.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.setup_customize_body), style = T.Body, fontSize = 14.sp)
+            Spacer(Modifier.height(10.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.setup_theme_title), style = T.Subtitle)
                 Spacer(Modifier.height(10.dp))
@@ -613,6 +620,53 @@ private fun CustomizePage(state: SetupWizardState, actions: SetupWizardActions) 
             }
             GlassCard(Modifier.fillMaxWidth()) {
                 SwitchRow(
+                    title = stringResource(R.string.setup_dynamic_color_title),
+                    body = stringResource(R.string.setup_dynamic_color_body),
+                    checked = state.dynamicColor,
+                    onChange = actions::setDynamicColor,
+                )
+                Spacer(Modifier.height(10.dp))
+                SwitchRow(
+                    title = stringResource(R.string.setup_high_contrast_title),
+                    body = stringResource(R.string.setup_high_contrast_body),
+                    checked = state.highContrast,
+                    onChange = actions::setHighContrast,
+                )
+                Spacer(Modifier.height(10.dp))
+                SwitchRow(
+                    title = stringResource(R.string.setup_glow_title),
+                    body = stringResource(R.string.setup_glow_body),
+                    checked = state.glowEffects,
+                    onChange = actions::setGlowEffects,
+                )
+            }
+            GlassCard(Modifier.fillMaxWidth()) {
+                SwitchRow(
+                    title = stringResource(R.string.setup_haptics_title),
+                    body = stringResource(R.string.setup_haptics_body),
+                    checked = state.haptics,
+                    onChange = actions::setHaptics,
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.setup_density_title), style = T.Subtitle)
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Segment(stringResource(R.string.setup_density_comfortable), state.uiDensity == 0) {
+                        actions.setUiDensity(false)
+                    }
+                    Segment(stringResource(R.string.setup_density_compact), state.uiDensity == 1) {
+                        actions.setUiDensity(true)
+                    }
+                }
+            }
+            Text(stringResource(R.string.setup_customize_hint), style = T.Caption, color = C.Text3)
+        }
+        Column(
+            Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            GlassCard(Modifier.fillMaxWidth()) {
+                SwitchRow(
                     title = stringResource(R.string.setup_animations_title),
                     body = stringResource(R.string.setup_animations_body),
                     checked = state.animations,
@@ -625,25 +679,213 @@ private fun CustomizePage(state: SetupWizardState, actions: SetupWizardActions) 
                     checked = state.reduceMotion,
                     onChange = actions::setReduceMotion,
                 )
+                Spacer(Modifier.height(12.dp))
+                LabeledSlider(
+                    title = stringResource(R.string.setup_speed_title),
+                    value = "${"%.1f".format(state.animationSpeed)}×",
+                    position = (state.animationSpeed - 0.5f) / 2.5f,
+                    onChange = { actions.setAnimationSpeed(0.5f + it * 2.5f) },
+                )
             }
             GlassCard(Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.setup_blur_title), style = T.Subtitle)
-                        Text(stringResource(R.string.setup_blur_body), style = T.Caption, color = C.Text3)
-                    }
-                    Text("${state.blurIntensity}%", style = T.Label, color = C.Caramel)
-                }
-                Slider(
-                    value = state.blurIntensity.toFloat(),
-                    onValueChange = { actions.setBlurIntensity(it.toInt()) },
-                    valueRange = 0f..100f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = C.Caramel,
-                        activeTrackColor = C.Caramel,
-                        inactiveTrackColor = C.sheen(0.16f),
-                    ),
+                LabeledSlider(
+                    title = stringResource(R.string.setup_blur_title),
+                    value = "${state.blurIntensity}%",
+                    position = state.blurIntensity / 100f,
+                    onChange = { actions.setBlurIntensity((it * 100).toInt()) },
                 )
+                Spacer(Modifier.height(10.dp))
+                LabeledSlider(
+                    title = stringResource(R.string.setup_rounding_title),
+                    value = "${state.cardRounding}dp",
+                    position = state.cardRounding / 32f,
+                    onChange = { actions.setCardRounding((it * 32).toInt()) },
+                )
+            }
+            GlassCard(Modifier.fillMaxWidth()) {
+                LabeledSlider(
+                    title = stringResource(R.string.setup_font_scale_title),
+                    value = "${(state.fontScale * 100).toInt()}%",
+                    position = (state.fontScale - 0.8f) / 0.7f,
+                    onChange = { actions.setFontScale(0.8f + it * 0.7f) },
+                )
+            }
+        }
+    }
+}
+
+/** One slider row: a label, its current value and the track, with the same look as the launcher's. */
+@Composable
+private fun LabeledSlider(
+    title: String,
+    value: String,
+    position: Float,
+    onChange: (Float) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = T.Subtitle, modifier = Modifier.weight(1f))
+            Text(value, style = T.Label, color = C.Caramel)
+        }
+        Slider(
+            value = position.coerceIn(0f, 1f),
+            onValueChange = onChange,
+            valueRange = 0f..1f,
+            colors = SliderDefaults.colors(
+                thumbColor = C.Caramel,
+                activeTrackColor = C.Caramel,
+                inactiveTrackColor = C.sheen(0.16f),
+            ),
+        )
+    }
+}
+
+/**
+ * The post-wizard preloader picker.
+ *
+ * <p>It opens as a short landscape card holding just the two built loaders, then grows to the
+ * right when one is picked so the description, the bullets and the icon sit beside the list
+ * instead of pushing it around. Only loaders with a built library are offered.
+ */
+@Composable
+private fun PreloaderPicker(state: SetupWizardState, actions: SetupWizardActions) {
+    val loaders = remember { CaramelLoader.entries.filter { it.available } }
+    var chosen by remember {
+        mutableStateOf(
+            loaders.firstOrNull { it.library == state.preloaderChoice } ?: loaders.first(),
+        )
+    }
+    var expanded by remember { mutableStateOf(false) }
+
+    val width by animateDpAsState(
+        targetValue = if (expanded) 940.dp else 600.dp,
+        animationSpec = tween(340, easing = FastOutSlowInEasing),
+        label = "preloader-width",
+    )
+    val height by animateDpAsState(
+        targetValue = if (expanded) 430.dp else 300.dp,
+        animationSpec = tween(340, easing = FastOutSlowInEasing),
+        label = "preloader-height",
+    )
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.62f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {},
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier
+                .width(width)
+                .height(height)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Brush.verticalGradient(listOf(C.Navy, C.DeepBlue)))
+                .border(1.dp, C.sheen(0.16f), RoundedCornerShape(24.dp))
+                .padding(22.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Column(Modifier.width(300.dp).fillMaxHeight()) {
+                Text(stringResource(R.string.setup_preloader_title), style = T.Title)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.setup_preloader_body),
+                    style = T.Caption,
+                    color = C.Text3,
+                )
+                Spacer(Modifier.height(14.dp))
+                loaders.forEach { loader ->
+                    val isChosen = loader == chosen
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(if (isChosen) C.Caramel.copy(alpha = 0.14f) else C.sheen(0.05f))
+                            .border(
+                                1.dp,
+                                if (isChosen) C.Caramel.copy(alpha = 0.7f) else C.sheen(0.1f),
+                                RoundedCornerShape(16.dp),
+                            )
+                            .clickable {
+                                chosen = loader
+                                expanded = true
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        LoaderGlyph(loader, Modifier.size(34.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(loader.title, style = T.Subtitle)
+                            if (loader.library == CaramelLoader.Rust.library) {
+                                Text(
+                                    stringResource(R.string.setup_preloader_default),
+                                    style = T.Caption,
+                                    color = C.Caramel,
+                                )
+                            }
+                        }
+                        if (isChosen) {
+                            Icon(Icons.Rounded.Check, null, tint = C.Caramel, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                Text(
+                    stringResource(R.string.setup_customize_hint),
+                    style = T.Caption,
+                    color = C.Text3,
+                )
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    Modifier.width(560.dp).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        LoaderGlyph(chosen, Modifier.size(46.dp))
+                        Text(chosen.title, style = T.Display, fontSize = 26.sp)
+                    }
+                    Text(
+                        stringResource(
+                            if (chosen == CaramelLoader.Rust) R.string.setup_preloader_rusty_what
+                            else R.string.setup_preloader_sweet_what,
+                        ),
+                        style = T.Body,
+                        fontSize = 13.sp,
+                    )
+                    val bullets = if (chosen == CaramelLoader.Rust) {
+                        listOf(
+                            R.string.setup_preloader_rusty_b1,
+                            R.string.setup_preloader_rusty_b2,
+                            R.string.setup_preloader_rusty_b3,
+                        )
+                    } else {
+                        listOf(
+                            R.string.setup_preloader_sweet_b1,
+                            R.string.setup_preloader_sweet_b2,
+                            R.string.setup_preloader_sweet_b3,
+                        )
+                    }
+                    bullets.forEach { line ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("•", style = T.Body, color = C.Caramel)
+                            Text(stringResource(line), style = T.Body, fontSize = 12.5.sp)
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    PrimaryButton(
+                        stringResource(R.string.setup_preloader_use, chosen.title),
+                        enabled = true,
+                    ) {
+                        actions.usePreloader(chosen.library)
+                    }
+                }
             }
         }
     }
@@ -705,7 +947,9 @@ private fun Eyebrow(text: String) {
 
 @Composable
 private fun GlassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(
+    // A Column, not a Box: callers pass several siblings (a title, a spacer, a row), and a Box
+    // stacks siblings on top of each other, which is what made the step-6 labels overlap.
+    Column(
         modifier
             .clip(RoundedCornerShape(20.dp))
             .background(C.sheen(0.055f))

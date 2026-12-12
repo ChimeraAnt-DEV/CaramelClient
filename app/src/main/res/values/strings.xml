@@ -623,6 +623,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="minecraft_loading_return">Back to Launcher</string>
     <string name="launcher_restart_title">Back to Launcher</string>
     <string name="launcher_restart_subtitle">Just a moment while we bring you back</string>
+    <string name="launcher_restart_going_back">Going back to Client</string>
     <string name="launcher_restart_status">Almost there…</string>
 
     <!-- Accounts & Microsoft Login -->
@@ -3229,4 +3230,43 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="mod_menu_hud_editor_done">Done</string>
     <string name="mod_menu_last_world_played">Last played %1$s</string>
     <string name="mod_menu_last_world_hours">%1$s in this instance</string>
+    <string name="caramel_mod_catalog">Mod catalog</string>
+    <string name="caramel_mod_catalog_title">Mod catalog</string>
+    <string name="caramel_mod_catalog_sub">Browse every mod the client supports, in one place</string>
+    <string name="caramel_mod_catalog_body">The catalog is a signed, searchable index of client mods with screenshots, versions and one-tap install. It is being built now; until it ships, use Import mod for a package from this device.</string>
+    <string name="caramel_mod_catalog_soon">Coming soon</string>
+    <string name="caramel_mod_catalog_category_count">%1$d available now</string>
+    <string name="caramel_mod_catalog_footer">Nothing is hidden: the cards below are the categories the catalog will open with.</string>
+    <string name="minecraft_loading_copy_log">Copy log</string>
+    <string name="minecraft_loading_screenshot">Screenshot</string>
+    <string name="minecraft_loading_log_copied">Launch log copied</string>
+    <string name="minecraft_loading_log_screenshot_failed">Couldn’t make the log screenshot</string>
+    <string name="minecraft_loading_log_share_title">Launch log</string>
+    <string name="minecraft_loading_skipped_mods">%1$d mod(s) skipped for this build — see the launch log</string>
+    <string name="setup_dynamic_color_title">Dynamic colour</string>
+    <string name="setup_dynamic_color_body">Take the accent from your wallpaper instead of the Caramel orange.</string>
+    <string name="setup_high_contrast_title">High contrast</string>
+    <string name="setup_high_contrast_body">Stronger text and borders for bright rooms.</string>
+    <string name="setup_glow_title">Glow effects</string>
+    <string name="setup_glow_body">Soft light behind the hero card and the loader ring.</string>
+    <string name="setup_haptics_title">Haptic feedback</string>
+    <string name="setup_haptics_body">A short tick when a switch or a tab changes.</string>
+    <string name="setup_density_title">Density</string>
+    <string name="setup_density_comfortable">Comfortable</string>
+    <string name="setup_density_compact">Compact</string>
+    <string name="setup_speed_title">Animation speed</string>
+    <string name="setup_rounding_title">Card rounding</string>
+    <string name="setup_font_scale_title">Text size</string>
+    <string name="setup_preloader_title">Choose your preloader</string>
+    <string name="setup_preloader_body">Both preloaders below are built and load the same mods. Pick the one this install should start with; Settings keeps the choice changeable.</string>
+    <string name="setup_preloader_default">Default</string>
+    <string name="setup_preloader_use">Use %1$s</string>
+    <string name="setup_preloader_sweet_what">The native hook layer CaramelClient has shipped longest. Every built-in module — cosmetics, HUD overlays, hitboxes, replay and the in-game menu — has a working path through it, and it falls back to the compatibility menu when the native menu cannot start.</string>
+    <string name="setup_preloader_sweet_b1">Longest-tested hook path on every supported game build.</string>
+    <string name="setup_preloader_sweet_b2">Cosmetics, HUDs, hitboxes and replay all run through it today.</string>
+    <string name="setup_preloader_sweet_b3">Pick it if a module ever misbehaves on RustyLoader.</string>
+    <string name="setup_preloader_rusty_what">The client\'s own Rust rewrite of the same JNI surface. The frame loop and the input bridge run in Rust, so the hook path does less work per frame, and it is the preloader a fresh install starts with.</string>
+    <string name="setup_preloader_rusty_b1">Same JNI surface as SweetLoader, so mods and packs load unchanged.</string>
+    <string name="setup_preloader_rusty_b2">Rust frame loop and input bridge: less per-frame overhead.</string>
+    <string name="setup_preloader_rusty_b3">The default for a new install, and the one being developed.</string>
 </resources>

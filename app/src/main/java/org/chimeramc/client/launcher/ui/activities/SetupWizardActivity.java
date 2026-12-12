@@ -68,6 +68,16 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
     private static final String STATE_ANIMATIONS = "animations";
     private static final String STATE_REDUCE_MOTION = "reduce_motion";
     private static final String STATE_BLUR = "blur";
+    private static final String STATE_DYNAMIC_COLOR = "dynamic_color";
+    private static final String STATE_HIGH_CONTRAST = "high_contrast";
+    private static final String STATE_GLOW = "glow";
+    private static final String STATE_HAPTICS = "haptics";
+    private static final String STATE_ANIMATION_SPEED = "animation_speed";
+    private static final String STATE_ROUNDING = "rounding";
+    private static final String STATE_FONT_SCALE = "font_scale";
+    private static final String STATE_DENSITY = "density";
+    private static final String STATE_PRELOADER = "preloader";
+    private static final String STATE_PRELOADER_CONFIRMED = "preloader_confirmed";
 
     private SetupWizardState state;
 
@@ -158,6 +168,17 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
             state.setAnimations(saved.getBoolean(STATE_ANIMATIONS, true));
             state.setReduceMotion(saved.getBoolean(STATE_REDUCE_MOTION, false));
             state.setBlurIntensity(saved.getInt(STATE_BLUR, 50));
+            PersonalizationManager pm = new PersonalizationManager(this);
+            state.setDynamicColor(saved.getBoolean(STATE_DYNAMIC_COLOR, pm.isDynamicColorEnabled()));
+            state.setHighContrast(saved.getBoolean(STATE_HIGH_CONTRAST, pm.isHighContrast()));
+            state.setGlowEffects(saved.getBoolean(STATE_GLOW, pm.isEnableGlowEffects()));
+            state.setHaptics(saved.getBoolean(STATE_HAPTICS, pm.isHapticFeedbackEnabled()));
+            state.setAnimationSpeed(saved.getFloat(STATE_ANIMATION_SPEED, pm.getAnimationSpeed()));
+            state.setCardRounding(saved.getInt(STATE_ROUNDING, pm.getCardRounding()));
+            state.setFontScale(saved.getFloat(STATE_FONT_SCALE, pm.getFontScale()));
+            state.setUiDensity(saved.getInt(STATE_DENSITY, pm.getUiDensity()));
+            state.setPreloaderChoice(saved.getString(STATE_PRELOADER, ""));
+            state.setPreloaderConfirmed(saved.getBoolean(STATE_PRELOADER_CONFIRMED, false));
         } else {
             state.setLanguageTag(currentLanguageTag());
             state.setSignedInName(activeAccountName());
@@ -167,6 +188,15 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
             state.setAnimations(pm.isShowAnimations());
             state.setReduceMotion(pm.isReduceMotion());
             state.setBlurIntensity(pm.getBlurIntensity());
+            state.setDynamicColor(pm.isDynamicColorEnabled());
+            state.setHighContrast(pm.isHighContrast());
+            state.setGlowEffects(pm.isEnableGlowEffects());
+            state.setHaptics(pm.isHapticFeedbackEnabled());
+            state.setAnimationSpeed(pm.getAnimationSpeed());
+            state.setCardRounding(pm.getCardRounding());
+            state.setFontScale(pm.getFontScale());
+            state.setUiDensity(pm.getUiDensity());
+            state.setPreloaderChoice(org.chimeramc.client.preloader.PreloaderLibrary.selected());
         }
     }
 
@@ -209,6 +239,16 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
         outState.putBoolean(STATE_ANIMATIONS, state.getAnimations());
         outState.putBoolean(STATE_REDUCE_MOTION, state.getReduceMotion());
         outState.putInt(STATE_BLUR, state.getBlurIntensity());
+        outState.putBoolean(STATE_DYNAMIC_COLOR, state.getDynamicColor());
+        outState.putBoolean(STATE_HIGH_CONTRAST, state.getHighContrast());
+        outState.putBoolean(STATE_GLOW, state.getGlowEffects());
+        outState.putBoolean(STATE_HAPTICS, state.getHaptics());
+        outState.putFloat(STATE_ANIMATION_SPEED, state.getAnimationSpeed());
+        outState.putInt(STATE_ROUNDING, state.getCardRounding());
+        outState.putFloat(STATE_FONT_SCALE, state.getFontScale());
+        outState.putInt(STATE_DENSITY, state.getUiDensity());
+        outState.putString(STATE_PRELOADER, state.getPreloaderChoice());
+        outState.putBoolean(STATE_PRELOADER_CONFIRMED, state.getPreloaderConfirmed());
     }
 
     @Override
@@ -361,7 +401,74 @@ public class SetupWizardActivity extends AppCompatActivity implements SetupWizar
     }
 
     @Override
+    public void setDynamicColor(boolean enabled) {
+        state.setDynamicColor(enabled);
+        new PersonalizationManager(this).setDynamicColorEnabled(enabled);
+    }
+
+    @Override
+    public void setHighContrast(boolean enabled) {
+        state.setHighContrast(enabled);
+        new PersonalizationManager(this).setHighContrast(enabled);
+    }
+
+    @Override
+    public void setGlowEffects(boolean enabled) {
+        state.setGlowEffects(enabled);
+        new PersonalizationManager(this).setEnableGlowEffects(enabled);
+    }
+
+    @Override
+    public void setHaptics(boolean enabled) {
+        state.setHaptics(enabled);
+        new PersonalizationManager(this).setHapticFeedbackEnabled(enabled);
+    }
+
+    @Override
+    public void setAnimationSpeed(float speed) {
+        state.setAnimationSpeed(speed);
+        new PersonalizationManager(this).setAnimationSpeed(speed);
+    }
+
+    @Override
+    public void setCardRounding(int radiusDp) {
+        state.setCardRounding(radiusDp);
+        new PersonalizationManager(this).setCardRounding(radiusDp);
+    }
+
+    @Override
+    public void setFontScale(float scale) {
+        state.setFontScale(scale);
+        new PersonalizationManager(this).setFontScale(scale);
+    }
+
+    @Override
+    public void setUiDensity(boolean compact) {
+        state.setUiDensity(compact ? 1 : 0);
+        new PersonalizationManager(this).setUiDensity(compact ? 1 : 0);
+    }
+
+    @Override
     public void finishSetup() {
+        // The preloader picker comes before the hand-over: it is the last decision the wizard
+        // asks for, and it needs the whole landscape width to explain the two built loaders.
+        if (!state.getPreloaderConfirmed()) {
+            state.setPreloaderPickerOpen(true);
+            return;
+        }
+        complete();
+    }
+
+    @Override
+    public void usePreloader(String library) {
+        org.chimeramc.client.preloader.PreloaderLibrary.select(this, library);
+        state.setPreloaderChoice(library);
+        state.setPreloaderConfirmed(true);
+        state.setPreloaderPickerOpen(false);
+        complete();
+    }
+
+    private void complete() {
         markCompleted(this);
         GameLanguageStore.save(this, state.getLanguageTag());
         GameLanguageStore.applyToAll(this);
