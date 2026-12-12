@@ -442,7 +442,7 @@ class GamePackageManager private constructor(
      * extracted into, which is not always the volume the APK lives on.
      */
     private fun requireExtractionSpace(outputDir: File, apkFiles: List<File>) {
-        val needed = ExtractionSpaceBudget.neededBytes(apkFiles.map { it.length() })
+        val needed = NativeLibrarySpace.neededBytes(apkFiles, getDeviceAbi(apkFiles))
         val free = try {
             android.os.StatFs(outputDir.absolutePath).availableBytes
         } catch (e: Exception) {
