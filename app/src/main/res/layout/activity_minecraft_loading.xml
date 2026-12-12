@@ -12,7 +12,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/launcher_backdrop"
     tools:context=".launcher.core.minecraft.MinecraftLoadingActivity">
 
     <!-- The centred launch lockup: wordmark, progress, status, the two glass cards. Always visible. -->
@@ -236,16 +236,44 @@
         android:visibility="gone"
         tools:visibility="gone">
 
-        <TextView
-            android:id="@+id/minecraftLaunchLogTitle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:accessibilityHeading="true"
-            android:text="@string/minecraft_loading_log_title"
-            android:textColor="@color/on_background"
-            android:textAppearance="@style/TextAppearance.Caramel.Body"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/minecraftLaunchLogTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:includeFontPadding="false"
+                android:accessibilityHeading="true"
+                android:text="@string/minecraft_loading_log_title"
+                android:textColor="@color/on_background"
+                android:textAppearance="@style/TextAppearance.Caramel.Body"
+                android:textStyle="bold" />
+
+            <!-- The log is the only place a skipped mod or a failed library is named, so it needs
+                 a way out of the device: copy for a bug report, or a picture of the log alone. -->
+            <Button
+                android:id="@+id/minecraftLaunchLogCopy"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="40dp"
+                android:text="@string/minecraft_loading_copy_log"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/minecraftLaunchLogScreenshot"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="40dp"
+                android:text="@string/minecraft_loading_screenshot"
+                android:textAllCaps="false" />
+        </LinearLayout>
 
         <ScrollView
             android:id="@+id/minecraftLaunchLogScroll"

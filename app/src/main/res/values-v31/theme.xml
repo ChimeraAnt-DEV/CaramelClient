@@ -11,7 +11,9 @@
 
     <style name="MinecraftLoadingTheme" parent="Base.Theme.FullScreen">
         <item name="android:windowDisablePreview">true</item>
-        <item name="android:windowSplashScreenBackground">@color/background</item>
+        <item name="android:windowBackground">@color/launcher_backdrop</item>
+        <item name="android:colorBackground">@color/launcher_backdrop</item>
+        <item name="android:windowSplashScreenBackground">@color/launcher_backdrop</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
     </style>

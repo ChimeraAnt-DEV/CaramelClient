@@ -2,10 +2,15 @@ package org.chimeramc.client.core.minecraft
 
 import org.chimeramc.client.util.AppLog
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -24,7 +29,9 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.DrawableCompat
 import org.chimeramc.client.R
 import org.chimeramc.client.core.changelog.BundledNews
@@ -39,6 +46,8 @@ import org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus
 import org.chimeramc.client.ui.dialogs.CustomAlertDialog
 import org.chimeramc.client.util.PersonalizationManager
 import org.chimeramc.client.util.TextContrast
+import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -101,6 +110,14 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
     private val launchLog = LaunchLogBuffer()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The launch screen is the handoff into a dark game, so it stays dark even when the user
+        // picked the light theme. In light mode `@color/background` is the near-white `#F7F5FF`,
+        // and on 26.66/26.70 the extraction is long enough that the screen sits there as a blank
+        // white page. A local night mode makes every colour on this screen resolve dark without
+        // touching the user's saved theme.
+        // `setLocalNightMode` is an instance method on the delegate, and it has to be set before
+        // the super call so the delegate applies it while inflating this screen.
+        delegate.setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
         trace = LaunchTrace.ensure(intent)
         trace.mark("MinecraftLoadingActivity onCreate")
@@ -137,6 +154,8 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
         // Extraction can take minutes; the screen must not sleep under it and cut the launch.
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         logContainer = binding.minecraftLaunchLogContainer
+        binding.minecraftLaunchLogCopy.setOnClickListener { copyLaunchLog() }
+        binding.minecraftLaunchLogScreenshot.setOnClickListener { shareLaunchLogScreenshot() }
         // The raw log is opt-in; the default launch screen is the wordmark, the cards and the ring.
         // The log owns the screen when it is on, so the branded lockup steps aside instead of
         // showing through the terminal.
@@ -780,16 +799,76 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
         val minecraftVersion = preparedRuntime.version?.versionCode
             ?.takeIf { it.isNotBlank() }
             ?: getString(R.string.minecraft)
-        val modList = skippedMods.joinToString(separator = "\n") { "- $it" }
-        val dialog = CustomAlertDialog(this)
-            .setTitleText(getString(R.string.dialog_title_incompatible_mods))
-            .setMessage(getString(R.string.dialog_message_incompatible_mods, minecraftVersion, modList))
-            .setBlurBackground(true)
-            .setPositiveButton(getString(R.string.dialog_positive_ok)) {
-                transitionToGame(gameIntent)
+        // The skipped names used to live only in a modal painted over the log, so the one screen
+        // that could explain the launch hid the evidence. They go into the log instead, and the
+        // launch continues: a skipped mod is not a reason to make the player dismiss a dialog.
+        appendLog(getString(R.string.dialog_title_incompatible_mods) + " (" + minecraftVersion + ")")
+        for (mod in skippedMods) appendLog("  - " + mod)
+        CaramelNoticeBus.post(
+            this,
+            getString(R.string.minecraft_loading_skipped_mods, skippedMods.size),
+            true
+        )
+        transitionToGame(gameIntent)
+    }
+
+    private fun copyLaunchLog() {
+        val text = launchLog.render()
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        if (clipboard == null) return
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.minecraft_loading_log_title), text))
+        CaramelNoticeBus.post(this, getString(R.string.minecraft_loading_log_copied), false)
+    }
+
+    /**
+     * Saves a picture of the log alone, with the client icon in the corner, and opens the share
+     * sheet. A normal screenshot of the screen also captured the game or the news cards behind the
+     * log, which is exactly what a bug report does not need.
+     */
+    private fun shareLaunchLogScreenshot() {
+        val source = logContainer
+        try {
+            val width = source.width.coerceAtLeast(dp(360))
+            val header = dp(64)
+            val height = source.height.coerceAtLeast(dp(240)) + header
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(ContextCompat.getColor(this, R.color.launcher_backdrop))
+            val icon = ContextCompat.getDrawable(this, R.mipmap.ic_launcher)
+            if (icon != null) {
+                val size = dp(44)
+                icon.setBounds(dp(14), dp(10), dp(14) + size, dp(10) + size)
+                icon.draw(canvas)
             }
-        dialog.setCancelable(false)
-        dialog.show()
+            canvas.save()
+            canvas.translate(0f, header.toFloat())
+            source.draw(canvas)
+            canvas.restore()
+
+            val dir = File(cacheDir, "launch-logs").apply { mkdirs() }
+            val file = File(dir, "launch-log-" + System.currentTimeMillis() + ".png")
+            FileOutputStream(file).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
+            bitmap.recycle()
+
+            val uri = FileProvider.getUriForFile(this, packageName + ".fileprovider", file)
+            val share = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, getString(R.string.minecraft_loading_log_share_title))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(share, getString(R.string.minecraft_loading_log_share_title)))
+        } catch (t: Throwable) {
+            AppLog.warnOnce(
+                "CaramelClient",
+                "MinecraftLoadingActivity:shareLaunchLogScreenshot",
+                "Could not capture the launch log",
+                t
+            )
+            CaramelNoticeBus.post(this, getString(R.string.minecraft_loading_log_screenshot_failed), true)
+        }
     }
 
     override fun onBackPressed() {
