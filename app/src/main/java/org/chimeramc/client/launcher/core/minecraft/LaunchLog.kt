@@ -24,6 +24,39 @@ import kotlin.jvm.JvmStatic
  */
 object LaunchLog {
 
+    /**
+     * A live consumer of the log, for the in-app viewer.
+     *
+     * <p>The viewer used to tail `logcat --pid` in a subprocess, which returns nothing on devices
+     * whose log daemon refuses a third-party reader, so the panel sat empty. Every line this object
+     * writes is also handed to the taps, which is the client's own traffic and needs no permission.
+     */
+    fun interface LogTap {
+        fun onLine(level: Char, tag: String, message: String)
+    }
+
+    private val taps = java.util.concurrent.CopyOnWriteArrayList<LogTap>()
+
+    /** Registers [tap]. Safe from any thread; a throwing tap is ignored. */
+    @JvmStatic
+    fun addTap(tap: LogTap) {
+        taps.add(tap)
+    }
+
+    @JvmStatic
+    fun removeTap(tap: LogTap) {
+        taps.remove(tap)
+    }
+
+    private fun publish(level: Char, tag: String, message: String) {
+        if (taps.isEmpty()) return
+        for (tap in taps) {
+            try {
+                tap.onLine(level, tag, message)
+            } catch (_: Throwable) { /* best-effort: a viewer must not break logging */ }
+        }
+    }
+
     private val lock = Any()
     private var writer: PrintWriter? = null
     private var file: File? = null
@@ -122,6 +155,7 @@ object LaunchLog {
                 w.flush()
             } catch (_: Throwable) { /* best-effort: the log sink itself */ }
         }
+        publish('I', "Launch", message)
     }
 
     /** Appends a logcat-style line: `MM-DD HH:MM:SS.mmm pid tid I/Tag  : msg`. */
@@ -141,6 +175,7 @@ object LaunchLog {
                 w.flush()
             } catch (_: Throwable) { /* best-effort: the log sink itself */ }
         }
+        publish(level, tag, message)
     }
 
     /** The log file itself (may be null before the first write or if external storage unavailable). */

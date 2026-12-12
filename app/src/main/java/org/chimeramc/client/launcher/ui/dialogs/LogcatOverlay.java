@@ -54,6 +54,7 @@ import java.util.concurrent.Executors;
 import org.chimeramc.client.util.AppLog;
 import org.chimeramc.client.util.TouchTargetHelper;
 import org.chimeramc.client.util.AppExecutors;
+import org.chimeramc.client.core.minecraft.LaunchLog;
 import org.chimeramc.client.util.MainThread;
 
 
@@ -105,6 +106,18 @@ public class LogcatOverlay extends FrameLayout {
     private Process logcatProc;
     private Thread readerThread;
 
+    /**
+     * The in-process source. Every line the client logs is handed to this tap, so the panel shows
+     * the client's own traffic even on a device where the log daemon refuses a third-party reader
+     * — which is why the panel used to sit empty.
+     */
+    private LaunchLog.LogTap liveTap;
+    /** The last few lines the tap produced, so the subprocess copy of the same line is dropped. */
+    private final ArrayDeque<String> recentOwnLines = new ArrayDeque<>(64);
+    private static final java.text.SimpleDateFormat TAP_TIME =
+            new java.text.SimpleDateFormat("MM-dd HH:mm:ss.SSS", java.util.Locale.US);
+    private boolean seededFromLaunchLog = false;
+
     public LogcatOverlay(Context context) { super(context); prefs = init(context); }
     public LogcatOverlay(Context context, AttributeSet attrs) { super(context, attrs); prefs = init(context); }
     public LogcatOverlay(Context context, AttributeSet attrs, int defStyleAttr) { super(context, attrs, defStyleAttr); prefs = init(context); }
@@ -152,9 +165,12 @@ public class LogcatOverlay extends FrameLayout {
         recyclerView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         recyclerView.setVerticalScrollBarEnabled(false);
         recyclerView.setHorizontalScrollBarEnabled(false);
+        // Terminal look: near-black glass with a thin caramel edge, so the strip reads as a console
+        // over the launcher and over the game instead of as another translucent card.
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xEE222222);
-        bg.setCornerRadius(dp(12));
+        bg.setColor(0xF2050709);
+        bg.setCornerRadius(dp(10));
+        bg.setStroke(Math.max(1, (int) dp(1)), 0x66FF9A3C);
         overlayContainer.setBackground(bg);
 
         SharedPreferences sp = ctx.getSharedPreferences("LogcatOverlaySPrefs", MODE_PRIVATE);
@@ -183,7 +199,7 @@ public class LogcatOverlay extends FrameLayout {
 
         pauseButton.setOnClickListener(v -> {
             paused = !paused;
-            pauseButton.setImageResource(paused ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause);
+            pauseButton.setImageResource(paused ? R.drawable.ic_terminal_play : R.drawable.ic_terminal_pause);
         });
 
         autoScrollButton.setOnClickListener(v -> {
@@ -398,6 +414,7 @@ public class LogcatOverlay extends FrameLayout {
     public void start() {
         if (readerThread != null && readerThread.isAlive()) return;
         paused = false;
+        if (pauseButton != null) pauseButton.setImageResource(R.drawable.ic_terminal_pause);
         if (ioExecutor.isShutdown() || ioExecutor.isTerminated()) {
             ioExecutor = Executors.newSingleThreadExecutor();
         }
@@ -407,17 +424,87 @@ public class LogcatOverlay extends FrameLayout {
             filterExecutor = Executors.newSingleThreadExecutor();
         }
         startBackgroundRenderLoop();
+        seedFromLaunchLog();
+        startLiveTap();
         startReader();
     }
 
     public void stop() {
         paused = true;
         stopReader();
+        stopLiveTap();
         // Clear any pending lines so nothing gets appended after disable
         pendingLines.clear();
         ioExecutor.shutdownNow();
         filterExecutor.shutdownNow();
         renderLoopStarted = false;
+    }
+
+    /** Subscribes to the client's own log stream. */
+    private void startLiveTap() {
+        if (liveTap != null) return;
+        liveTap = (level, tag, message) -> {
+            String line = tapLine(level, tag, message);
+            synchronized (recentOwnLines) {
+                recentOwnLines.addLast(tag + ": " + message);
+                if (recentOwnLines.size() > 64) recentOwnLines.removeFirst();
+            }
+            if (!paused) pendingLines.offer(line);
+        };
+        LaunchLog.addTap(liveTap);
+    }
+
+    private void stopLiveTap() {
+        if (liveTap == null) return;
+        LaunchLog.removeTap(liveTap);
+        liveTap = null;
+    }
+
+    private String tapLine(char level, String tag, String message) {
+        String stamp;
+        synchronized (TAP_TIME) {
+            stamp = TAP_TIME.format(new java.util.Date());
+        }
+        return stamp + " " + android.os.Process.myPid() + " " + android.os.Process.myTid()
+                + " " + level + "/" + tag + ": " + message;
+    }
+
+    /**
+     * Fills an empty panel from the durable launch log, so opening the viewer shows the session
+     * that already happened rather than a blank page until the next log line arrives.
+     */
+    private void seedFromLaunchLog() {
+        if (seededFromLaunchLog) return;
+        seededFromLaunchLog = true;
+        try {
+            synchronized (logBuffer) {
+                if (!logBuffer.isEmpty()) return;
+            }
+            java.io.File file = LaunchLog.resolveFile(getContext());
+            if (file == null || !file.isFile()) return;
+            List<String> tail = new ArrayList<>();
+            try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                    new java.io.FileReader(file))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    tail.add(line);
+                    if (tail.size() > 300) tail.remove(0);
+                }
+            }
+            if (tail.isEmpty()) return;
+            for (String line : tail) pendingLines.offer(line);
+        } catch (Throwable t) {
+            AppLog.warnOnce(TAG, "seed", "Could not seed the viewer from the launch log", t);
+        }
+    }
+
+    private boolean isOwnLineEcho(String line) {
+        synchronized (recentOwnLines) {
+            for (String tail : recentOwnLines) {
+                if (line.endsWith(tail)) return true;
+            }
+        }
+        return false;
     }
 
     private void startReader() {
@@ -435,7 +522,11 @@ public class LogcatOverlay extends FrameLayout {
                 var reader = new java.io.BufferedReader(new java.io.InputStreamReader(logcatProc.getInputStream()));
                 String line;
                 while ((line = reader.readLine()) != null) {
-                    if (!paused) pendingLines.offer(line);
+                    if (paused) continue;
+                    // The tap already delivered this line; showing it twice made the terminal
+                    // unreadable while the client was logging heavily.
+                    if (isOwnLineEcho(line)) continue;
+                    pendingLines.offer(line);
                 }
             } catch (Exception e) {
                 AppLog.warn(TAG, "The logcat reader stopped unexpectedly", e);
@@ -666,7 +757,7 @@ public class LogcatOverlay extends FrameLayout {
     }
 
     private static final Pattern LOG_THREADTIME = Pattern.compile(
-            "^\\d{2}-\\d{2} (\\d{2}:\\d{2}:\\d{2})(?:\\.\\d{3})\\s+\\d+\\s+\\d+\\s+([VDIWEF])\\s+([^:]+):\\s*(.*)$"
+            "^\\d{2}-\\d{2} (\\d{2}:\\d{2}:\\d{2})(?:\\.\\d{3})\\s+\\d+\\s+\\d+\\s+([VDIWEF])/?\\s*([^:]+):\\s*(.*)$"
     );
 
     private CharSequence tryFormatThreadtime(@NonNull String ln) {

@@ -23,7 +23,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.Caramel.Caption"
-                android:textColor="@android:color/white"
+                android:textColor="@color/primary"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.12"
                 android:text="@string/logcat_live" />
 
             <ImageButton
@@ -33,7 +35,7 @@
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/logcat_filter"
                 android:tint="@android:color/white"
-                android:src="@android:drawable/ic_menu_search" />
+                android:src="@drawable/ic_terminal_filter" />
 
             <ImageButton
                 android:id="@+id/btn_autoscroll"
@@ -50,7 +52,7 @@
                 android:layout_height="32dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/logcat_pause"
-                android:src="@android:drawable/ic_media_pause" />
+                android:src="@drawable/ic_terminal_pause" />
 
             <ImageButton
                 android:id="@+id/btn_copy"
@@ -59,7 +61,7 @@
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/logcat_copy"
                 android:tint="@android:color/white"
-                android:src="@drawable/ic_code" />
+                android:src="@drawable/ic_terminal_copy" />
 
             <ImageButton
                 android:id="@+id/btn_share"
@@ -68,7 +70,7 @@
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/logcat_share"
                 android:tint="@android:color/white"
-                android:src="@android:drawable/ic_menu_share" />
+                android:src="@drawable/ic_share" />
 
             <ImageButton
                 android:id="@+id/btn_clear"
@@ -76,7 +78,7 @@
                 android:layout_height="32dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/logcat_clear"
-                android:src="@android:drawable/ic_menu_delete" />
+                android:src="@drawable/ic_terminal_clear" />
 
             <ImageButton
                 android:id="@+id/btn_close"
@@ -84,7 +86,7 @@
                 android:layout_height="32dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/logcat_close"
-                android:src="@android:drawable/ic_menu_close_clear_cancel" />
+                android:src="@drawable/ic_close" />
         </LinearLayout>
 
         <LinearLayout
@@ -140,7 +142,7 @@
                 android:layout_height="32dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/logcat_filter_clear"
-                android:src="@android:drawable/ic_menu_close_clear_cancel"
+                android:src="@drawable/ic_close"
                 android:tint="@android:color/white" />
         </LinearLayout>
 
