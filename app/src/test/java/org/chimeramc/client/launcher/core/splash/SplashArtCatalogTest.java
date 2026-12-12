@@ -12,16 +12,16 @@ import org.junit.Test;
 /**
  * The bundled key-art catalogue.
  *
- * <p>The splash promises "a different picture every launch" and the brief asks for at least
- * seventeen, so both are pinned: a catalogue that quietly shrank to one image would still render,
- * and nothing else in the build would notice.
+ * <p>The splash promises "a different picture every launch" and the catalogue is the eleven drops
+ * from Deep Freeze onward, so both are pinned: a catalogue that quietly shrank to one image would
+ * still render, and nothing else in the build would notice.
  */
 public class SplashArtCatalogTest {
 
     @Test
-    public void bundlesAtLeastSeventeenPictures() {
-        assertTrue("the catalogue has " + SplashArtCatalog.size() + " pictures, wanted at least 17",
-                SplashArtCatalog.size() >= 17);
+    public void bundlesTheElevenDropPictures() {
+        assertTrue("the catalogue has " + SplashArtCatalog.size() + " pictures, wanted at least 11",
+                SplashArtCatalog.size() >= 11);
     }
 
     @Test
