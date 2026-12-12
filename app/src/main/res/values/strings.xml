@@ -3260,6 +3260,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="setup_preloader_title">Choose your preloader</string>
     <string name="setup_preloader_body">Both preloaders below are built and load the same mods. Pick the one this install should start with; Settings keeps the choice changeable.</string>
     <string name="setup_preloader_default">Default</string>
+    <string name="setup_preloader_hint">You can switch preloaders any time in Settings, so this is not a one-way choice.</string>
     <string name="setup_preloader_use">Use %1$s</string>
     <string name="setup_preloader_sweet_what">The native hook layer CaramelClient has shipped longest. Every built-in module — cosmetics, HUD overlays, hitboxes, replay and the in-game menu — has a working path through it, and it falls back to the compatibility menu when the native menu cannot start.</string>
     <string name="setup_preloader_sweet_b1">Longest-tested hook path on every supported game build.</string>

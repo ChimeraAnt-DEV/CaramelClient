@@ -9,6 +9,15 @@
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
+    <!-- Implied by the wifi and RECORD_AUDIO permissions, and implied "required" hides the app
+         from the launcher on a device without them: a cloud or virtual phone reports no wifi
+         radio, and voice chat is the only thing that needs a microphone. -->
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

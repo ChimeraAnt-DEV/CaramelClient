@@ -1126,7 +1126,8 @@ public class LogcatOverlay extends FrameLayout {
     private void restoreState(SharedPreferences sp) {
         int x = sp.getInt("log_overlay_x", -1);
         int y = sp.getInt("log_overlay_y", -1);
-        int w = sp.getInt("log_overlay_w", -1);
+        // New key: a width saved before the panel was widened restored the cramped header.
+        int w = sp.getInt("log_overlay_w2", -1);
         int h = sp.getInt("log_overlay_h", -1);
         boolean fb = sp.getBoolean("log_overlay_filterbar", false);
         minimized = sp.getBoolean("log_overlay_minimized", false);
@@ -1184,7 +1185,7 @@ public class LogcatOverlay extends FrameLayout {
         SharedPreferences.Editor ed = prefs.edit();
         ed.putInt("log_overlay_x", lp.leftMargin);
         ed.putInt("log_overlay_y", lp.topMargin);
-        ed.putInt("log_overlay_w", lp.width > 0 ? lp.width : overlayContainer.getWidth());
+        ed.putInt("log_overlay_w2", lp.width > 0 ? lp.width : overlayContainer.getWidth());
         ed.putInt("log_overlay_h", lp.height > 0 ? lp.height : overlayContainer.getHeight());
         ed.putBoolean("log_overlay_filterbar", filterBar.getVisibility() == VISIBLE);
         ed.putBoolean("log_overlay_minimized", minimized);

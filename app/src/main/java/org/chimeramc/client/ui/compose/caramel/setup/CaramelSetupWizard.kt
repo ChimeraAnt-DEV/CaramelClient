@@ -594,15 +594,20 @@ private fun CustomizePage(state: SetupWizardState, actions: SetupWizardActions) 
         Modifier.fillMaxSize().padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(32.dp),
     ) {
-        Column(
-            Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        // The hero stays put while the controls scroll: a scrolling headline next to a scrolling
+        // card list sliced both columns mid-row and left the first control half hidden.
+        Column(Modifier.weight(0.85f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
             Eyebrow(stringResource(R.string.setup_customize_eyebrow))
             Text(stringResource(R.string.setup_customize_title), style = T.Display, fontSize = 38.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.setup_customize_body), style = T.Body, fontSize = 14.sp)
             Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.setup_customize_body), style = T.Body, fontSize = 14.sp)
+            Spacer(Modifier.height(18.dp))
+            Text(stringResource(R.string.setup_customize_hint), style = T.Caption, color = C.Text3)
+        }
+        Column(
+            Modifier.weight(1.15f).fillMaxHeight().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             GlassCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.setup_theme_title), style = T.Subtitle)
                 Spacer(Modifier.height(10.dp))
@@ -617,8 +622,7 @@ private fun CustomizePage(state: SetupWizardState, actions: SetupWizardActions) 
                         actions.setThemeMode(2)
                     }
                 }
-            }
-            GlassCard(Modifier.fillMaxWidth()) {
+                Spacer(Modifier.height(10.dp))
                 SwitchRow(
                     title = stringResource(R.string.setup_dynamic_color_title),
                     body = stringResource(R.string.setup_dynamic_color_body),
@@ -642,31 +646,6 @@ private fun CustomizePage(state: SetupWizardState, actions: SetupWizardActions) 
             }
             GlassCard(Modifier.fillMaxWidth()) {
                 SwitchRow(
-                    title = stringResource(R.string.setup_haptics_title),
-                    body = stringResource(R.string.setup_haptics_body),
-                    checked = state.haptics,
-                    onChange = actions::setHaptics,
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.setup_density_title), style = T.Subtitle)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Segment(stringResource(R.string.setup_density_comfortable), state.uiDensity == 0) {
-                        actions.setUiDensity(false)
-                    }
-                    Segment(stringResource(R.string.setup_density_compact), state.uiDensity == 1) {
-                        actions.setUiDensity(true)
-                    }
-                }
-            }
-            Text(stringResource(R.string.setup_customize_hint), style = T.Caption, color = C.Text3)
-        }
-        Column(
-            Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            GlassCard(Modifier.fillMaxWidth()) {
-                SwitchRow(
                     title = stringResource(R.string.setup_animations_title),
                     body = stringResource(R.string.setup_animations_body),
                     checked = state.animations,
@@ -678,6 +657,13 @@ private fun CustomizePage(state: SetupWizardState, actions: SetupWizardActions) 
                     body = stringResource(R.string.setup_reduce_motion_body),
                     checked = state.reduceMotion,
                     onChange = actions::setReduceMotion,
+                )
+                Spacer(Modifier.height(10.dp))
+                SwitchRow(
+                    title = stringResource(R.string.setup_haptics_title),
+                    body = stringResource(R.string.setup_haptics_body),
+                    checked = state.haptics,
+                    onChange = actions::setHaptics,
                 )
                 Spacer(Modifier.height(12.dp))
                 LabeledSlider(
@@ -701,14 +687,24 @@ private fun CustomizePage(state: SetupWizardState, actions: SetupWizardActions) 
                     position = state.cardRounding / 32f,
                     onChange = { actions.setCardRounding((it * 32).toInt()) },
                 )
-            }
-            GlassCard(Modifier.fillMaxWidth()) {
+                Spacer(Modifier.height(10.dp))
                 LabeledSlider(
                     title = stringResource(R.string.setup_font_scale_title),
                     value = "${(state.fontScale * 100).toInt()}%",
                     position = (state.fontScale - 0.8f) / 0.7f,
                     onChange = { actions.setFontScale(0.8f + it * 0.7f) },
                 )
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.setup_density_title), style = T.Subtitle)
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Segment(stringResource(R.string.setup_density_comfortable), state.uiDensity == 0) {
+                        actions.setUiDensity(false)
+                    }
+                    Segment(stringResource(R.string.setup_density_compact), state.uiDensity == 1) {
+                        actions.setUiDensity(true)
+                    }
+                }
             }
         }
     }
@@ -763,7 +759,7 @@ private fun PreloaderPicker(state: SetupWizardState, actions: SetupWizardActions
         label = "preloader-width",
     )
     val height by animateDpAsState(
-        targetValue = if (expanded) 430.dp else 300.dp,
+        targetValue = if (expanded) 430.dp else 372.dp,
         animationSpec = tween(340, easing = FastOutSlowInEasing),
         label = "preloader-height",
     )
@@ -837,10 +833,17 @@ private fun PreloaderPicker(state: SetupWizardState, actions: SetupWizardActions
                 }
                 Spacer(Modifier.weight(1f))
                 Text(
-                    stringResource(R.string.setup_customize_hint),
+                    stringResource(R.string.setup_preloader_hint),
                     style = T.Caption,
                     color = C.Text3,
                 )
+                Spacer(Modifier.height(10.dp))
+                PrimaryButton(
+                    stringResource(R.string.setup_preloader_use, chosen.title),
+                    enabled = true,
+                ) {
+                    actions.usePreloader(chosen.library)
+                }
             }
             AnimatedVisibility(visible = expanded) {
                 Column(
@@ -877,13 +880,6 @@ private fun PreloaderPicker(state: SetupWizardState, actions: SetupWizardActions
                             Text("•", style = T.Body, color = C.Caramel)
                             Text(stringResource(line), style = T.Body, fontSize = 12.5.sp)
                         }
-                    }
-                    Spacer(Modifier.weight(1f))
-                    PrimaryButton(
-                        stringResource(R.string.setup_preloader_use, chosen.title),
-                        enabled = true,
-                    ) {
-                        actions.usePreloader(chosen.library)
                     }
                 }
             }

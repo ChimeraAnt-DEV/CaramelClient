@@ -1809,4 +1809,5 @@
     <string name="setup_preloader_use">Использовать %1$s</string>
     <string name="setup_rounding_title">Скругление карточек</string>
     <string name="setup_speed_title">Скорость анимации</string>
+    <string name="setup_preloader_hint">Прелоадер можно сменить в настройках в любой момент, так что это не окончательный выбор.</string>
 </resources>

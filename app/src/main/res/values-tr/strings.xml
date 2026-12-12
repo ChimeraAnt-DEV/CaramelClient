@@ -1797,4 +1797,5 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="setup_preloader_use">%1$s kullan</string>
     <string name="setup_rounding_title">Kart yuvarlaklığı</string>
     <string name="setup_speed_title">Animasyon hızı</string>
+    <string name="setup_preloader_hint">Ön yükleyiciyi Ayarlar\'dan istediğin zaman değiştirebilirsin, yani bu tek yönlü bir seçim değil.</string>
 </resources>

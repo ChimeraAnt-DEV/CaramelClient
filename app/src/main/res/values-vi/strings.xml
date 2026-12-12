@@ -1800,4 +1800,5 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="setup_preloader_use">Dùng %1$s</string>
     <string name="setup_rounding_title">Bo góc thẻ</string>
     <string name="setup_speed_title">Tốc độ hoạt ảnh</string>
+    <string name="setup_preloader_hint">Bạn có thể đổi trình tải trước bất cứ lúc nào trong Cài đặt, nên đây không phải lựa chọn một chiều.</string>
 </resources>

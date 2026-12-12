@@ -1798,4 +1798,5 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="setup_preloader_use">%1$s का उपयोग करें</string>
     <string name="setup_rounding_title">कार्ड गोलाई</string>
     <string name="setup_speed_title">एनिमेशन गति</string>
+    <string name="setup_preloader_hint">आप सेटिंग्स में कभी भी प्रीलोडर बदल सकते हैं, इसलिए यह एकतरफ़ा फ़ैसला नहीं है।</string>
 </resources>

@@ -1767,4 +1767,5 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="setup_preloader_use">%1$sを使う</string>
     <string name="setup_rounding_title">カードの角丸</string>
     <string name="setup_speed_title">アニメーション速度</string>
+    <string name="setup_preloader_hint">プリローダーは設定でいつでも変更できるので、一度きりの選択ではありません。</string>
 </resources>

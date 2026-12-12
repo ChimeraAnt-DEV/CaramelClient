@@ -43,7 +43,8 @@
     "setup_next": "Siguiente",
     "setup_back": "Atrás",
     "setup_finish": "Finalizar",
-    "setup_progress_of": "Paso %1$d de %2$d"
+    "setup_progress_of": "Paso %1$d de %2$d",
+    "setup_preloader_hint": "Puedes cambiar de precargador en cualquier momento en Ajustes, así que no es una decisión definitiva."
   },
   "fr": {
     "setup_language_eyebrow": "Étape 1 · Langue",
@@ -89,7 +90,8 @@
     "setup_next": "Suivant",
     "setup_back": "Retour",
     "setup_finish": "Terminer",
-    "setup_progress_of": "Étape %1$d sur %2$d"
+    "setup_progress_of": "Étape %1$d sur %2$d",
+    "setup_preloader_hint": "Vous pouvez changer de préchargeur à tout moment dans les Réglages : ce choix n'est pas définitif."
   },
   "hi": {
     "setup_language_eyebrow": "चरण 1 · भाषा",
@@ -135,7 +137,8 @@
     "setup_next": "आगे",
     "setup_back": "पीछे",
     "setup_finish": "समाप्त",
-    "setup_progress_of": "चरण %1$d / %2$d"
+    "setup_progress_of": "चरण %1$d / %2$d",
+    "setup_preloader_hint": "आप सेटिंग्स में कभी भी प्रीलोडर बदल सकते हैं, इसलिए यह एकतरफ़ा फ़ैसला नहीं है।"
   },
   "id": {
     "setup_language_eyebrow": "Langkah 1 · Bahasa",
@@ -181,7 +184,8 @@
     "setup_next": "Berikutnya",
     "setup_back": "Kembali",
     "setup_finish": "Selesai",
-    "setup_progress_of": "Langkah %1$d dari %2$d"
+    "setup_progress_of": "Langkah %1$d dari %2$d",
+    "setup_preloader_hint": "Kamu bisa mengganti preloader kapan saja di Pengaturan, jadi ini bukan pilihan sekali jalan."
   },
   "ja": {
     "setup_language_eyebrow": "ステップ 1 · 言語",
@@ -227,7 +231,8 @@
     "setup_next": "次へ",
     "setup_back": "戻る",
     "setup_finish": "完了",
-    "setup_progress_of": "ステップ %1$d / %2$d"
+    "setup_progress_of": "ステップ %1$d / %2$d",
+    "setup_preloader_hint": "プリローダーは設定でいつでも変更できるので、一度きりの選択ではありません。"
   },
   "pt": {
     "setup_language_eyebrow": "Passo 1 · Idioma",
@@ -273,7 +278,8 @@
     "setup_next": "Seguinte",
     "setup_back": "Voltar",
     "setup_finish": "Concluir",
-    "setup_progress_of": "Passo %1$d de %2$d"
+    "setup_progress_of": "Passo %1$d de %2$d",
+    "setup_preloader_hint": "Podes trocar de pré-carregador a qualquer momento nas Definições, por isso não é uma escolha definitiva."
   },
   "ru": {
     "setup_language_eyebrow": "Шаг 1 · Язык",
@@ -319,7 +325,8 @@
     "setup_next": "Далее",
     "setup_back": "Назад",
     "setup_finish": "Готово",
-    "setup_progress_of": "Шаг %1$d из %2$d"
+    "setup_progress_of": "Шаг %1$d из %2$d",
+    "setup_preloader_hint": "Прелоадер можно сменить в настройках в любой момент, так что это не окончательный выбор."
   },
   "tr": {
     "setup_language_eyebrow": "Adım 1 · Dil",
@@ -365,7 +372,8 @@
     "setup_next": "İleri",
     "setup_back": "Geri",
     "setup_finish": "Bitir",
-    "setup_progress_of": "Adım %1$d / %2$d"
+    "setup_progress_of": "Adım %1$d / %2$d",
+    "setup_preloader_hint": "Ön yükleyiciyi Ayarlar'dan istediğin zaman değiştirebilirsin, yani bu tek yönlü bir seçim değil."
   },
   "vi": {
     "setup_language_eyebrow": "Bước 1 · Ngôn ngữ",
@@ -411,7 +419,8 @@
     "setup_next": "Tiếp theo",
     "setup_back": "Quay lại",
     "setup_finish": "Hoàn tất",
-    "setup_progress_of": "Bước %1$d / %2$d"
+    "setup_progress_of": "Bước %1$d / %2$d",
+    "setup_preloader_hint": "Bạn có thể đổi trình tải trước bất cứ lúc nào trong Cài đặt, nên đây không phải lựa chọn một chiều."
   },
   "zh-rCN": {
     "setup_language_eyebrow": "第 1 步 · 语言",
@@ -457,6 +466,7 @@
     "setup_next": "下一步",
     "setup_back": "返回",
     "setup_finish": "完成",
-    "setup_progress_of": "第 %1$d 步，共 %2$d 步"
+    "setup_progress_of": "第 %1$d 步，共 %2$d 步",
+    "setup_preloader_hint": "你可以随时在设置里更换预加载器，所以这不是一次性选择。"
   }
 }

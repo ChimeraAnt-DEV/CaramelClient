@@ -1770,4 +1770,5 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="setup_preloader_use">Utiliser %1$s</string>
     <string name="setup_rounding_title">Arrondi des cartes</string>
     <string name="setup_speed_title">Vitesse d\'animation</string>
+    <string name="setup_preloader_hint">Vous pouvez changer de préchargeur à tout moment dans les Réglages : ce choix n\'est pas définitif.</string>
 </resources>

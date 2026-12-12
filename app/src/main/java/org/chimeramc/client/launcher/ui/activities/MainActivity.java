@@ -1153,7 +1153,12 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     @Override
     public void openModsFolder() {
         GameVersion selected = selectedVersion();
-        if (selected == null || selected.modsDir == null) return;
+        // A silent return is why these buttons looked dead on a fresh install: with no instance
+        // there is no mods folder, and nothing said so.
+        if (selected == null || selected.modsDir == null) {
+            toast(R.string.caramel_no_instance);
+            return;
+        }
         // The folder is listed in-app: handing it to a file manager does nothing on a device that
         // has none, and the modal needs a way in regardless of what is installed.
         File root = selected.modsDir;
@@ -1226,7 +1231,10 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     public void openScreenshotsFolder() {
         GameVersion selected = selectedVersion();
         File dataDir = selected == null ? null : activeGameDataDir();
-        if (dataDir == null) return;
+        if (dataDir == null) {
+            toast(R.string.caramel_no_instance);
+            return;
+        }
         if (!LocalFileOpener.openFolder(this, new File(dataDir, "Screenshots"))) {
             toast(R.string.caramel_open_folder_failed);
         }
@@ -1619,8 +1627,13 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     @Override
     public void openInstanceFolder() {
         GameVersion selected = selectedVersion();
-        if (selected == null || selected.versionDir == null) return;
-        LocalFileOpener.openFolder(this, selected.versionDir);
+        if (selected == null || selected.versionDir == null) {
+            toast(R.string.caramel_no_instance);
+            return;
+        }
+        if (!LocalFileOpener.openFolder(this, selected.versionDir)) {
+            toast(R.string.caramel_open_folder_failed);
+        }
     }
 
     @Override

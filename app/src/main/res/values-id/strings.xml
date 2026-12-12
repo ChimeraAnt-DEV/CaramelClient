@@ -1794,4 +1794,5 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="setup_preloader_use">Gunakan %1$s</string>
     <string name="setup_rounding_title">Sudut kartu</string>
     <string name="setup_speed_title">Kecepatan animasi</string>
+    <string name="setup_preloader_hint">Kamu bisa mengganti preloader kapan saja di Pengaturan, jadi ini bukan pilihan sekali jalan.</string>
 </resources>

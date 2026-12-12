@@ -31,6 +31,8 @@ import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -280,11 +282,16 @@ private fun ToggleRow(title: String, desc: String, checked: Boolean, onChange: (
 
 @Composable
 private fun SectionHeader(title: String) {
+    // While searching, a section whose rows all filtered out would still print its title, so a
+    // search for "logcat" listed General, Appearance, Updates and About over empty space.
+    if (LocalSettingsSearching.current) return
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
         Text(title, style = T.Title)
         Spacer(Modifier.height(2.dp))
     }
 }
+
+private val LocalSettingsSearching = compositionLocalOf { false }
 
 /** The font keys and their translated labels, in catalogue order. */
 @Composable
@@ -318,6 +325,7 @@ fun CaramelSettingsPanel(
         q.isEmpty() || title.lowercase().contains(q) || desc.lowercase().contains(q)
 
     val body: @Composable () -> Unit = {
+        CompositionLocalProvider(LocalSettingsSearching provides q.isNotEmpty()) {
         val general = listOf(
             SwitchSpec(
                 stringResource(R.string.reduce_motion),
@@ -835,7 +843,9 @@ fun CaramelSettingsPanel(
         }
 
         SettingsSection(SettingsPage.About, page, searching) {
-        if (state.developerMode) {
+        // A search for "logcat" used to return nothing: the rows matched, but the whole block was
+        // gated on Developer mode, which is off by default. A search now opens the block as well.
+        if (state.developerMode || (searching && developerFlags.isNotEmpty())) {
             SectionHeader(stringResource(R.string.settings_developer_mode))
             ToggleRow(
                 stringResource(R.string.settings_debug_overlay),
@@ -855,6 +865,8 @@ fun CaramelSettingsPanel(
                 height = 34,
             )
         }
+        }
+
         }
 
     }

@@ -31,6 +31,10 @@ anything else (a stray `.zip`, a readme, a `.so` with no manifest) was invisible
   a file manager, and reports `caramel_open_folder_failed` when even that is unavailable.
 - `GlassButton` gained an `enabled` parameter (dimmed, non-clickable) so the up button can grey out
   at the root. It defaults to true, so no existing call site changed.
+- Every folder entry point now says why it did nothing. `openModsFolder`, `openScreenshotsFolder`
+  and `openInstanceFolder` returned silently when no instance was selected, which on a fresh install
+  is every press: the button looked broken rather than unavailable. They toast
+  `caramel_no_instance`, and `openInstanceFolder` also reports `caramel_open_folder_failed`.
 
 ## Do not regress
 
@@ -38,3 +42,5 @@ anything else (a stray `.zip`, a readme, a `.so` with no manifest) was invisible
   pins that every entry is listed (not just recognised mods), that directories sort first, that a
   missing folder is an empty list, and the size/relative-path helpers.
 - The browser must stay scoped to the instance's mods root: `openModsFolderUp` clamps at the root.
+- A folder button must never return without a word: no instance, no file manager and an unwritable
+  folder all end in a toast.

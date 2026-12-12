@@ -1791,4 +1791,5 @@
     <string name="setup_preloader_use">使用 %1$s</string>
     <string name="setup_rounding_title">卡片圆角</string>
     <string name="setup_speed_title">动画速度</string>
+    <string name="setup_preloader_hint">你可以随时在设置里更换预加载器，所以这不是一次性选择。</string>
 </resources>

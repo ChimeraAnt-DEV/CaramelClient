@@ -12,6 +12,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -71,8 +72,11 @@ fun LoaderGlyph(loader: CaramelLoader, modifier: Modifier = Modifier.size(28.dp)
             }
             drawRoundRect(Color(0xFF14141A), Offset.Zero, size, CornerRadius(2.dp.toPx()), Stroke(1.5.dp.toPx()))
         }
-        CaramelLoader.Rust -> Box(modifier, Alignment.Center) {
-            Canvas(Modifier.size(28.dp)) {
+        // The cog is drawn against the box it is given, so a 46.dp glyph in the picker is not a
+        // 28.dp cog floating in the middle of it.
+        CaramelLoader.Rust -> BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+            val side = minOf(maxWidth, maxHeight)
+            Canvas(Modifier.size(side)) {
                 val c = Offset(size.width / 2, size.height / 2)
                 val r = size.width * 0.36f
                 val rust = Color(0xFFDEA584)
@@ -87,7 +91,7 @@ fun LoaderGlyph(loader: CaramelLoader, modifier: Modifier = Modifier.size(28.dp)
                 drawCircle(rust, r + size.width * 0.04f, c)
                 drawCircle(Color(0xFF221612), r * 0.72f, c)
             }
-            Text("R", style = T.Title.copy(color = Color(0xFFDEA584), fontSize = 12.sp_))
+            Text("R", style = T.Title.copy(color = Color(0xFFDEA584), fontSize = (side.value * 0.42f).toDouble().sp_))
         }
         CaramelLoader.Lightning -> Canvas(modifier) {
             val w = size.width

@@ -269,10 +269,12 @@ fun CaramelModCatalogModal(state: CaramelLauncherState) {
                 ) {
                     items(kinds) { kind ->
                         val count = state.mods.count { it.kind.equals(kind, ignoreCase = true) }
-                        GlassPanel(Modifier.fillMaxWidth().height(158.dp), RoundedCornerShape(20.dp)) {
+                        // Content-sized rather than a fixed 158 dp: on a phone in landscape the
+                        // grid is only ~90 dp tall, so a fixed card was always cut mid-badge.
+                        GlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(20.dp)) {
                             Column(
-                                Modifier.fillMaxSize().padding(18.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                Modifier.fillMaxWidth().padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Row(
                                     Modifier.fillMaxWidth(),
@@ -288,7 +290,6 @@ fun CaramelModCatalogModal(state: CaramelLauncherState) {
                                         )
                                     }
                                 }
-                                Spacer(Modifier.weight(1f))
                                 StatusLabel(stringResource(R.string.caramel_mod_catalog_soon), C.Orange)
                             }
                         }

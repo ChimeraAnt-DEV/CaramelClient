@@ -19,11 +19,13 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -311,16 +313,28 @@ fun CaramelModal(
                 enter = scaleIn(scale, initialScale = 0.86f, transformOrigin = origin) + fadeIn(fade),
                 exit = scaleOut(scale, targetScale = 0.96f, transformOrigin = origin) + fadeOut(fade),
             ) {
-                Box(modifier.clickable(remember { MutableInteractionSource() }, null) {}) {
-                    GlassPanel(
-                        Modifier.fillMaxSize(),
-                        RoundedCornerShape(26.dp),
-                        popup = true,
-                        elevation = 40.dp,
-                        opacityFloor = 0.92f,
-                        content = content,
+                // Callers size their card for the big layout (980 x 680 dp and up), which is larger
+                // than a phone in landscape. Clamping here rather than at every call site keeps the
+                // card on screen: Modifier.size() honours the incoming constraints, so the caller's
+                // size is squeezed into the window instead of running off the bottom edge.
+                BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    val fit = Modifier.sizeIn(
+                        maxWidth = (maxWidth - 24.dp).coerceAtLeast(240.dp),
+                        maxHeight = (maxHeight - 24.dp).coerceAtLeast(200.dp),
                     )
-                    ModalGrabHandle(onDismiss, Modifier.align(Alignment.TopCenter))
+                    Box(fit) {
+                        Box(modifier.clickable(remember { MutableInteractionSource() }, null) {}) {
+                            GlassPanel(
+                                Modifier.fillMaxSize(),
+                                RoundedCornerShape(26.dp),
+                                popup = true,
+                                elevation = 40.dp,
+                                opacityFloor = 0.92f,
+                                content = content,
+                            )
+                            ModalGrabHandle(onDismiss, Modifier.align(Alignment.TopCenter))
+                        }
+                    }
                 }
             }
         }
