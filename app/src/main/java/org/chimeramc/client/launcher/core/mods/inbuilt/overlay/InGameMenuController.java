@@ -350,11 +350,28 @@ public final class InGameMenuController {
      */
     public boolean handleTouch(MotionEvent event) {
         if (event == null || !PreloaderMenu.isOpen()) return false;
+        final int action = event.getActionMasked();
+        // Only the pointer the menu is following is forwarded: ImGui has one mouse, so a second
+        // finger used to be dropped while the first stayed "down" forever, which left the menu
+        // holding a press it never released.
+        if (action == MotionEvent.ACTION_POINTER_DOWN) return true;
+        if (action == MotionEvent.ACTION_POINTER_UP) {
+            if (event.getActionIndex() != 0) return true;
+            // The tracked finger lifted while another stayed down: release the press here, and let
+            // the remaining finger land as a fresh touch on its next move.
+            PreloaderMenu.pushTouch(MotionEvent.ACTION_UP, event.getX(), event.getY(), 0f, 0f);
+            return true;
+        }
         final float x = event.getX();
         final float y = event.getY();
-        // The game view's size is the surface the menu draws into, so the coordinate maps 1:1. The
-        // view size is passed so the native side can scale if it ever differs (a letterboxed surface).
-        PreloaderMenu.pushTouch(event.getActionMasked(), x, y, 0f, 0f);
+        // The menu draws at the GL viewport size, which is the render target and not always the
+        // window: a render scale below 1 makes every raw coordinate land on the wrong control.
+        // The decor view is the coordinate space the event is already in, so the native side can
+        // scale from it to the viewport.
+        final android.view.View decor = activity == null ? null : activity.getWindow().getDecorView();
+        final float viewWidth = decor == null ? 0f : decor.getWidth();
+        final float viewHeight = decor == null ? 0f : decor.getHeight();
+        PreloaderMenu.pushTouch(action, x, y, viewWidth, viewHeight);
         return true;
     }
 
