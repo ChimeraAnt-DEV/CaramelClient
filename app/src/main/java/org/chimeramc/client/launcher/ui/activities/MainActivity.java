@@ -410,30 +410,60 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
                 });
                 return;
             }
-            final String xuid = accountForFetch.xuid;
-            final String[] tokens = xsts;
-            friendsClient.fetchGraph(xuid, tokens[0], tokens[1], (graph, error) -> runOnUiThread(() -> {
-                List<CaramelFriendInfo> rows = new ArrayList<>();
-                if (graph != null) {
-                    // Requests first: a request that is not at the top of the list is a request the
-                    // user never sees, which is the state this list was in before the split.
-                    addFriendRows(rows, graph.incoming, CaramelFriendRelation.REQUEST_RECEIVED);
-                    addFriendRows(rows, graph.friends, CaramelFriendRelation.FRIEND);
-                    addFriendRows(rows, graph.outgoing, CaramelFriendRelation.REQUEST_SENT);
-                }
-                friendsLoading = false;
-                // A read that came back with a reason did not succeed, so it is retried on the next
-                // resume; only a clean read (even an empty one) marks the account as loaded. A
-                // follow-read failure still returns the friend list, so it counts as loaded with
-                // its reason on screen rather than looping the whole read.
-                friendsLoaded = graph != null;
-                mutateState(s -> {
-                    s.setFriends(rows);
-                    s.setFriendsFailed(error != null);
-                    s.setFriendsLoading(false);
-                    s.setFriendsStatus(error == null ? "" : friendsErrorText(error));
-                });
-            }));
+            fetchFriends(accountForFetch, xsts);
+        });
+    }
+
+    /**
+     * Reads the official Minecraft Services friends list first, then falls back to PeopleHub.
+     *
+     * <p>{@code api.minecraftservices.com/friends} is the endpoint the game itself uses, and it is
+     * the account's authoritative list. It needs a Minecraft Services bearer rather than the Xbox
+     * Live XSTS token, so one is minted here (off the UI thread). When that read fails — an account
+     * whose services list is not served, or a mint that could not complete — the old PeopleHub path
+     * runs, so a fallback costs a retry and never an empty list with no explanation.
+     */
+    private void fetchFriends(MsftAccountStore.MsftAccount account, String[] tokens) {
+        String bearer = MsftAuthManager.minecraftServicesBearer(account);
+        if (bearer == null) {
+            fetchFriendsViaPeopleHub(account, tokens);
+            return;
+        }
+        friendsClient.fetchMinecraftServices(bearer, (graph, error) -> {
+            if (graph == null && error != null) {
+                fetchFriendsViaPeopleHub(account, tokens);
+            } else {
+                runOnUiThread(() -> applyFriendsGraph(graph, error));
+            }
+        });
+    }
+
+    private void fetchFriendsViaPeopleHub(MsftAccountStore.MsftAccount account, String[] tokens) {
+        friendsClient.fetchGraph(account.xuid, tokens[0], tokens[1],
+                (graph, error) -> runOnUiThread(() -> applyFriendsGraph(graph, error)));
+    }
+
+    /** Draws one friends read into the state, with received requests first. */
+    private void applyFriendsGraph(XboxPeopleHub.Graph graph, String error) {
+        List<CaramelFriendInfo> rows = new ArrayList<>();
+        if (graph != null) {
+            // Requests first: a request that is not at the top of the list is a request the user
+            // never sees, which is the state this list was in before the split.
+            addFriendRows(rows, graph.incoming, CaramelFriendRelation.REQUEST_RECEIVED);
+            addFriendRows(rows, graph.friends, CaramelFriendRelation.FRIEND);
+            addFriendRows(rows, graph.outgoing, CaramelFriendRelation.REQUEST_SENT);
+        }
+        friendsLoading = false;
+        // A read that came back with a reason did not succeed, so it is retried on the next resume;
+        // only a clean read (even an empty one) marks the account as loaded. A follow-read failure
+        // still returns the friend list, so it counts as loaded with its reason on screen rather
+        // than looping the whole read.
+        friendsLoaded = graph != null;
+        mutateState(s -> {
+            s.setFriends(rows);
+            s.setFriendsFailed(error != null);
+            s.setFriendsLoading(false);
+            s.setFriendsStatus(error == null ? "" : friendsErrorText(error));
         });
     }
 
