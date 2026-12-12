@@ -129,6 +129,13 @@ fun CaramelModsScreen(
         {
             SearchField(q, { q = it }, stringResource(R.string.caramel_search_mods), Modifier.width(300.dp))
             Spacer(Modifier.width(10.dp))
+            GlassButton(
+                stringResource(R.string.caramel_mod_catalog),
+                { state.modCatalogOpen = true },
+                icon = Icons.Rounded.Extension,
+                height = 38,
+            )
+            Spacer(Modifier.width(8.dp))
             PrimaryButton(
                 stringResource(R.string.caramel_import_mod),
                 onImport,
@@ -195,6 +202,103 @@ fun CaramelModsScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The mod catalogue: the columned, CurseForge-shaped landing page the Mods tab links to.
+ *
+ * <p>The catalogue is not shipped, so this is deliberately a preview rather than a fake store: the
+ * cards are the real categories the instance's mods already carry, each counted from the live list,
+ * and the badge says "Coming soon" instead of pretending a download exists.
+ */
+@Composable
+fun CaramelModCatalogModal(state: CaramelLauncherState) {
+    CaramelModal(state.modCatalogOpen, { state.modCatalogOpen = false }, Modifier.size(980.dp, 680.dp)) {
+        Column(Modifier.fillMaxSize()) {
+            CaramelModalHeader(
+                stringResource(R.string.caramel_mod_catalog_title),
+                stringResource(R.string.caramel_mod_catalog_sub),
+                { state.modCatalogOpen = false },
+            ) {
+                GlassButton(
+                    stringResource(R.string.caramel_mod_catalog_soon),
+                    {},
+                    icon = Icons.Rounded.Extension,
+                    height = 32,
+                    enabled = false,
+                )
+            }
+            CaramelRule()
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                GlassPanel(Modifier.fillMaxWidth().height(112.dp), RoundedCornerShape(22.dp)) {
+                    Box(
+                        Modifier.matchParentSize().background(
+                            Brush.horizontalGradient(listOf(C.Caramel.copy(0.26f), C.Blue.copy(0.10f))),
+                        ),
+                    )
+                    Row(
+                        Modifier.fillMaxSize().padding(horizontal = 26.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    ) {
+                        IconTile(Icons.Rounded.Extension, C.Caramel, 56)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(stringResource(R.string.caramel_mod_catalog_soon), style = T.Title)
+                            Text(
+                                stringResource(R.string.caramel_mod_catalog_body),
+                                style = T.Body.copy(fontSize = TSize.Small),
+                            )
+                        }
+                    }
+                }
+                val kinds = remember(state.mods) {
+                    state.mods.map { it.kind }.filter { it.isNotBlank() }.distinct()
+                        .ifEmpty { listOf("Performance", "Visual", "Utility", "PvP", "Cosmetics", "HUD") }
+                }
+                LazyVerticalGrid(
+                    GridCells.Fixed(3),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    items(kinds) { kind ->
+                        val count = state.mods.count { it.kind.equals(kind, ignoreCase = true) }
+                        GlassPanel(Modifier.fillMaxWidth().height(158.dp), RoundedCornerShape(20.dp)) {
+                            Column(
+                                Modifier.fillMaxSize().padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    IconTile(Icons.Rounded.Extension, accents[kind.hashCode().and(0x7fffffff) % accents.size], 42)
+                                    Column(Modifier.weight(1f)) {
+                                        Text(kind.replaceFirstChar { it.uppercaseChar() }, style = T.Subtitle)
+                                        Text(
+                                            stringResource(R.string.caramel_mod_catalog_category_count, count),
+                                            style = T.Caption,
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.weight(1f))
+                                StatusLabel(stringResource(R.string.caramel_mod_catalog_soon), C.Orange)
+                            }
+                        }
+                    }
+                }
+                Text(
+                    stringResource(R.string.caramel_mod_catalog_footer),
+                    style = T.Caption,
+                    color = C.Text3,
+                )
             }
         }
     }

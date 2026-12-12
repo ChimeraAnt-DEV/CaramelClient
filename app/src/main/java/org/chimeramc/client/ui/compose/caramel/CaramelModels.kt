@@ -377,7 +377,7 @@ class CaramelLauncherState {
     val anyModalOpen: Boolean
         get() = launchMenu || instanceSettings || launcherSettings || screenshotsModal || friendsAll ||
             newsAll || aboutOpen || releaseNotesOpen || addFriend || addAccount || accountSettings ||
-            modsFolderOpen || signInWebOpen || webUrl.isNotEmpty() || searchOpen
+            modsFolderOpen || modCatalogOpen || signInWebOpen || webUrl.isNotEmpty() || searchOpen
 
     var launchMenu by mutableStateOf(false)
     var instanceSettings by mutableStateOf(false)
@@ -493,6 +493,9 @@ class CaramelLauncherState {
 
     /** Whether the in-app mods-folder browser is open. */
     var modsFolderOpen by mutableStateOf(false)
+
+    /** Whether the mod-catalogue modal is open. The catalogue itself is not shipped yet. */
+    var modCatalogOpen by mutableStateOf(false)
 
     /** Whether the Add server modal is open. */
     var addServer by mutableStateOf(false)

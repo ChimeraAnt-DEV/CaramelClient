@@ -154,6 +154,7 @@ fun CaramelLauncherScreen(
         CaramelAccountSettingsModal(state, actions)
         CaramelAddFriendModal(state, actions)
         CaramelModsFolderModal(state, actions)
+        CaramelModCatalogModal(state)
         CaramelAddServerModal(state, actions)
         CaramelInstanceSettingsModal(state, actions)
         CaramelWebModal(state)
