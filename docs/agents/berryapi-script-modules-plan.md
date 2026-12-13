@@ -241,10 +241,9 @@ timestamp, `on_tick heartbeat: 60 ticks`, and the log tail. **Reload** produced 
 `-- dev reload <ms>` line in the device copy.
 
 **Still open:** `BERRY_GetScriptApi` (S2.4) for status/reload without file reads; multi-script
-loading; S6.1/S6.2 (HUD/cosmetics as scripts); the **rustyloader** prebuilt
-(`libcaramel_rusty.so`) must be rebuilt from `app/src/main/rust/rusty` to carry the same JNI pump —
-the C++ bridge/JNI in that submodule is updated, but the Rust artifact predates it, so Rusty mode
-still runs `on_load` only.
+loading; S6.1/S6.2 (HUD/cosmetics as scripts). Both preloaders carry the pump: the sweetloader and
+the C++ `rustyloader` (`librustyloader.so`, built from the updated submodule) both export
+`nativePumpFrame`; `libcaramel_rusty.so` is the Rusty-mode **planner** and needs no JNI.
 
 ## 6. Security model (must hold before third-party scripts)
 
