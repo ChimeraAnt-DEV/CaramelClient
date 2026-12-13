@@ -247,6 +247,12 @@ pointers are borrowed until its next tick), the JNI returns `key=value` lines, a
 screen prefers the live state when the host is attached; the launcher process always has the
 library auto-attached with no script, so an all-zero status there falls back to the log.
 
+**Render backend (2026-12-13):** the GL backends resolved `eglGetProcAddress` and every GL entry
+through `dlsym(RTLD_DEFAULT)`, which cannot see the game's `libEGL`/`libGLESv2` in the app's linker
+namespace, so the host looked headless. Both now fall back to explicit `dlopen("libEGL.so")` /
+`dlopen("libGLESv2.so"|"libGLESv3.so")` handles; on device the log moved from `no eglGetProcAddress`
+to `partial GLES2 symbols`, and the GLES handle completes the table.
+
 **Still open:** multi-script loading; S6.1/S6.2 (HUD/cosmetics as scripts). Both preloaders carry
 the pump and the status JNI: the sweetloader and the C++ `rustyloader` (`librustyloader.so`, built
 from the updated submodule); `libcaramel_rusty.so` is the Rusty-mode **planner** and needs no JNI.
