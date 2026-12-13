@@ -1,13 +1,14 @@
 {
   "author": "Lynxifyy",
   "capabilities": [
-    "fileio"
+    "fileio",
+    "hud"
   ],
   "entry": "main.luau",
   "name": "caramel-bootstrap",
-  "payload_hash": "e3c3a9058749c98939ac2ab2b5ab82d35edf0f11e1369b9123f64ef6233c9635",
-  "signature": "b88199b3abf1426f9af407737ac7ee1a70a565e8eac292c69ec1214bd3afc1c036fb53c1233d618ca512c22703917b54992e0ad17f8e7a65cc2a0fd7fcba0702",
+  "payload_hash": "22afb4ae2e8ab2ef089f450b206de9ce202a7f556c04108ed2197cd4c9305b7d",
+  "signature": "86baa7eef76b664eb842df362a6fe5fb8182fe8a415b3629ac89015b9b66aa37000052234d0bf6c5916fb80cd650050810c553283ccd483afabc52925aeea00e",
   "signature_algo": "ed25519",
-  "source_sha256": "8603a2870af5599906c8ba1e01ac1149f4158336efc58165b6b1529229b1a2b0",
+  "source_sha256": "4e3e4cbea60e50ba499a3e2874500fa951772f241d58fdef202a2e23e332a919",
   "version": "1.0.0"
 }

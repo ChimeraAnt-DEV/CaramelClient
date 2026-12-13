@@ -193,7 +193,7 @@ must leave the tree green. "Device" means the Mobilebox phone with a Bedrock APK
 - **Acceptance (device):** a tampered pack is refused with the same reason as today; a good pack's
   hash matches the launcher's report.
 
-### P6 — Mod-like behaviour as scripts (tick/frame pump shipped; S6.1-S6.3 open)
+### P6 — Mod-like behaviour as scripts (tick/frame pump + S6.1 HUD shipped; S6.2-S6.3 open)
 
 - **S6.1** Port the 50 reachable PvP/HUD catalogue entries to Luau using `Hud`/`Ui`/`Pvp`/`Render`/
   `Touch`/`Radial`/`Input`. Ship them as first-party signed scripts.
@@ -253,7 +253,14 @@ namespace, so the host looked headless. Both now fall back to explicit `dlopen("
 `dlopen("libGLESv2.so"|"libGLESv3.so")` handles; on device the log moved from `no eglGetProcAddress`
 to `partial GLES2 symbols`, and the GLES handle completes the table.
 
-**Still open:** multi-script loading; S6.1/S6.2 (HUD/cosmetics as scripts). Both preloaders carry
+**S6.1 HUD script (2026-12-13):** the bundled script creates a panel and a label through
+`hud.create_panel`/`hud.create_label`, attaches them, toggles them every 40 ticks
+(`hud.set_visible`), and `on_frame` writes `hud.stats()` to `hud.txt`. The host harness
+(`make berry-run && build/berry-run run <dir> --dev --ticks 120 --frames 120`) reports
+`capabilities: fileio, hud` and `ok: 120 tick(s), 120 frame(s)`; the device screenshot is pending
+the Mobilebox pool.
+
+**Still open:** multi-script loading; S6.2 (cosmetics as scripts), S6.3 (engine hooks). Both preloaders carry
 the pump and the status JNI: the sweetloader and the C++ `rustyloader` (`librustyloader.so`, built
 from the updated submodule); `libcaramel_rusty.so` is the Rusty-mode **planner** and needs no JNI.
 
