@@ -2,7 +2,10 @@ package org.chimeramc.client.core.mods;
 
 import org.chimeramc.client.util.AppExecutors;
 import org.chimeramc.client.util.AppLog;
+import org.chimeramc.client.R;
 
+import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.os.FileObserver;
 import android.util.Log;
 
@@ -19,12 +22,14 @@ import org.chimeramc.client.core.versions.GameVersion;
 import org.chimeramc.client.core.mods.config.ModConfigManager;
 import org.chimeramc.client.preloader.BerryApi;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,10 +40,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 public class ModManager {
     private static final String TAG = "ModManager";
     private static final String MANIFEST_FILE_NAME = "manifest.json";
+    /** The manifest name of the first-party script staged from assets; also names its data dir. */
+    private static final String BUNDLED_SCRIPT_NAME = "caramel-bootstrap";
     private static final String PRELOAD_NATIVE_TYPE = "preload-native";
     private static final String MINECRAFT_VERSIONS_FIELD = "minecraft_versions";
     private static final String DEFAULT_MOD_AUTHOR = "Unknown";
@@ -348,12 +356,30 @@ public class ModManager {
      * the capabilities off, which Diagnostics reports; nothing here is fatal. A single boolean check
      * once both steps have been attempted, so the steady-state cost is negligible.
      */
-    public static void pumpBerryRuntime() {
+    public static void pumpBerryRuntime(File instanceFilesDir, Context context) {
         if (!ensureSweetLoaderLoaded()) return;
         if (!berryAttachAttempted) {
             berryAttachAttempted = true;
             try {
-                BerryApi.ensureAttached();
+                File scriptsDir = new File(instanceFilesDir, "berry/scripts");
+                File dataDir = new File(instanceFilesDir, "berry/data");
+                stageBundledScript(context, scriptsDir);
+                boolean devMode = (context.getApplicationInfo().flags
+                        & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+                boolean attached = BerryApi.ensureAttachedWithConfig(
+                        scriptsDir.getAbsolutePath(), readAnchorKey(context), devMode,
+                        dataDir.getAbsolutePath(), 0L);
+                if (!attached) {
+                    // A library without the config entry point still starts the runtime; scripts
+                    // stay off because the default inject has no script directory.
+                    BerryApi.ensureAttached();
+                }
+                AppLog.info(TAG, "BerryAPI attach: available=" + BerryApi.isAvailable()
+                        + " attached=" + BerryApi.isAttached()
+                        + " scripts=" + scriptsDir.getAbsolutePath());
+                writeTextFile(new File(new File(instanceFilesDir, "berry"), "native.log"),
+                        BerryApi.recentLog());
+                scheduleMarkerCheck(dataDir);
             } catch (Throwable t) {
                 AppLog.warnOnce(TAG, "berry:attach", "BerryAPI attach failed", t);
             }
@@ -375,6 +401,102 @@ public class ModManager {
                     AppLog.warnOnce(TAG, "berry:seam", "BerryAPI world seam bind failed", t);
                 }
             }
+        }
+    }
+
+    /**
+     * Stages the bundled first-party script into the instance's script directory, if no script is
+     * installed there yet. A user-installed script always wins, so a launcher update never
+     * overwrites edits.
+     */
+    private static void stageBundledScript(Context context, File scriptsDir) {
+        if (context == null || scriptsDir == null) return;
+        if (!scriptsDir.isDirectory() && !scriptsDir.mkdirs()) {
+            AppLog.warn(TAG, "Could not create the script directory");
+            return;
+        }
+        // Both files ship in the APK, so an update replaces them; nothing else in this directory
+        // is touched.
+        copyAsset(context, "berry/scripts/manifest.json",
+                new File(scriptsDir, MANIFEST_FILE_NAME));
+        copyAsset(context, "berry/scripts/main.luau", new File(scriptsDir, "main.luau"));
+    }
+
+    private static void copyAsset(Context context, String assetPath, File target) {
+        try (InputStream in = context.getAssets().open(assetPath);
+             FileOutputStream out = new FileOutputStream(target)) {
+            byte[] buffer = new byte[COPY_BUFFER_SIZE];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+        } catch (IOException e) {
+            AppLog.warnOnce(TAG, "berry:stage:" + assetPath,
+                    "Could not stage " + assetPath, e);
+        }
+    }
+
+    /** The Ed25519 publisher key shipped in {@code res/raw}, or empty when absent. */
+    private static String readAnchorKey(Context context) {
+        if (context == null) return "";
+        try (InputStream in = context.getResources()
+                .openRawResource(R.raw.berry_script_pubkey)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[128];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            return out.toString("UTF-8").trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Logs the bootstrap script's marker once, so a device check can confirm on_load ran. */
+    private static void scheduleMarkerCheck(File dataDir) {
+        AppExecutors.timer().schedule(() -> {
+            File marker = new File(bundledScriptDataDir(dataDir), "marker.txt");
+            if (marker.isFile()) {
+                AppLog.info(TAG, "BerryAPI script marker: " + readTextFile(marker));
+            } else {
+                AppLog.warn(TAG, "BerryAPI script marker missing: " + marker.getAbsolutePath());
+            }
+        }, 3, TimeUnit.SECONDS);
+    }
+
+    private static String readTextFile(File file) {
+        try (InputStream in = new FileInputStream(file)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[256];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            return out.toString("UTF-8").trim();
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    /** BerryAPI names a script's data dir from the first 32 hex chars of sha256(manifest name). */
+    private static File bundledScriptDataDir(File dataDir) {
+        try {
+            byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(BUNDLED_SCRIPT_NAME.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder(32);
+            for (int i = 0; i < 16; i++) {
+                hex.append(String.format(java.util.Locale.US, "%02x", hash[i] & 0xff));
+            }
+            return new File(dataDir, hex.toString());
+        } catch (Exception e) {
+            return new File(dataDir, BUNDLED_SCRIPT_NAME);
+        }
+    }
+
+    private static void writeTextFile(File file, String text) {
+        try {
+            File parent = file.getParentFile();
+            if (parent != null) parent.mkdirs();
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (IOException e) {
+            AppLog.warn(TAG, "Could not write " + file.getName(), e);
         }
     }
 

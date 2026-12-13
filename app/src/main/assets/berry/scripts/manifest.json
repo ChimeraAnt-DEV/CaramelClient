@@ -1,0 +1,13 @@
+{
+  "author": "Lynxifyy",
+  "capabilities": [
+    "fileio"
+  ],
+  "entry": "main.luau",
+  "name": "caramel-bootstrap",
+  "payload_hash": "7b8139c421196dc8fe3dff6d1132c677436d208abe70dcd1895b8b73a1725bd7",
+  "signature": "a86b3e3955e41c639f777f8abfe29e855d20a94dd892c93bbeb825da1383ad13c4a099a139cc87510215d8763e9212d3ce97968b29672b5a6645688fd778060b",
+  "signature_algo": "ed25519",
+  "source_sha256": "1536e30b6f585b960f871bdd9641511512e65ccfb09fa3f9ad23696077710486",
+  "version": "1.0.0"
+}

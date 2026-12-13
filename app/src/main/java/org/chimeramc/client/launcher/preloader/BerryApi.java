@@ -409,6 +409,37 @@ public final class BerryApi {
     }
 
     /**
+     * Attaches BerryAPI with the script host configured, at most once per process.
+     *
+     * <p>This is the config entry point: it passes the per-instance script and data directories, the
+     * Ed25519 publisher anchor and the dev-mode flag to {@code BERRY_InjectWithConfig}, so BerryAPI
+     * builds its client and loads the script from {@code scriptDirectory}. An empty string is
+     * BerryAPI's "not configured" value. A library without the config symbol falls back to {@link
+     * #ensureAttached()}, which starts the runtime but leaves scripts off.
+     *
+     * <p>Fail-closed and never fatal: a missing library or a failed attach returns false and leaves
+     * {@link #isAttached()} false, so the dependent features stay greyed rather than half-installed.
+     */
+    public static boolean ensureAttachedWithConfig(String scriptDirectory, String anchorKey,
+            boolean devMode, String dataDirectory, long localPlayerId) {
+        try {
+            return nativeEnsureAttachedWithConfig(scriptDirectory, anchorKey, devMode,
+                    dataDirectory, localPlayerId);
+        } catch (UnsatisfiedLinkError e) {
+            return false;
+        }
+    }
+
+    /** The last lines BerryAPI logged, joined by newlines; empty when the library is absent. */
+    public static String recentLog() {
+        try {
+            return nativeRecentLog();
+        } catch (UnsatisfiedLinkError e) {
+            return "";
+        }
+    }
+
+    /**
      * Binds the launcher's local-player seam into BerryAPI, so its world/entity reads can return
      * real values instead of failing closed.
      *
@@ -486,7 +517,12 @@ public final class BerryApi {
 
     private static native boolean nativeEnsureAttached();
 
+    private static native boolean nativeEnsureAttachedWithConfig(String scriptDirectory,
+            String anchorKey, boolean devMode, String dataDirectory, long localPlayerId);
+
     private static native String nativeVersion();
+
+    private static native String nativeRecentLog();
 
     private static native int nativeCapabilities();
 

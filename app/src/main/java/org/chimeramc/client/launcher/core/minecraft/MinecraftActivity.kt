@@ -1071,7 +1071,7 @@ open class MinecraftActivity : MainActivity(), PojavControlsHost {
         ModManager.pumpGameHookInstall()
         // Start the bundled BerryAPI runtime (attach + world seam) at the same deferred point, once
         // the engine is up; fail-closed, so an absent library leaves the capabilities off.
-        ModManager.pumpBerryRuntime()
+        ModManager.pumpBerryRuntime(getFilesDir(), this)
         // Tick the .universe engine mods once per frame with this frame's delta. Cheap when nothing
         // is live (a single volatile read), and the loader refuses a re-entrant call rather than
         // deadlocking the game thread. The mod's own hook callbacks are pumped inside the loader's
