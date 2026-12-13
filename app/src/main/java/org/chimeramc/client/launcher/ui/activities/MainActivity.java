@@ -1168,6 +1168,19 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     }
 
     @Override
+    public void openScripts() {
+        GameVersion selected = selectedVersion();
+        if (selected == null) {
+            toast(R.string.caramel_no_instance);
+            return;
+        }
+        File root = LauncherStorage.getStorageFilesRoot(this, selected.getStorageProfileId(),
+                selected.versionIsolation, false);
+        startActivity(new Intent(this, BerryScriptsActivity.class)
+                .putExtra(BerryScriptsActivity.EXTRA_INSTANCE_FILES_DIR, root.getAbsolutePath()));
+    }
+
+    @Override
     public void openModsFolderEntry(CaramelFileEntry entry) {
         GameVersion selected = selectedVersion();
         if (selected == null || selected.modsDir == null || entry == null) return;

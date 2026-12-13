@@ -53,6 +53,12 @@ REQUIRED_SYMBOLS = {
         # while the launcher believes scripting is available.
         "BERRY_InjectWithConfig",
     ],
+    # The host pump the launcher calls each frame. Without these the script host runs on_load
+    # only; the bundled script's on_tick heartbeat exists to prove they are wired.
+    "script pump": [
+        "BERRY_OnFrame",
+        "BERRY_OnGameTick",
+    ],
     "world seam": [
         "BERRY_SetWorldSeam",
         "BERRY_ClearWorldSeam",

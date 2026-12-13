@@ -70,6 +70,8 @@ public class ModManager {
     /** One-shot gates for the bundled BerryAPI runtime, pumped from the game's frame tick. */
     private static volatile boolean berryAttachAttempted;
     private static volatile boolean berrySeamAttempted;
+    /** Set once the attach attempt has run, so the per-frame pump is a single field read. */
+    private static volatile boolean berryAttached;
     private File modsDir;
     private File configFile;
     private final Map<String, Boolean> enabledMap = new LinkedHashMap<>();
@@ -383,6 +385,7 @@ public class ModManager {
             } catch (Throwable t) {
                 AppLog.warnOnce(TAG, "berry:attach", "BerryAPI attach failed", t);
             }
+            berryAttached = BerryApi.isAttached();
         }
         if (!berrySeamAttempted) {
             // Only worth binding once the runtime reports a live hook backend; a seam bound before
@@ -402,6 +405,12 @@ public class ModManager {
                 }
             }
         }
+    }
+
+    /** Pumps BerryAPI's frame and tick; a no-op until the runtime is attached. */
+    public static void pumpBerryFrame(double dtSeconds) {
+        if (!berryAttached) return;
+        BerryApi.pumpFrame(dtSeconds);
     }
 
     /**

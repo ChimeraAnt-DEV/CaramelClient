@@ -439,6 +439,15 @@ public final class BerryApi {
         }
     }
 
+    /** Pumps BerryAPI's frame and 20 Hz tick from the game's frame pump. */
+    public static void pumpFrame(double dtSeconds) {
+        try {
+            nativePumpFrame(dtSeconds);
+        } catch (UnsatisfiedLinkError e) {
+            // An older preloader has no pump; the script host then stays on on_load only.
+        }
+    }
+
     /**
      * Binds the launcher's local-player seam into BerryAPI, so its world/entity reads can return
      * real values instead of failing closed.
@@ -523,6 +532,8 @@ public final class BerryApi {
     private static native String nativeVersion();
 
     private static native String nativeRecentLog();
+
+    private static native void nativePumpFrame(double dtSeconds);
 
     private static native int nativeCapabilities();
 

@@ -143,7 +143,7 @@ must leave the tree green. "Device" means the Mobilebox phone with a Bedrock APK
   logcat shows the client built and the script loaded, and the marker file exists. With no script
   directory the launcher behaves exactly as today.
 
-### P2 — Script packaging, signing and the Scripts UI
+### P2 — Script packaging, signing and the Scripts UI (S2.1-S2.3 shipped; S2.4 open)
 
 - **S2.1** `core/berry/BerryScriptStore`: list/install/uninstall scripts, parse `manifest.json`,
   validate the declared `api_version`, stage atomically into the instance root.
@@ -193,7 +193,7 @@ must leave the tree green. "Device" means the Mobilebox phone with a Bedrock APK
 - **Acceptance (device):** a tampered pack is refused with the same reason as today; a good pack's
   hash matches the launcher's report.
 
-### P6 — Mod-like behaviour as scripts
+### P6 — Mod-like behaviour as scripts (tick/frame pump shipped; S6.1-S6.3 open)
 
 - **S6.1** Port the 50 reachable PvP/HUD catalogue entries to Luau using `Hud`/`Ui`/`Pvp`/`Render`/
   `Touch`/`Radial`/`Input`. Ship them as first-party signed scripts.
@@ -211,6 +211,40 @@ must leave the tree green. "Device" means the Mobilebox phone with a Bedrock APK
 - **S7.3** Reserve Rust for launcher-side offline work (replay transcode, bulk hashing) and reuse the
   existing `sweetloader/rust` workspace.
 - **Acceptance:** the profiler shows the hot path inside budget; no second native runtime appears.
+
+## 5.1 Progress (2026-12-13): P2 and the host tick/frame pump
+
+**P2 shipped (device-verified):**
+- `tools/berry-sign.py` is the signer/verifier; the bundled script is signed with the
+  `72253b0d…66ea` anchor and re-signed on every edit (`source_sha256 8603a287…`, `payload_hash
+  e3c3a905…`).
+- The launcher stages the script into `<instance>/berry/scripts` on every game launch (the old
+  "only if absent" rule left stale copies after an APK update).
+- The **Scripts** screen (`BerryScriptsActivity`, reached from the CaramelClient app menu) shows the
+  staged manifest, the load state read from `berry/native.log` (last `BerryClient attached (script:
+  ...)` line), the marker and `on_tick` heartbeat, and the log tail. **Reload** appends a dev comment
+  to `main.luau` (the loader's revision is a content hash, so touching mtime is not a reload); in a
+  release build it refuses, because an edited signed script fails its source hash by design.
+
+**The pump (new, and the prerequisite for P6):** BerryAPI exported **no** tick or frame entry point,
+so on device only `on_load` ever ran. The library now exports `BERRY_OnGameTick(i64)` and
+`BERRY_OnFrame()`; the sweetloader bridge resolves them and `PumpFrame(dt)` drives the frame every
+game frame and a 20 Hz tick through a capped accumulator. `MinecraftActivity.tick()` calls
+`ModManager.pumpBerryFrame(frameDeltaSeconds())` beside the existing `pumpBerryRuntime`. The library
+was rebuilt for arm64 with `tools/build-android.sh` (NDK 28.2); the parent ships the rebuilt
+`libBerryAPI.so` and `scripts/verify_berryapi_abi.py` now requires the two symbols (21 total).
+
+**Device proof** (`ph_mxj74xjflqvm`, Android 14, app OV.3): `marker.txt` = `caramel-bootstrap loaded`;
+`ticks.txt` = **60** after the game's first 3 s of frames (the modal sign-in screen pauses the game
+loop, so it does not grow until a world/menu ticks); the Scripts screen shows `Loaded`, the marker
+timestamp, `on_tick heartbeat: 60 ticks`, and the log tail. **Reload** produced the toast and the
+`-- dev reload <ms>` line in the device copy.
+
+**Still open:** `BERRY_GetScriptApi` (S2.4) for status/reload without file reads; multi-script
+loading; S6.1/S6.2 (HUD/cosmetics as scripts); the **rustyloader** prebuilt
+(`libcaramel_rusty.so`) must be rebuilt from `app/src/main/rust/rusty` to carry the same JNI pump —
+the C++ bridge/JNI in that submodule is updated, but the Rust artifact predates it, so Rusty mode
+still runs `on_load` only.
 
 ## 6. Security model (must hold before third-party scripts)
 

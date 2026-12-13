@@ -193,6 +193,16 @@
             tools:ignore="DiscouragedApi"
             android:label="@string/diagnostics_title" />
 
+        <!-- The BerryAPI script panel (P2): what this instance stages, whether the game loaded it,
+             and the runtime log. Reads the game process's files, so it works with the game closed. -->
+        <activity
+            android:name="org.chimeramc.client.ui.activities.BerryScriptsActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            tools:ignore="DiscouragedApi"
+            android:label="@string/caramel_scripts_title" />
+
         <!-- The in-app changelog, rendered from the bundled CHANGELOG.md. -->
         <!-- Hidden UI gallery: reached by tapping the version 7 times in Settings > Updates. -->
         <!-- Accounts Management -->

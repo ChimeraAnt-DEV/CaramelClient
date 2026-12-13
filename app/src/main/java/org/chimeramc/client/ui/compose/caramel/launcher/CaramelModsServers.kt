@@ -143,7 +143,9 @@ fun CaramelModsScreen(
                 height = 38,
             )
             Spacer(Modifier.width(8.dp))
-            GlassButton(stringResource(R.string.caramel_open_mods_folder), onOpenFolder, icon = Icons.Rounded.Folder)
+            // Icon-only: the header row is already at the screen width, so the label was clipped
+            // and its measured width overlapped the neighbouring button.
+            GlassButton(null, onOpenFolder, icon = Icons.Rounded.Folder, height = 38)
         },
     ) {
         // The chips filter on the runtime kind the catalogue actually carries. The old

@@ -46,6 +46,8 @@ object CaramelLauncherHost {
         fun deleteServer(server: CaramelServerInfo)
         fun toggleServerFavourite(server: CaramelServerInfo)
         fun openModsFolder()
+        /** Opens the BerryAPI script panel for the selected instance. */
+        fun openScripts()
         fun openModsFolderEntry(entry: CaramelFileEntry)
         fun openModsFolderUp()
         fun openScreenshots()
