@@ -59,6 +59,10 @@ REQUIRED_SYMBOLS = {
         "BERRY_OnFrame",
         "BERRY_OnGameTick",
     ],
+    "script status": [
+        "BERRY_ScriptStatus",
+        "BERRY_ScriptReload",
+    ],
     "world seam": [
         "BERRY_SetWorldSeam",
         "BERRY_ClearWorldSeam",

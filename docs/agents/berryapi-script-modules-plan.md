@@ -143,7 +143,7 @@ must leave the tree green. "Device" means the Mobilebox phone with a Bedrock APK
   logcat shows the client built and the script loaded, and the marker file exists. With no script
   directory the launcher behaves exactly as today.
 
-### P2 — Script packaging, signing and the Scripts UI (S2.1-S2.3 shipped; S2.4 open)
+### P2 — Script packaging, signing and the Scripts UI (S2.1-S2.4 shipped; S2.5 decision)
 
 - **S2.1** `core/berry/BerryScriptStore`: list/install/uninstall scripts, parse `manifest.json`,
   validate the declared `api_version`, stage atomically into the instance root.
@@ -240,10 +240,16 @@ loop, so it does not grow until a world/menu ticks); the Scripts screen shows `L
 timestamp, `on_tick heartbeat: 60 ticks`, and the log tail. **Reload** produced the toast and the
 `-- dev reload <ms>` line in the device copy.
 
-**Still open:** `BERRY_GetScriptApi` (S2.4) for status/reload without file reads; multi-script
-loading; S6.1/S6.2 (HUD/cosmetics as scripts). Both preloaders carry the pump: the sweetloader and
-the C++ `rustyloader` (`librustyloader.so`, built from the updated submodule) both export
-`nativePumpFrame`; `libcaramel_rusty.so` is the Rusty-mode **planner** and needs no JNI.
+**Live status (S2.4, 2026-12-13):** `BERRY_ScriptStatus(BerryScriptStatusC*)` fills `loaded`,
+`suspended`, `name`, `version`, `last_error`, `ticks` and `frames` from the live host, and
+`BERRY_ScriptReload()` runs one pending reload check. The bridge copies the strings (the library's
+pointers are borrowed until its next tick), the JNI returns `key=value` lines, and the Scripts
+screen prefers the live state when the host is attached; the launcher process always has the
+library auto-attached with no script, so an all-zero status there falls back to the log.
+
+**Still open:** multi-script loading; S6.1/S6.2 (HUD/cosmetics as scripts). Both preloaders carry
+the pump and the status JNI: the sweetloader and the C++ `rustyloader` (`librustyloader.so`, built
+from the updated submodule); `libcaramel_rusty.so` is the Rusty-mode **planner** and needs no JNI.
 
 ## 6. Security model (must hold before third-party scripts)
 

@@ -448,6 +448,24 @@ public final class BerryApi {
         }
     }
 
+    /** The live script-host state as `key=value` lines; empty when the library is absent. */
+    public static String scriptStatus() {
+        try {
+            return nativeScriptStatus();
+        } catch (UnsatisfiedLinkError e) {
+            return "";
+        }
+    }
+
+    /** Runs one pending reload check; true when a new revision was accepted. */
+    public static boolean scriptReload() {
+        try {
+            return nativeScriptReload();
+        } catch (UnsatisfiedLinkError e) {
+            return false;
+        }
+    }
+
     /**
      * Binds the launcher's local-player seam into BerryAPI, so its world/entity reads can return
      * real values instead of failing closed.
@@ -534,6 +552,10 @@ public final class BerryApi {
     private static native String nativeRecentLog();
 
     private static native void nativePumpFrame(double dtSeconds);
+
+    private static native String nativeScriptStatus();
+
+    private static native boolean nativeScriptReload();
 
     private static native int nativeCapabilities();
 

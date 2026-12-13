@@ -16,6 +16,7 @@ import androidx.annotation.Nullable;
 
 import org.chimeramc.client.BuildConfig;
 import org.chimeramc.client.R;
+import org.chimeramc.client.preloader.BerryApi;
 import org.chimeramc.client.util.LocalFileOpener;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -26,7 +27,9 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * The BerryAPI script panel for one instance: what is staged, whether the game loaded it, and the
@@ -144,13 +147,23 @@ public class BerryScriptsActivity extends BaseActivity {
             return;
         }
 
+        Map<String, String> live = parseStatus(BerryApi.scriptStatus());
+        boolean liveLoaded = "1".equals(live.get("loaded"));
+        boolean liveSuspended = "1".equals(live.get("suspended"));
+        String liveError = live.getOrDefault("error", "");
+        // The launcher process always has the library auto-attached with no script, so an all-zero
+        // status there is not the game's host. Only a loaded/advanced host overrides the log.
+        boolean liveUsable = liveLoaded || !"0".equals(live.getOrDefault("ticks", "0"));
+
         String name = "";
         try {
             JSONObject json = new JSONObject(read(manifest));
-            name = json.optString("name");
+            name = liveUsable ? live.getOrDefault("name", json.optString("name"))
+                    : json.optString("name");
             infoView.setText(getString(R.string.caramel_scripts_info,
                     name,
-                    json.optString("version"),
+                    liveUsable ? live.getOrDefault("version", json.optString("version"))
+                            : json.optString("version"),
                     json.optString("author"),
                     json.optString("entry"),
                     capabilities(json.optJSONArray("capabilities"))));
@@ -164,22 +177,43 @@ public class BerryScriptsActivity extends BaseActivity {
         File log = new File(berryDir, "native.log");
         String logText = log.isFile() ? read(log) : "";
 
-        int loadedAt = logText.lastIndexOf("BerryClient attached (script: loaded)");
-        int noneAt = logText.lastIndexOf("BerryClient attached (script: none)");
-        int failAt = logText.lastIndexOf("load failed:");
-        boolean failed = failAt > Math.max(loadedAt, noneAt);
-        boolean loaded = !failed && (loadedAt > noneAt
-                || (loadedAt < 0 && noneAt < 0 && marker != null && marker.isFile()));
+        // The live ABI is authoritative while the host is attached; the log is the fallback for a
+        // closed game, where no native host exists to ask.
+        boolean loaded;
+        boolean failed;
+        if (liveUsable) {
+            loaded = liveLoaded;
+            failed = !liveError.isEmpty();
+        } else {
+            int loadedAt = logText.lastIndexOf("BerryClient attached (script: loaded)");
+            int noneAt = logText.lastIndexOf("BerryClient attached (script: none)");
+            int failAt = logText.lastIndexOf("load failed:");
+            failed = failAt > Math.max(loadedAt, noneAt);
+            loaded = !failed && (loadedAt > noneAt
+                    || (loadedAt < 0 && noneAt < 0 && marker != null && marker.isFile()));
+        }
 
         StringBuilder status = new StringBuilder();
-        status.append(getString(loaded ? R.string.caramel_scripts_status_loaded
-                : R.string.caramel_scripts_status_not_loaded));
+        if (liveSuspended) {
+            status.append(getString(R.string.caramel_scripts_status_suspended));
+        } else {
+            status.append(getString(loaded ? R.string.caramel_scripts_status_loaded
+                    : R.string.caramel_scripts_status_not_loaded));
+        }
         if (marker != null && marker.isFile()) {
             status.append('\n').append(getString(R.string.caramel_scripts_marker,
                     read(marker).trim(), formatTime(marker.lastModified())));
         }
-        if (ticks != null && ticks.isFile()) {
+        if (liveUsable && live.containsKey("ticks")) {
+            status.append('\n').append(getString(R.string.caramel_scripts_ticks, live.get("ticks")));
+        } else if (ticks != null && ticks.isFile()) {
             status.append('\n').append(getString(R.string.caramel_scripts_ticks, read(ticks).trim()));
+        }
+        if (liveUsable && live.containsKey("frames")) {
+            status.append('\n').append(getString(R.string.caramel_scripts_frames, live.get("frames")));
+        }
+        if (liveUsable && !liveError.isEmpty()) {
+            status.append('\n').append(getString(R.string.caramel_scripts_status_error, liveError));
         }
         statusView.setText(status);
 
@@ -208,7 +242,11 @@ public class BerryScriptsActivity extends BaseActivity {
             Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
             return;
         }
-        Toast.makeText(this, R.string.caramel_scripts_reload_requested, Toast.LENGTH_LONG).show();
+        // The host accepts the new revision on its next tick; the call also reports whether the
+        // check ran now (game attached) or will run later.
+        boolean accepted = BerryApi.scriptReload();
+        Toast.makeText(this, accepted ? R.string.caramel_scripts_reloaded
+                : R.string.caramel_scripts_reload_requested, Toast.LENGTH_LONG).show();
         refresh();
     }
 
@@ -217,6 +255,17 @@ public class BerryScriptsActivity extends BaseActivity {
         if (!LocalFileOpener.openFolder(this, scriptsDir)) {
             Toast.makeText(this, R.string.caramel_open_folder_failed, Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** Parses the bridge's `key=value` lines; empty when the library is absent. */
+    private static Map<String, String> parseStatus(String text) {
+        Map<String, String> out = new HashMap<>();
+        if (text == null || text.isEmpty()) return out;
+        for (String line : text.split("\n", -1)) {
+            int eq = line.indexOf('=');
+            if (eq > 0) out.put(line.substring(0, eq), line.substring(eq + 1));
+        }
+        return out;
     }
 
     private static String capabilities(JSONArray caps) {

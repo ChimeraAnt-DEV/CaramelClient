@@ -2925,6 +2925,10 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_scripts_status_not_loaded">Not loaded</string>
     <string name="caramel_scripts_marker">Marker: %1$s (last write %2$s)</string>
     <string name="caramel_scripts_ticks">on_tick heartbeat: %1$s ticks</string>
+    <string name="caramel_scripts_status_suspended">Suspended (awaiting async)</string>
+    <string name="caramel_scripts_status_error">Last error: %1$s</string>
+    <string name="caramel_scripts_frames">frames: %1$s</string>
+    <string name="caramel_scripts_reloaded">Reloaded</string>
     <string name="caramel_scripts_reload_requested">Reload requested. The dev host reloads on the next game tick.</string>
     <string name="caramel_scripts_reload_release">A signed script reloads when a new build ships it. Turn on a debug build to edit and reload.</string>
     <string name="caramel_scripts_log">BerryAPI log (tail)</string>
