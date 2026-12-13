@@ -49,8 +49,23 @@ public final class RequiredNativeLibraries {
 
     /** The required list for a build, including its version-gated libraries. */
     public static List<String> required(String versionCode) {
+        return required(versionCode, true);
+    }
+
+    /**
+     * The required list for a build whose APK may not ship {@code libpairipcore.so}.
+     *
+     * <p>A repack can keep a 1.26.60 version code while removing PairIP from
+     * {@code libminecraftpe.so} (no {@code DT_NEEDED} edge) and from the APK. Requiring the file
+     * there refuses a launchable instance, so the caller passes what the package actually needs:
+     * the extracted ELF's {@code DT_NEEDED}, or the APK's contents before extraction.
+     */
+    public static List<String> required(String versionCode, boolean pairIpRequired) {
         List<String> libs = new ArrayList<>(BASE);
-        libs.addAll(NativeLibraryVersionGate.gatedLibraries(versionCode));
+        for (String lib : NativeLibraryVersionGate.gatedLibraries(versionCode)) {
+            if ("libpairipcore.so".equals(lib) && !pairIpRequired) continue;
+            libs.add(lib);
+        }
         return libs;
     }
 

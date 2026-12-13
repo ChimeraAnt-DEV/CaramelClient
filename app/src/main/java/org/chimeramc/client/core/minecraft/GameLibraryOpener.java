@@ -9,10 +9,12 @@ import java.io.File;
 /**
  * Opens one extracted game library, mapping any dependency the launcher cannot open itself.
  *
- * <p>1.26.60's {@code libminecraftpe.so} names {@code libpairipcore.so} in {@code DT_NEEDED}. That
- * file cannot be opened as a library in its own right: its {@code JNI_OnLoad} aborts outside the
- * game's own process ("Bad JNI version"), and {@code System.load} always runs that hook. It is
- * therefore mapped with a raw {@code dlopen} first, so the game library finds it as a dependency.
+ * <p>The official 1.26.60 {@code libminecraftpe.so} names {@code libpairipcore.so} in
+ * {@code DT_NEEDED}. That file cannot be opened as a library in its own right: its
+ * {@code JNI_OnLoad} aborts outside the game's own process ("Bad JNI version"), and
+ * {@code System.load} always runs that hook. It is therefore mapped with a raw {@code dlopen} first,
+ * so the game library finds it as a dependency. A repack can drop both the edge and the file, so
+ * the file's presence decides whether it is mapped.
  */
 public final class GameLibraryOpener {
 
@@ -39,9 +41,8 @@ public final class GameLibraryOpener {
      *
      * @param library     the extracted library file
      * @param nativeDir   the directory the game's libraries were extracted to
-     * @param versionCode the instance's version code, for the dependency gate
      */
-    public static void open(File library, File nativeDir, String versionCode) {
+    public static void open(File library, File nativeDir) {
         // Every library in the bundle is PairIP-protected, and the bundle is opened in list order,
         // so mapping only when the game library came round was too late: fmod is opened first and
         // its JNI_OnLoad then returned a version the VM rejects ("Bad JNI version ... : 28"). It
@@ -49,9 +50,11 @@ public final class GameLibraryOpener {
         // find it without another dlopen.
         // The file being on disk is the truth; the version string is only a hint. A package whose
         // manifest could not be read used to report "unknown", the gate then said no, and the
-        // library was never mapped even when it was sitting in the same directory.
+        // library was never mapped even when it was sitting in the same directory. A repack that
+        // dropped PairIP has no file, and mapping a missing dependency would abort the whole
+        // bundle before the game library is opened.
         File pairIp = new File(nativeDir, PAIRIP_LIBRARY);
-        if (pairIp.isFile() || NativeLibraryVersionGate.shouldLoadPairIp(versionCode)) {
+        if (pairIp.isFile()) {
             mapDependencyOnce(pairIp);
         }
         // 1.26.60/1.26.70 bundle a native fix-up library and a malloc redirect. Opening them with

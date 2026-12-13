@@ -16,6 +16,15 @@ with `dlopen failed: library "libpairipcore.so" not found` — before any sign-i
 **Confirmed, fixed.** `NativeLibraryVersionGate.shouldLoadPairIp` opens at 1.26.60 and the library is
 part of `gatedLibraries()`, so the cache check and the loader agree.
 
+**Update (monster-mcpe 1.26.60.4 repack).** A repack can keep versionCode `972606004` while removing
+PairIP from the package and from `libminecraftpe.so`'s `DT_NEEDED`. The version-only gate then
+refused a launchable instance with "Required native libraries ... libpairipcore.so". PairIP is now
+required only when the extracted `libminecraftpe.so` lists it or the APK ships it
+(`GamePackageManager.pairIpRequired`), and `GameLibraryOpener` maps it only when the file exists.
+`RequiredNativeLibraries.required(versionCode, pairIpRequired)` is the shared rule. Verified against
+the pulled APK: its `libminecraftpe.so` `DT_NEEDED` is GLESv2, PlayFab, EGL, fmod, log, HttpClient,
+maesdk, dl, android, c++_shared, m, c — no PairIP.
+
 ## 2. Opening it with `System.load` does not work either
 
 `libpairipcore.so` is a PairIP anti-tamper runtime. Opened from the launcher's own process it aborts:

@@ -16,6 +16,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipFile
 
+import org.chimeramc.client.core.minecraft.ElfLibraryReader
 import org.chimeramc.client.core.minecraft.ExtractionCachePolicy
 import org.chimeramc.client.core.minecraft.ExtractionManifest
 import org.chimeramc.client.core.minecraft.GameLibraryOpener
@@ -64,6 +65,38 @@ class GamePackageManager private constructor(
 
     /** ABI scan of this version's APK(s); the archives are immutable for a given version. */
     private var cachedShippedAbis: List<String>? = null
+
+    /**
+     * Whether this package actually needs `libpairipcore.so`.
+     *
+     * The version gate says every 1.26.60+ build does, which is true of the official package. A
+     * repack can keep the version code and drop both the `DT_NEEDED` edge and the file
+     * (monster-mcpe's 1.26.60.4 does); requiring it there refuses a launchable instance. Once the
+     * game library is extracted its ELF is the truth; before the first extraction, fall back to
+     * whether the APK ships the library at all.
+     */
+    private val pairIpRequired: Boolean by lazy {
+        val gameLib = File(nativeLibDir, "libminecraftpe.so")
+        if (gameLib.isFile && gameLib.length() > 0L) {
+            ElfLibraryReader.read(gameLib)?.needed?.let { return@lazy it.contains("libpairipcore.so") }
+        }
+        apkFilesShip("libpairipcore.so")
+    }
+
+    private fun apkFilesShip(fileName: String): Boolean {
+        if (File(applicationInfo.nativeLibraryDir, fileName).isFile) return true
+        return collectApkFiles().any { apk ->
+            try {
+                ZipFile(apk).use { zip ->
+                    zip.entries().asSequence().any { entry ->
+                        entry.name.startsWith("lib/") && entry.name.endsWith("/$fileName")
+                    }
+                }
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
 
     private val knownPackages = arrayOf(MinecraftLauncher.MC_PACKAGE_NAME)
 
@@ -801,7 +834,7 @@ class GamePackageManager private constructor(
         // complete and then fail at load with "libmaesdk.so not found" - the same class of
         // cache/loader disagreement the HTTP-client gate had. The list itself comes from the shared
         // rule, so the cache and the loader cannot drift again.
-        return RequiredNativeLibraries.required(version?.versionCode).toTypedArray()
+        return RequiredNativeLibraries.required(version?.versionCode, pairIpRequired).toTypedArray()
     }
 
     private fun shouldLoadHttpClient(): Boolean {
@@ -971,7 +1004,7 @@ class GamePackageManager private constructor(
             }
             try {
                 ensureReadOnly(libFile)
-                GameLibraryOpener.open(libFile, File(nativeLibDir), version?.versionCode)
+                GameLibraryOpener.open(libFile, File(nativeLibDir))
                 LibraryLoadResult(normalizedName, fileName, source, true, elapsedSince(startedAt), libFile.absolutePath)
             } catch (e: UnsatisfiedLinkError) {
                 val detail = processBitnessMismatchDetail(e) ?: (e.message ?: e.javaClass.simpleName)
