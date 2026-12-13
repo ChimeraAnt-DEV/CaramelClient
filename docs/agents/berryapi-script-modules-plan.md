@@ -1,0 +1,254 @@
+# BerryAPI script modules — capability audit, plan and task list (2026-12-13)
+
+This note answers one question: **the launcher claims BerryAPI scripting, but does it use it, what can
+the script host actually do, and what should move where?** It is grounded in the bundled
+`libBerryAPI.so` (BerryAPI `bc4a267`, version 2.0.0, `BERRY_ABI_VERSION` 9), its exported symbols, the
+sweetloader bridge at `caf08954`, and `api/berry.idl` on BerryAPI `main` (script API 1.1.0).
+
+## Verdict in one paragraph
+
+The script host is **real, native, capability-gated and already built into the bundled library** — but
+it is **off**. The sweetloader resolves and calls `BERRY_Inject()` (BerryAPI's default config), which
+builds the client with an **empty `scriptDirectory`**, so no script is ever loaded. BerryAPI's
+`BerryConfigC` already carries `script_directory`, `script_anchor_key`, `dev_mode` and
+`script_data_directory`, and the engine already drives `BerryClient::Tick` and
+`BeginFrame`/`EndFrame` once the client exists. Turning scripts on is therefore a **config call, not a
+rewrite**: call `BERRY_InjectWithConfig` with the script directory, the publisher key and the local
+player id. The heavy Java subsystems do not need a new Rust runtime either — BerryAPI already ships
+native replay, voice, pack/inflate, cosmetics-pack and crypto services. The work is to **bind what
+exists, delete the Java duplicates, and write mod behaviour as Luau scripts** instead of offset-hunting
+`.so` modules.
+
+## 1. What is actually shipped today (verified)
+
+| Claim | Evidence | State |
+|---|---|---|
+| The bundled library is BerryAPI 2.0.0, ABI 9 | `scripts/verify_berryapi_abi.py` passes: 18 required `BERRY_*` symbols, 8/8 constants, Dobby imports resolved | shipped |
+| Only the C surfaces are bound | `BerryApiBridge.cpp` resolves `BERRY_Inject`, world seam, replay, governor, cosmetic. **No `BERRY_InjectWithConfig`.** | partial |
+| The script host exists in the binary | `core/script/luau_vm.cpp`, `loader.cpp`, `host.cpp`, `manifest.cpp`, `reload.cpp`, `async.cpp`; exported C++ symbols include `BerryClient::LoadScript`, `ScriptLoader`, `ScriptHost` | present |
+| The script host has **no C ABI of its own** | `libBerryAPI.so` exports 29 `BERRY_*` symbols; none is `BERRY_Script*`/`BERRY_GetScriptApi` | gap (status/approval only) |
+| The config can already point at a script dir | `include/berry/config.h` at `bc4a267`: `enable_client`, `dev_mode`, `script_directory`, `script_anchor_key`, `script_data_directory`, `local_player_id` | ready |
+| The engine already ticks the client | `core/lifecycle/engine.cpp`: `OnGameTick` calls `client_->Tick(tick)`; `OnFrame` brackets `BeginFrame`/`EndFrame` | ready |
+| Loading uses no per-capability approval | `core/client/client.cpp`: `loader_->Load(dir, script, &outcome, nullptr)` → declared capabilities are granted as-is | security decision |
+| One script per client | `BerryClient` owns one `LoadedScript`; BerryAPI's own `FLARIAL.md` lists multi-script as the top gap | upstream gap |
+
+**Consequence.** "CaramelClient uses BerryAPI scripting" is false today in the strict sense: it uses
+BerryAPI's replay/governor/cosmetic C surfaces. The script API is bundled but never started.
+
+## 2. What the script API can do (IDL 1.1.0)
+
+35 modules, **495 functions**, 16 event channels. Every call is capability-gated and runs on a
+dedicated script worker under `ScriptLimits` (200 000 instructions, 8 MiB, 100 ms per invocation). A
+fault isolates and refuses further calls until reload; hot reload hands state across; `await` resumes
+on the script thread.
+
+| Area | Modules (functions) | What it unlocks |
+|---|---|---|
+| Combat | `Combat` (3), `CombatState` (26), `Pvp` (16) | kills, reach validation, hitbox history, swing/CPS, projectile prediction, CPS/combo/armor/effects/target HUD |
+| World/player | `Player` (20), `World` (16), `Entity` (10), `Record` (14), `Replay` (32), `ReplayMod` (40) | position/rotation/health, entity/block/raycast reads, local recording and replay review |
+| Rendering/UI | `Render` (18), `Hud` (6), `Ui` (29), `Radial` (18), `Shader` (10) | 2D/3D primitives, retained HUD, immediate-mode windows/widgets, radial menus, script shaders |
+| Input | `Input` (3), `Intent` (6), `Touch` (31) | key/click observation, intent classification, touch gestures and pointer layers |
+| Cosmetics | `Cosmetic` (14), `Animator` (22) | catalogue/loadout/presets, cape physics, keyframed bone animation |
+| Voice | `Voice` (22) | native capture/encode/transport/receive, proximity gating |
+| Content | `Fs` (10), `Package` (6), `Audio` (8), `Network` (2), `Ws` (10), `JsonRpc` (1) | sandboxed file store, package resolution, cues, HTTPS/WebSocket/JSON-RPC |
+| Diagnostics | `Perf` (12), `Packets` (7), `Events` (6 + 15 channels) | frame/quality reads, metadata-only packet log, pub/sub bus |
+| Game reads | `Inventory` (8), `Server` (12), `Chat` (7), `Screen` (8) | read-only inventory/server/chat/screen state |
+| Settings | `Mod` (23) | typed toggle/slider/select/keybind/text/button registry |
+
+### What it deliberately cannot do (do not design around it)
+
+- **Raw packet payloads or cancellation.** `Packets` is metadata only (id, direction, length, time).
+  This is a documented security posture, not a missing feature.
+- **General Molang evaluation.** Use `Animator` keyframes or script-side procedural poses.
+- **Command registry and key callbacks.** Only `Input.is_key_down` polling exists; a command/key
+  dispatch registry is an upstream gap (see `FLARIAL.md`).
+- **Multiple isolated scripts.** One `LoadedScript` per client; a single entry file can define many
+  `Mod` modules, but one fault takes the host down until reload.
+- **Entity/world data the host cannot answer.** The seam is only as good as the host callbacks. The
+  sweetloader fills only `get_local_player`; `all_entities`/`get_block`/`raycast_*` are null until an
+  entity/level anchor exists (see the update-list audit note). Scripts inherit that limit.
+
+## 3. Rust, native `.so` modules, or scripts? (verdict per subsystem)
+
+The brief proposed moving 10–20 % of the Java to Rust and writing native hooks. The audit says that
+would create a **second native runtime** beside one that already does the job. Recommendation:
+
+| Subsystem | Today | Move to | Why |
+|---|---|---|---|
+| `core/replay` (53 files) | Java engine + UI, plus a partial `BerryApi` C-surface binding | **BerryAPI native replay**; keep the UI | BerryAPI has `replay_service`, `replay_format`, `replay_capture`, `replay_review`, `replay_camera`, `record`, `session_recorder`. Rust would duplicate it. |
+| `core/voice` (20 files) | Java codec/jitter/mixer/transport | **BerryAPI native voice**; keep UI/consent/blocklist | BerryAPI has `VoiceCodec` (IMA ADPCM), capture/playback seams, `VoiceService`, `voice_relay`, `voice_secure_transport`. |
+| `core/packguard` + cosmetics parsing (84 cosmetic files) | Java ZIP/JSON/hash checks + native helper | **BerryAPI `Package`/`CosmeticPackLoader`/`sigpack`/`inflate`/crypto** | One verifier, one hash implementation, already tested. |
+| Mod-like behaviour (HUD, PvP, overlays, input macros, cape animation) | Java + hand-written native modules with offsets | **Luau scripts** | No offsets, hot reload, capability-gated, 495-function surface. |
+| Genuinely hot, non-existent binding | — | **BerryAPI C++ binding** (one native runtime) | Add it where the profiler proves a script misses budget; do not add a parallel Rust `.so`. |
+| Launcher-side offline work (replay transcode, pack hashing outside the game) | Java | Rust **only if measured** | Rust already exists for `.universe`/`.singularity`; reuse that workspace, do not start a third runtime. |
+
+**Rule:** one native runtime inside the game (BerryAPI + sweetloader), one script host (BerryAPI
+Luau), one launcher language (Java/Kotlin/Compose). Rust is a tool, not a second architecture.
+
+## 4. Target architecture
+
+```
+Launcher (Java/Kotlin)                         Game process (MinecraftActivity)
+─────────────────────                          ────────────────────────────────
+Scripts screen ── stage signed dir ──┐          sweetloader (arm64)
+  <instance files>/berry/scripts/    │            │ dlopen libBerryAPI.so
+  <instance files>/berry/data/       │            │ BERRY_InjectWithConfig(cfg)
+  res/raw/berry_script_pubkey.txt ───┘            ▼
+                                     ── config ─► BerryAPI Engine
+                                                   ├─ BerryClient (services + script host)
+                                                   ├─ ScriptLoader (Ed25519 + source hash)
+                                                   ├─ Luau VM (worker thread, budgets)
+                                                   ├─ Render/Hud/Ui/Radial/Touch
+                                                   ├─ Replay/Record/ReplayMod
+                                                   ├─ Voice
+                                                   └─ Package/Fs/Crypto
+```
+
+The launcher already controls the game's `filesDir` per instance
+(`LauncherStorage.getStorageFilesRoot` → `MinecraftLauncher.EXTRA_STORAGE_FILES_DIR`), so a script
+staged under `<instance files>/berry/scripts` is visible to the game process without shared-storage
+permissions.
+
+## 5. Task list
+
+Ordered by dependency. `P0` is safe to land first; each later phase is independently shippable and
+must leave the tree green. "Device" means the Mobilebox phone with a Bedrock APK installed.
+
+### P0 — Guardrails and the audit (this change)
+
+- **S0.1** Land this note and link it from the BerryAPI integration note and `AGENTS.md`.
+- **S0.2** Extend `scripts/verify_berryapi_abi.py` to require `BERRY_InjectWithConfig` (the config
+  path) and pin `BerryConfigC` size + `BERRY_ABI_VERSION` 9 against the bundled binary.
+- **S0.3** Add a `BerryConfigMirror.hpp` `static_assert` so a BerryAPI config bump is a compile error,
+  not a silent `inject` false.
+- **Acceptance:** `python3 scripts/verify_berryapi_abi.py` passes; a host unit test asserts the mirror
+  size and the fail-closed path when `BERRY_InjectWithConfig` is absent.
+
+### P1 — Turn the script host on (highest leverage)
+
+- **S1.1** Mirror `BerryConfigC` in the sweetloader (`include/pl/runtime/BerryConfigMirror.hpp`),
+  zero-initialized, `size`/`abi_version` stamped, every pointer owned by the caller for the call.
+- **S1.2** Resolve `BERRY_InjectWithConfig`; add `EnsureAttachedWithConfig(scriptDir, anchorKey,
+  devMode, dataDir, localPlayerId)`. Keep `BERRY_Inject` as the fallback for an older binary.
+- **S1.3** JNI + Java: `BerryApi.ensureAttachedWithConfig(...)`, fail-closed defaults, one-shot per
+  process (same rule as `ensureAttached`).
+- **S1.4** `ModManager.pumpBerryRuntime()` computes the per-instance roots
+  (`<files>/berry/scripts`, `<files>/berry/data`) and passes them; `localPlayerId` comes from the
+  seam once known, 0 before.
+- **S1.5** Ship the publisher public key in `res/raw/berry_script_pubkey.txt`; debug builds pass
+  `dev_mode = 1`, release builds require the signature and source hash.
+- **S1.6** Log the inject outcome and the loaded script name once per process; Diagnostics shows
+  "script host: off / loaded / faulted".
+- **Acceptance (device):** with a signed no-op script (`on_load` writes a marker via `fs.write`),
+  logcat shows the client built and the script loaded, and the marker file exists. With no script
+  directory the launcher behaves exactly as today.
+
+### P2 — Script packaging, signing and the Scripts UI
+
+- **S2.1** `core/berry/BerryScriptStore`: list/install/uninstall scripts, parse `manifest.json`,
+  validate the declared `api_version`, stage atomically into the instance root.
+- **S2.2** Vendor `tools/berry-sign.py` workflow (upstream) and document key custody; the private key
+  is never committed, the public key ships in `res/raw`.
+- **S2.3** Launcher **Scripts** screen: name/version/author/capabilities, enable/disable, reload,
+  last error, open folder. Reuse the Mod catalogue panel shape (`CaramelModsServers.kt`).
+- **S2.4** Upstream BerryAPI (small C ABI, status only): `BERRY_GetScriptApi` with `loaded`,
+  `last_error`, `reload(force)`, `status`, and an approval surface if third-party scripts are allowed.
+  The engine already drives tick/frame; this surface must not duplicate them.
+- **S2.5** Capability policy: publisher-signed first-party scripts may use declared capabilities;
+  third-party scripts need an approval store (`ManifestStore`) or are refused. Document the choice.
+- **Acceptance (device):** install a signed script from the UI, see it listed with its capabilities,
+  hot-reload an edit, and see a deliberate fault surface the error overlay without killing the game.
+
+### P3 — Replay migration (delete the Java engine, keep the UI)
+
+- **S3.1** Inventory the 53 files: UI (`*View`, `*Dialog`, `*Panel`, `*Gesture`, `*Overlay`) vs engine
+  (`ReplayManager`, `ReplayRecorder`, `ReplaySimulator`, `ReplayFormat`, `ReplayExporter`,
+  `ReplayCameraPath`, `ReplayDocument`, `ReplaySidecar`). Mark the engine half for deletion.
+- **S3.2** Drive record/play/seek/speed/save from `BerryApi.replay*` and the `Replay`/`ReplayMod`
+  script bindings. Keep `BerryReplaySource` as the adapter.
+- **S3.3** Move highlight triggers and kill-streak counters to `Events.on("kill")` /
+  `combatConfirmed`; they become script modules, not Java watchers.
+- **S3.4** Delete the dead Java, update `docs/agents/replay-system.md` and the update-list audit.
+- **Acceptance (device):** record a session, list it, play/seek/export it; no Java packet
+  serialization remains on the hot path.
+
+### P4 — Voice migration
+
+- **S4.1** Replace `VoiceAudioEngine`, `VoiceCodec`, `VoiceJitterBuffer`, `VoiceMixer`,
+  `VoiceTransport`, `VoiceRelayTransport` with BerryAPI `VoiceService` + `Voice` bindings. Keep
+  consent, blocklist, channel directory and UI.
+- **S4.2** Keep the Go relay (`server/voice-relay`); point BerryAPI's `voice_relay` at it. The relay
+  stays end-to-end sealed.
+- **S4.3** Delete the Java DSP; one codec, one jitter policy.
+- **Acceptance (device, two phones):** two clients hear each other through the relay; muting and
+  proximity gating still work; no Java codec in the APK.
+
+### P5 — PackGuard and cosmetics parsing
+
+- **S5.1** Move ZIP/JSON validation and SHA-256/Ed25519 checks to BerryAPI (`Package`,
+  `CosmeticPackLoader`, `sigpack`, `inflate`, `crypto`). The launcher calls native and keeps policy.
+- **S5.2** Retire `PackGuardNative`'s Java fallback once the native path is proven; keep
+  `PackGuardPolicy` as the user-facing rule set.
+- **S5.3** Add an asset-hash binding if the current surface lacks one.
+- **Acceptance (device):** a tampered pack is refused with the same reason as today; a good pack's
+  hash matches the launcher's report.
+
+### P6 — Mod-like behaviour as scripts
+
+- **S6.1** Port the 50 reachable PvP/HUD catalogue entries to Luau using `Hud`/`Ui`/`Pvp`/`Render`/
+  `Touch`/`Radial`/`Input`. Ship them as first-party signed scripts.
+- **S6.2** Port cosmetics animation to `Animator`/`Cosmetic` (cape physics is already a BerryAPI
+  default).
+- **S6.3** Keep the 112 badged `ENGINE_HOOK`/`SERVER_DECIDED` entries badged; a script cannot invent
+  the missing entity/level anchor or a server decision.
+- **Acceptance (device):** toggling a script module shows/hides its HUD without a rebuild; a script
+  fault leaves the other modules running (after S2.4's multi-script work) or is reported honestly.
+
+### P7 — Only if measured: native hot paths
+
+- **S7.1** Use `Perf.flame`/`spans` to find bindings that miss the 100 ms budget.
+- **S7.2** Implement those in BerryAPI C++ and expose a binding. Do **not** add a parallel Rust `.so`.
+- **S7.3** Reserve Rust for launcher-side offline work (replay transcode, bulk hashing) and reuse the
+  existing `sweetloader/rust` workspace.
+- **Acceptance:** the profiler shows the hot path inside budget; no second native runtime appears.
+
+## 6. Security model (must hold before third-party scripts)
+
+1. **Ed25519, not HMAC, on device.** The device holds only the public key; a compromised client can
+   verify but not mint a script.
+2. **The signature binds the source hash.** A manifest without `source_sha256` is refused; a changed
+   entry file is refused at load and at every reload.
+3. **Capabilities are per call.** A network grant is host-scoped; `packets` is a separate authority
+   from `network`.
+4. **No approval gate in the current C path.** `Load(..., nullptr)` grants the declared set. Until
+   S2.4/S2.5 land, only publisher-signed scripts may be installed; a marketplace must not ship.
+5. **`dev_mode` is debug-only.** It skips signature and source binding; a release build must not set
+   it.
+6. **Scripts cannot reach raw packet payloads or cancel packets.** Keep it that way.
+
+## 7. Verification with Mobilebox
+
+Mobilebox is set up (Android cloud phone, `$0.01/min`). The launcher build is verified in two layers:
+
+1. **Launcher baseline (no game APK needed):** build `:app:assembleDebug`, install on the phone,
+   launch, screenshot the home screen. This proves the tree compiles and the UI starts.
+2. **Script host (needs a Bedrock APK):** install the game, stage a signed no-op script under the
+   instance's `berry/scripts`, launch through the launcher, and check:
+   - `adb logcat -s BerryAPI` (or the launcher's logcat overlay) for the client build and script load;
+   - the marker file written by `fs.write`;
+   - a HUD script drawing one label;
+   - a deliberate syntax error producing the in-game error overlay and leaving the game alive.
+
+The phone is parked (`park_phone`) when idle; it auto-parks after 5 idle minutes.
+
+## 8. Open decisions
+
+- **Third-party scripts:** publisher-only, or a capability approval UI? The C path grants declared
+  capabilities today, so this must be decided before a marketplace.
+- **Multi-script host:** one script with many `Mod` modules (works today) or the upstream multi-VM
+  host (isolation, more work). Start with one first-party bundle; split when a second publisher
+  appears.
+- **Script directory lifecycle:** per-instance (proposed) or shared across instances? Per-instance
+  matches the existing storage isolation and lets a script follow its instance's mods.
+- **Signing key custody:** one publisher key for all first-party scripts, or per-feature keys? One key
+  is simpler; rotation needs a key id in the manifest.

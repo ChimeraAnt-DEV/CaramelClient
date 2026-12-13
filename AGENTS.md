@@ -27,6 +27,7 @@ file is missing from the index.
 - [Performance preset (org.chimeramc.client.launcher.settings.PerformancePresetManager)](docs/agents/performance-preset.md)
 - [32-bit vs 64-bit instances (single arm64 build; dual-ABI versions run on it)](docs/agents/32-bit-vs-64-bit-instances.md)
 - [BerryAPI integration (sweetloader bridge + runtime start)](docs/agents/berryapi-integration-sweetloader-bridge-runtime-start.md)
+- [BerryAPI script modules — capability audit, plan and task list](docs/agents/berryapi-script-modules-plan.md)
 - [Brand palette (res/values/colors.xml + values-night)](docs/agents/brand-palette.md)
 - [Shared card style (Widget.Caramel.Card + res/values/dimens.xml)](docs/agents/shared-card-style.md)
 - [Top-level navigation (org.chimeramc.client.ui.navigation.LauncherTab + BaseActivity)](docs/agents/top-level-navigation.md)

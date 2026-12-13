@@ -1,5 +1,10 @@
 ## BerryAPI integration (sweetloader bridge + runtime start)
 
+> The script host is bundled but off: the bridge calls `BERRY_Inject()`, not
+> `BERRY_InjectWithConfig`, so `script_directory` is never set. The capability audit, the
+> "scripts vs Rust vs native `.so`" verdict, and the phased task list live in
+> [berryapi-script-modules-plan.md](berryapi-script-modules-plan.md).
+
 BerryAPI (`libBerryAPI.so`, https://github.com/Lynxifyy/BerryAPI) is a separate Bedrock client
 runtime. The launcher never links it at build time: the sweetloader `dlopen`s the bundled
 `app/src/main/jniLibs/arm64-v8a/libBerryAPI.so` and talks to it through its small C ABI

@@ -47,6 +47,11 @@ REQUIRED_SYMBOLS = {
         "BERRY_Version",
         "BERRY_IsAttached",
         "BERRY_Inject",
+        # The config path is what turns the bundled script host on: BERRY_Inject() uses the
+        # default config, whose scriptDirectory is empty, so scripts never load. Requiring the
+        # entry point keeps a library that predates script configuration from passing the gate
+        # while the launcher believes scripting is available.
+        "BERRY_InjectWithConfig",
     ],
     "world seam": [
         "BERRY_SetWorldSeam",
