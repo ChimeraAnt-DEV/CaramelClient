@@ -68,3 +68,35 @@ there is no anchor, and inventing one is the over-claim this module exists to av
 alone therefore turns on nothing that needs an entity feed — see the update-list audit note and the
 native entity/camera feed note. The modules that need that feed stay badged rather than reporting a
 reading that was never taken.
+
+## The overlay draws on the render thread, not the tick thread
+
+`Engine::OnFrame` runs on the game's tick thread, which has **no current EGL context**. The HUD
+batch is built there (`Hud::Present` → `Renderer::EndFrame` → `RenderSeam::Present`), so
+`BackendSeam::Present` only *stages* the batch; `RenderSeam::FlushPending` presents it. The
+sweetloader/rustyloader `eglSwapBuffers` record stub calls `pl::berry::PresentPending()` (resolved
+as `BERRY_PresentPending`) immediately before the real swap, so the overlay lands in the back buffer
+the game is about to present.
+
+Two consequences that cost a session each:
+
+- **Screen size must come from the swap thread.** `screenSize()` falls through to
+  `IRenderBackend::SurfaceSize()`, which queries `eglGetCurrentSurface(EGL_DRAW)` and returns
+  (0,0) on the tick thread. The GLES backend therefore caches the size it sees while the context
+  is current, and `FlushPending` refreshes that cache on every swap (even with no batch pending).
+  Without the cache the renderer's frustum culls every rect at 0x0 and the batch is always empty —
+  `hud.stats()` still reports `drawn=1`, so the HUD counters are not proof pixels were emitted.
+- **The running preloader is RustyLoader, not SweetLoader.** `PreloaderLibrary` defaults to
+  `librustyloader.so`; a change made only under `app/src/main/cpp/sweetloader` never reaches the
+  device. Both forks need the same bridge + hook edit.
+
+`hud.set_size` is a real binding: it must exist in `api/berry.idl` and be regenerated with
+`tools/idlgen.py`, or `ScriptApi::Install` refuses it at startup and the bundled script dies on
+`attempt to call a nil value` (the marker file then never updates, which looks like a stale run).
+
+**Still open:** on device the overlay draws (the batch reaches `PresentBatch` at 2400x1080) but the
+geometry lands at the left edge as a thin band instead of a 400x400 panel at (0,0), so the
+projection/viewport the engine has current at swap time differs from the surface size the batch is
+laid out against. Fixing that (query the engine's current viewport, or draw into an FBO sized to the
+surface) is the next step; do not treat the HUD as shipped until a screenshot shows the panel where
+the script put it.

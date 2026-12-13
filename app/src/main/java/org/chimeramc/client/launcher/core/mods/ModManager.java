@@ -72,6 +72,8 @@ public class ModManager {
     private static volatile boolean berrySeamAttempted;
     /** Set once the attach attempt has run, so the per-frame pump is a single field read. */
     private static volatile boolean berryAttached;
+    private static volatile java.io.File berryLogDir;
+    private static volatile boolean berryLogPumpStarted;
     private File modsDir;
     private File configFile;
     private final Map<String, Boolean> enabledMap = new LinkedHashMap<>();
@@ -386,6 +388,8 @@ public class ModManager {
                 AppLog.warnOnce(TAG, "berry:attach", "BerryAPI attach failed", t);
             }
             berryAttached = BerryApi.isAttached();
+            berryLogDir = new File(instanceFilesDir, "berry");
+            startBerryLogPump();
         }
         if (!berrySeamAttempted) {
             // Only worth binding once the runtime reports a live hook backend; a seam bound before
@@ -405,6 +409,28 @@ public class ModManager {
                 }
             }
         }
+    }
+
+    /** Mirrors the native log ring into {@code berry/native.log} so a post-attach run is visible. */
+    private static void startBerryLogPump() {
+        if (berryLogPumpStarted) return;
+        berryLogPumpStarted = true;
+        Thread t = new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    return;
+                }
+                try {
+                    java.io.File dir = berryLogDir;
+                    if (dir != null) writeTextFile(new java.io.File(dir, "native.log"), BerryApi.recentLog());
+                } catch (Throwable ignored) {
+                }
+            }
+        }, "berry-log-pump");
+        t.setDaemon(true);
+        t.start();
     }
 
     /** Pumps BerryAPI's frame and tick; a no-op until the runtime is attached. */
