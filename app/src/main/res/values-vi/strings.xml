@@ -1823,4 +1823,11 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_scripts_reload_release">Script co chu ky duoc tai lai khi ban dung moi mang no. Bat ban go loi de sua va tai lai.</string>
     <string name="caramel_scripts_log">Nhat ky BerryAPI (cuoi)</string>
     <string name="caramel_scripts_no_log">Chua co nhat ky BerryAPI. Hay khoi dong game mot lan.</string>
+    <string name="caramel_scripts_capabilities_title">Quyền mà tập lệnh này khai báo:</string>
+    <string name="caramel_scripts_capabilities_scope">Bản dựng này từ chối chuẩn bị một tập lệnh có quyền bạn chưa phê duyệt. BerryAPI cấp đúng những gì manifest khai báo, nên sự từ chối chính là ranh giới — không phải hộp cát.</string>
+    <string name="caramel_scripts_approve">Phê duyệt tất cả yêu cầu (%1$d)</string>
+    <string name="caramel_scripts_approved">Đã phê duyệt. Tập lệnh sẽ tải ở lần mở game tiếp theo.</string>
+    <string name="caramel_scripts_revoke">Thu hồi phê duyệt</string>
+    <string name="caramel_scripts_refused">Lần từ chối gần nhất: %1$s</string>
+    <string name="caramel_scripts_held_refused">Tập lệnh đang bị giữ lại: bạn chưa phê duyệt quyền của nó. Phê duyệt bên dưới sẽ đưa nó trở lại để lần mở game sau tải nó.</string>
 </resources>

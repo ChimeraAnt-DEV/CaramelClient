@@ -15,6 +15,10 @@ import androidx.annotation.Nullable;
 
 import org.chimeramc.client.BuildConfig;
 import org.chimeramc.client.R;
+import org.chimeramc.client.core.berry.BerryCapabilityPolicy;
+import org.chimeramc.client.core.berry.BerryScriptApproval;
+import org.chimeramc.client.core.berry.BerryScriptGate;
+import org.chimeramc.client.core.berry.BerryScriptManifest;
 import org.chimeramc.client.preloader.BerryApi;
 import org.chimeramc.client.util.LocalFileOpener;
 import org.json.JSONArray;
@@ -27,8 +31,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The BerryAPI script panel for one instance: what is staged, whether the game loaded it, and the
@@ -51,6 +57,8 @@ public class BerryScriptsActivity extends BaseActivity {
     private File dataDir;
     private TextView infoView;
     private TextView statusView;
+    private TextView approvalView;
+    private LinearLayout approvalColumn;
     private TextView logView;
 
     @Override
@@ -93,6 +101,14 @@ public class BerryScriptsActivity extends BaseActivity {
         statusView.setTextSize(14);
         statusView.setPadding(0, dp(12), 0, dp(12));
         column.addView(statusView);
+
+        approvalView = new TextView(this);
+        approvalView.setTextSize(13);
+        column.addView(approvalView);
+
+        approvalColumn = new LinearLayout(this);
+        approvalColumn.setOrientation(LinearLayout.VERTICAL);
+        column.addView(approvalColumn);
 
         HorizontalScrollView buttons = new HorizontalScrollView(this);
         LinearLayout row = new LinearLayout(this);
@@ -140,9 +156,11 @@ public class BerryScriptsActivity extends BaseActivity {
     private void refresh() {
         File manifest = new File(scriptsDir, "manifest.json");
         if (!manifest.isFile()) {
-            infoView.setText(R.string.caramel_scripts_none);
+            infoView.setText(BerryScriptGate.peek(scriptsDir) == null
+                    ? R.string.caramel_scripts_none : R.string.caramel_scripts_held_refused);
             statusView.setText(R.string.caramel_scripts_status_not_loaded);
             logView.setText(R.string.caramel_scripts_no_log);
+            renderApproval();
             return;
         }
 
@@ -218,6 +236,7 @@ public class BerryScriptsActivity extends BaseActivity {
 
         logView.setText(logText.isEmpty() ? getString(R.string.caramel_scripts_no_log)
                 : tail(logText, LOG_TAIL_LINES));
+        renderApproval();
     }
 
     /**
@@ -265,6 +284,73 @@ public class BerryScriptsActivity extends BaseActivity {
             if (eq > 0) out.put(line.substring(0, eq), line.substring(eq + 1));
         }
         return out;
+    }
+
+    /**
+     * Shows what the script asks for and whether this build will let it run.
+     *
+     * <p>The gate is a staging refusal, not a sandbox: BerryAPI grants what the manifest declares,
+     * so the launcher's only honest lever is to keep an unapproved script out of the directory the
+     * host reads. The wording says that, because a padlock over a script that would run anyway is
+     * worse than no padlock.
+     */
+    private void renderApproval() {
+        approvalColumn.removeAllViews();
+        BerryScriptManifest manifest = BerryScriptGate.peek(scriptsDir);
+        if (manifest == null) {
+            approvalView.setText("");
+            return;
+        }
+        boolean firstParty = BerryScriptGate.isFirstParty(scriptsDir);
+        Set<String> approved = BerryScriptApproval.approved(this, manifest.name,
+                manifest.payloadId);
+        BerryCapabilityPolicy.Result result = BerryCapabilityPolicy.evaluate(
+                firstParty, manifest.capabilities, approved);
+
+        StringBuilder text = new StringBuilder();
+        text.append(getString(R.string.caramel_scripts_capabilities_title)).append('\n');
+        for (String kind : result.declared) {
+            boolean isApproved = firstParty || approved.contains(kind);
+            text.append(isApproved ? "\u2713 " : "\u2022 ").append(kind).append(" — ")
+                    .append(BerryCapabilityPolicy.describe(kind)).append('\n');
+        }
+        text.append('\n').append(result.reason()).append('\n');
+        if (!firstParty) {
+            text.append(getString(R.string.caramel_scripts_capabilities_scope)).append('\n');
+        }
+        String refusal = BerryScriptGate.lastRefusal(scriptsDir);
+        if (!refusal.isEmpty()) {
+            text.append(getString(R.string.caramel_scripts_refused, refusal));
+        }
+        approvalView.setText(text.toString());
+
+        if (!firstParty && !result.pending.isEmpty()) {
+            Button approve = new Button(this);
+            approve.setText(getString(R.string.caramel_scripts_approve, result.pending.size()));
+            approve.setOnClickListener(v -> {
+                BerryScriptApproval.approve(this, manifest.name, manifest.payloadId,
+                        new LinkedHashSet<>(manifest.capabilities.stream()
+                                .map(BerryCapabilityPolicy::kindOf)
+                                .collect(java.util.stream.Collectors.toList())));
+                // A refused script sits in refused/; approval is what brings it back, so the
+                // screen must not leave it there until the next launch.
+                BerryScriptGate.restoreApproved(scriptsDir,
+                        BerryScriptApproval.approved(this, manifest.name, manifest.payloadId));
+                org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus.post(this,
+                        R.string.caramel_scripts_approved);
+                refresh();
+            });
+            approvalColumn.addView(approve);
+        }
+        if (!approved.isEmpty()) {
+            Button revoke = new Button(this);
+            revoke.setText(R.string.caramel_scripts_revoke);
+            revoke.setOnClickListener(v -> {
+                BerryScriptApproval.revoke(this, manifest.name, manifest.payloadId);
+                refresh();
+            });
+            approvalColumn.addView(revoke);
+        }
     }
 
     private static String capabilities(JSONArray caps) {

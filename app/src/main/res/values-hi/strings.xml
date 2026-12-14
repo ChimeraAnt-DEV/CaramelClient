@@ -1821,4 +1821,11 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_scripts_reload_release">हस्ताक्षरित स्क्रिप्ट तब पुनः लोड होती है जब नया बिल्ड उसे भेजता है। संपादन और पुनः लोड के लिए डिबग बिल्ड चालू करें।</string>
     <string name="caramel_scripts_log">BerryAPI लॉग (अंत)</string>
     <string name="caramel_scripts_no_log">अभी BerryAPI लॉग नहीं है। गेम एक बार शुरू करें।</string>
+    <string name="caramel_scripts_capabilities_title">यह स्क्रिप्ट जिन क्षमताओं की घोषणा करती है:</string>
+    <string name="caramel_scripts_capabilities_scope">यह बिल्ड ऐसी स्क्रिप्ट तैयार नहीं करता जिनकी क्षमताएँ आपने स्वीकृत नहीं कीं। BerryAPI मेनिफ़ेस्ट में घोषित सब कुछ दे देता है, इसलिए यह इनकार ही सीमा है — सैंडबॉक्स नहीं।</string>
+    <string name="caramel_scripts_approve">सभी अनुरोध स्वीकृत करें (%1$d)</string>
+    <string name="caramel_scripts_approved">स्वीकृत। स्क्रिप्ट अगली बार गेम शुरू होने पर लोड होगी।</string>
+    <string name="caramel_scripts_revoke">स्वीकृति वापस लें</string>
+    <string name="caramel_scripts_refused">पिछला इनकार: %1$s</string>
+    <string name="caramel_scripts_held_refused">स्क्रिप्ट रोकी गई है: आपने इसकी क्षमताएँ स्वीकृत नहीं कीं। नीचे स्वीकृत करने पर यह वापस आ जाएगी और अगली बार गेम शुरू होने पर लोड होगी।</string>
 </resources>

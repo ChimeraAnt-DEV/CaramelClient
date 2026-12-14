@@ -2933,6 +2933,13 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_scripts_reload_release">A signed script reloads when a new build ships it. Turn on a debug build to edit and reload.</string>
     <string name="caramel_scripts_log">BerryAPI log (tail)</string>
     <string name="caramel_scripts_no_log">No BerryAPI log yet. Launch the game once.</string>
+    <string name="caramel_scripts_capabilities_title">Capabilities this script declares:</string>
+    <string name="caramel_scripts_capabilities_scope">This build refuses to stage a script whose capabilities you have not approved. BerryAPI grants what the manifest declares, so the refusal is the gate — not a sandbox.</string>
+    <string name="caramel_scripts_approve">Approve all requested (%1$d)</string>
+    <string name="caramel_scripts_approved">Approved. The script loads on the next game launch.</string>
+    <string name="caramel_scripts_revoke">Revoke approval</string>
+    <string name="caramel_scripts_refused">Last refusal: %1$s</string>
+    <string name="caramel_scripts_held_refused">The script is held back: you have not approved its capabilities. Approving it below puts it back so the next launch loads it.</string>
     <string name="caramel_import_mod">Import mod</string>
     <string name="caramel_import_mod_sub">.so, .universe or .singularity</string>
     <string name="caramel_import_mod_done">Imported %1$d mod(s)</string>

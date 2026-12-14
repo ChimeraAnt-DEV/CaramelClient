@@ -1817,4 +1817,11 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_scripts_reload_release">Skrip bertanda tangan dimuat ulang saat build baru membawanya. Aktifkan build debug untuk mengedit dan memuat ulang.</string>
     <string name="caramel_scripts_log">Log BerryAPI (ekor)</string>
     <string name="caramel_scripts_no_log">Belum ada log BerryAPI. Jalankan game sekali.</string>
+    <string name="caramel_scripts_capabilities_title">Kemampuan yang dideklarasikan skrip ini:</string>
+    <string name="caramel_scripts_capabilities_scope">Build ini menolak menyiapkan skrip yang kemampuannya belum Anda setujui. BerryAPI memberikan apa pun yang dideklarasikan manifes, jadi penolakan inilah batasnya — bukan sandbox.</string>
+    <string name="caramel_scripts_approve">Setujui semua permintaan (%1$d)</string>
+    <string name="caramel_scripts_approved">Disetujui. Skrip dimuat saat game dijalankan berikutnya.</string>
+    <string name="caramel_scripts_revoke">Cabut persetujuan</string>
+    <string name="caramel_scripts_refused">Penolakan terakhir: %1$s</string>
+    <string name="caramel_scripts_held_refused">Skrip ditahan: Anda belum menyetujui kemampuannya. Menyetujuinya di bawah akan mengembalikannya agar pemuatan berikutnya menjalankannya.</string>
 </resources>

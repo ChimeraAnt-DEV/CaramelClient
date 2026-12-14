@@ -126,3 +126,4 @@ file is missing from the index.
 - [Caramel loading screen (MinecraftLoadingActivity + LaunchProgressBarView + CaramelWordmarkView + assets/caramel_loading_ui)](docs/agents/caramel-loading-screen.md)
 - [World Edit and command effects (WorldEditPlan + WorldEditDialog + CombatEffectDialog)](docs/agents/world-edit-and-command-effects.md)
 - [Potion macro: plain burst and rapid throw](docs/agents/potion-macro-rapid-throw.md)
+- [BerryAPI script approval gate (`core.berry` + `launcher/core/mods`)](docs/agents/berryapi-script-approval-gate.md)

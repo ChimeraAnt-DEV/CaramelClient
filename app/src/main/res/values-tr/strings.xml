@@ -1820,4 +1820,11 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_scripts_reload_release">Imzali bir betik yeni bir derleme getirdiginde yeniden yuklenir. Duzenlemek ve yeniden yuklemek icin hata ayiklama derlemesini acin.</string>
     <string name="caramel_scripts_log">BerryAPI gunlugu (kuyruk)</string>
     <string name="caramel_scripts_no_log">Henuz BerryAPI gunlugu yok. Oyunu bir kez baslatin.</string>
+    <string name="caramel_scripts_capabilities_title">Bu betiğin bildirdiği yetkiler:</string>
+    <string name="caramel_scripts_capabilities_scope">Bu derleme, yetkilerini onaylamadığınız bir betiği hazırlamayı reddeder. BerryAPI manifestte bildirilen her şeyi verir; yani sınır bu rettir, korumalı alan değil.</string>
+    <string name="caramel_scripts_approve">İstenenlerin tümünü onayla (%1$d)</string>
+    <string name="caramel_scripts_approved">Onaylandı. Betik oyunun bir sonraki açılışında yüklenir.</string>
+    <string name="caramel_scripts_revoke">Onayı geri al</string>
+    <string name="caramel_scripts_refused">Son ret: %1$s</string>
+    <string name="caramel_scripts_held_refused">Betik bekletiliyor: yetkilerini onaylamadınız. Aşağıdan onaylarsanız yerine döner ve bir sonraki açılışta yüklenir.</string>
 </resources>

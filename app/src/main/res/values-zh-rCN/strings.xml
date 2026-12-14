@@ -1814,4 +1814,11 @@
     <string name="caramel_scripts_reload_release">签名脚本随新构建一起重新加载。启用调试构建以编辑并重新加载。</string>
     <string name="caramel_scripts_log">BerryAPI 日志 (末尾)</string>
     <string name="caramel_scripts_no_log">暂无 BerryAPI 日志。请先启动一次游戏。</string>
+    <string name="caramel_scripts_capabilities_title">此脚本声明的权限：</string>
+    <string name="caramel_scripts_capabilities_scope">此版本拒绝准备您尚未批准的权限的脚本。BerryAPI 会授予清单中声明的一切，因此拒绝本身就是边界，而不是沙箱。</string>
+    <string name="caramel_scripts_approve">批准全部请求（%1$d）</string>
+    <string name="caramel_scripts_approved">已批准。脚本将在下次启动游戏时加载。</string>
+    <string name="caramel_scripts_revoke">撤销批准</string>
+    <string name="caramel_scripts_refused">上次拒绝：%1$s</string>
+    <string name="caramel_scripts_held_refused">脚本已被暂扣：您尚未批准其权限。在下方批准后，它会回到原位，下次启动时加载。</string>
 </resources>

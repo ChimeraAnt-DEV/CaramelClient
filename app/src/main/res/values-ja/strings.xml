@@ -1790,4 +1790,11 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_scripts_reload_release">署名済みスクリプトは新しいビルドが同梱したときに再読み込みされます。編集して再読み込みするにはデバッグビルドを有効にしてください。</string>
     <string name="caramel_scripts_log">BerryAPI ログ (末尾)</string>
     <string name="caramel_scripts_no_log">BerryAPI ログはまだありません。ゲームを一度起動してください。</string>
+    <string name="caramel_scripts_capabilities_title">このスクリプトが宣言する権限:</string>
+    <string name="caramel_scripts_capabilities_scope">このビルドは、承認していない権限を持つスクリプトの配置を拒否します。BerryAPI はマニフェストの宣言どおりに権限を与えるため、この拒否が境界であり、サンドボックスではありません。</string>
+    <string name="caramel_scripts_approve">要求されたすべてを承認 (%1$d)</string>
+    <string name="caramel_scripts_approved">承認しました。次回ゲーム起動時にスクリプトが読み込まれます。</string>
+    <string name="caramel_scripts_revoke">承認を取り消す</string>
+    <string name="caramel_scripts_refused">前回の拒否: %1$s</string>
+    <string name="caramel_scripts_held_refused">スクリプトは保留されています。権限を承認していません。下で承認すると元に戻り、次回の起動で読み込まれます。</string>
 </resources>

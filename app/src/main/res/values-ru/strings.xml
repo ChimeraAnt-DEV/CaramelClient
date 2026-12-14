@@ -1832,4 +1832,11 @@
     <string name="caramel_scripts_reload_release">Подписанный скрипт перезагружается, когда его приносит новая сборка. Включите отладочную сборку, чтобы редактировать и перезагружать.</string>
     <string name="caramel_scripts_log">Журнал BerryAPI (хвост)</string>
     <string name="caramel_scripts_no_log">Журнала BerryAPI пока нет. Запустите игру один раз.</string>
+    <string name="caramel_scripts_capabilities_title">Разрешения, которые объявляет этот скрипт:</string>
+    <string name="caramel_scripts_capabilities_scope">Эта сборка не размещает скрипт, разрешения которого вы не одобрили. BerryAPI выдаёт всё, что объявлено в манифесте, поэтому отказ и есть граница, а не песочница.</string>
+    <string name="caramel_scripts_approve">Одобрить все запросы (%1$d)</string>
+    <string name="caramel_scripts_approved">Одобрено. Скрипт загрузится при следующем запуске игры.</string>
+    <string name="caramel_scripts_revoke">Отозвать одобрение</string>
+    <string name="caramel_scripts_refused">Последний отказ: %1$s</string>
+    <string name="caramel_scripts_held_refused">Скрипт задержан: вы не одобрили его разрешения. Одобрение ниже вернёт его на место, и следующий запуск его загрузит.</string>
 </resources>

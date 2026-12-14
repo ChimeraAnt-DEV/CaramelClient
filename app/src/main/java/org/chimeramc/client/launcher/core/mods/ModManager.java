@@ -18,6 +18,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 
+import org.chimeramc.client.core.berry.BerryScriptApproval;
+import org.chimeramc.client.core.berry.BerryScriptGate;
+import org.chimeramc.client.core.berry.BerryScriptManifest;
 import org.chimeramc.client.core.versions.GameVersion;
 import org.chimeramc.client.core.mods.config.ModConfigManager;
 import org.chimeramc.client.preloader.BerryApi;
@@ -370,6 +373,7 @@ public class ModManager {
                 stageBundledScript(context, scriptsDir);
                 boolean devMode = (context.getApplicationInfo().flags
                         & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+                applyScriptGate(context, scriptsDir, devMode);
                 boolean attached = BerryApi.ensureAttachedWithConfig(
                         scriptsDir.getAbsolutePath(), readAnchorKey(context), devMode,
                         dataDir.getAbsolutePath(), 0L);
@@ -440,9 +444,12 @@ public class ModManager {
     }
 
     /**
-     * Stages the bundled first-party script into the instance's script directory, if no script is
-     * installed there yet. A user-installed script always wins, so a launcher update never
-     * overwrites edits.
+     * Stages the bundled first-party script into the instance's script directory.
+     *
+     * <p>An installed script wins: the bundled assets are copied only when nothing is staged, or
+     * when what is staged is byte-identical to what the previous build shipped (a stale copy from
+     * an older APK, which an update must replace). A payload that differs from both is someone
+     * else's script or an edit, and overwriting it would delete the user's work on every launch.
      */
     private static void stageBundledScript(Context context, File scriptsDir) {
         if (context == null || scriptsDir == null) return;
@@ -450,23 +457,67 @@ public class ModManager {
             AppLog.warn(TAG, "Could not create the script directory");
             return;
         }
+        if (!BerryScriptGate.mayReplaceStaged(scriptsDir)) {
+            AppLog.info(TAG, "berry: keeping the installed script; its payload is not the "
+                    + "bundled one");
+            return;
+        }
+        File manifest = new File(scriptsDir, BerryScriptGate.MANIFEST);
         // Both files ship in the APK, so an update replaces them; nothing else in this directory
         // is touched.
-        copyAsset(context, "berry/scripts/manifest.json",
-                new File(scriptsDir, MANIFEST_FILE_NAME));
-        copyAsset(context, "berry/scripts/main.luau", new File(scriptsDir, "main.luau"));
+        boolean staged = copyAsset(context, "berry/scripts/manifest.json", manifest);
+        staged &= copyAsset(context, "berry/scripts/main.luau", new File(scriptsDir, "main.luau"));
+        // Only a complete copy may claim "this is ours": the marker is what lets a later update
+        // replace the file, so recording a half-copied payload would license overwriting an edit.
+        if (staged) BerryScriptGate.recordShipped(scriptsDir);
     }
 
-    private static void copyAsset(Context context, String assetPath, File target) {
+    /**
+     * Refuses to run a script whose capabilities the player has not approved.
+     *
+     * <p>This runs before the attach so a refusal is already in effect when the host is pointed at
+     * the directory: the gate moves the manifest and entry into {@code berry/scripts/refused/}, and
+     * the loader then finds no script. Release builds enforce; a debug build reports that its
+     * loader skips the signature and cannot be a boundary.
+     */
+    private static void applyScriptGate(Context context, File scriptsDir, boolean devMode) {
+        try {
+            BerryScriptManifest manifest = BerryScriptGate.peek(scriptsDir);
+            if (manifest == null) return;
+            java.util.Set<String> approved = BerryScriptApproval.approved(
+                    context, manifest.name, manifest.payloadId);
+            // A refusal waits in refused/ for the approval that lifts it; restore first, so an
+            // approval given on the Scripts screen takes effect on this launch, not the next.
+            BerryScriptGate.restoreApproved(scriptsDir, approved);
+            BerryScriptGate.Outcome outcome = BerryScriptGate.enforce(scriptsDir, devMode, approved);
+            if (outcome.allowed) {
+                AppLog.info(TAG, "berry gate: " + outcome.reason);
+            } else {
+                AppLog.warn(TAG, "berry gate refused " + manifest.name + " ("
+                        + BerryScriptApproval.shortId(manifest.payloadId) + "): "
+                        + outcome.reason);
+            }
+        } catch (Throwable t) {
+            AppLog.warnOnce(TAG, "berry:gate", "Could not apply the script approval gate", t);
+        }
+    }
+
+    /** Copies an asset into place, leaving the previous file untouched when the asset is missing. */
+    private static boolean copyAsset(Context context, String assetPath, File target) {
+        File temp = new File(target.getPath() + ".staging");
         try (InputStream in = context.getAssets().open(assetPath);
-             FileOutputStream out = new FileOutputStream(target)) {
+             FileOutputStream out = new FileOutputStream(temp)) {
             byte[] buffer = new byte[COPY_BUFFER_SIZE];
             int read;
             while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
         } catch (IOException e) {
+            //noinspection ResultOfMethodCallIgnored
+            temp.delete();
             AppLog.warnOnce(TAG, "berry:stage:" + assetPath,
                     "Could not stage " + assetPath, e);
+            return false;
         }
+        return temp.renameTo(target);
     }
 
     /** The Ed25519 publisher key shipped in {@code res/raw}, or empty when absent. */

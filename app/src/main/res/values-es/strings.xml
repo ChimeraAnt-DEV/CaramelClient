@@ -1793,4 +1793,11 @@ La migración debe completarse antes de continuar con CaramelClient.</string>
     <string name="caramel_scripts_reload_release">Un script firmado se recarga cuando una nueva compilacion lo incluye. Activa una compilacion de depuracion para editar y recargar.</string>
     <string name="caramel_scripts_log">Registro de BerryAPI (cola)</string>
     <string name="caramel_scripts_no_log">Aun no hay registro de BerryAPI. Inicia el juego una vez.</string>
+    <string name="caramel_scripts_capabilities_title">Capacidades que declara este script:</string>
+    <string name="caramel_scripts_capabilities_scope">Esta compilación se niega a preparar un script cuyas capacidades no hayas aprobado. BerryAPI concede lo que declara el manifiesto, así que la negativa es el control, no un entorno aislado.</string>
+    <string name="caramel_scripts_approve">Aprobar todo lo solicitado (%1$d)</string>
+    <string name="caramel_scripts_approved">Aprobado. El script se carga en el próximo inicio del juego.</string>
+    <string name="caramel_scripts_revoke">Revocar aprobación</string>
+    <string name="caramel_scripts_refused">Última negativa: %1$s</string>
+    <string name="caramel_scripts_held_refused">El script queda retenido: no has aprobado sus capacidades. Si lo apruebas aquí abajo, volverá a su sitio y el próximo inicio lo cargará.</string>
 </resources>
