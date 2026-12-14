@@ -16,7 +16,6 @@ one-off migration script - it is the tool that keeps the two in step, which is w
 AgentsDocTest enforces.
 """
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,11 +59,42 @@ def slug_for(heading: str, keep_parentheticals: bool = False) -> str:
     return text or "section"
 
 
+def index_from_section_files() -> None:
+    """Regenerate the index when AGENTS.md is already an index rather than a pile of sections.
+
+    The migration is done, so the common case is a new file dropped into docs/agents/ and an index
+    that no longer matches. Reading the section files keeps the documented command working instead
+    of exiting with "no '## ' sections found".
+
+    An entry that is already in the index keeps its exact text: several files begin with a
+    sub-heading rather than their title, so re-deriving the label would rewrite lines that did not
+    change. Only a file with no entry gets a label, taken from its first heading.
+    """
+    listed = [(m.group(1), m.group(2)) for m in re.finditer(
+        r"(?m)^- \[([^\]]+)\]\(docs/agents/([^)]+)\.md\)$",
+        AGENTS.read_text(encoding="utf-8"))]
+    on_disk = {f.stem for f in OUT_DIR.glob("*.md")}
+    entries = [(label, slug) for label, slug in listed if slug in on_disk]
+    for slug in sorted(on_disk - {slug for _, slug in entries}):
+        block = (OUT_DIR / f"{slug}.md").read_text(encoding="utf-8")
+        label = next((line[3:].strip() for line in block.splitlines()
+                      if line.startswith("## ")), slug)
+        entries.append((label, slug))
+
+    lines = [HEADER.rstrip(), ""]
+    for label, slug in entries:
+        lines.append(f"- [{label}](docs/agents/{slug}.md)")
+    lines.append("")
+    AGENTS.write_text("\n".join(lines), encoding="utf-8")
+    print(f"wrote an index of {len(entries)} sections from {OUT_DIR}")
+
+
 def split() -> None:
     text = AGENTS.read_text(encoding="utf-8")
     starts = [m.start() for m in re.finditer(r"(?m)^## ", text)]
     if not starts:
-        sys.exit("no '## ' sections found in AGENTS.md; refusing to write an empty index")
+        index_from_section_files()
+        return
     ends = starts[1:] + [len(text)]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 

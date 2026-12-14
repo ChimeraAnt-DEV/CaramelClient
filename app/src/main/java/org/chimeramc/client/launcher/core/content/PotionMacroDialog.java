@@ -2,8 +2,7 @@ package org.chimeramc.client.launcher.core.content;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.os.Handler;
-import android.os.Looper;
+import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
@@ -15,8 +14,12 @@ import org.chimeramc.client.core.backend.GameBackend;
 import org.chimeramc.client.core.backend.GameBridge;
 import org.chimeramc.client.core.mods.inbuilt.catalog.PotionMacroPlan;
 import org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus;
+import org.chimeramc.client.util.MainThread;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * The potion macro: selects the potion's hotbar slot and presses use, so a throw leaves on the
@@ -24,13 +27,19 @@ import java.util.List;
  *
  * <p>Every press goes through {@link GameBridge} — the same seam the on-screen touch controls use —
  * so the game receives an ordinary use-item input and the server sees a normal throw. Nothing here
- * touches game memory and no cooldown is bypassed: the game still refuses a second throw inside its
- * own cooldown, and the dialog says so rather than promising an impossible "no delay".
+ * touches game memory and no game value is edited.
  *
- * <p>The macro refuses to run when the input backend is missing or does not advertise the two
- * capabilities it needs, because a burst that silently does nothing is worse than a clear refusal.
+ * <p>The plain mode is limited by the game's own throw animation. The rapid mode removes that limit
+ * by switching slots between throws, which the game treats as a fresh use. It is still only input
+ * injection, but the rate it reaches is beyond a human, so it is gated behind a warning the player
+ * must accept once, capped at {@value PotionMacroPlan#MAX_RAPID_THROWS_PER_SECOND} throws a second,
+ * jittered so the gaps are not a metronome, and followed by a rest before it can run again. None of
+ * that makes it undetectable, and the dialog says so rather than selling an "anti-ban" promise.
  */
 public final class PotionMacroDialog {
+
+    /** When the last burst finished, so the next one can be held back for {@code restAfter}. */
+    private static long lastBurstEndedAt;
 
     private PotionMacroDialog() {
     }
@@ -55,19 +64,26 @@ public final class PotionMacroDialog {
                 String.valueOf(PotionMacroPlan.DEFAULT_CADENCE_MS));
         CheckBox selectOnly = new CheckBox(activity);
         selectOnly.setText("Only select the slot (no throw)");
+        CheckBox rapid = new CheckBox(activity);
+        rapid.setText("Rapid throw (switch potion slots between throws)");
+        EditText span = number(activity, "Slots holding potions", "2");
 
         form.addView(slot);
         form.addView(throwsField);
         form.addView(cadence);
         form.addView(selectOnly);
+        form.addView(rapid);
+        form.addView(span);
 
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle("Potion Macro")
-                .setMessage("Put the potion in the slot above, aim where it should land, then run. "
-                        + "The macro presses use every gap, so the throw leaves as soon as the "
-                        + "game's own cooldown ends. The cooldown itself is the game's, not the "
-                        + "client's: no client can shorten it without a cooldown bypass a server "
-                        + "may treat as cheating.")
+                .setMessage("Put the potion in the slot above and aim where it should land.\n\n"
+                        + "Plain: the macro presses use every gap, so the throw leaves as soon as "
+                        + "the game's own throw animation ends. That animation is the game's, and "
+                        + "this mode does not shorten it.\n\n"
+                        + "Rapid: alternates between the potion slots, so each throw is a fresh "
+                        + "use instead of one the animation swallows. Faster than a hand can tap, "
+                        + "and a macro many servers ban. It asks for confirmation first.")
                 .setView(form)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Throw", null)
@@ -78,29 +94,82 @@ public final class PotionMacroDialog {
             int slotIndex = slot.getSelectedItemPosition() + 1;
             int count;
             int gap;
+            int spanValue;
             try {
                 count = Integer.parseInt(throwsField.getText().toString().trim());
                 gap = Integer.parseInt(cadence.getText().toString().trim());
+                spanValue = Integer.parseInt(span.getText().toString().trim());
             } catch (NumberFormatException e) {
                 CaramelNoticeBus.post(activity, "throws and gap must be numbers", true);
                 return;
             }
+            boolean isRapid = rapid.isChecked() && !selectOnly.isChecked();
+            if (isRapid && !RapidThrowConsent.isAccepted(activity)) {
+                dialog.dismiss();
+                warnOnce(activity, () -> run(activity, PotionMacroPlan.planRapid(slotIndex,
+                        spanValue, count, gap, ThreadLocalRandom.current().nextLong())));
+                return;
+            }
             dialog.dismiss();
-            List<PotionMacroPlan.Step> steps = selectOnly.isChecked()
-                    ? PotionMacroPlan.plan(slotIndex, 1, gap).subList(0, 1)
-                    : PotionMacroPlan.plan(slotIndex, count, gap);
+            List<PotionMacroPlan.Step> steps;
+            if (selectOnly.isChecked()) {
+                steps = PotionMacroPlan.plan(slotIndex, 1, gap).subList(0, 1);
+            } else if (isRapid) {
+                steps = PotionMacroPlan.planRapid(slotIndex, spanValue, count, gap,
+                        ThreadLocalRandom.current().nextLong());
+            } else {
+                steps = PotionMacroPlan.plan(slotIndex, count, gap);
+            }
             run(activity, steps);
         });
+    }
+
+    /**
+     * The one-time warning for the rapid mode. It says what the mode does and what it cannot do,
+     * because a client that promises "anti-ban" is lying: the honest mitigations are the rate cap,
+     * the jitter and the rest, and the honest advice is not to use it where macros are banned.
+     */
+    private static void warnOnce(Activity activity, Runnable accepted) {
+        new AlertDialog.Builder(activity)
+                .setTitle("Rapid throw is a macro")
+                .setMessage("Rapid throw switches hotbar slots between throws, so the game treats "
+                        + "each press as a fresh use and the potion leaves without waiting out the "
+                        + "previous throw.\n\n"
+                        + "Every throw is still a normal use input: nothing is forged, no packet "
+                        + "is invented and no game value is edited.\n\n"
+                        + "What it cannot do is make itself invisible. The burst is capped at "
+                        + PotionMacroPlan.MAX_RAPID_THROWS_PER_SECOND + " throws a second, the gaps "
+                        + "are jittered by " + PotionMacroPlan.RAPID_JITTER_PERCENT + "% and a rest "
+                        + "follows every burst — that lowers the signature, it does not remove it. "
+                        + "The rate is still faster than a finger can tap, and servers that ban "
+                        + "macros will ban this.\n\n"
+                        + "Use it only where you accept that risk.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Turn it on", (d, w) -> {
+                    RapidThrowConsent.accept(activity);
+                    CaramelNoticeBus.post(activity, "Rapid throw enabled");
+                    accepted.run();
+                })
+                .show();
     }
 
     /**
      * Schedules {@code steps} on the main thread.
      *
      * @return false when the burst was refused because the input backend cannot inject what it
-     *     needs; the player is told why and nothing is scheduled.
+     *     needs, or because the previous burst's rest has not elapsed; the player is told why and
+     *     nothing is scheduled.
      */
     public static boolean run(Activity activity, List<PotionMacroPlan.Step> steps) {
         if (activity == null || steps == null || steps.isEmpty()) return false;
+
+        long now = SystemClock.uptimeMillis();
+        long readyAt = lastBurstEndedAt + PotionMacroPlan.restAfter(steps);
+        if (lastBurstEndedAt != 0 && now < readyAt) {
+            CaramelNoticeBus.postWarning(activity,
+                    "Potion macro resting for " + ((readyAt - now) / 1000 + 1) + "s");
+            return false;
+        }
 
         GameBackend.Feature missing = null;
         if (!GameBridge.supports(GameBackend.Feature.HOTBAR_SLOT)) {
@@ -115,17 +184,22 @@ public final class PotionMacroDialog {
             return false;
         }
 
-        Handler handler = new Handler(Looper.getMainLooper());
         long at = 0;
         for (PotionMacroPlan.Step step : steps) {
             at += step.delayMs;
-            handler.postDelayed(() -> perform(step), at);
+            MainThread.postDelayed(() -> perform(step), at);
         }
+        lastBurstEndedAt = now + at;
+
         int presses = PotionMacroPlan.usePresses(steps);
         if (presses > 0) {
+            Set<Integer> used = new LinkedHashSet<>();
+            for (PotionMacroPlan.Step step : steps) {
+                if (step.kind == PotionMacroPlan.Kind.SELECT_SLOT) used.add(step.value);
+            }
+            String where = used.size() > 1 ? "across slots " + used : "in slot " + used;
             CaramelNoticeBus.post(activity,
-                    "Potion macro: " + presses + (presses == 1 ? " throw" : " throws")
-                            + " in slot " + steps.get(0).value);
+                    "Potion macro: " + presses + (presses == 1 ? " throw " : " throws ") + where);
         }
         return true;
     }

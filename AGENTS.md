@@ -125,3 +125,4 @@ file is missing from the index.
 - [Launcher layout: resize (scale) and rearrange (columns)](docs/agents/launcher-layout-resize-and-rearrange.md)
 - [Caramel loading screen (MinecraftLoadingActivity + LaunchProgressBarView + CaramelWordmarkView + assets/caramel_loading_ui)](docs/agents/caramel-loading-screen.md)
 - [World Edit and command effects (WorldEditPlan + WorldEditDialog + CombatEffectDialog)](docs/agents/world-edit-and-command-effects.md)
+- [Potion macro: plain burst and rapid throw](docs/agents/potion-macro-rapid-throw.md)

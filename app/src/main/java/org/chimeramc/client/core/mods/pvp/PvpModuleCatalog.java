@@ -138,11 +138,13 @@ public final class PvpModuleCatalog {
                 "Flashes the screen when you take damage.", PvpCategory.COMBAT,
                 false, LOCAL_OVERLAY);
         add(modules, "combat_potion_macro", "Potion Macro",
-                "Throws the potion in a chosen hotbar slot, firing each throw the moment the "
-                        + "game's cooldown allows it.",
+                "Throws potions from a chosen slot, plain or rapid (slots rotated between "
+                        + "throws).",
                 PvpCategory.COMBAT, true,
-                "Presses use through the game's own input; the item cooldown still limits the "
-                        + "rate, and the server sees an ordinary throw.");
+                "Presses use through the game's own input, so every throw is an ordinary packet. "
+                        + "Plain mode is limited by the game's throw animation; rapid mode "
+                        + "switches slots to re-arm it, asks for a one-time warning, and is capped "
+                        + "at 8 throws a second with jittered gaps and a rest between bursts.");
         add(modules, "combat_hit_marker", "Hit Marker",
                 "Draws a marker when a hit is registered locally.", PvpCategory.COMBAT,
                 false, LOCAL_OVERLAY);
