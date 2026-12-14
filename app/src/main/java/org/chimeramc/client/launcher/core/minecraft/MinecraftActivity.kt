@@ -646,6 +646,12 @@ open class MinecraftActivity : MainActivity(), PojavControlsHost {
         if (overlayManager?.handleMenuControllerKey(event.keyCode, event.action) == true) {
             return true
         }
+        // The World Edit wand reads a corner at the player's own position; it is offered the key
+        // before the game so a bound key never also acts in the world.
+        if (org.chimeramc.client.launcher.core.content.WorldEditWand
+                .onKey(this, event.keyCode, event.action)) {
+            return true
+        }
         val mouseButton = getMouseButton(event)
         if (mouseButton != 0 &&
             (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) &&

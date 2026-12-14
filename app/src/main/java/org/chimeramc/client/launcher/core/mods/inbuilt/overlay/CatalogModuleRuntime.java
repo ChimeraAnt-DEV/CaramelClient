@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import android.view.KeyEvent;
 
 import org.chimeramc.client.core.mods.inbuilt.catalog.ActionTimers;
+import org.chimeramc.client.launcher.core.content.WorldEditWand;
 import org.chimeramc.client.core.privacy.PrivacyRedactor;
 import org.chimeramc.client.core.mods.inbuilt.catalog.CatalogSessionCounters;
 import org.chimeramc.client.core.mods.inbuilt.catalog.CatalogTimerRules;
@@ -64,6 +65,8 @@ public final class CatalogModuleRuntime {
 
     public CatalogModuleRuntime(Activity activity) {
         this.activity = activity;
+        // The wand types through the same injected-key path as every other catalogue action.
+        WorldEditWand.attach(this::sendChat);
     }
 
     /** The shared per-session counters, so a readout and the Replay triggers agree. */
@@ -171,6 +174,7 @@ public final class CatalogModuleRuntime {
             }
             lastPosition = position;
             lastPositionMs = now;
+            WorldEditWand.offerPosition(position);
             // The fall tracker: the highest point seen while descending is where the fall began.
             if (Float.isNaN(fallStartY) || position[1] >= fallStartY) {
                 fallStartY = position[1];

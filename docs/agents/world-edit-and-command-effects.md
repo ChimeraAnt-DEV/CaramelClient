@@ -31,6 +31,15 @@ What it cannot do, and does not pretend to: no brush preview, no block reads (so
 world's contents), and no schematic export. Undo means running the opposite edit. A session without
 cheats or operator refuses the commands — the dialog's message says that before anything is typed.
 
+### The wand (`WorldEditWand`) — a tool without reading the inventory
+
+Axiom's axe is held-item plus click. The client can see neither, so the wand is a key instead
+(`G`, unbound in vanilla): first press sets corner 1 at the local player's own reading, second
+press sets corner 2, third press applies the **last edit the dialog ran** (the dialog calls
+`WorldEditWand.configure` when it executes). Corners come from the same position feed the dialog
+prefills from, so the wand never guesses. `MinecraftActivity.dispatchKeyEventWithController`
+offers the key to the wand before the game sees it, so a captured corner never also swings.
+
 ### `combat_potion_macro` — the one real combat effect
 
 Most combat modules are overlays or input shaping because the world write they would need is not

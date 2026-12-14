@@ -98,6 +98,8 @@ public final class WorldEditDialog {
                         integer(x1), integer(y1), integer(z1),
                         integer(x2), integer(y2), integer(z2),
                         block.getText().toString(), selected, replacement.getText().toString());
+                WorldEditWand.configure(block.getText().toString(), selected,
+                        replacement.getText().toString());
             } catch (RuntimeException e) {
                 CaramelNoticeBus.post(activity, e.getMessage(), true);
                 return;
