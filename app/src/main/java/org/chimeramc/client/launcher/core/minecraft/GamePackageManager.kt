@@ -3,7 +3,6 @@ package org.chimeramc.client.core.minecraft
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import android.content.res.AssetManager
 import android.os.Build
 import android.os.SystemClock
@@ -161,18 +160,12 @@ class GamePackageManager private constructor(
     }
 
     private fun detectGamePackage(): String? =
-        // An imported instance carries its own APK(s); requiring the Play Store package refused it.
-        if (version != null && !version.isInstalled) context.packageName
-        else knownPackages.firstOrNull { isPackageInstalled(it) }
-
-    private fun isPackageInstalled(packageName: String): Boolean {
-        return try {
-            context.packageManager.getPackageInfo(packageName, 0)
-            true
-        } catch (e: PackageManager.NameNotFoundException) {
-            false
+        GameAbiSupport.detectPackage(version, context.packageName, knownPackages) {
+            GameAbiSupport.isInstalled(context, it)
         }
-    }
+
+    private fun isPackageInstalled(packageName: String): Boolean =
+        GameAbiSupport.isInstalled(context, packageName)
 
     /** ABI (e.g. arm64-v8a / armeabi-v7a) this launch uses for extracting and loading native libraries. */
     fun getLaunchAbi(): String {
@@ -190,9 +183,8 @@ class GamePackageManager private constructor(
      * runtime one. This check surfaces the mismatch clearly before the first native library
      * is attempted, instead of a confusing "dlopen failed: is 32-bit instead of 64-bit".
      */
-    fun requireLauncherSupportsVersion(version: GameVersion?): Boolean {
-        return abiCompatibility(version) != AbiCompatibility.INCOMPATIBLE
-    }
+    fun requireLauncherSupportsVersion(version: GameVersion?): Boolean =
+        GameAbiSupport.canLoad(shippedAbisOf(version))
 
     /** How a version's declared ABI relates to the ABI this launcher process can load. */
     enum class AbiCompatibility {
@@ -202,17 +194,9 @@ class GamePackageManager private constructor(
         INCOMPATIBLE,
     }
 
-    fun abiCompatibility(version: GameVersion?): AbiCompatibility {
-        val shipped = shippedAbisOf(version)
-        return if (shipped.isEmpty()) {
-            // No ABI information at all: let the load attempt speak rather than blocking.
-            AbiCompatibility.OK
-        } else if (AbiBitness.hasLoadableAbi(shipped, is64BitProcess())) {
-            AbiCompatibility.OK
-        } else {
-            AbiCompatibility.INCOMPATIBLE
-        }
-    }
+    fun abiCompatibility(version: GameVersion?): AbiCompatibility =
+        if (GameAbiSupport.canLoad(shippedAbisOf(version))) AbiCompatibility.OK
+        else AbiCompatibility.INCOMPATIBLE
 
     /**
      * Every ABI the version's APK(s) actually ship, read from the archives.
@@ -239,37 +223,17 @@ class GamePackageManager private constructor(
         return result
     }
 
-    fun abiMismatchMessage(version: GameVersion?): String? {
-        val shipped = shippedAbisOf(version)
-        val declared = shipped.firstOrNull() ?: version?.abiList
-        if (declared.isNullOrBlank()) return null
-        if (abiCompatibility(version) != AbiCompatibility.INCOMPATIBLE) return null
-        return buildString {
-            append("This Minecraft version ships only $declared libraries, but CaramelClient ")
-            append("runs as a 64-bit process, and a 64-bit process cannot load 32-bit native code.")
-            append(" Use a 64-bit build of this version.")
-        }
-    }
+    fun abiMismatchMessage(version: GameVersion?): String? = GameAbiSupport.mismatchMessage(
+        shippedAbisOf(version), version, abiCompatibility(version) == AbiCompatibility.INCOMPATIBLE
+    )
 
-    private fun is64BitProcess(): Boolean = try {
-        android.os.Process.is64Bit()
-    } catch (_: Throwable) {
-        // is64Bit is API 23+. Falling back to the primary ABI is accurate enough for a
-        // preflight message and never throws.
-        Build.SUPPORTED_64_BIT_ABIS.isNotEmpty() && Build.SUPPORTED_32_BIT_ABIS.isEmpty()
-    }
+    private fun is64BitProcess(): Boolean = GameAbiSupport.is64BitProcess()
 
     private fun getDeviceAbi(apkFiles: List<File> = emptyList()): String =
         resolveDeviceAbi(version, apkFiles)
 
-    private fun resolveAbiFromApks(apkFiles: List<File>): String? {
-        val shipped = AbiBitness.abisInApks(apkFiles)
-        if (shipped.isEmpty()) return null
-        // Prefer an ABI this process can actually load. The version's label is only a hint
-        // about what was extracted last, so a dual-ABI APK must be allowed to serve a
-        // 64-bit process even if the label previously settled on the 32-bit half.
-        return AbiBitness.selectLaunchAbi(shipped, is64BitProcess())
-    }
+    private fun resolveAbiFromApks(apkFiles: List<File>): String? =
+        GameAbiSupport.resolveFromApks(apkFiles)
 
     private fun extractLibraries() {
         report("Preparing Minecraft library cache")

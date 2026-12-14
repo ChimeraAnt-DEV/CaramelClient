@@ -1792,4 +1792,26 @@
     <string name="setup_rounding_title">卡片圆角</string>
     <string name="setup_speed_title">动画速度</string>
     <string name="setup_preloader_hint">你可以随时在设置里更换预加载器，所以这不是一次性选择。</string>
+    <string name="caramel_scripts">脚本</string>
+    <string name="caramel_scripts_title">BerryAPI 脚本</string>
+    <string name="caramel_scripts_sub">该实例在游戏内运行的第一方签名脚本。宿主在游戏进程中运行，此界面读取它留下的记录。</string>
+    <string name="caramel_scripts_reload">重新加载</string>
+    <string name="caramel_scripts_refresh">刷新</string>
+    <string name="caramel_scripts_open_folder">打开文件夹</string>
+    <string name="caramel_scripts_close">关闭</string>
+    <string name="caramel_scripts_none">此实例尚未准备脚本。请先启动一次游戏。</string>
+    <string name="caramel_scripts_invalid_manifest">无法读取已准备的清单: %1$s</string>
+    <string name="caramel_scripts_info">名称: %1$s\n版本: %2$s\n作者: %3$s\n入口: %4$s\n能力: %5$s</string>
+    <string name="caramel_scripts_status_loaded">已加载</string>
+    <string name="caramel_scripts_status_not_loaded">未加载</string>
+    <string name="caramel_scripts_marker">标记: %1$s (最后写入 %2$s)</string>
+    <string name="caramel_scripts_ticks">on_tick 心跳: %1$s 次</string>
+    <string name="caramel_scripts_status_suspended">已挂起 (等待异步)</string>
+    <string name="caramel_scripts_status_error">最后错误: %1$s</string>
+    <string name="caramel_scripts_frames">帧: %1$s</string>
+    <string name="caramel_scripts_reloaded">已重新加载</string>
+    <string name="caramel_scripts_reload_requested">已请求重新加载。开发宿主将在下一个游戏刻重新加载。</string>
+    <string name="caramel_scripts_reload_release">签名脚本随新构建一起重新加载。启用调试构建以编辑并重新加载。</string>
+    <string name="caramel_scripts_log">BerryAPI 日志 (末尾)</string>
+    <string name="caramel_scripts_no_log">暂无 BerryAPI 日志。请先启动一次游戏。</string>
 </resources>

@@ -124,3 +124,4 @@ file is missing from the index.
 - [Release signing: the APK people install must be the release-shaped, release-signed one](docs/agents/release-apk-signing.md)
 - [Launcher layout: resize (scale) and rearrange (columns)](docs/agents/launcher-layout-resize-and-rearrange.md)
 - [Caramel loading screen (MinecraftLoadingActivity + LaunchProgressBarView + CaramelWordmarkView + assets/caramel_loading_ui)](docs/agents/caramel-loading-screen.md)
+- [World Edit and command effects (WorldEditPlan + WorldEditDialog + CombatEffectDialog)](docs/agents/world-edit-and-command-effects.md)

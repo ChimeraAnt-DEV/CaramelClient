@@ -1801,4 +1801,26 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="setup_rounding_title">Bo góc thẻ</string>
     <string name="setup_speed_title">Tốc độ hoạt ảnh</string>
     <string name="setup_preloader_hint">Bạn có thể đổi trình tải trước bất cứ lúc nào trong Cài đặt, nên đây không phải lựa chọn một chiều.</string>
+    <string name="caramel_scripts">Tep script</string>
+    <string name="caramel_scripts_title">Tep script BerryAPI</string>
+    <string name="caramel_scripts_sub">Script ben thuoc ben thu nhat co chu ky ma ban the nay chay trong game. Host chay trong tien trinh game; man hinh nay doc nhung gi no de lai.</string>
+    <string name="caramel_scripts_reload">Tai lai</string>
+    <string name="caramel_scripts_refresh">Lam moi</string>
+    <string name="caramel_scripts_open_folder">Mo thu muc</string>
+    <string name="caramel_scripts_close">Dong</string>
+    <string name="caramel_scripts_none">Chua co script nao duoc chuan bi cho ban the nay. Hay khoi dong game mot lan.</string>
+    <string name="caramel_scripts_invalid_manifest">Khong doc duoc manifest da chuan bi: %1$s</string>
+    <string name="caramel_scripts_info">Ten: %1$s\nPhien ban: %2$s\nTac gia: %3$s\nDiem vao: %4$s\nKha nang: %5$s</string>
+    <string name="caramel_scripts_status_loaded">Da tai</string>
+    <string name="caramel_scripts_status_not_loaded">Chua tai</string>
+    <string name="caramel_scripts_marker">Danh dau: %1$s (ghi lan cuoi %2$s)</string>
+    <string name="caramel_scripts_ticks">Nhip on_tick: %1$s tick</string>
+    <string name="caramel_scripts_status_suspended">Tam dung (cho bat dong bo)</string>
+    <string name="caramel_scripts_status_error">Loi cuoi: %1$s</string>
+    <string name="caramel_scripts_frames">khung hinh: %1$s</string>
+    <string name="caramel_scripts_reloaded">Da tai lai</string>
+    <string name="caramel_scripts_reload_requested">Da yeu cau tai lai. Host phat trien tai lai o tick game tiep theo.</string>
+    <string name="caramel_scripts_reload_release">Script co chu ky duoc tai lai khi ban dung moi mang no. Bat ban go loi de sua va tai lai.</string>
+    <string name="caramel_scripts_log">Nhat ky BerryAPI (cuoi)</string>
+    <string name="caramel_scripts_no_log">Chua co nhat ky BerryAPI. Hay khoi dong game mot lan.</string>
 </resources>

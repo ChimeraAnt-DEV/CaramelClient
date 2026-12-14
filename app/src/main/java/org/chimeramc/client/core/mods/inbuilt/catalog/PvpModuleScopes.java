@@ -74,7 +74,10 @@ public final class PvpModuleScopes {
                 // look shaping: filters the delta the launcher is about to send, reads no game data
                 "combat_rotation_smoother",// eases the sent look delta to remove jitter
                 // actions on the launcher's own surface
-                "util_screenshot");        // captures our own window; no capture consent needed
+                "util_screenshot",         // captures our own window; no capture consent needed
+                // commands typed through the game's own chat box: the server decides
+                "util_world_edit",         // /fill, /setblock, /clone typed as the player
+                "combat_potion_macro");    // /effect typed as the player
 
         // --- Game options file -----------------------------------------------------------------
         // Each writes a key in the instance's minecraftpe/options.txt, which the game applies on

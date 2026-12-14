@@ -1810,4 +1810,26 @@
     <string name="setup_rounding_title">Скругление карточек</string>
     <string name="setup_speed_title">Скорость анимации</string>
     <string name="setup_preloader_hint">Прелоадер можно сменить в настройках в любой момент, так что это не окончательный выбор.</string>
+    <string name="caramel_scripts">Скрипты</string>
+    <string name="caramel_scripts_title">Скрипты BerryAPI</string>
+    <string name="caramel_scripts_sub">Подписанный скрипт первой стороны, который этот экземпляр запускает в игре. Хост работает в процессе игры; этот экран читает то, что он оставил.</string>
+    <string name="caramel_scripts_reload">Перезагрузить</string>
+    <string name="caramel_scripts_refresh">Обновить</string>
+    <string name="caramel_scripts_open_folder">Открыть папку</string>
+    <string name="caramel_scripts_close">Закрыть</string>
+    <string name="caramel_scripts_none">Для этого экземпляра ещё нет подготовленного скрипта. Запустите игру один раз.</string>
+    <string name="caramel_scripts_invalid_manifest">Не удалось прочитать подготовленный манифест: %1$s</string>
+    <string name="caramel_scripts_info">Имя: %1$s\nВерсия: %2$s\nАвтор: %3$s\nТочка входа: %4$s\nВозможности: %5$s</string>
+    <string name="caramel_scripts_status_loaded">Загружен</string>
+    <string name="caramel_scripts_status_not_loaded">Не загружен</string>
+    <string name="caramel_scripts_marker">Метка: %1$s (последняя запись %2$s)</string>
+    <string name="caramel_scripts_ticks">Пульс on_tick: %1$s тиков</string>
+    <string name="caramel_scripts_status_suspended">Приостановлен (ожидание асинхронности)</string>
+    <string name="caramel_scripts_status_error">Последняя ошибка: %1$s</string>
+    <string name="caramel_scripts_frames">кадры: %1$s</string>
+    <string name="caramel_scripts_reloaded">Перезагружен</string>
+    <string name="caramel_scripts_reload_requested">Запрошена перезагрузка. Хост разработчика перезагрузит на следующем тике игры.</string>
+    <string name="caramel_scripts_reload_release">Подписанный скрипт перезагружается, когда его приносит новая сборка. Включите отладочную сборку, чтобы редактировать и перезагружать.</string>
+    <string name="caramel_scripts_log">Журнал BerryAPI (хвост)</string>
+    <string name="caramel_scripts_no_log">Журнала BerryAPI пока нет. Запустите игру один раз.</string>
 </resources>

@@ -1771,4 +1771,26 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="setup_rounding_title">Arrondi des cartes</string>
     <string name="setup_speed_title">Vitesse d\'animation</string>
     <string name="setup_preloader_hint">Vous pouvez changer de préchargeur à tout moment dans les Réglages : ce choix n\'est pas définitif.</string>
+    <string name="caramel_scripts">Scripts</string>
+    <string name="caramel_scripts_title">Scripts BerryAPI</string>
+    <string name="caramel_scripts_sub">Le script signe de premiere partie que cette instance execute dans le jeu. L hote tourne dans le processus du jeu ; cet ecran lit ce qu il a laisse.</string>
+    <string name="caramel_scripts_reload">Recharger</string>
+    <string name="caramel_scripts_refresh">Actualiser</string>
+    <string name="caramel_scripts_open_folder">Ouvrir le dossier</string>
+    <string name="caramel_scripts_close">Fermer</string>
+    <string name="caramel_scripts_none">Aucun script n est encore prepare pour cette instance. Lancez le jeu une fois.</string>
+    <string name="caramel_scripts_invalid_manifest">Le manifeste prepare est illisible : %1$s</string>
+    <string name="caramel_scripts_info">Nom : %1$s\nVersion : %2$s\nAuteur : %3$s\nEntree : %4$s\nCapacites : %5$s</string>
+    <string name="caramel_scripts_status_loaded">Charge</string>
+    <string name="caramel_scripts_status_not_loaded">Non charge</string>
+    <string name="caramel_scripts_marker">Marqueur : %1$s (derniere ecriture %2$s)</string>
+    <string name="caramel_scripts_ticks">Battement on_tick : %1$s ticks</string>
+    <string name="caramel_scripts_status_suspended">Suspendu (en attente asynchrone)</string>
+    <string name="caramel_scripts_status_error">Derniere erreur : %1$s</string>
+    <string name="caramel_scripts_frames">images : %1$s</string>
+    <string name="caramel_scripts_reloaded">Recharge</string>
+    <string name="caramel_scripts_reload_requested">Rechargement demande. L hote de developpement recharge au prochain tick du jeu.</string>
+    <string name="caramel_scripts_reload_release">Un script signe est recharge quand une nouvelle compilation le fournit. Activez une compilation de debogage pour modifier et recharger.</string>
+    <string name="caramel_scripts_log">Journal BerryAPI (fin)</string>
+    <string name="caramel_scripts_no_log">Pas encore de journal BerryAPI. Lancez le jeu une fois.</string>
 </resources>

@@ -108,8 +108,8 @@ public class PvpModuleScopesTest {
                 engineHook++;
             }
         }
-        assertEquals("catalogue rows shown in the PvP group", 162, rows);
-        assertEquals("reachable (toggleable) rows", 50, reachable);
+        assertEquals("catalogue rows shown in the PvP group", 164, rows);
+        assertEquals("reachable (toggleable) rows", 52, reachable);
         assertEquals("badged ENGINE_HOOK rows", 52, engineHook);
         assertEquals("badged SERVER_DECIDED rows", 60, serverDecided);
         assertEquals("badged rows are the rest", rows - reachable, engineHook + serverDecided);

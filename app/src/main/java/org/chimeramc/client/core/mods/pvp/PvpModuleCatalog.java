@@ -137,6 +137,10 @@ public final class PvpModuleCatalog {
         add(modules, "combat_damage_tint", "Damage Tint",
                 "Flashes the screen when you take damage.", PvpCategory.COMBAT,
                 false, LOCAL_OVERLAY);
+        add(modules, "combat_potion_macro", "Potion Macro",
+                "Applies a chosen effect to you with /effect.",
+                PvpCategory.COMBAT, true,
+                "Types /effect as you; needs cheats or operator, and servers may restrict it.");
         add(modules, "combat_hit_marker", "Hit Marker",
                 "Draws a marker when a hit is registered locally.", PvpCategory.COMBAT,
                 false, LOCAL_OVERLAY);
@@ -551,6 +555,10 @@ public final class PvpModuleCatalog {
                 "Chooses the launcher's theme.", PvpCategory.UTILITY, "mod_menu", LOCAL_OVERLAY);
         add(modules, "util_screenshot", "Quick Screenshot",
                 "Saves a screenshot with one key.", PvpCategory.UTILITY, false, LOCAL_OVERLAY);
+        add(modules, "util_world_edit", "World Edit",
+                "Fills, replaces, outlines and clones blocks from a selection.",
+                PvpCategory.UTILITY, true,
+                "Types Bedrock /fill, /setblock and /clone as you; needs cheats or operator.");
         link(modules, "util_recorder", "Clip Recorder",
                 "Records a clip of recent play.", PvpCategory.UTILITY, "mod_menu",
                 "Records your own screen; needs the platform capture consent.");

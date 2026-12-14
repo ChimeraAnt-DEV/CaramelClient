@@ -1799,4 +1799,26 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="setup_rounding_title">कार्ड गोलाई</string>
     <string name="setup_speed_title">एनिमेशन गति</string>
     <string name="setup_preloader_hint">आप सेटिंग्स में कभी भी प्रीलोडर बदल सकते हैं, इसलिए यह एकतरफ़ा फ़ैसला नहीं है।</string>
+    <string name="caramel_scripts">स्क्रिप्ट</string>
+    <string name="caramel_scripts_title">BerryAPI स्क्रिप्ट</string>
+    <string name="caramel_scripts_sub">वह हस्ताक्षरित प्रथम-पक्ष स्क्रिप्ट जो यह इंस्टेंस गेम के अंदर चलाता है। होस्ट गेम प्रोसेस में चलता है; यह स्क्रीन वही दिखाती है जो उसने छोड़ा।</string>
+    <string name="caramel_scripts_reload">पुनः लोड</string>
+    <string name="caramel_scripts_refresh">ताज़ा करें</string>
+    <string name="caramel_scripts_open_folder">फ़ोल्डर खोलें</string>
+    <string name="caramel_scripts_close">बंद करें</string>
+    <string name="caramel_scripts_none">इस इंस्टेंस के लिए अभी कोई स्क्रिप्ट तैयार नहीं है। गेम एक बार शुरू करें।</string>
+    <string name="caramel_scripts_invalid_manifest">तैयार किया गया मैनिफ़ेस्ट पढ़ा नहीं जा सका: %1$s</string>
+    <string name="caramel_scripts_info">नाम: %1$s\nसंस्करण: %2$s\nलेखक: %3$s\nप्रवेश: %4$s\nक्षमताएँ: %5$s</string>
+    <string name="caramel_scripts_status_loaded">लोड हुआ</string>
+    <string name="caramel_scripts_status_not_loaded">लोड नहीं हुआ</string>
+    <string name="caramel_scripts_marker">मार्कर: %1$s (अंतिम लेखन %2$s)</string>
+    <string name="caramel_scripts_ticks">on_tick हृदयस्पंदन: %1$s टिक</string>
+    <string name="caramel_scripts_status_suspended">निलंबित (अतुल्यकालिक प्रतीक्षा)</string>
+    <string name="caramel_scripts_status_error">अंतिम त्रुटि: %1$s</string>
+    <string name="caramel_scripts_frames">फ़्रेम: %1$s</string>
+    <string name="caramel_scripts_reloaded">पुनः लोड हुआ</string>
+    <string name="caramel_scripts_reload_requested">पुनः लोड का अनुरोध किया गया। डेव होस्ट अगले गेम टिक पर पुनः लोड करेगा।</string>
+    <string name="caramel_scripts_reload_release">हस्ताक्षरित स्क्रिप्ट तब पुनः लोड होती है जब नया बिल्ड उसे भेजता है। संपादन और पुनः लोड के लिए डिबग बिल्ड चालू करें।</string>
+    <string name="caramel_scripts_log">BerryAPI लॉग (अंत)</string>
+    <string name="caramel_scripts_no_log">अभी BerryAPI लॉग नहीं है। गेम एक बार शुरू करें।</string>
 </resources>

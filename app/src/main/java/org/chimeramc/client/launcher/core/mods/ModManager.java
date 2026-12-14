@@ -415,22 +415,22 @@ public class ModManager {
     private static void startBerryLogPump() {
         if (berryLogPumpStarted) return;
         berryLogPumpStarted = true;
-        Thread t = new Thread(() -> {
+        org.chimeramc.client.util.AppExecutors.thread("berry-log-pump", () -> {
             while (true) {
                 try {
                     Thread.sleep(2000);
                 } catch (InterruptedException e) {
                     return;
                 }
+                java.io.File dir = berryLogDir;
+                if (dir == null) continue;
                 try {
-                    java.io.File dir = berryLogDir;
-                    if (dir != null) writeTextFile(new java.io.File(dir, "native.log"), BerryApi.recentLog());
-                } catch (Throwable ignored) {
+                    writeTextFile(new java.io.File(dir, "native.log"), BerryApi.recentLog());
+                } catch (RuntimeException e) {
+                    AppLog.warnOnce(TAG, "berry:logpump", "Could not mirror the BerryAPI log", e);
                 }
             }
-        }, "berry-log-pump");
-        t.setDaemon(true);
-        t.start();
+        });
     }
 
     /** Pumps BerryAPI's frame and tick; a no-op until the runtime is attached. */

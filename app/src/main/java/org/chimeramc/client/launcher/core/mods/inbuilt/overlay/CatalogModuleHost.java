@@ -47,7 +47,8 @@ public final class CatalogModuleHost {
     /** The catalogue ids that perform a one-shot when switched on. */
     private static final java.util.Set<String> ACTIONS = new java.util.HashSet<>(java.util.Arrays.asList(
             "util_drop_all", "util_chat_macro", "util_command_bind",
-            "util_auto_gg", "util_auto_tip", "util_screenshot"));
+            "util_auto_gg", "util_auto_tip", "util_screenshot",
+            "util_world_edit", "combat_potion_macro"));
 
     /** The catalogue ids that write the instance's options file. */
     private static final java.util.Set<String> OPTIONS_WRITES = new java.util.HashSet<>(java.util.Arrays.asList(

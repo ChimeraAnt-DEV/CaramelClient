@@ -445,6 +445,8 @@ public final class BerryApi {
             nativePumpFrame(dtSeconds);
         } catch (UnsatisfiedLinkError e) {
             // An older preloader has no pump; the script host then stays on on_load only.
+            org.chimeramc.client.util.AppLog.warnOnce("BerryApi", "pump:missing",
+                    "This preloader has no frame pump; scripts run on_load only", e);
         }
     }
 

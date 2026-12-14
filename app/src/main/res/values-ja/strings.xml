@@ -1768,4 +1768,26 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="setup_rounding_title">カードの角丸</string>
     <string name="setup_speed_title">アニメーション速度</string>
     <string name="setup_preloader_hint">プリローダーは設定でいつでも変更できるので、一度きりの選択ではありません。</string>
+    <string name="caramel_scripts">スクリプト</string>
+    <string name="caramel_scripts_title">BerryAPI スクリプト</string>
+    <string name="caramel_scripts_sub">このインスタンスがゲーム内で実行する署名済みのファーストパーティスクリプトです。ホストはゲームプロセスで動作し、この画面はその記録を読み取ります。</string>
+    <string name="caramel_scripts_reload">再読み込み</string>
+    <string name="caramel_scripts_refresh">更新</string>
+    <string name="caramel_scripts_open_folder">フォルダーを開く</string>
+    <string name="caramel_scripts_close">閉じる</string>
+    <string name="caramel_scripts_none">このインスタンス用のスクリプトはまだ準備されていません。ゲームを一度起動してください。</string>
+    <string name="caramel_scripts_invalid_manifest">準備されたマニフェストを読み取れません: %1$s</string>
+    <string name="caramel_scripts_info">名前: %1$s\nバージョン: %2$s\n作者: %3$s\nエントリ: %4$s\n機能: %5$s</string>
+    <string name="caramel_scripts_status_loaded">読み込み済み</string>
+    <string name="caramel_scripts_status_not_loaded">未読み込み</string>
+    <string name="caramel_scripts_marker">マーカー: %1$s (最終書き込み %2$s)</string>
+    <string name="caramel_scripts_ticks">on_tick ハートビート: %1$s ティック</string>
+    <string name="caramel_scripts_status_suspended">一時停止 (非同期待ち)</string>
+    <string name="caramel_scripts_status_error">最後のエラー: %1$s</string>
+    <string name="caramel_scripts_frames">フレーム: %1$s</string>
+    <string name="caramel_scripts_reloaded">再読み込み済み</string>
+    <string name="caramel_scripts_reload_requested">再読み込みを要求しました。開発ホストは次のゲームティックで再読み込みします。</string>
+    <string name="caramel_scripts_reload_release">署名済みスクリプトは新しいビルドが同梱したときに再読み込みされます。編集して再読み込みするにはデバッグビルドを有効にしてください。</string>
+    <string name="caramel_scripts_log">BerryAPI ログ (末尾)</string>
+    <string name="caramel_scripts_no_log">BerryAPI ログはまだありません。ゲームを一度起動してください。</string>
 </resources>

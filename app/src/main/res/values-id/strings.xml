@@ -1795,4 +1795,26 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="setup_rounding_title">Sudut kartu</string>
     <string name="setup_speed_title">Kecepatan animasi</string>
     <string name="setup_preloader_hint">Kamu bisa mengganti preloader kapan saja di Pengaturan, jadi ini bukan pilihan sekali jalan.</string>
+    <string name="caramel_scripts">Skrip</string>
+    <string name="caramel_scripts_title">Skrip BerryAPI</string>
+    <string name="caramel_scripts_sub">Skrip pihak pertama bertanda tangan yang dijalankan instance ini di dalam game. Host berjalan di proses game; layar ini membaca apa yang ditinggalkannya.</string>
+    <string name="caramel_scripts_reload">Muat ulang</string>
+    <string name="caramel_scripts_refresh">Segarkan</string>
+    <string name="caramel_scripts_open_folder">Buka folder</string>
+    <string name="caramel_scripts_close">Tutup</string>
+    <string name="caramel_scripts_none">Belum ada skrip yang disiapkan untuk instance ini. Jalankan game sekali.</string>
+    <string name="caramel_scripts_invalid_manifest">Manifes yang disiapkan tidak dapat dibaca: %1$s</string>
+    <string name="caramel_scripts_info">Nama: %1$s\nVersi: %2$s\nPenulis: %3$s\nEntri: %4$s\nKemampuan: %5$s</string>
+    <string name="caramel_scripts_status_loaded">Dimuat</string>
+    <string name="caramel_scripts_status_not_loaded">Tidak dimuat</string>
+    <string name="caramel_scripts_marker">Penanda: %1$s (tulisan terakhir %2$s)</string>
+    <string name="caramel_scripts_ticks">Detak on_tick: %1$s tick</string>
+    <string name="caramel_scripts_status_suspended">Ditangguhkan (menunggu asinkron)</string>
+    <string name="caramel_scripts_status_error">Kesalahan terakhir: %1$s</string>
+    <string name="caramel_scripts_frames">bingkai: %1$s</string>
+    <string name="caramel_scripts_reloaded">Dimuat ulang</string>
+    <string name="caramel_scripts_reload_requested">Muat ulang diminta. Host pengembang memuat ulang pada tick game berikutnya.</string>
+    <string name="caramel_scripts_reload_release">Skrip bertanda tangan dimuat ulang saat build baru membawanya. Aktifkan build debug untuk mengedit dan memuat ulang.</string>
+    <string name="caramel_scripts_log">Log BerryAPI (ekor)</string>
+    <string name="caramel_scripts_no_log">Belum ada log BerryAPI. Jalankan game sekali.</string>
 </resources>

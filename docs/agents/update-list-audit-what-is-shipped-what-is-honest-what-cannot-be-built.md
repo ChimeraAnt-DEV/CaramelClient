@@ -38,12 +38,12 @@ a regression.
   **G15** migration interruption messaging. **U12** the blue firework touch layer is deleted.
 
 ### How many catalogue modules are still disabled, and why
-`PvpModuleCatalog` holds 200 entries: 38 `link()` (a view of a module the launcher already ships)
-and 162 `add()` (a roadmap entry). The badge rule is `ModIds.requiresGameData`, which for a
+`PvpModuleCatalog` holds 202 entries: 38 `link()` (a view of a module the launcher already ships)
+and 164 `add()` (a roadmap entry). The badge rule is `ModIds.requiresGameData`, which for a
 catalogue entry reads `PvpModuleScopes.isReachable`; the honest split today is:
 
-- **50 reachable** and toggleable — 29 `DEVICE_INPUT`, 12 `LOCAL_FEED`, 7 `GAME_OPTIONS`, 3
-  `PEER_FEED`. All 50 are `add()` roadmap entries that a route already drives (the 38 `link()`
+- **52 reachable** and toggleable — 31 `DEVICE_INPUT`, 12 `LOCAL_FEED`, 7 `GAME_OPTIONS`, 3
+  `PEER_FEED`. All 52 are `add()` roadmap entries that a route already drives (the 38 `link()`
   entries are *skipped* from the PvP list — they are shown as the real module elsewhere — so they
   are neither counted as reachable nor as disabled here).
 - **112 disabled / badged** — 52 `ENGINE_HOOK` and 60 `SERVER_DECIDED`. The counts are pinned by

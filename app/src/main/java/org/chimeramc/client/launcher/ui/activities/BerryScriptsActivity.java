@@ -10,7 +10,6 @@ import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
@@ -228,32 +227,32 @@ public class BerryScriptsActivity extends BaseActivity {
      */
     private void reload() {
         if (!BuildConfig.DEBUG) {
-            Toast.makeText(this, R.string.caramel_scripts_reload_release, Toast.LENGTH_LONG).show();
+            org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus.post(this, R.string.caramel_scripts_reload_release);
             return;
         }
         File script = new File(scriptsDir, "main.luau");
         if (!script.isFile()) {
-            Toast.makeText(this, R.string.caramel_scripts_none, Toast.LENGTH_LONG).show();
+            org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus.post(this, R.string.caramel_scripts_none);
             return;
         }
         try (FileWriter writer = new FileWriter(script, true)) {
             writer.write("\n-- dev reload " + System.currentTimeMillis() + "\n");
         } catch (IOException e) {
-            Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+            org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus.post(this, e.getMessage(), true);
             return;
         }
         // The host accepts the new revision on its next tick; the call also reports whether the
         // check ran now (game attached) or will run later.
         boolean accepted = BerryApi.scriptReload();
-        Toast.makeText(this, accepted ? R.string.caramel_scripts_reloaded
-                : R.string.caramel_scripts_reload_requested, Toast.LENGTH_LONG).show();
+        org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus.post(this,
+                accepted ? R.string.caramel_scripts_reloaded : R.string.caramel_scripts_reload_requested);
         refresh();
     }
 
     private void openFolder() {
         scriptsDir.mkdirs();
         if (!LocalFileOpener.openFolder(this, scriptsDir)) {
-            Toast.makeText(this, R.string.caramel_open_folder_failed, Toast.LENGTH_LONG).show();
+            org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus.post(this, R.string.caramel_open_folder_failed);
         }
     }
 

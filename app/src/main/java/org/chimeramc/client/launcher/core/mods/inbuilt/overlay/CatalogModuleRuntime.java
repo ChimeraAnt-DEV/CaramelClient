@@ -500,6 +500,14 @@ public final class CatalogModuleRuntime {
             case "util_screenshot":
                 captureScreenshot();
                 break;
+            case "util_world_edit":
+                org.chimeramc.client.launcher.core.content.WorldEditDialog.show(
+                        activity, lastPosition, this::sendChat);
+                break;
+            case "combat_potion_macro":
+                org.chimeramc.client.launcher.core.content.CombatEffectDialog.show(
+                        activity, this::sendChat);
+                break;
             default:
                 break;
         }

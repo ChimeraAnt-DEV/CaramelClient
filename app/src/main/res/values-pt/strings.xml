@@ -1771,4 +1771,26 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
     <string name="setup_rounding_title">Arredondamento dos cartões</string>
     <string name="setup_speed_title">Velocidade da animação</string>
     <string name="setup_preloader_hint">Podes trocar de pré-carregador a qualquer momento nas Definições, por isso não é uma escolha definitiva.</string>
+    <string name="caramel_scripts">Scripts</string>
+    <string name="caramel_scripts_title">Scripts do BerryAPI</string>
+    <string name="caramel_scripts_sub">O script assinado de primeira parte que esta instancia executa dentro do jogo. O host roda no processo do jogo; esta tela le o que ele deixou.</string>
+    <string name="caramel_scripts_reload">Recarregar</string>
+    <string name="caramel_scripts_refresh">Atualizar</string>
+    <string name="caramel_scripts_open_folder">Abrir pasta</string>
+    <string name="caramel_scripts_close">Fechar</string>
+    <string name="caramel_scripts_none">Nenhum script preparado para esta instancia ainda. Inicie o jogo uma vez.</string>
+    <string name="caramel_scripts_invalid_manifest">Nao foi possivel ler o manifesto preparado: %1$s</string>
+    <string name="caramel_scripts_info">Nome: %1$s\nVersao: %2$s\nAutor: %3$s\nEntrada: %4$s\nCapacidades: %5$s</string>
+    <string name="caramel_scripts_status_loaded">Carregado</string>
+    <string name="caramel_scripts_status_not_loaded">Nao carregado</string>
+    <string name="caramel_scripts_marker">Marcador: %1$s (ultima escrita %2$s)</string>
+    <string name="caramel_scripts_ticks">Batimento on_tick: %1$s ticks</string>
+    <string name="caramel_scripts_status_suspended">Suspenso (aguardando assincrono)</string>
+    <string name="caramel_scripts_status_error">Ultimo erro: %1$s</string>
+    <string name="caramel_scripts_frames">quadros: %1$s</string>
+    <string name="caramel_scripts_reloaded">Recarregado</string>
+    <string name="caramel_scripts_reload_requested">Recarga solicitada. O host de desenvolvimento recarrega no proximo tick do jogo.</string>
+    <string name="caramel_scripts_reload_release">Um script assinado recarrega quando uma nova compilacao o inclui. Ative uma compilacao de depuracao para editar e recarregar.</string>
+    <string name="caramel_scripts_log">Log do BerryAPI (final)</string>
+    <string name="caramel_scripts_no_log">Ainda sem log do BerryAPI. Inicie o jogo uma vez.</string>
 </resources>

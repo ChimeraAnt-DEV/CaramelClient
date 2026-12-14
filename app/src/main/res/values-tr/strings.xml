@@ -1798,4 +1798,26 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="setup_rounding_title">Kart yuvarlaklığı</string>
     <string name="setup_speed_title">Animasyon hızı</string>
     <string name="setup_preloader_hint">Ön yükleyiciyi Ayarlar\'dan istediğin zaman değiştirebilirsin, yani bu tek yönlü bir seçim değil.</string>
+    <string name="caramel_scripts">Betikler</string>
+    <string name="caramel_scripts_title">BerryAPI betikleri</string>
+    <string name="caramel_scripts_sub">Bu ornekligin oyun icinde calistirdigi imzali birinci taraf betigi. Ana makine oyun surecinde calisir; bu ekran biraktiklarini okur.</string>
+    <string name="caramel_scripts_reload">Yeniden yukle</string>
+    <string name="caramel_scripts_refresh">Yenile</string>
+    <string name="caramel_scripts_open_folder">Klasoru ac</string>
+    <string name="caramel_scripts_close">Kapat</string>
+    <string name="caramel_scripts_none">Bu ornek icin henuz betik hazirlanmadi. Oyunu bir kez baslatin.</string>
+    <string name="caramel_scripts_invalid_manifest">Hazirlanan bildirim okunamiyor: %1$s</string>
+    <string name="caramel_scripts_info">Ad: %1$s\nSurum: %2$s\nYazar: %3$s\nGiris: %4$s\nYetenekler: %5$s</string>
+    <string name="caramel_scripts_status_loaded">Yuklendi</string>
+    <string name="caramel_scripts_status_not_loaded">Yuklenmedi</string>
+    <string name="caramel_scripts_marker">Isaret: %1$s (son yazma %2$s)</string>
+    <string name="caramel_scripts_ticks">on_tick nabzi: %1$s tick</string>
+    <string name="caramel_scripts_status_suspended">Askida (zaman uyumsuz bekleniyor)</string>
+    <string name="caramel_scripts_status_error">Son hata: %1$s</string>
+    <string name="caramel_scripts_frames">kare: %1$s</string>
+    <string name="caramel_scripts_reloaded">Yeniden yuklendi</string>
+    <string name="caramel_scripts_reload_requested">Yeniden yukleme istendi. Gelistirici ana makinesi bir sonraki oyun tickinde yeniden yukler.</string>
+    <string name="caramel_scripts_reload_release">Imzali bir betik yeni bir derleme getirdiginde yeniden yuklenir. Duzenlemek ve yeniden yuklemek icin hata ayiklama derlemesini acin.</string>
+    <string name="caramel_scripts_log">BerryAPI gunlugu (kuyruk)</string>
+    <string name="caramel_scripts_no_log">Henuz BerryAPI gunlugu yok. Oyunu bir kez baslatin.</string>
 </resources>

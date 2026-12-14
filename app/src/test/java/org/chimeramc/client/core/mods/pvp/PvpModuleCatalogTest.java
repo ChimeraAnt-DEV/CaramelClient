@@ -30,10 +30,10 @@ public class PvpModuleCatalogTest {
 
     @Test
     public void theCategoriesHaveTheRequestedCounts() {
-        assertEquals(45, PvpModuleCatalog.byCategory(PvpCategory.COMBAT).size());
+        assertEquals(46, PvpModuleCatalog.byCategory(PvpCategory.COMBAT).size());
         assertEquals(40, PvpModuleCatalog.byCategory(PvpCategory.MOVEMENT).size());
         assertEquals(35, PvpModuleCatalog.byCategory(PvpCategory.VISUAL).size());
-        assertEquals(50, PvpModuleCatalog.byCategory(PvpCategory.UTILITY).size());
+        assertEquals(51, PvpModuleCatalog.byCategory(PvpCategory.UTILITY).size());
         assertEquals(30, PvpModuleCatalog.byCategory(PvpCategory.WORLD).size());
     }
 
