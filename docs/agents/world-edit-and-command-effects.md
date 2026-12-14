@@ -40,13 +40,22 @@ press sets corner 2, third press applies the **last edit the dialog ran** (the d
 prefills from, so the wand never guesses. `MinecraftActivity.dispatchKeyEventWithController`
 offers the key to the wand before the game sees it, so a captured corner never also swings.
 
-### `combat_potion_macro` — the one real combat effect
+### `combat_potion_macro` — a real throw, not a typed effect
 
-Most combat modules are overlays or input shaping because the world write they would need is not
-reachable. The exception is an effect the command engine can apply: `CombatEffectDialog` types
-`/effect @s <id> <seconds> <amplifier> true` for strength, speed, resistance, regeneration,
-absorption, fire resistance, jump boost, night vision or haste. It is a macro, not a cheat engine:
-the server decides whether the command runs, and the scope note says so.
+The module used to type `/effect @s …`, which needs cheats or operator and does nothing on a server
+that restricts commands. It now throws a potion: `PotionMacroPlan` (pure) schedules one hotbar
+selection followed by N use presses at a cadence, and `PotionMacroDialog` runs it through
+`GameBridge` — `selectHotbarSlot` and `sendMouseButton(BUTTON_SECONDARY)` — the same seam the
+on-screen touch controls use, so the game receives an ordinary use-item input and the server sees a
+normal throw.
+
+What "no delay" means here, precisely: the macro presses use every `cadenceMs` (default 120, floor
+60 because below that the presses coalesce into a held button), so the throw leaves on the first
+frame the game accepts it instead of waiting for a human to tap again. The game's own item cooldown
+still applies and is not bypassed — shortening it is a cooldown bypass that anti-cheats flag, and
+nothing in this client reaches into game memory to do it. The dialog and the scope note say exactly
+that, and the macro refuses to run (with a message naming the missing capability) when the input
+backend is absent, rather than pretending to throw.
 
 ### Why the rest of the combat set stays overlay-only
 

@@ -138,9 +138,11 @@ public final class PvpModuleCatalog {
                 "Flashes the screen when you take damage.", PvpCategory.COMBAT,
                 false, LOCAL_OVERLAY);
         add(modules, "combat_potion_macro", "Potion Macro",
-                "Applies a chosen effect to you with /effect.",
+                "Throws the potion in a chosen hotbar slot, firing each throw the moment the "
+                        + "game's cooldown allows it.",
                 PvpCategory.COMBAT, true,
-                "Types /effect as you; needs cheats or operator, and servers may restrict it.");
+                "Presses use through the game's own input; the item cooldown still limits the "
+                        + "rate, and the server sees an ordinary throw.");
         add(modules, "combat_hit_marker", "Hit Marker",
                 "Draws a marker when a hit is registered locally.", PvpCategory.COMBAT,
                 false, LOCAL_OVERLAY);

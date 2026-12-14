@@ -509,8 +509,7 @@ public final class CatalogModuleRuntime {
                         activity, lastPosition, this::sendChat);
                 break;
             case "combat_potion_macro":
-                org.chimeramc.client.launcher.core.content.CombatEffectDialog.show(
-                        activity, this::sendChat);
+                org.chimeramc.client.launcher.core.content.PotionMacroDialog.show(activity);
                 break;
             default:
                 break;
