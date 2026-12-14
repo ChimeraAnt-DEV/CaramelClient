@@ -6,9 +6,9 @@
   ],
   "entry": "main.luau",
   "name": "caramel-bootstrap",
-  "payload_hash": "9c42459fc51c4595356e3e171ea0d34d2c11d81502e0f7b23299d1c5005a72db",
-  "signature": "9fbf343e13784ef76db70434002286951b707414999c3ee44e1c3659ca88af3cf14a3d91294716b0a149206cda6ba7078f06d1c528bfef3be690cd8086c9cd06",
+  "payload_hash": "c72426b911c0baa81cf17d488c551e0543facca5cc1ffff6c1032c4dbf35da0a",
+  "signature": "64c63bee21b9201ce0a783c3b2d0f4446ec810467e6eaaf66623a21e09942c289df9967a10eceacbb97e35919af4628b8bd6b612e95bb58868f4bea9f0d1e700",
   "signature_algo": "ed25519",
-  "source_sha256": "be369c42abc50fb3920935f5e3043ac962836215c27c13a314183ff1261d5b5a",
+  "source_sha256": "0a198c6586f5acf4c701b858e5dcd9284497f6ae532699383522afa4b26db25d",
   "version": "1.0.0"
 }
