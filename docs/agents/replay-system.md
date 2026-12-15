@@ -1,4 +1,12 @@
 ## Replay system (core.replay + ReplayPanel in the Mod Menu and the launcher screen)
+
+> **Scope: this is the clip recorder, not a game replay.** `core.replay` records the screen
+> (MediaProjection) plus a local-player track and plays the video back. It cannot reproduce a match
+> from a free camera. A game replay records the *packet stream* and replays it into a synthetic
+> world; that is a native subsystem, and it is planned in
+> [game-replay-packet-architecture.md](game-replay-packet-architecture.md). Do not call this screen
+> "replay" in product copy until the packet engine exists.
+
 - **One backend, one host.** `core.replay` (`ReplayManager`, `ReplayCaptureService`,
   `ReplayClipRepository`, `ReplayLibrary`, `ReplayStorage`, `ReplaySidecar`, `ReplayExporter`,
   `ReplayTrim`, `ReplayFormat`, `ReplayMetadata`, `ReplayQuality`) owns capture, the on-disk clip
