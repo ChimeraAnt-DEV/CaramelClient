@@ -65,6 +65,11 @@ From the offsets archive `Lynxifyy/Minecraft-bedrock-offsets-`, release `1.26.60
   inbound packet) and **slot 92 `deserialize`** (bytes to packet). That is the whole inbound seam.
 - `engine.json` carries 239 packets with `id`, class name and object size (ids 1–360, sizes
   52–1868 bytes). The player needs all three to construct a packet the game can deserialize into.
+- Slot 30's entry carries `role: handle`, `confidence: high`, a unique byte signature starting
+  `FD 7B BA A9 FC 6F 01 A9 FA 67 02 A9 F8 5F 03 A9 F6 57 04 A9 FD 03 00 91 FF C3 06 D1 5B D0 3B D5
+  F5 03 00 AA E0 03 02 AA` (file offset `0xa2dca80`, size 6104) and a prologue that keeps `x0` as
+  `this` and moves `x2` into `x0` for a call — i.e. `handle(this, NetworkIdentifier const&,
+  Packet&)`. That byte signature is the better hook anchor: it survives a relink that moves RVAs.
 - `LoopbackPacketSender` has 25 slots but the extractor names none of them, so `sendToServer` is
   still unidentified. R1 records **inbound only**, which is enough to rebuild a match: the server
   echoes the player's own actions. Outbound capture is a later refinement.
