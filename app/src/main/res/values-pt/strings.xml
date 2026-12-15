@@ -1383,6 +1383,7 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
     <string name="caramel_menu_quit">Sair</string>
     <string name="caramel_menu_check_updates">Verificar atualizações</string>
     <string name="caramel_menu_release_notes">Notas de versão</string>
+    <string name="caramel_menu_replays">Repetições</string>
     <string name="caramel_instance_settings_sub">%1$s · perfil %2$s</string>
     <string name="caramel_section_general">Geral</string>
     <string name="caramel_section_game">Jogo</string>

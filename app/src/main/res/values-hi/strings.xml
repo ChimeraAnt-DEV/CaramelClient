@@ -1411,6 +1411,7 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="caramel_menu_quit">बाहर निकलें</string>
     <string name="caramel_menu_check_updates">अपडेट जाँचें</string>
     <string name="caramel_menu_release_notes">रिलीज़ नोट्स</string>
+    <string name="caramel_menu_replays">रीप्ले</string>
     <string name="caramel_instance_settings_sub">%1$s · %2$s प्रोफ़ाइल</string>
     <string name="caramel_section_general">सामान्य</string>
     <string name="caramel_section_game">गेम</string>

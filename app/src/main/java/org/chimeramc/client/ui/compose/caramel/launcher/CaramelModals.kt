@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -130,6 +131,9 @@ fun CaramelAppMenu(state: CaramelLauncherState, actions: CaramelLauncherHost.Act
                 }
                 CaramelMenuItem(stringResource(R.string.caramel_scripts), Icons.Rounded.PlayArrow) {
                     state.appMenu = false; actions.openScripts()
+                }
+                CaramelMenuItem(stringResource(R.string.caramel_menu_replays), Icons.Rounded.Movie) {
+                    state.appMenu = false; actions.openReplay()
                 }
                 CaramelMenuItem(stringResource(R.string.caramel_menu_release_notes), Icons.Rounded.Article) {
                     state.appMenu = false; state.releaseNotesOpen = true

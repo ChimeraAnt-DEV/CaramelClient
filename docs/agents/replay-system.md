@@ -1,21 +1,27 @@
 ## Replay system (core.replay + ReplayPanel in the Mod Menu and the launcher screen)
-- **One backend, several hosts.** `core.replay` (`ReplayManager`, `ReplayCaptureService`,
+- **One backend, one host.** `core.replay` (`ReplayManager`, `ReplayCaptureService`,
   `ReplayClipRepository`, `ReplayLibrary`, `ReplayStorage`, `ReplaySidecar`, `ReplayExporter`,
   `ReplayTrim`, `ReplayFormat`, `ReplayMetadata`, `ReplayQuality`) owns capture, the on-disk clip
-  library, trimming and export. The UI is `ReplayPanel`, and the *same* instance type is hosted by
-  the Mod Menu (page `REPLAY`, in `replay_container`) and by the launcher's `ReplayActivity`. No
-  host has its own clip list, sort, filter or export code - that is the point of the shared panel.
-- **One menu, one navigation home.** Replay is a `ModMenuPage` (the `REPLAY` page), so the rail and
-  the shoulder cycle cover it like every other page; the launcher reaches the same panel through
-  `ReplayActivity`. `ModMenuPageTest` pins the page order - moving a page must not leave a stale
-  hard-coded cycle behind.
+  library, trimming and export. The UI is `ReplayPanel`, hosted by `ReplayActivity`
+  (`org.chimeramc.client.ui.activities`, not exported, reached from the launcher's app menu as
+  "Replays"). The host owns only what the panel cannot: the activity the MediaProjection consent
+  intent needs, the `ReplayManager.onActivityResult` forwarding, the visible/hidden transitions and
+  the gamepad scan. This bullet used to claim a `ModMenuPage.REPLAY` and an in-game page; neither
+  existed in the tree, so the panel had no caller at all and the screen was unreachable. There is
+  still no in-game replay page: highlights are recorded in-game by `ReplayTriggerFeed`, and the
+  library is reviewed from the launcher. Device proof: on a 4 GB Android 14 arm64 cloud phone
+  (Mobilebox, build OV.3) the screen renders the header, the storage meter ("0 B of 5.0 GB used"),
+  "Start recording", the quality badge, the sort/filter chips, the empty state and the keyboard
+  hint - the keyboard hint, not the controller one, because the scan finds no gamepad.
 - **The Mod Menu keeps its panel alive between opens** (it owns a background executor and a live
   recorder listener) and calls `onHidden()` when the page is left; `hide()` also calls `onHidden()`.
   A host that re-inflates its tree must instead drop the panel, or it would draw into a detached
   tree.
 - **Controller binds match the on-screen hint.** The hint (`replay_controller_hint` vs
   `replay_keyboard_hint`) follows the *detected input*, not the host: `ReplayPanel
-  .setGamepadDetected(...)` is set from a real `InputManager` gamepad scan. A controller hint on a
+  .setGamepadDetected(...)` is set from a real `InputManager` scan
+  (`ControllerConnectionMonitor.isGamepad` over `InputManager.getInputDeviceIds()`), which
+  `ReplayActivity` performs once in `onCreate`. A controller hint on a
   keyboard-only player teaches buttons that do nothing.
 - **Touch users act on clips through a long-press sheet.** `ReplayClipActionsDialog.showActions`
   offers play/trim/export/favorite/rename/delete and `showRename` is the rename prompt. Both screens

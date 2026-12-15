@@ -56,6 +56,25 @@ public class ManifestExportAuditTest {
                 + "drifted. Stale: " + stale, stale.isEmpty());
     }
 
+    /**
+     * The replay panel's host is declared, and only the launcher can start it.
+     *
+     * <p>The panel is inert without a host that forwards the MediaProjection result, and the screen
+     * was unreachable for a while because no host existed at all. This pins the declaration so a
+     * rename of the activity cannot silently orphan the screen again, and pins the export so it
+     * does not become a way into the client from another app.
+     */
+    @Test
+    public void replayActivityIsDeclaredAndNotExported() throws IOException {
+        String xml = read(resolve("app/src/main/AndroidManifest.xml"));
+        Matcher m = Pattern.compile(
+                "<activity\\b([^>]*?ReplayActivity[^>]*?)>", Pattern.DOTALL).matcher(xml);
+        assertTrue("ReplayActivity is not declared in the manifest", m.find());
+        String attrs = m.group(1);
+        assertTrue("ReplayActivity must stay unexported; only the launcher opens it",
+                "false".equals(attribute(attrs, "android:exported")));
+    }
+
     private static Set<String> exportedComponentNames() throws IOException {
         String xml = read(resolve("app/src/main/AndroidManifest.xml"));
         Set<String> out = new LinkedHashSet<>();

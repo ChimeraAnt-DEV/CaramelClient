@@ -1404,6 +1404,7 @@
     <string name="caramel_menu_quit">退出</string>
     <string name="caramel_menu_check_updates">检查更新</string>
     <string name="caramel_menu_release_notes">发行说明</string>
+    <string name="caramel_menu_replays">回放</string>
     <string name="caramel_instance_settings_sub">%1$s · %2$s 配置文件</string>
     <string name="caramel_section_general">常规</string>
     <string name="caramel_section_game">游戏</string>

@@ -1407,6 +1407,7 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="caramel_menu_quit">Keluar</string>
     <string name="caramel_menu_check_updates">Periksa pembaruan</string>
     <string name="caramel_menu_release_notes">Catatan rilis</string>
+    <string name="caramel_menu_replays">Replay</string>
     <string name="caramel_instance_settings_sub">%1$s · profil %2$s</string>
     <string name="caramel_section_general">Umum</string>
     <string name="caramel_section_game">Game</string>

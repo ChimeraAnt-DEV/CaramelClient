@@ -1380,6 +1380,7 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_menu_quit">終了</string>
     <string name="caramel_menu_check_updates">更新を確認</string>
     <string name="caramel_menu_release_notes">リリースノート</string>
+    <string name="caramel_menu_replays">リプレイ</string>
     <string name="caramel_instance_settings_sub">%1$s · %2$s プロファイル</string>
     <string name="caramel_section_general">一般</string>
     <string name="caramel_section_game">ゲーム</string>

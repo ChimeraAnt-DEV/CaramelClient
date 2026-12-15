@@ -1181,6 +1181,11 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     }
 
     @Override
+    public void openReplay() {
+        startActivity(new Intent(this, ReplayActivity.class));
+    }
+
+    @Override
     public void openModsFolderEntry(CaramelFileEntry entry) {
         GameVersion selected = selectedVersion();
         if (selected == null || selected.modsDir == null || entry == null) return;

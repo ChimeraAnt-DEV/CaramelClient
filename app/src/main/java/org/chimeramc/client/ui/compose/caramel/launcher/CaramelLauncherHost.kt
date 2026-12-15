@@ -48,6 +48,8 @@ object CaramelLauncherHost {
         fun openModsFolder()
         /** Opens the BerryAPI script panel for the selected instance. */
         fun openScripts()
+        /** Opens the replay library, the same panel the in-game overlay hosts. */
+        fun openReplay()
         fun openModsFolderEntry(entry: CaramelFileEntry)
         fun openModsFolderUp()
         fun openScreenshots()

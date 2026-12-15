@@ -1422,6 +1422,7 @@
     <string name="caramel_menu_quit">Выход</string>
     <string name="caramel_menu_check_updates">Проверить обновления</string>
     <string name="caramel_menu_release_notes">Примечания к выпуску</string>
+    <string name="caramel_menu_replays">Повторы</string>
     <string name="caramel_instance_settings_sub">%1$s · профиль %2$s</string>
     <string name="caramel_section_general">Общие</string>
     <string name="caramel_section_game">Игра</string>

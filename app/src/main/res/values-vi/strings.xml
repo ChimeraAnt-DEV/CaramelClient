@@ -1413,6 +1413,7 @@ Quá trình chuyển đổi phải hoàn tất trước khi CaramelClient có th
     <string name="caramel_menu_quit">Thoát</string>
     <string name="caramel_menu_check_updates">Kiểm tra cập nhật</string>
     <string name="caramel_menu_release_notes">Ghi chú phát hành</string>
+    <string name="caramel_menu_replays">Bản phát lại</string>
     <string name="caramel_instance_settings_sub">%1$s · hồ sơ %2$s</string>
     <string name="caramel_section_general">Chung</string>
     <string name="caramel_section_game">Game</string>

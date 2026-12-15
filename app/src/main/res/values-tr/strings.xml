@@ -1410,6 +1410,7 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_menu_quit">Çık</string>
     <string name="caramel_menu_check_updates">Güncellemeleri denetle</string>
     <string name="caramel_menu_release_notes">Sürüm notları</string>
+    <string name="caramel_menu_replays">Tekrarlar</string>
     <string name="caramel_instance_settings_sub">%1$s · %2$s profili</string>
     <string name="caramel_section_general">Genel</string>
     <string name="caramel_section_game">Oyun</string>

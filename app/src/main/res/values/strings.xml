@@ -3089,6 +3089,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_menu_quit">Quit</string>
     <string name="caramel_menu_check_updates">Check for updates</string>
     <string name="caramel_menu_release_notes">Release notes</string>
+    <string name="caramel_menu_replays">Replays</string>
     <string name="caramel_instance_settings_sub">%1$s · %2$s profile</string>
     <string name="caramel_section_general">General</string>
     <string name="caramel_section_game">Game</string>
