@@ -56,6 +56,21 @@ recorder can only capture the local player. A packet-based recorder does not nee
 it needs two hooks (`LoopbackPacketSenderSendToServer` for outbound, the client packet handler for
 inbound) and the packet serializer. That is a different seam set, and it is smaller.
 
+### Seams, as measured (not guessed)
+
+From the offsets archive `Lynxifyy/Minecraft-bedrock-offsets-`, release `1.26.60.4` (source APK
+`minecraft-26-60.apk`, `libminecraftpe.so` sha256 `59695618…`, build id `eb291b88…`):
+
+- `ClientNetworkHandler` has 265 vtable slots; the extractor names **slot 30 `handle`** (every
+  inbound packet) and **slot 92 `deserialize`** (bytes to packet). That is the whole inbound seam.
+- `engine.json` carries 239 packets with `id`, class name and object size (ids 1–360, sizes
+  52–1868 bytes). The player needs all three to construct a packet the game can deserialize into.
+- `LoopbackPacketSender` has 25 slots but the extractor names none of them, so `sendToServer` is
+  still unidentified. R1 records **inbound only**, which is enough to rebuild a match: the server
+  echoes the player's own actions. Outbound capture is a later refinement.
+- `roots` lists the `PacketHandlerDispatcherInstance<T, bool>` singletons, which is the other route
+  to dispatch a packet; worth using if constructing through the vtable proves fragile.
+
 ### Phases
 
 **R1 — Capture, no playback (native).**
