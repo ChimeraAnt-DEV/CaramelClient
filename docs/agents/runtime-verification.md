@@ -47,6 +47,36 @@ Traps that cost time the first run:
   14; it is cached and logged once per process now. `BerryApi.nativeCosmeticAvailable()` throws
   `UnsatisfiedLinkError` with no Minecraft installed, which is the expected fail-closed path.
 
+### Verified on the cloud phone, 2026-12-15 (OV.3 debug, a real Bedrock 1.26.60.4)
+The first run with an actual game package, imported from `/sdcard/Download`.
+
+- **Import works end to end** with a 1.06 GB `.apk`: the entry point is the version dropdown on the
+  LAUNCH GAME card (the chevron), not the Instances panel; progress went 10% → 90% → home, and the
+  instance listed as `CaramelClient Minecraft 1.26.60.4`. It survived an app restart (`Continue
+  Minecraft 1.26.60.4`), so the import is durable, not just in-memory.
+- **It launches**: the game boots to the Bedrock main menu (`v26.60`) and the Play screen and its tabs
+  answer taps. The game runs inside the launcher's own package — no `com.mojang.minecraftpe` shows up
+  in `GET /v1/phones/{id}/apps`, which is why an a11y dump still reports `app: org.chimeramc.client`
+  while Bedrock is on screen.
+- **The script runtime attaches in the game**: `ModManager: BerryAPI attach: available=true
+  attached=true scripts=…/internal/berry/scripts`, after `berry gate: Debug build: the loader skips
+  the signature and the source hash`.
+- **Replay** shows the Record switch on and the honest empty state ("Join a world with recording on,
+  and it appears here when you leave").
+- Input notes for a game screen (no a11y nodes, so tap by screenshot coordinates, `×1.2` from the
+  2000×900 screenshot to the 2400×1080 device): the "Welcome to Minecraft" dialog ignored taps and
+  needed `key back`; `Play` responded to a plain tap.
+- Open, found here and not explained yet:
+  - `Create new` on the Play screen ignored injected taps (three attempts, both coordinate spaces)
+    while `Play` itself worked, so no world was created and **record-on-join is still unverified on a
+    device**. Try a long press or a real touch stream before suspecting the launcher.
+  - A new instance's first run logs `BerryAPI script marker missing: …/berry/data/<hash>/marker.txt`.
+  - After a restart, `VersionManager: Skipped a version directory with no matching installed package:
+    NameNotFoundException: com.mojang.minecraftpe`. The current instance still lists, so this is some
+    other directory; find out which.
+- The `PreloaderInput` `UnsatisfiedLinkError`s in `launch_debug.log` are the pre-load probes and are
+  caught (`Ignored a failure in …`); they are not a defect.
+
 ### Still needs a phone with the game signed in
 Anything past the launcher's own screens: the XAL export the game reads, the in-game "Signing in
 with your Microsoft account…" text, the real skin in game and every engine hook. A Microsoft sign-in
