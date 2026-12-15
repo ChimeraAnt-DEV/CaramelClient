@@ -73,7 +73,7 @@ enum class CaramelProfileMode(val title: String, val desc: String, val label: St
 }
 
 /** The launcher tabs the pack's sidebar carries, plus the CurseForge browser. */
-enum class CaramelTab { Home, Mods, Servers, Cosmetics, News, Store, CurseForge, Settings }
+enum class CaramelTab { Home, Mods, Servers, Cosmetics, Replay, News, Store, CurseForge, Settings }
 
 /**
  * The Quick Play tiles: the starred servers first, then the rest in their saved order.

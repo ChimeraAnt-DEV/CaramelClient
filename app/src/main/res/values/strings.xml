@@ -2972,6 +2972,17 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="caramel_tab_cosmetics">Cosmetics</string>
     <string name="caramel_tab_news">News</string>
     <string name="caramel_tab_store">Store</string>
+    <string name="caramel_tab_replay">Replay</string>
+    <string name="caramel_replay_title">Replay</string>
+    <string name="caramel_replay_sub">Every world you join is recorded, packet by packet, and plays back inside the game.</string>
+    <string name="caramel_replay_record_title">Record my sessions</string>
+    <string name="caramel_replay_record_desc">Takes effect on the next launch. Recording runs in the game, so it costs no frame time.</string>
+    <string name="caramel_replay_empty_title">Nothing recorded yet</string>
+    <string name="caramel_replay_empty_body">Join a world with recording on, and it appears here when you leave.</string>
+    <string name="caramel_replay_unknown_world">Unnamed world</string>
+    <string name="caramel_replay_unreadable">Cannot read this recording (%1$s)</string>
+    <string name="caramel_replay_row_detail">%1$s · %2$d:%3$02d · %4$d packets</string>
+    <string name="caramel_replay_delete">Delete</string>
     <string name="caramel_tab_curseforge">CurseForge</string>
     <string name="caramel_tab_settings">Settings</string>
     <string name="caramel_mod_by">by %1$s</string>

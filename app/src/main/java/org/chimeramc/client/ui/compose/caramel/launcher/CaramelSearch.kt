@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.ViewInAr
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,6 +70,7 @@ internal fun CaramelSearchModal(state: CaramelLauncherState, actions: CaramelLau
         Triple(CaramelTab.Mods, stringResource(R.string.caramel_tab_mods), Icons.Rounded.Extension),
         Triple(CaramelTab.Servers, stringResource(R.string.caramel_tab_servers), Icons.Rounded.Public),
         Triple(CaramelTab.Cosmetics, stringResource(R.string.caramel_tab_cosmetics), Icons.Rounded.ViewInAr),
+        Triple(CaramelTab.Replay, stringResource(R.string.caramel_tab_replay), Icons.Rounded.Videocam),
         Triple(CaramelTab.News, stringResource(R.string.caramel_tab_news), Icons.Rounded.Article),
         Triple(CaramelTab.Store, stringResource(R.string.caramel_tab_store), Icons.Rounded.ShoppingCart),
         Triple(CaramelTab.CurseForge, stringResource(R.string.caramel_tab_curseforge), Icons.Rounded.Extension),

@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.ViewInAr
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -239,6 +240,7 @@ private val nav = listOf(
     CaramelTab.Mods to Icons.Rounded.Extension,
     CaramelTab.Servers to Icons.Rounded.Public,
     CaramelTab.Cosmetics to Icons.Rounded.ViewInAr,
+    CaramelTab.Replay to Icons.Rounded.Videocam,
     CaramelTab.News to Icons.Rounded.Article,
     CaramelTab.CurseForge to Icons.Rounded.Extension,
     CaramelTab.Store to Icons.Rounded.ShoppingCart,

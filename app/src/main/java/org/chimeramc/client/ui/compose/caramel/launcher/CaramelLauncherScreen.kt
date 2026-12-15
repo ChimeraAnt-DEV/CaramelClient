@@ -115,6 +115,7 @@ fun CaramelLauncherScreen(
                             onResetView = {},
                             skinViewer = cosmeticsSkinViewer,
                         )
+                        CaramelTab.Replay -> CaramelReplayTabScreen()
                         CaramelTab.News -> CaramelNewsScreen(state)
                         CaramelTab.CurseForge -> CaramelCurseForgeScreen(
                             state,

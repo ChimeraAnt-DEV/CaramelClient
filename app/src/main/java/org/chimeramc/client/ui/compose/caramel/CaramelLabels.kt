@@ -96,6 +96,7 @@ fun caramelTabLabel(tab: CaramelTab): String = stringResource(
         CaramelTab.Mods -> R.string.caramel_tab_mods
         CaramelTab.Servers -> R.string.caramel_tab_servers
         CaramelTab.Cosmetics -> R.string.caramel_tab_cosmetics
+        CaramelTab.Replay -> R.string.caramel_tab_replay
         CaramelTab.News -> R.string.caramel_tab_news
         CaramelTab.Store -> R.string.caramel_tab_store
         CaramelTab.CurseForge -> R.string.caramel_tab_curseforge
