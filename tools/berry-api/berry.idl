@@ -1,0 +1,1061 @@
+# BerryAPI script API definition (single source of truth).
+#
+# One IDL drives everything: the C++ binding table, TypeScript and Luau type
+# definitions, and the reference docs. Editing this file and running
+#
+#     make idl
+#
+# regenerates include/berry/generated_bindings.h and generated/*. Editing the
+# generated files by hand is a mistake: `make idl-check` fails the build when
+# they drift from this description.
+#
+# Grammar (line oriented):
+#   api_version <semver>       the script API version this IDL describes
+#   module <Name> {            open a module; functions inherit its capability
+#   capability <cap>           default capability for the module's functions
+#   doc "..."                  documentation for the next declaration
+#   deprecated "..."           the next fn is deprecated; the text is the advice
+#   fn <name>(a: t, ...) -> t  a native binding
+#   event <name>(a: t, ...)    an event channel scripts may await
+#   struct <Name> { f: t ... } a value shape
+#
+# `api_version` is the version of the SCRIPT API SURFACE (the bindings below),
+# distinct from BERRY_ABI_VERSION (the C struct layout of the injector config)
+# and BERRY_VERSION_* (the library release). A script declares the minimum
+# script-API version it needs in its manifest's `api_version` field; the loader
+# refuses a script that needs a newer API than this build implements. See
+# docs/DEPRECATION.md for the deprecation lifecycle.
+#
+# Types: nil, bool, number, string, Actor, Vec3, Rgba, Widget, Task, HttpResult,
+#        Table (a structured value: a table/object of named fields)
+
+api_version 1.1.0
+
+module Combat {
+  capability combat
+  doc "Read-only combat telemetry. Writes go through the intent layer."
+  fn recent_kills() -> number
+  fn last_hit_damage() -> number
+  fn observe(ticks: number) -> number
+}
+
+module CombatState {
+  capability combat
+  doc "Local combat-state telemetry (CSHR): reach validation, swing timing, hitbox history, projectile prediction, hit-prediction accuracy and a click-budget read-out. Every value is derived from data the client already has — hits the engine already applied, entity snapshots the level seam already delivered, and the local player's own clicks. Nothing here is sent, nothing writes game state, and nothing reveals another player beyond what a fight already shows: there is no reach extension, no aim assist and no packet injection. `hitbox_at`/`last_reach` return {valid, ...} and `last_reach` also carries {distance, max_reach, within_reach, tick, attacker, victim}; a check whose positions are unknown reports valid=false rather than a guessed distance."
+  doc "The configured maximum legitimate reach, in blocks."
+  fn max_reach() -> number
+  doc "Sets the reach limit. Must be a finite positive number; a bad value is refused and leaves the limit unchanged."
+  fn set_max_reach(blocks: number[0,64]) -> bool
+  doc "The most recent reach check as {valid, distance, max_reach, within_reach, tick, attacker, victim}."
+  fn last_reach() -> Table
+  doc "How many applied hits so far were beyond the reach limit."
+  fn reach_violations() -> number
+  doc "How many hitbox samples are recorded for an entity."
+  fn hitbox_count(id: number) -> number
+  doc "The ticks an entity has recorded hitbox samples for, oldest first, as a table keyed \"0\",\"1\",…."
+  fn hitbox_ticks(id: number) -> Table
+  doc "The entity's recorded hitbox at an exact tick as {valid, min_x, min_y, min_z, max_x, max_y, max_z}. `valid` is false when there is no sample for that tick."
+  fn hitbox_at(id: number, tick: number) -> Table
+  doc "Records a swing by an entity at a tick, returning {valid, delta_ticks, cps, tick}. `valid` is false for the first swing, which has no interval yet."
+  fn swing(id: number, tick: number) -> Table
+  doc "The most recent swing sample, same shape as `swing`."
+  fn last_swing() -> Table
+  doc "Average swings per second for an entity across the retained window, 0 when there is not enough data."
+  fn average_swing_cps(id: number) -> number
+  doc "Extrapolates a projectile forward `ticks` ticks from a position and velocity under `gravity` (blocks/s^2, e.g. -20), returning a Vec3. Pure: it reads no state."
+  fn predict_projectile(x: number, y: number, z: number, vx: number, vy: number, vz: number, gravity: number, ticks: number) -> Vec3
+  doc "Records a projectile prediction for an id at a tick, so `resolve_projectile` can score it."
+  fn note_projectile(id: number, x: number, y: number, z: number, tick: number) -> nil
+  doc "Scores the pending prediction for an id against an actual position, returning the error in blocks, or -1 when there was no pending prediction."
+  fn resolve_projectile(id: number, x: number, y: number, z: number, tick: number) -> number
+  doc "Mean error, in blocks, across the retained projectile predictions, or -1 when none have been scored."
+  fn prediction_error() -> number
+  doc "How many projectile predictions have been scored."
+  fn prediction_count() -> number
+  doc "Records a predicted hit (attacker, victim) at a tick, so a later applied hit can confirm it."
+  fn predict_hit(attacker: number, victim: number, tick: number) -> nil
+  doc "Confirmed hits divided by predicted hits, 0 when nothing has been predicted."
+  fn hit_accuracy() -> number
+  fn predicted_hits() -> number
+  fn confirmed_hits() -> number
+  fn missed_hits() -> number
+  doc "Feeds one click into a button's budget (\"left\" or \"right\"). Returns true when the click is within budget. It only reports; the click is never blocked or dropped."
+  fn note_click(button: string, now_ms: number) -> bool
+  doc "Rolling clicks per second for a button over the last second."
+  fn click_rate(button: string) -> number
+  doc "True when the most recent `note_click` was over budget."
+  fn click_limited() -> bool
+  doc "Tokens left in a button's bucket."
+  fn click_tokens(button: string) -> number
+  doc "Sets the click budget: `per_second` sustained clicks with a `burst` allowance. Both must be finite and positive and the burst at least 1; a bad value is refused."
+  fn set_click_budget(per_second: number, burst: number) -> bool
+  doc "Drops all recorded combat state (history, swings, predictions, counters, click buckets)."
+  fn clear() -> nil
+}
+
+module Player {
+  capability world
+  doc "Read-only view of the LOCAL player. This is the client's own state, which it already holds; nothing here reveals another player. Reads fail closed when the local player is not bound."
+  fn position() -> Vec3
+  fn rotation() -> Vec3
+  fn velocity() -> Vec3
+  fn health() -> number
+  fn max_health() -> number
+  fn alive() -> bool
+  fn name() -> string
+  doc "Food level, 0..20. -1 when the local player is not bound."
+  fn hunger() -> number
+  doc "The hidden saturation value. -1 when the local player is not bound."
+  fn saturation() -> number
+  doc "Total armour points, 0..20."
+  fn armor() -> number
+  doc "The gamemode as a name: \"survival\", \"creative\", \"adventure\", \"spectator\" or \"unknown\"."
+  fn gamemode() -> string
+  doc "The dimension as a name: \"overworld\", \"nether\", \"end\" or \"unknown\"."
+  fn dimension() -> string
+  doc "The experience level."
+  fn xp_level() -> number
+  doc "Progress toward the next level, 0..1."
+  fn xp_progress() -> number
+  doc "Remaining breath in ticks (300 = full)."
+  fn air() -> number
+  doc "True while the local player is on fire."
+  fn on_fire() -> bool
+  doc "True while the local player is sneaking."
+  fn sneaking() -> bool
+  doc "True while the local player is sprinting."
+  fn sprinting() -> bool
+  doc "Active status effects as a table keyed \"0\",\"1\",…, each {name, amplifier, seconds, ambient}. Empty when none or the local player is unbound."
+  fn effects() -> Table
+  doc "The whole local-player state as one table: {hunger, saturation, armor, gamemode, dimension, xp_level, xp_progress, air, on_fire, sneaking, sprinting, effects}. Raises and returns nil when the local player is not bound."
+  fn state() -> Table
+}
+
+module Render {
+  capability render
+  doc "Client-side drawing. Everything here is local to this screen. The 2D helpers take pixels; the 3D helpers take world coordinates and project through the current camera, so a script can draw an ESP-style overlay without knowing the projection matrix. Clipping is a nested scissor stack: `push_clip_rect` narrows the active clip (a child can only shrink its parent) and `pop_clip_rect` restores it. Rectangles and lines are clipped exactly; text and circles are kept while any part of them intersects the clip and dropped only when they fall entirely outside."
+  fn draw_text(x: number, y: number, text: string, color: Rgba) -> nil
+  fn draw_text_centered(x: number, y: number, text: string, color: Rgba) -> nil
+  fn draw_rect(x: number, y: number, w: number, h: number, color: Rgba) -> nil
+  fn draw_line(x1: number, y1: number, x2: number, y2: number, color: Rgba) -> nil
+  fn draw_circle(x: number, y: number, radius: number, color: Rgba) -> nil
+  fn screen_size() -> Vec3
+  fn set_zoom(factor: number[0.1,10]) -> nil
+  doc "Projects a world point to pixels through the current camera. Returns {visible, x, y, distance}: `visible` is false when the point is behind the camera or no camera is set, so a caller checks it before drawing. `distance` is the world distance from the camera eye."
+  fn world_to_screen(x: number, y: number, z: number) -> Table
+  doc "Draws a world-space line. Clipped against the active clip rectangle; dropped when an endpoint is behind the camera."
+  fn draw_3d_line(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, color: Rgba) -> nil
+  doc "Draws the 12 edges of an axis-aligned world box from (min) to (max)."
+  fn draw_3d_box(min_x: number, min_y: number, min_z: number, max_x: number, max_y: number, max_z: number, color: Rgba) -> nil
+  doc "Draws text anchored at a world position. Nothing is drawn when the point is behind the camera or outside the active clip."
+  fn draw_3d_text(x: number, y: number, z: number, text: string, color: Rgba) -> nil
+  doc "Pushes a clip rectangle, intersected with the current top so a child clip can only narrow its parent. Bounded to 32 levels; a push past the cap is ignored rather than growing the stack."
+  fn push_clip_rect(x: number, y: number, w: number, h: number) -> nil
+  doc "Pops the innermost clip rectangle. An unmatched pop is a no-op."
+  fn pop_clip_rect() -> nil
+  doc "The active clip rectangle as {active, x, y, w, h}; `active` is false when no clip is pushed."
+  fn clip_rect() -> Table
+  doc "The camera the renderer last drew with, as {valid, x, y, z, yaw, pitch}. `valid` is false until a camera is bound."
+  fn camera() -> Table
+  doc "Submits a world box as an opaque occluder for this frame's software occlusion grid. Submit large near geometry (terrain, walls) front to back; boxes the grid then proves hidden are dropped by `render.occluded`. Purely CPU-side and conservative: it never hides anything it cannot prove is behind a submitted occluder."
+  fn add_occluder(min_x: number, min_y: number, min_z: number, max_x: number, max_y: number, max_z: number) -> nil
+  doc "True when the world box is entirely behind the occluders submitted this frame with `render.add_occluder`. False with no camera, no occluders, or any doubt, so it never over-culls. Resets every frame."
+  fn occluded(min_x: number, min_y: number, min_z: number, max_x: number, max_y: number, max_z: number) -> bool
+  doc "The full visibility test: false when the box is outside the camera frustum or hidden behind a submitted occluder. The one call an overlay makes per candidate before queuing its geometry."
+  fn cull_box(min_x: number, min_y: number, min_z: number, max_x: number, max_y: number, max_z: number) -> bool
+}
+
+module World {
+  capability world
+  doc "Read-only world queries. The core never hands out raw pointers. `entities_within` returns a table keyed \"0\",\"1\",… each an entity table (id, type, x, y, z, health, alive, distance), sorted by id so the order is stable across ticks; a `type` of \"\" or \"any\" matches every type, and an unknown type name is refused rather than matching everything. The raycast helpers cast from the local player's eye along its look direction and return {hit, x, y, z, block, id, distance}. The biome/light/chunk reads take a block coordinate and fail closed (\"\", -1, \"unloaded\") when the seam has no answer."
+  fn query(within: number) -> number
+  fn entity_count() -> number
+  fn block_at(x: number, y: number, z: number) -> number
+  fn time() -> Table
+  fn is_day() -> bool
+  fn is_raining() -> bool
+  fn entities_within(within: number, type: string) -> Table
+  fn raycast_block(max_dist: number) -> Table
+  fn raycast_entity(max_dist: number) -> Table
+  doc "Every entity whose AABB overlaps the axis-aligned box from (min_x,min_y,min_z) to (max_x,max_y,max_z), as a table keyed \"0\",\"1\",… each an entity table. `type` filters as in `entities_within`. A box whose min exceeds its max is refused."
+  fn entities_in_aabb(min_x: number, min_y: number, min_z: number, max_x: number, max_y: number, max_z: number, type: string) -> Table
+  doc "Every entity within `radius` of a point, as a table keyed \"0\",\"1\",… each an entity table. `type` filters as in `entities_within`."
+  fn entities_in_radius(x: number, y: number, z: number, radius: number, type: string) -> Table
+  doc "Casts a ray from an arbitrary origin along a direction (not the local player's look), returning {hit, x, y, z, block, id, distance}. `dir_x`/`dir_y`/`dir_z` need not be normalized; a zero-length direction is refused. `target` is \"block\", \"entity\" or \"any\"."
+  fn raycast(origin_x: number, origin_y: number, origin_z: number, dir_x: number, dir_y: number, dir_z: number, max_dist: number, target: string) -> Table
+  doc "The biome name at a block coordinate, or \"\" when the seam has no answer."
+  fn get_biome(x: number, y: number, z: number) -> string
+  doc "The light level (0..15) at a block coordinate, or -1 when the seam has no answer."
+  fn get_light(x: number, y: number, z: number) -> number
+  doc "The load state of the chunk containing a block coordinate: \"unloaded\", \"loaded\" or \"rendered\"."
+  fn get_chunk_state(x: number, y: number, z: number) -> string
+  deprecated "Use `world.block_at`, which returns the same numeric id. `block_id_at` is an alias kept only for scripts written against the first release and is scheduled for removal in script API 2.0.0."
+  doc "The numeric block id at integer coordinates (0 = air). Alias of `block_at`, spelled to make the numeric return obvious."
+  fn block_id_at(x: number, y: number, z: number) -> number
+}
+
+module Entity {
+  capability world
+  doc "Read-only access to one entity by its raw id, plus neighbourhood lookups. Nothing here mutates an entity; the id is the raw engine id an entity table or an event carries. Reads fail closed (a zero id, an unknown id, or an unbound seam) rather than fabricating state."
+  fn get(id: number) -> Table
+  fn type_name(id: number) -> string
+  fn position(id: number) -> Vec3
+  fn velocity(id: number) -> Vec3
+  fn health(id: number) -> number
+  fn alive(id: number) -> bool
+  fn distance_to(id: number) -> number
+  doc "The raw id of the nearest alive entity of `type` to the local player, or 0 when none is in range. An unknown type name is refused (fails closed) rather than returning an arbitrary entity."
+  fn nearest(type: string) -> number
+  doc "The entity's axis-aligned bounding box as {valid, min_x, min_y, min_z, max_x, max_y, max_z}. `valid` is false when the entity is not present. The box is derived from the entity's position and type (a fixed per-type size), never from engine memory."
+  fn get_hitbox(id: number) -> Table
+  doc "Casts a ray from (origin_x,origin_y,origin_z) along a direction and reports whether it reaches this entity's hitbox: {hit, distance, x, y, z}. A zero-length direction or a non-positive max distance is refused."
+  fn trace_line(id: number, origin_x: number, origin_y: number, origin_z: number, dir_x: number, dir_y: number, dir_z: number, max_dist: number) -> Table
+}
+
+module Fs {
+  capability fileio
+  doc "Sandboxed file store. A script gets its own directory and nothing else: a path is validated before use (no absolute path, no backslash, no drive letter, no control character, no empty segment, no \".\" or \"..\", a bounded length and depth), so a path cannot escape the sandbox however it is spelled. Writes are capped per file, in total and in count, so a write loop cannot exhaust memory. Every call fails closed (false / empty) rather than throwing. When the embedder configures a script data directory, the store persists to a per-script directory there: every path component is opened without following a symlink, a write lands in a temporary file that is renamed into place (so a reader never sees a partial write), and the existing files and bytes are counted against the quota when the directory is opened, so data survives a restart and a planted symlink or a traversal spelling is refused."
+  fn write(path: string, data: string) -> bool
+  fn read(path: string) -> string
+  fn append(path: string, data: string) -> bool
+  fn exists(path: string) -> bool
+  fn remove(path: string) -> bool
+  fn size(path: string) -> number
+  doc "Every path in the sandbox, sorted, newline-separated. `prefix` filters to paths that start with it; an empty prefix lists everything."
+  fn list(prefix: string) -> string
+  fn count() -> number
+  fn total_bytes() -> number
+  fn clear() -> nil
+}
+
+module Audio {
+  capability audio
+  doc "Client-side sound cues. A script plays a named cue; the device backend decides what the name means. This is a sound the local player hears, so nothing here is authoritative. An unknown or malformed cue name is refused, and a muted play is dropped rather than queued. Volume and pitch are clamped into range."
+  fn play(name: string, volume: number, pitch: number) -> bool
+  fn set_volume(volume: number[0,1]) -> nil
+  fn volume() -> number
+  fn set_muted(muted: bool) -> nil
+  fn muted() -> bool
+  doc "The recent cues that would have played, newest last, newline-separated as \"name:volume:pitch\"."
+  fn history() -> string
+  fn history_count() -> number
+  fn clear_history() -> nil
+}
+
+module Pvp {
+  capability hud
+  doc "The PvP overlay: the client-side read-outs a normal client could already see — CPS, keystrokes, a combo counter, armor/durability, active effects, ping/TPS/FPS, the current target and rolling session stats. All local, all read-only; nothing here reveals another player beyond what a fight already shows, and nothing writes game state. `session` returns {damage_dealt, damage_taken, kills, deaths, hits, peak_dps, kd}; `armor` and `effects` are tables keyed \"0\",\"1\",… ; `net` returns {ping_ms, tps, fps}; `target` returns {name, health, max_health, distance, armor, valid}."
+  doc "The clicks-per-second for \"left\" or \"right\", from the same rolling window the CPS widget reads."
+  fn cps(button: string) -> number
+  fn combo() -> number
+  fn combo_active() -> bool
+  fn session() -> Table
+  fn armor() -> Table
+  fn effects() -> Table
+  fn net() -> Table
+  fn target() -> Table
+  fn health() -> number
+  fn max_health() -> number
+  doc "Turns overlay sections on and off. `flags` is a newline-separated list of enabled keys from: cps, keystrokes, combo, armor, effects, net, target, session, popups, hitflash, vignette. A key that is not in the list is turned off, so the call fully describes the config; an unknown key is refused (fail closed) and leaves the config unchanged."
+  fn set_config(flags: string) -> bool
+  doc "The enabled section keys, newline-separated, in a stable order."
+  fn config() -> string
+  fn attach() -> bool
+  fn detach() -> nil
+  fn attached() -> bool
+  doc "True while the local player is under the low-health threshold and the vignette is on."
+  fn low_health() -> bool
+}
+
+module Packets {
+  capability packets
+  doc "Read-only packet inspection. The log holds packet METADATA only — a sequence number, direction, protocol id, a name and a byte length — and never payload bytes, so it cannot become a collection surface. It answers the diagnostic questions (am I being spammed, is this id new since the update, how much am I sending) without exposing anyone's data. Fed by the network layer; a script only reads it. `recent` returns a table keyed \"0\",\"1\",…, newest first, each {seq, dir, id, name, bytes, time_ms}; `summary` is the same shape per id, highest count first. `dir` is \"inbound\", \"outbound\" or \"\" for both."
+  fn recent(max: number) -> Table
+  fn last() -> Table
+  fn totals() -> Table
+  fn summary(dir: string) -> Table
+  fn count_of(id: number) -> number
+  fn size() -> number
+  fn clear() -> nil
+}
+
+module Mod {
+  capability hud
+  doc "Script module + settings system. A script declares a module with metadata and a set of TYPED settings (toggle, slider, select, keybind, text, button); the client renders them and the user configures them. Every write is validated against the setting's declared kind and range and fails closed, so a toggle can never receive an out-of-range slider value. Handles are numbers; a setting is addressed by its module handle and key. `options` for a select is a newline-separated list of labels."
+  fn create(name: string, description: string) -> number
+  doc "Sets a module's version and author after creation. Fails closed on an unknown handle."
+  fn set_meta(handle: number, version: string, author: string) -> bool
+  fn add_toggle(handle: number, key: string, label: string, default: bool) -> bool
+  fn add_slider(handle: number, key: string, label: string, min: number, max: number, default: number) -> bool
+  fn add_select(handle: number, key: string, label: string, options: string, default: number) -> bool
+  fn add_keybind(handle: number, key: string, label: string, default: string) -> bool
+  fn add_text(handle: number, key: string, label: string, default: string) -> bool
+  fn add_button(handle: number, key: string, label: string) -> bool
+  fn set_number(handle: number, key: string, value: number) -> bool
+  fn set_text(handle: number, key: string, value: string) -> bool
+  doc "Raises a button setting's one-shot press. The next `mod.get` / `mod.number` read consumes it."
+  fn press(handle: number, key: string) -> bool
+  fn number(handle: number, key: string) -> number
+  fn text(handle: number, key: string) -> string
+  fn enabled(handle: number) -> bool
+  fn set_enabled(handle: number, on: bool) -> bool
+  fn count() -> number
+  doc "One setting as a table: {key, label, kind, number, text, pressed, min, max, options}."
+  fn get(handle: number, key: string) -> Table
+  doc "A module's metadata and its settings as a table: {handle, name, description, version, author, enabled, count, settings}."
+  fn info(handle: number) -> Table
+  fn list() -> string
+  fn settings(handle: number) -> string
+  fn clear() -> nil
+  fn set_overlay(on: bool) -> nil
+  fn overlay() -> bool
+}
+
+module Network {
+  capability network
+  doc "Outbound requests. Requires a network grant scoped to the host. Both calls return an HttpResult table (status, ok, headers, body, error, error_kind, truncated) rather than raising, so a script can branch on the outcome; headers is a newline-separated \"Name: value\" list. On a refusal, status is 0, error is a human string and error_kind is a stable machine-readable enum: \"\" on success, otherwise one of bad_url, refused (egress policy), not_granted (host outside the grant), transport, timeout, bad_redirect, too_many_redirects. Branch on error_kind, not on error text. TLS is implemented and verified; an https destination is refused rather than downgraded if the handshake fails."
+  fn get(url: string, timeout_ms: number) -> HttpResult
+  fn post(url: string, body: string, timeout_ms: number) -> HttpResult
+}
+
+module Ws {
+  capability network
+  doc "WebSocket client. Requires a network grant scoped to the host, and the same egress policy `network.get` uses: a ws:// URL to a private or reserved host is refused, and wss:// fails closed because TLS is not implemented. A connection is addressed by an integer handle; the frames a peer sends are buffered in order and read with `ws.poll` after `ws.pump`. Every call runs on the script worker (blocking reads are expected there). `ws.connect` returns 0 and raises on a refused destination or a failed handshake. `ws.poll` returns {ok, opcode, data, binary}; `ok` is false when the inbox is empty."
+  fn connect(url: string, timeout_ms: number) -> number
+  fn send_text(handle: number, text: string) -> bool
+  fn send_binary(handle: number, data: string) -> bool
+  doc "Reads any pending frames for every open handle into their inboxes. Returns how many frames were read."
+  fn pump() -> number
+  doc "Pops the oldest buffered frame for `handle`. `ok` is false when the inbox is empty or the handle is unknown."
+  fn poll(handle: number) -> Table
+  fn pending(handle: number) -> number
+  fn is_open(handle: number) -> bool
+  fn close(handle: number) -> bool
+  fn count() -> number
+  doc "The URL a handle was opened with, or \"\" when the handle is unknown."
+  fn url(handle: number) -> string
+}
+
+module JsonRpc {
+  capability network
+  doc "JSON-RPC 2.0 client. Issues one call over the same egress-checked HTTP path as `network.post`, so the destination rules are identical. The response is validated as JSON-RPC 2.0 and its id must match before the result is trusted. `call` returns {ok, result, error_code, error_message, status}: `result` is a structured table decoded from the reply's `result` member, and a transport failure (bad URL, refused destination, HTTP status, malformed envelope) comes back with `ok` false and `error_message` set, so a script branches on the outcome rather than unwinding. `params_json` is raw JSON (an object or array); an empty string omits `params`."
+  fn call(url: string, method: string, params_json: string, timeout_ms: number) -> Table
+}
+
+module Hud {
+  capability hud
+  doc "Retained-mode HUD widget tree."
+  fn create_label(text: string) -> Widget
+  fn create_panel(x: number, y: number) -> Widget
+  doc "Resizes a panel's content box. The panel's background and its children lay out against the new size on the next frame."
+  fn set_size(widget: Widget, width: number, height: number) -> nil
+  fn attach(widget: Widget) -> nil
+  fn set_visible(widget: Widget, visible: bool) -> nil
+  fn tween(widget: Widget, prop: string, to: number, ms: number) -> nil
+  doc "Replaces a label's text. The change is applied on the render thread and dirties the layout only when the new text measures differently."
+  fn set_text(widget: Widget, text: string) -> nil
+  doc "Sets a Bar's value, clamped to the widget's [minValue, maxValue] mapping. Use `tween` for an animated change."
+  fn set_value(widget: Widget, value: number) -> nil
+  doc "Retints a widget with a theme role: text, muted, accent, background, good, warn or bad. An unknown role is an error, not a silent no-op."
+  fn set_color(widget: Widget, role: string) -> nil
+  doc "Pushes one sample onto a Graph's history, dropping the oldest past the widget's capacity."
+  fn push_sample(widget: Widget, sample: number) -> nil
+  fn create_bar(x: number, y: number) -> Widget
+  fn create_graph(x: number, y: number) -> Widget
+  doc "Creates a child of `parent` that the parent lays out in its own flow. `kind` is label, bar, graph, row, column or panel; an unknown kind is an error."
+  fn create_child(parent: Widget, kind: string, text: string) -> Widget
+  doc "Removes a widget and its subtree from the tree."
+  fn remove(widget: Widget) -> nil
+  doc "The advance width of `text` in pixels at `scale` (pass the theme scale for the default look). There is no font atlas on this path, so the width is an estimate from a per-character advance table — accurate enough to size a panel around a label, not glyph-exact. Both arguments are required: the binding gate enforces the declared arity."
+  fn measure_text(text: string, scale: number) -> number
+  doc "The HUD's frame counters as {frames, layout_passes, widgets_drawn, widgets_culled, primitives, text_truncated}. `widgets_culled` counts widgets skipped because they were off-screen or hidden; `layout_passes` counts the subtrees re-laid-out this frame (the retained tree re-lays out only what was dirtied)."
+  fn stats() -> Table
+}
+
+module Ui {
+  capability hud
+  doc "Immediate-mode UI, the imperative counterpart to the retained-mode Hud: the script builds the interface every frame and reads each widget's interaction result inline. A call returns the result the render thread published for that widget on the previous frame, so a click is acted on the frame after the press — the same one-frame lag ImGui has. A frame hook must open with `begin_frame`, build windows with `begin_window`/`end_window`, and publish with `end_frame`; a window built outside a frame is refused. `begin_window` returns false when the window is collapsed, in which case its content must not be built but `end_window` must still be called. Every widget's result is a table {hovered, active, clicked, changed, toggled, value, text}. Fails closed (returns an inert result) when the UI layer is unavailable."
+  doc "Opens a UI frame. Call once at the top of a frame hook, before any window. If the previous frame was left open (a script faulted between begin and end), the stale frame is aborted here rather than presented."
+  fn begin_frame() -> nil
+  doc "Publishes the frame built since `begin_frame` so the render thread can draw and hit-test it. Call once at the end of the frame hook. A no-op when no frame is open."
+  fn end_frame() -> nil
+  doc "Opens a window at (x, y) with a content viewport of (w, h), returning true when its content should be built. Must be called between `begin_frame` and `end_frame`; outside a frame it returns false. The window's own title bar toggles collapse; dragging it moves the window. Content taller than h scrolls with the wheel."
+  fn begin_window(title: string, x: number, y: number, w: number, h: number) -> bool
+  doc "Closes the window opened by `begin_window`. Must be called even when `begin_window` returned false."
+  fn end_window() -> nil
+  doc "A push button. The result's `clicked` is true on the frame the press is released inside it."
+  fn button(label: string) -> Table
+  doc "A checkbox. Pass the current value; the result's `toggled` is true on a click and `value` is the new value (1 or 0)."
+  fn checkbox(label: string, value: bool) -> Table
+  doc "A horizontal slider. Pass the current value; a drag returns the new one in `value` with `changed` set. A degenerate range (hi <= lo) leaves the value untouched."
+  fn slider_float(label: string, value: number, lo: number, hi: number) -> Table
+  doc "An integer slider, rounding the drag to whole steps."
+  fn slider_int(label: string, value: number, lo: number, hi: number) -> Table
+  doc "A single-line text field. Pass the current text; typed characters arrive in `text` with `changed` set. Backspace (UTF-8 aware) and Enter are handled; the field stops at 256 bytes."
+  fn input_text(label: string, value: string) -> Table
+  doc "A collapsible section header. Pass the current open state; the returned value is the new one. Indent the children while open."
+  fn collapsing_header(label: string, open: bool) -> bool
+  doc "Opens a tab bar. Returns false when it could not be opened (too many nested bars), in which case `end_tab_bar` must not be called."
+  fn begin_tab_bar(id: string) -> bool
+  fn end_tab_bar() -> nil
+  doc "Opens one tab, returning true when it is the selected one so its content should be built. Every `begin_tab_item` must be paired with `end_tab_item`."
+  fn begin_tab_item(label: string) -> bool
+  fn end_tab_item() -> nil
+  doc "Non-interactive text at the current cursor."
+  fn text(text: string) -> nil
+  doc "Coloured text using a semantic theme role: window_bg, title_bg, title_text, text, muted, accent, frame_bg, frame_hover, frame_active, border, good, warn or bad."
+  fn text_colored(role: string, text: string) -> nil
+  doc "A 0..1 progress bar with an optional centred overlay."
+  fn progress_bar(fraction: number, overlay: string) -> nil
+  doc "A horizontal rule across the content width."
+  fn separator() -> nil
+  doc "A blank row."
+  fn spacing() -> nil
+  doc "Keeps the next widget on the same line as the previous one."
+  fn same_line() -> nil
+  doc "Reserves an empty box of (w, h)."
+  fn dummy(w: number, h: number) -> nil
+  doc "Indents subsequent widgets by one level."
+  fn indent() -> nil
+  doc "Reverses one level of indent."
+  fn unindent() -> nil
+  doc "A bulleted line."
+  fn bullet_text(text: string) -> nil
+  doc "Selects the theme: \"dark\" (the default, flat) or \"glass\" (translucent, rounded, iOS-style). An unknown name is refused (fail closed) and the theme is unchanged."
+  fn set_theme(name: string) -> bool
+  doc "The active theme's name."
+  fn theme() -> string
+  doc "The layer's counters as {frames, windows, widgets, hovered, clicked}."
+  fn stats() -> Table
+  doc "True while any window is being dragged, so a caller can suppress camera input."
+  fn any_window_dragging() -> bool
+  doc "Drops every window's persistent state (drag offsets, scroll, collapse)."
+  fn reset() -> nil
+}
+
+module Perf {
+  capability perf
+  doc "Frame timing and quality controls."
+  fn frame_time_ms() -> number
+  fn stats() -> Table
+  fn quality() -> number
+  fn set_target_fps(fps: number) -> nil
+  fn set_thermal_mode(enabled: bool) -> nil
+  doc "Select the device profile the governor tunes itself for: generic, mobile-low, mobile-high or desktop. Unknown names are refused (fail closed)."
+  fn set_platform(name: string) -> nil
+  doc "The aggregated span call tree since the last `perf.flame_reset`, as a nested table: each node is {name, self_ms, total_ms, count, children}, and `children` is ordered by total time descending so the expensive branch reads first. `self_ms` excludes child spans, so a parent's `total_ms` is the time actually spent inside it. Populated by the profiler spans the modules and hooks raise."
+  fn flame() -> Table
+  doc "The flat span list, highest total time first: a table keyed \"0\",\"1\",… each {name, total_ms, count, max_ms}. The list view of the same data `flame` nests."
+  fn spans() -> Table
+  doc "Drops the flame tree, the span stats and the per-frame ring, starting the profiler over."
+  fn flame_reset() -> nil
+  doc "The render pipeline's frame counters as {frames, entities_submitted, entities_drawn, entities_culled, entities_lod_reduced, batches, draw_calls, vertices, resolution_scale}. `draw_calls` counts the two coalesced calls (triangles + lines) a frame issues, so it stays flat however many primitives a script queued; `resolution_scale` is the factor the dynamic-resolution controller settled on (1.0 is native)."
+  fn pipeline() -> Table
+  doc "The level-of-detail tier an entity `distance` blocks from the camera would be drawn at: \"full\", \"reduced\", \"static\" or \"culled\". Follows the same policy the renderer culls with, so a script can predict whether its overlay will be given geometry."
+  fn lod_tier(distance: number) -> string
+  doc "Whether an entity `distance` blocks away should advance its animation/physics on `tick`, keyed by `phase` (pass the entity id so a crowd does not all update on one tick). True every tick at \"full\", one tick in the policy's reduced interval at \"reduced\", never at \"static\"/\"culled\". This is the tick-rate half of LOD: a script that drives a crowd skips a false result to throttle it."
+  fn lod_should_tick(distance: number, tick: number, phase: number) -> bool
+}
+
+module Input {
+  capability input
+  doc "Client-side input state. Values a normal client could already see."
+  fn is_key_down(key: string) -> bool
+  fn clicks_per_second() -> number
+  doc "The local player's core velocity (motionX/Y/Z, blocks/second). Zero when stationary or unknown; drives trailing cosmetic sway."
+  fn velocity() -> Vec3
+}
+
+module Cosmetic {
+  capability cosmetic
+  doc "Local cosmetic loadouts. Renders on this screen only unless the sync channel is on."
+  fn list() -> string
+  fn equipped(slot: string) -> string
+  fn equip(asset: string) -> bool
+  fn unequip(slot: string) -> bool
+  fn save_preset(name: string) -> bool
+  fn apply_preset(name: string) -> bool
+  fn presets() -> string
+  fn set_local_only(enabled: bool) -> nil
+  doc "Tunables for the procedural flap every cape gets, in the shape of Bedrock's `animation.player.cape`: `flap_strength` 0..3 scales the flutter, `wind_speed` 0..8 scales its rate, `max_angle` 1..179 bounds the pitch. The defaults are 1, 1, 110. A non-finite or out-of-range value is refused (returns false) and changes nothing."
+  fn set_cape_physics(flap_strength: number[0,3], wind_speed: number[0,8], max_angle: number[1,179]) -> bool
+  doc "The active cape tunables as {flap_strength, wind_speed, max_angle}."
+  fn cape_physics() -> Table
+  doc "Reload local model packs from the pack directory, registering every valid *.pack.json. Returns the number of packs loaded; each pack is applied atomically (all its assets or none)."
+  fn reload_packs() -> number
+  doc "How many peers the client's LAN discovery has found this session, most recently seen first. 0 when discovery is off (the client was not configured to sync). Discovery only names peers — a loadout from one is still verified by the sync channel before anything is applied."
+  fn peers() -> number
+  doc "The discovered peer at `index`, most recently seen first, as {instance, address, port, last_ms}, or an empty table when out of range."
+  fn peer(index: number) -> Table
+  doc "This client's cosmetic-sync channel counters as {accepted, rejected, peers, replay_window, configured}, or zeros with configured=false when sync is off."
+  fn sync_stats() -> Table
+}
+
+module Animator {
+  capability cosmetic
+  doc "Client-side keyframed animation of the local player's own rendered bones. A script authors clips — one bone's offset/rotation/scale at a time — and plays them; the pose is applied on top of the skeleton the cosmetic renderer resolves through, so a clip actually moves the rendered model. Nothing here is authoritative and nothing is sent: it animates this client's own rig only. Sampling is pure, so a replay reproduces it exactly. An unknown clip or bone fails closed (no pose), and `load` replaces the whole clip set or nothing."
+  doc "Adds an empty clip. False when the name is empty/too long/already used, the duration is not finite and positive, or the clip cap is reached."
+  fn add_clip(name: string, duration: number, looping: bool) -> bool
+  doc "Appends a keyframe to a clip. False when the clip is unknown, the bone is unknown, the time is negative or past the duration, the scale is not finite and positive, or the per-clip key cap is reached. `position`/`rotation` are offsets from the bone's rest transform (rotation in degrees)."
+  fn add_key(clip: string, bone: string, time: number, px: number, py: number, pz: number, rx: number, ry: number, rz: number, scale: number) -> bool
+  doc "Removes a clip. False when it is unknown."
+  fn remove_clip(name: string) -> bool
+  doc "Removes every key from a clip, keeping the clip. False when unknown."
+  fn clear_clip(name: string) -> bool
+  fn clip_count() -> number
+  fn has_clip(name: string) -> bool
+  doc "The number of keys in a clip, or 0 when unknown."
+  fn key_count(name: string) -> number
+  doc "Starts a clip from time 0. False when the clip is unknown."
+  fn play(name: string) -> bool
+  doc "Stops playback, leaving the current time where it is."
+  fn stop() -> nil
+  doc "Stops and rewinds to time 0."
+  fn reset() -> nil
+  fn playing() -> bool
+  doc "The current play time in seconds."
+  fn time() -> number
+  doc "The current clip's duration, or 0 when none is selected."
+  fn duration() -> number
+  doc "The current clip's name, or \"\" when none is selected."
+  fn current_clip() -> string
+  doc "Jumps to an absolute time within the current clip, clamped/wrapped the same way playback would land there. False when no clip is selected."
+  fn seek(seconds: number) -> bool
+  doc "A bone's interpolated pose at an absolute time within the current clip, as {valid, bone, px, py, pz, rx, ry, rz, scale}. `valid` is false when no clip/bone has a key there."
+  fn sample(bone: string, time: number) -> Table
+  doc "The whole current pose: one table per bone that has a key in the current clip, at the current time, each {bone, px, py, pz, rx, ry, rz, scale}. Empty when no clip is selected."
+  fn pose() -> Table
+  doc "The clips as one JSON document (deterministic: same clips, same bytes)."
+  fn save() -> string
+  doc "Replaces the clips from a JSON document in the exact format `save` returns, including its version. Rejects the whole document on any error (malformed JSON, the wrong format or version, a duplicate name, an unknown bone, an out-of-range key) and leaves the current clips untouched. Playback is stopped."
+  fn load(json: string) -> bool
+  doc "Drops every clip and stops playback."
+  fn clear() -> nil
+  doc "The entity the animator drives (0 = every entity the skeleton seam resolves)."
+  fn target() -> number
+  doc "Sets the entity the animator drives. 0 animates every entity the base skeleton seam resolves."
+  fn set_target(entity: number) -> nil
+}
+
+module Events {
+  capability events
+  doc "The script event bus. `Events.on` registers a persistent handler for a channel; the handler runs on the script worker every time the channel fires, until `Events.off`/`off_all` or the script unloads. `Events.emit` publishes a channel so every subscriber receives it. Channels are the declared event names below plus any name a script emits; a channel name is bounded and validated. Delivery is bounded and never re-entered: a handler that publishes its own channel is delivered on a later pump, an event that arrives while the script is suspended is held in a bounded queue (and dropped, counted, when the queue is full) rather than growing without limit, and a handler that faults the host stops further delivery until reload. This is the push counterpart to `Events.once`, which suspends the caller for a single event."
+  doc "Registers `handler` (a function exported by the script) on `channel`. Returns a subscription id, or 0 when refused (empty/oversized channel or handler name, unknown channel, or the subscription cap is reached). The handler is called with the payload as its first argument; a channel with no payload delivers an empty string. Re-registering the same (channel, handler) pair returns the existing id rather than adding a duplicate."
+  fn on(channel: string, handler: string) -> number
+  doc "Removes the subscription with `id`. Returns true when one was removed."
+  fn off(id: number) -> bool
+  doc "Removes every subscription the calling script holds. Returns how many were removed."
+  fn off_all() -> number
+  doc "How many subscriptions the calling script holds."
+  fn subscriptions() -> number
+  doc "Publishes `payload` on `channel` to every subscriber (this script included, unless it has no subscription). Returns how many handlers were dispatched. An empty or oversized channel is refused (returns 0)."
+  fn emit(channel: string, payload: string) -> number
+  doc "The declared channels and every channel a script has subscribed to, comma-separated and sorted, so a script can discover what it can listen for."
+  fn channels() -> string
+  event hit(damage: number)
+  event kill(victim: string)
+  event tick_count(count: number)
+  event entityEntered(entity: string)
+  event entityLeft(entity: string)
+  event entityUpdated(entity: string)
+  event blockChanged(change: string)
+  event entityHurt(entity: string)
+  event entityDeath(entity: string)
+  event entitySpawn(entity: string)
+  doc "A hit the local client predicted (the swing it believes will land). Carries \"<attacker>:<victim>\"."
+  event combatPredicted(hit: string)
+  doc "A predicted hit the engine then confirmed. Carries \"<attacker>:<victim>\"."
+  event combatConfirmed(hit: string)
+  doc "A predicted hit that was never confirmed within the prediction window. Carries \"<attacker>:<victim>\"."
+  event combatMissed(hit: string)
+  doc "The label of the radial-menu item the player committed, fired once on the release that selects it."
+  event radialSelected(label: string)
+  doc "The best crystal placement changed while the advisor is armed. Carries \"x,y,z,score\"."
+  event crystalAdvice(placement: string)
+}
+
+module Intent {
+  capability input
+  doc "Intent layer. A script does not mutate the world; it requests an intent and a policy layer validates it. Client-side intents (zoom, freelook, fov, perspective, keybind, hud, nametag, cosmetic, sound, crystal_advise) are what normal player input could do or what stays on this screen. World writes are denied. A server policy profile can disable whole groups on servers that ban client mods. This module is the read side: query what is allowed here. It carries the input grant, the capability the client-side intent groups share."
+  fn allowed(name: string) -> bool
+  fn classify(name: string) -> string
+  fn server() -> string
+  fn profile() -> string
+  fn disabled_groups() -> string
+  fn list() -> string
+}
+
+module Shader {
+  capability render
+  doc "Script-registered GLES fragment shaders and the post-process chain. Registration is validated before any GL call, so a malformed or oversized shader is refused without touching the device. Reloading a shader by re-registering its name keeps its chain position and the parameters whose uniforms survive, and a shader the device refuses leaves the previous program in place."
+  fn register(name: string, source: string) -> bool
+  fn unregister(name: string) -> bool
+  fn has(name: string) -> bool
+  fn list() -> string
+  fn uniforms(name: string) -> string
+  fn enable(name: string, on: bool) -> bool
+  fn chain() -> string
+  fn set_param(name: string, param: string, value: number) -> bool
+  fn param(name: string, param: string) -> number
+  fn clear() -> nil
+}
+
+module Package {
+  capability fileio
+  doc "Script package registry and resolver. A package is a JSON manifest plus an entry file; a script declares dependencies with version constraints. Semver is parsed (1.10.0 sorts above 1.9.0, a pre-release below its release) and caret/tilde constraints are normalised at parse time. Resolution picks one version per package and orders them dependencies-first; it fails closed on a missing package, an unsatisfiable constraint, a conflict or a cycle. This module carries the fileio grant: it names packages that live on disk, even though resolution itself is pure."
+  fn add(manifest_json: string) -> bool
+  fn has(name: string) -> bool
+  fn versions(name: string) -> string
+  fn resolve(name: string, constraint: string) -> string
+  fn require_path(path: string) -> string
+  fn clear() -> nil
+}
+
+module Record {
+  capability world
+  doc "Record & replay of this client's world stream. `start` begins capturing one frame per tick — the level time, every entity the world grid already read, and the entered/left/updated transitions — into an in-memory tape; `stop` ends the session and keeps the tape. `save` returns the tape as one JSON document and `load` replaces the tape from one (rejecting the whole document on any error). `replay_*` drives a replay seam that answers the world queries from the tape instead of the game, so a script can be regression-tested with no game running. Recording reads the world read-only and never writes to it; a tape is what this client saw, a debugging aid, not a network protocol."
+  doc "Begins a fresh recording, clearing any previous tape. False when already recording."
+  fn start() -> bool
+  doc "Ends the session and keeps the tape. False when not recording."
+  fn stop() -> bool
+  fn recording() -> bool
+  doc "The number of frames on the tape."
+  fn frames() -> number
+  doc "True when a capture hit a cap and dropped data."
+  fn overflowed() -> bool
+  doc "The tape as one JSON document, ready to save or attach to a bug report."
+  fn save() -> string
+  doc "Replaces the tape from a JSON document. Rejects the whole document on any error and leaves the current tape untouched."
+  fn load(json: string) -> bool
+  fn clear() -> nil
+  doc "Advances the replay one frame. False at the end of the tape."
+  fn replay_step() -> bool
+  fn replay_seek(index: number) -> bool
+  fn replay_rewind() -> nil
+  doc "The tick of the current replay frame, or 0 when there is none."
+  fn replay_tick() -> number
+  doc "The current replay frame index, or -1 before the first step."
+  fn replay_index() -> number
+  fn replay_end() -> bool
+}
+
+module Replay {
+  capability world
+  doc "The replay mod's camera: a keyframed timeline over the recorded tape. A replay is only worth watching if the viewpoint is scripted, so this is the camera path — keys of (position, pitch/yaw/roll, fov) at tape ticks — sampled into the camera the frame draws with while a replay plays. `activate` hands the frame's camera to this timeline; `deactivate` gives it back to the player. Sampling is linear or a Catmull-Rom `smooth` path; angles interpolate along the shorter arc and never overshoot a key. Playback is driven by the frame clock, so a paused client does not advance, and `export_*` walks the timeline at a fixed frame rate for offline rendering. It is client-side and read-only with respect to the world: it changes where this client looks while replaying what it already recorded, and reveals nothing the client was not already sent. Every feed is bounded (key count, FOV range, speed) and every bad value is refused rather than clamped, so a script cannot leave the renderer with a camera it cannot trust."
+  doc "Adds a camera key at a tick. False when the position or angles are not finite, the FOV is outside [1, 179], the key cap is reached, or a key already exists at that tick (remove it first)."
+  fn add_key(tick: number, x: number, y: number, z: number, pitch: number, yaw: number, roll: number, fov: number) -> bool
+  doc "Removes the key at a tick. False when there is none."
+  fn remove_key(tick: number) -> bool
+  doc "Drops every key and stops playback. Keeps whether the timeline is active."
+  fn clear() -> nil
+  fn key_count() -> number
+  fn has_key(tick: number) -> bool
+  doc "The first key's tick, or 0 when there are no keys."
+  fn first_tick() -> number
+  doc "The last key's tick, or 0 when there are no keys."
+  fn last_tick() -> number
+  doc "The span between the first and last key, or 0 with fewer than two keys."
+  fn duration_ticks() -> number
+  doc "The interpolation mode, \"linear\" or \"smooth\"."
+  fn smoothing() -> string
+  doc "Sets the interpolation mode. False when the name is neither \"linear\" nor \"smooth\"."
+  fn set_smoothing(name: string) -> bool
+  doc "True when the frame's camera is driven by this timeline."
+  fn active() -> bool
+  doc "Hands the frame's camera to this timeline (and starts playback). False when there are no keys to play."
+  fn activate() -> bool
+  doc "Gives the camera back to the player and pauses."
+  fn deactivate() -> nil
+  doc "Starts (or resumes) playback from the current playhead. False when there are no keys."
+  fn play() -> bool
+  fn pause() -> nil
+  doc "Pauses and rewinds to the first key."
+  fn stop() -> nil
+  fn playing() -> bool
+  doc "True when the playhead follows the replay tape's tick instead of the frame clock. Off by default."
+  fn follow_tape() -> bool
+  doc "When on, the playhead is the replay tape's tick: a key at tick N shows at tick N of the recording, and the camera glides as the tape steps. When off, the playhead advances on the frame clock at `speed`."
+  fn set_follow_tape(on: bool) -> nil
+  fn speed() -> number
+  doc "Sets the playback speed multiplier. Must be finite and in (0, 64]; a bad value is refused."
+  fn set_speed(speed: number) -> bool
+  doc "The playhead in ticks (fractional, so it can fall between keys)."
+  fn playhead() -> number
+  doc "Moves the playhead, clamped into the key range. False when there are no keys."
+  fn seek(tick: number) -> bool
+  doc "The pose at an absolute tick as {valid, x, y, z, pitch, yaw, roll, fov}. Before the first key it holds the first, past the last it holds the last."
+  fn sample(tick: number) -> Table
+  doc "The pose at the current playhead, same shape as `sample`."
+  fn sample_now() -> Table
+  doc "The FOV override in degrees, or 0 when the keyframed FOV is used."
+  fn fov_override() -> number
+  doc "Pins the FOV, or clears the pin with 0. A non-zero value must be finite and in [1, 179]; a bad value is refused."
+  fn set_fov_override(fov: number) -> bool
+  doc "Begins a fixed-rate export from the first key. False when the rate is not finite and in (0, 240], the viewport is not finite and positive, or there are no keys. While exporting, the client's frame hook yields one video frame per rendered frame at this rate — independent of the machine's real frame rate — so the export's length is a property of the timeline, not the renderer."
+  fn export_begin(fps: number, width: number, height: number) -> bool
+  doc "Ends an export. A no-op when none is running."
+  fn export_end() -> nil
+  fn exporting() -> bool
+  doc "How many frames the current export has yielded."
+  fn export_frame() -> number
+  doc "The export frame rate, or 0 when not exporting."
+  fn export_fps() -> number
+}
+
+module Radial {
+  capability hud
+  doc "Client-side radial (pie) menu: a script fills it with items, opens it, and reads which item the player picked. It draws through the render layer like the immediate-mode UI and the retained HUD, and holds no engine pointers of its own. The interaction is the standard one: the menu opens at the screen centre, the pointer's angle picks a sector, and releasing the select button (right mouse) over an enabled sector commits that item and fires `radialSelected` once. Everything here is local — the player's own pointer over the player's own menu — so nothing is revealed that the client was not already shown. The sector geometry is pure (`sector_at`), so a test can pin it without a renderer, and every feed is bounded (item count, label length) and every bad value refused rather than clamped."
+  doc "Appends an item. False when the label is empty, longer than 32 bytes or non-printable, or the menu already holds its maximum of 12 items."
+  fn add_item(label: string, enabled: bool) -> bool
+  doc "Removes the item at `index`. False when out of range."
+  fn remove_item(index: number) -> bool
+  doc "Removes every item and closes the menu."
+  fn clear() -> nil
+  doc "How many items the menu holds."
+  fn count() -> number
+  doc "The label at `index`, or an empty string when out of range."
+  fn item_label(index: number) -> string
+  doc "Whether the item at `index` is enabled; false when out of range."
+  fn item_enabled(index: number) -> bool
+  doc "Enables or disables an item. False when out of range."
+  fn set_item_enabled(index: number, enabled: bool) -> bool
+  doc "Opens the menu. False when it holds no items (an empty menu is not worth showing) or is already open."
+  fn open() -> bool
+  doc "Closes the menu and clears the hover and selection."
+  fn close() -> nil
+  doc "True while the menu is open."
+  fn is_open() -> bool
+  doc "The outer radius in pixels."
+  fn radius() -> number
+  doc "Sets the outer radius. Must be finite and positive and greater than the inner radius; a bad value is refused."
+  fn set_radius(radius: number) -> bool
+  doc "The inner (dead-zone) radius in pixels."
+  fn inner_radius() -> number
+  doc "Sets the inner radius. Must be finite, non-negative and less than the outer radius; a bad value is refused."
+  fn set_inner_radius(radius: number) -> bool
+  doc "The open/close animation duration in milliseconds."
+  fn open_ms() -> number
+  doc "Sets the open animation duration. Must be finite and positive; a bad value is refused."
+  fn set_open_ms(ms: number) -> bool
+  doc "The current menu state as {open, hovered, selected, progress, items}. `hovered`/`selected` are -1 when none."
+  fn state() -> Table
+  doc "The sector under a pointer relative to a centre for `count` sectors, or -1 for the dead zone or outside the ring. Pure: it reads no state, so it pins the geometry."
+  fn sector_at(pointer_x: number, pointer_y: number, center_x: number, center_y: number, inner_radius: number, outer_radius: number, count: number) -> number
+}
+
+module Touch {
+  capability input
+  doc "Client-side touch, gesture and on-screen button API. The game's input hook feeds raw multi-touch (down/move/up per finger); this layer turns that stream into the gestures a mobile mod acts on — tap, double tap, long press, drag, swipe, pinch and rotate — and owns the on-screen buttons a mobile mod needs (a labelled rectangle that reports press/release and can request a policy-gated intent). Everything here is local by construction: every value comes from the player's own finger on the player's own screen, so nothing is revealed that the client was not already shown. Recognition is deterministic and clock-driven, so the whole model is testable without a device. A gesture is published on the `touchGesture` channel with a \"kind,dir,x,y,magnitude,pointers\" payload, and a button's optional intent is validated against the server policy so a script can grey out what this server forbids."
+  doc "Records a finger going down at (x, y) with the engine's finger id. False when the pointer table (10 fingers) is full."
+  fn pointer_down(id: number, x: number, y: number, now_ms: number) -> bool
+  doc "Records a finger moving. Ignored when the id is not down."
+  fn pointer_move(id: number, x: number, y: number, now_ms: number) -> nil
+  doc "Records a finger lifting and resolves the single-finger gesture (tap, double tap or swipe) it completes."
+  fn pointer_up(id: number, x: number, y: number, now_ms: number) -> nil
+  doc "Drops every pointer, e.g. on a focus loss or screen change."
+  fn clear_pointers() -> nil
+  doc "How many fingers are down."
+  fn pointer_count() -> number
+  doc "The fingers currently down, oldest first, as a table keyed \"0\",\"1\",… of {id, x, y, start_x, start_y, down_ms}."
+  fn pointers() -> Table
+  doc "Advances the recogniser (long press, drag, pinch, rotate) and hit-tests the on-screen buttons against the primary finger for this frame."
+  fn update(now_ms: number) -> nil
+  doc "Enables or disables one gesture (by name: tap, double_tap, long_press, drag, swipe, pinch, rotate). False for an unknown name."
+  fn set_gesture_enabled(gesture: string, enabled: bool) -> bool
+  doc "Whether a gesture is enabled. False for an unknown name."
+  fn gesture_enabled(gesture: string) -> bool
+  doc "The enabled-gesture mask as a bit set (tap=1, double_tap=2, long_press=4, drag=8, swipe=16, pinch=32, rotate=64)."
+  fn gesture_mask() -> number
+  doc "The last recognised gesture as {kind, dir, x, y, dx, dy, magnitude, pointers, at_ms}. `kind` is \"none\" before any gesture."
+  fn last_gesture() -> Table
+  doc "The recogniser thresholds as {tap_max_move, tap_max_ms, long_press_ms, double_tap_max_ms, swipe_min_dist, swipe_max_ms, pinch_min_scale}."
+  fn config() -> Table
+  doc "Sets the movement that still counts as a tap, in pixels. Must be finite and positive; a bad value is refused."
+  fn set_tap_max_move(px: number) -> bool
+  doc "Sets the duration that still counts as a tap, in milliseconds. Must be finite and positive."
+  fn set_tap_max_ms(ms: number) -> bool
+  doc "Sets the hold time before a long press fires, in milliseconds. Must be finite and positive."
+  fn set_long_press_ms(ms: number) -> bool
+  doc "Sets the window for a second tap to become a double tap, in milliseconds. Must be finite and positive."
+  fn set_double_tap_max_ms(ms: number) -> bool
+  doc "Sets the travel that makes a release a swipe, in pixels. Must be finite and positive."
+  fn set_swipe_min_dist(px: number) -> bool
+  doc "Sets the maximum duration of a swipe, in milliseconds. Must be finite and positive."
+  fn set_swipe_max_ms(ms: number) -> bool
+  doc "Sets the separation change that fires a pinch, as a scale fraction. Must be finite, positive and at most 1."
+  fn set_pinch_min_scale(scale: number) -> bool
+  doc "The direction a swipe of (dx, dy) travels — up, down, left or right — or \"none\" when it is shorter than `min_dist`. Pure: it reads no state, so it pins the geometry."
+  fn swipe_direction(dx: number, dy: number, min_dist: number) -> string
+  doc "Adds an on-screen button covering (min_x, min_y)..(max_x, max_y). False when the label is empty, longer than 24 bytes or non-printable, the rectangle is not finite or not positive-area, or the button cap (24) is reached."
+  fn add_button(label: string, min_x: number, min_y: number, max_x: number, max_y: number) -> bool
+  doc "Removes the button at `index`. False when out of range."
+  fn remove_button(index: number) -> bool
+  doc "Removes every button."
+  fn clear_buttons() -> nil
+  doc "How many buttons exist."
+  fn button_count() -> number
+  doc "The label at `index`, or an empty string when out of range."
+  fn button_label(index: number) -> string
+  doc "Whether the button at `index` is enabled; false when out of range."
+  fn button_enabled(index: number) -> bool
+  doc "Enables or disables the button at `index`. False when out of range."
+  fn set_button_enabled(index: number, enabled: bool) -> bool
+  doc "Sets the intent the button requests on press (an intent name such as \"zoom\"; empty clears it). False when out of range or the name is not a bounded identifier."
+  fn set_button_intent(index: number, intent: string) -> bool
+  doc "The intent the button at `index` requests, or an empty string."
+  fn button_intent(index: number) -> string
+  doc "A snapshot of the button at `index` as {label, enabled, held, toggled, allowed, presses, releases}. `allowed` is false when the button's intent is refused by this server's policy."
+  fn button_state(index: number) -> Table
+  doc "The overall touch state as {pointers, buttons, gesture}. `gesture` is the last gesture table."
+  fn state() -> Table
+  event touchGesture(gesture: string)
+}
+
+module Crystal {
+  capability crystal
+  doc "Client-side crystal-placement advisor. It answers one question a crystal-PvP player asks every fight: where is the best place to drop a crystal from here? It reads the entities the world grid already delivered and the blocks the level seam already answers, ranks candidate spots by the damage they would deal, and reports the ranking to the script. It never places a block, never sends a packet and never writes to the game: a crystal blast is an explosion the player triggers, and this only measures where it would hurt most. The damage figure is an ESTIMATE, not the engine's number — a crystal's blast falls off linearly with distance, so the model is `maxDamage * clamp(1 - distance / blastRadius, 0, 1)` measured to each target's hitbox, and a script must not treat it as authoritative. The self-damage term uses the same falloff from the placer, so a spot that would blow the placer up ranks below one that will not. Candidate generation is bounded (place range, level count, total candidates) and every bad value is refused rather than clamped, so one call can never walk the world."
+  doc "The current tunables as {place_range, blast_radius, max_damage, min_targets, self_damage_weight, max_self_damage, levels, max_results}."
+  fn config() -> Table
+  doc "Sets the placement range in blocks. Must be finite, positive and at most 16; a bad value is refused."
+  fn set_range(range: number) -> bool
+  doc "Sets the blast radius in blocks. Must be finite, positive and at most 32; a bad value is refused."
+  fn set_blast_radius(radius: number) -> bool
+  doc "Sets the damage at the epicentre before falloff. Must be finite and non-negative; a bad value is refused."
+  fn set_max_damage(damage: number) -> bool
+  doc "Sets the minimum number of targets a spot must hit to be recommended. Must be a non-negative integer; a bad value is refused."
+  fn set_min_targets(n: number) -> bool
+  doc "Sets how heavily damage to the placer is weighted against damage to enemies. Must be finite and non-negative; a bad value is refused."
+  fn set_self_damage_weight(weight: number) -> bool
+  doc "Sets the most damage a recommended spot may deal to the placer. Must be finite and non-negative; a bad value is refused."
+  fn set_max_self_damage(damage: number) -> bool
+  doc "Sets the number of block levels above and below the placer's feet to consider. Must be an integer in [0, 4]; a bad value is refused."
+  fn set_levels(levels: number) -> bool
+  doc "Sets how many recommendations an analysis keeps. Must be an integer in [1, 4096]; a bad value is refused."
+  fn set_max_results(n: number) -> bool
+  doc "Ranks the candidate placements around a placer at (x, y, z) against the entities the world grid already read, and returns how many were recommended. Fails closed (returns 0) when the world or the advisor is unavailable. The ranking is available through `count` and `placement`."
+  fn analyze(x: number, y: number, z: number) -> number
+  doc "How many recommendations the last analysis produced."
+  fn count() -> number
+  doc "The best recommendation as {ok, x, y, z, targets, total_damage, best_damage, self_damage, score}. `ok` is false when there is none."
+  fn best() -> Table
+  doc "The recommendation at `index` in the last ranking, same shape as `best`, or an empty table when out of range."
+  fn placement(index: number) -> Table
+  doc "The estimated damage a blast at (x, y, z) would deal to a target at (tx, ty, tz) under the current tunables. Pure: it reads no world state."
+  fn estimate(x: number, y: number, z: number, tx: number, ty: number, tz: number) -> number
+  doc "The advisor's counters as {analyses, candidates, placements, best_score}."
+  fn stats() -> Table
+  doc "Forgets the last ranking and its counters."
+  fn reset() -> nil
+  doc "Arms the advisor. While armed, the client's tick hook runs one advisory pass per game tick around the local player and fires `crystalAdvice` when the best spot changes. False when it is already armed."
+  fn arm() -> bool
+  doc "Disarms the advisor. A no-op when it is already disarmed."
+  fn disarm() -> nil
+  doc "True while the advisor runs its advisory pass on the game tick."
+  fn armed() -> bool
+}
+
+module Voice {
+  capability voice
+  doc "Client-side proximity voice chat. It carries the local player's own voice to players standing near them on the same LAN and plays theirs back, and it is local-only by construction: the audio is the speaker's own, proximity is judged against the LISTENER's own world view, and the transport is a private IPv4 multicast group that never leaves the subnet. A speaker the listener cannot see is not heard. Nothing here is authoritative and nothing writes to the world. Microphone capture is privacy-sensitive, so the module carries its own `voice` grant, separate from `audio` (which only plays cues). The service owns no clock: the client's frame hook calls its pump once per frame, which captures, encodes and sends while talking and always polls, decodes, proximity-gates and plays — a script never drives the microphone. The codec is IMA ADPCM (4:1 over 16-bit PCM), the wire format of the LAN transport."
+  doc "The current tunables as {max_range, full_volume_range, master_volume, max_speakers, hold_ms, max_frame_bytes, min_send_interval_ms}."
+  fn config() -> Table
+  doc "Sets how far a speaker is heard, in blocks. Must be finite and in (0, 128]; a bad value is refused."
+  fn set_max_range(range: number) -> bool
+  doc "Sets the distance within which a speaker plays at full volume. Must be finite and in [0, max_range]; a bad value is refused."
+  fn set_full_volume_range(range: number) -> bool
+  doc "Sets the playback master volume. Must be finite and in [0, 1]; a bad value is refused."
+  fn set_master_volume(volume: number) -> bool
+  doc "Sets how many speakers are mixed at once. Must be an integer in [1, 32]; a bad value is refused."
+  fn set_max_speakers(n: number) -> bool
+  doc "Sets how long a speaker stays listed as talking after its last frame, in ms. Must be a positive integer; a bad value is refused."
+  fn set_hold_ms(ms: number) -> bool
+  doc "Sets the largest inbound frame payload accepted, in bytes. Must be an integer in [1, 2048]; a bad value is refused."
+  fn set_max_frame_bytes(n: number) -> bool
+  doc "Sets the shortest gap between outgoing frames, in ms. Must be a positive integer; a bad value is refused."
+  fn set_min_send_interval_ms(ms: number) -> bool
+  doc "Starts a session as `self_id`. False when already running, when the id is malformed (empty, over 64 bytes, or carrying a control character), or when no transport is bound (there is nothing to talk over)."
+  fn start(self_id: string) -> bool
+  doc "Stops the session and forgets the speakers. A no-op when not running."
+  fn stop() -> nil
+  doc "True while a session is running."
+  fn running() -> bool
+  doc "The local session id, or \"\" when not running."
+  fn self_id() -> string
+  doc "Sets push-to-talk (or open-mic) state. Only a talking, unmuted session sends; the receive half runs either way."
+  fn set_talking(talking: bool) -> nil
+  doc "True while the local client is sending."
+  fn talking() -> bool
+  doc "Sets the microphone mute. A muted session sends nothing."
+  fn set_muted(muted: bool) -> nil
+  doc "True while the microphone is muted."
+  fn muted() -> bool
+  doc "Sets the local player's position, used to judge the proximity of what the listener hears."
+  fn set_position(x: number, y: number, z: number) -> nil
+  doc "How many speakers are currently heard."
+  fn speaker_count() -> number
+  doc "The speaker at `index` in the activity list (loudest first) as {id, level, distance, last_ms}, or an empty table when out of range."
+  fn speaker(index: number) -> Table
+  doc "The session counters as {frames_captured, frames_sent, frames_received, frames_dropped, frames_played, bytes_sent, bytes_received}."
+  fn stats() -> Table
+  doc "Forgets the speaker state and the counters, keeping the config and the seams."
+  fn reset() -> nil
+  doc "The transport's short name (\"lan\" on device, \"\" when none is bound)."
+  fn transport() -> string
+}
+
+module ReplayMod {
+  capability world
+  doc "The replay mod's container half: capture this client's own world stream into a versioned, compressed, seekable replay, load one back, and play it. Distinct from `Replay` (the camera timeline): this is the tape itself. `capture_start`/`capture_stop` drive the in-memory capture the World tick feeds; `save` returns the tape as one binary replay document and `load` replaces the loaded replay from one (rejecting the whole document on any error and leaving the current one untouched). A loaded replay is reconstructed per tick so `world_tick`/`entity_count`/`world_entity` answer from the tape instead of the game — the same reads a script makes of the live world. `review_*` drives the local fight-review overlay (an ESP-style box, nameplate and combat-event markers drawn through the one render path), which reveals nothing the client was not already sent. `server_start` plays the loaded replay back to the game's own client over a loopback socket; it refuses any non-loopback host, so a recording can never be served to a remote peer. Client-side and read-only with respect to the world: recording snapshots what the seam already reported, never game memory."
+  doc "Begins a fresh capture, clearing any previous tape. False when already recording."
+  fn capture_start() -> bool
+  doc "Ends the capture and keeps the tape. False when not recording."
+  fn capture_stop() -> bool
+  fn capturing() -> bool
+  doc "The number of sections on the tape."
+  fn section_count() -> number
+  doc "The uncompressed payload bytes currently held."
+  fn bytes() -> number
+  doc "The first and last tick held, or 0 when empty."
+  fn first_tick() -> number
+  fn last_tick() -> number
+  doc "The tape as one binary replay document, ready to save. Returns \"\" on a write error."
+  fn save() -> string
+  doc "Replaces the loaded replay from a binary document. Rejects the whole document on any error (returns false with a reason in `last_error`) and leaves the current replay untouched."
+  fn load(data: string) -> bool
+  doc "True when a replay is loaded."
+  fn loaded() -> bool
+  fn unload() -> nil
+  doc "Why the last `load` failed, or \"\" after a success."
+  fn last_error() -> string
+  doc "The loaded replay's section count."
+  fn loaded_sections() -> number
+  doc "The loaded replay's first and last tick, or 0 when none."
+  fn loaded_first_tick() -> number
+  fn loaded_last_tick() -> number
+  doc "How many entities the reconstructed world holds at `tick`, or 0 when no replay is loaded."
+  fn world_entity_count(tick: number) -> number
+  doc "The entity at `index` of the reconstructed world at `tick` as {valid, id, type, x, y, z, health, max_health, alive, name}, or an empty table when out of range."
+  fn world_entity(tick: number, index: number) -> Table
+  doc "The block id at a block coordinate in the reconstructed world at `tick`, or 0 when no replay is loaded."
+  fn world_block(tick: number, x: number, y: number, z: number) -> number
+  doc "The replay's tick range as {first, last}, or zeros when none."
+  fn tick_range() -> Table
+  doc "Turns the local review overlay on or off. Off by default."
+  fn set_review_active(on: bool) -> nil
+  fn review_active() -> bool
+  doc "Starts the review playback from the loaded replay. False when no replay is loaded."
+  fn review_play() -> bool
+  fn review_pause() -> nil
+  fn review_playing() -> bool
+  doc "The tick the review is showing."
+  fn review_tick() -> number
+  doc "Moves the review to a tick. False when no replay is loaded."
+  fn review_seek(tick: number) -> bool
+  doc "The playback speed multiplier. Must be finite and in (0, 64]; a bad value is refused."
+  fn review_speed() -> number
+  fn set_review_speed(speed: number) -> bool
+  doc "Draws the review through the frame's renderer when active; returns how many entities it drew. A no-op (0) when inactive or no replay is loaded."
+  fn review_present() -> number
+  doc "Binds the loopback playback server to `host:port`. `host` must be a loopback address (\"127.0.0.1\", \"::1\" or \"localhost\"); anything else is refused. A port of 0 asks the OS for a free one, which `server_port` reports. Returns false (with a reason in `last_error`) when the host is not loopback, the socket cannot bind, the loaded replay's protocol version does not match this build, or a live multiplayer session is active (playback never runs alongside a live session)."
+  fn server_start(host: string, port: number) -> bool
+  fn server_stop() -> nil
+  fn server_running() -> bool
+  doc "True when the live-session guard is holding playback back: a live multiplayer session is active, so the server is neither started nor streaming."
+  fn server_live_blocked() -> bool
+  fn server_port() -> number
+  fn server_client_connected() -> bool
+  doc "How many packets the server has sent since a client joined."
+  fn server_packets_sent() -> number
+  doc "Pauses or resumes the server's stream (the client stays connected)."
+  fn server_set_paused(paused: bool) -> nil
+  fn server_paused() -> bool
+  doc "Restarts the stream for the connected client at the nearest keyframe at or before `tick`. False when no client is connected."
+  fn server_seek(tick: number) -> bool
+  doc "A one-line status: capture state, sections, bytes, whether a replay is loaded, and whether a client is connected."
+  fn status() -> string
+}
+
+module Inventory {
+  capability gamereads
+  doc "Read-only view of the LOCAL player's own inventory. Every value is state the client already holds for its own player, so nothing here reveals another player: there is deliberately no \"read another player's inventory\". The walk is bounded (`kMaxSlots`, 256) and every stack is normalized on the way out — a slot with no usable item id or a non-positive count reads as empty, damage is clamped into the item's own range, and an oversized string is refused at the seam rather than truncated mid-item, so a script never sees a half-item that looks real. Reads fail closed (an empty inventory, a zero count) when no source is bound."
+  doc "How many slots the inventory reports, capped at 256."
+  fn slot_count() -> number
+  doc "The stack in `slot` as {empty, id, name, count, damage, max_damage}. An out-of-range or unreadable slot reads as empty."
+  fn slot(index: number) -> Table
+  doc "Every non-empty stack, in slot order, as a table keyed \"0\",\"1\",…, each a stack table."
+  fn items() -> Table
+  doc "How many non-empty stacks the inventory holds."
+  fn item_count() -> number
+  doc "The selected hotbar slot, or -1 when unknown."
+  fn selected_slot() -> number
+  doc "The total count of `id` across the inventory, 0 when none. An empty or oversized id is refused (0)."
+  fn count_of(id: string) -> number
+  doc "Whether the inventory holds at least `min_count` of `id` (`min_count` <= 0 means \"any\"). False for a bad id or no source."
+  fn has(id: string, min_count: number) -> bool
+  doc "True while a source is bound (the inventory can be read)."
+  fn available() -> bool
+}
+
+module Server {
+  capability gamereads
+  doc "Read-only view of the server this client is already connected to. Everything here is what the client already knows: the address it dialled, the protocol it negotiated, and the counts the tab list already shows. There is no player-list read here (the tab list is a separate, already-visible surface) and nothing is sent. `connected` is false when there is no session, and every read then reports a disconnected state."
+  doc "The session as one table: {connected, host, port, version, protocol, player_count, max_players, motd, gamemode, dimension, latency_ms}."
+  fn info() -> Table
+  doc "True while a session is connected."
+  fn connected() -> bool
+  fn host() -> string
+  fn port() -> number
+  fn version() -> string
+  doc "The negotiated protocol number, 0 when unknown."
+  fn protocol() -> number
+  doc "The players the tab list already shows."
+  fn player_count() -> number
+  fn max_players() -> number
+  fn motd() -> string
+  doc "The local player's own gamemode name."
+  fn gamemode() -> string
+  doc "The local player's own dimension name."
+  fn dimension() -> string
+  doc "Round-trip time to the server in milliseconds, 0 when unknown."
+  fn latency_ms() -> number
+}
+
+module Chat {
+  capability gamereads
+  doc "Read-only view of the chat the client was already sent. It is a copy of the recent history, oldest first, bounded (`kMaxChat`, 128 lines) and normalized (a control-bearing sender reads as empty, an over-long line is truncated). This is the local client's own chat log: nothing here sends a message, and nothing reveals a channel the client is not already in. Reads fail closed (no lines) when no source is bound."
+  doc "The recent chat, oldest first, as a table keyed \"0\",\"1\",…, each {sender, text, at_ms, system}. Capped at 128 lines."
+  fn messages() -> Table
+  doc "How many lines the history holds, capped at 128."
+  fn count() -> number
+  doc "The text of line `index` (0 = oldest), or an empty string when out of range."
+  fn text(index: number) -> string
+  doc "The sender of line `index`, or an empty string for a system line or an out-of-range index."
+  fn sender(index: number) -> string
+  doc "Whether line `index` is a system line. False when out of range."
+  fn is_system(index: number) -> bool
+  doc "The most recent line's text, or an empty string when the history is empty."
+  fn last() -> string
+  doc "True while a source is bound (the chat can be read)."
+  fn available() -> bool
+}
+
+module Screen {
+  capability gamereads
+  doc "Read-only view of the screen the client is currently drawing. It reports which menu is up, its title and its size, and whether a keyboard is open — all of which the client is already rendering. It is deliberately a description, not a control surface: nothing here opens, closes or clicks a screen, and nothing here reads a widget's contents. `open` is false when the client is in the world with no menu up, and every read then reports a closed state."
+  doc "The screen as one table: {open, name, title, width, height, keyboard_open}."
+  fn state() -> Table
+  doc "True while a menu is open."
+  fn open() -> bool
+  doc "The open screen's name (\"chat\", \"inventory\", \"pause\", …), or an empty string when none."
+  fn name() -> string
+  doc "The open screen's title, or an empty string."
+  fn title() -> string
+  doc "The open screen's width in pixels, 0 when closed."
+  fn width() -> number
+  doc "The open screen's height in pixels, 0 when closed."
+  fn height() -> number
+  doc "True while a text keyboard is open."
+  fn keyboard_open() -> bool
+  doc "True while a source is bound (the screen can be read)."
+  fn available() -> bool
+}

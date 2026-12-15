@@ -37,10 +37,10 @@ BerryAPI's replay/governor/cosmetic C surfaces. The script API is bundled but ne
 
 ## 2. What the script API can do (IDL 1.1.0)
 
-35 modules, **495 functions**, 16 event channels. Every call is capability-gated and runs on a
-dedicated script worker under `ScriptLimits` (200 000 instructions, 8 MiB, 100 ms per invocation). A
-fault isolates and refuses further calls until reload; hot reload hands state across; `await` resumes
-on the script thread.
+35 modules, **505 functions** (section 2.1 is the generated count), 16 event channels. Every call is
+capability-gated and runs on a dedicated script worker under `ScriptLimits` (200 000 instructions,
+8 MiB, 100 ms per invocation). A fault isolates and refuses further calls until reload; hot reload
+hands state across; `await` resumes on the script thread.
 
 | Area | Modules (functions) | What it unlocks |
 |---|---|---|
@@ -68,6 +68,76 @@ on the script thread.
   sweetloader fills only `get_local_player`; `all_entities`/`get_block`/`raycast_*` are null until an
   entity/level anchor exists (see the update-list audit note). Scripts inherit that limit.
 
+## 2.1 The surface, generated
+
+The table below is generated from the vendored IDL, not transcribed, so a module or function that
+appears or disappears upstream shows up here as a diff:
+
+<!-- berry-surface:start -->
+
+Script API **1.1.0** — 35 modules, 505 functions, 16 event channels, generated from `tools/berry-api/berry.idl`.
+
+| module | capability | functions | events |
+|---|---|---:|---:|
+| `Combat` | `combat` | 3 | 0 |
+| `CombatState` | `combat` | 26 | 0 |
+| `Player` | `world` | 20 | 0 |
+| `Render` | `render` | 18 | 0 |
+| `World` | `world` | 16 | 0 |
+| `Entity` | `world` | 10 | 0 |
+| `Fs` | `fileio` | 10 | 0 |
+| `Audio` | `audio` | 8 | 0 |
+| `Pvp` | `hud` | 16 | 0 |
+| `Packets` | `packets` | 7 | 0 |
+| `Mod` | `hud` | 23 | 0 |
+| `Network` | `network` | 2 | 0 |
+| `Ws` | `network` | 10 | 0 |
+| `JsonRpc` | `network` | 1 | 0 |
+| `Hud` | `hud` | 16 | 0 |
+| `Ui` | `hud` | 29 | 0 |
+| `Perf` | `perf` | 12 | 0 |
+| `Input` | `input` | 3 | 0 |
+| `Cosmetic` | `cosmetic` | 14 | 0 |
+| `Animator` | `cosmetic` | 22 | 0 |
+| `Events` | `events` | 6 | 15 |
+| `Intent` | `input` | 6 | 0 |
+| `Shader` | `render` | 10 | 0 |
+| `Package` | `fileio` | 6 | 0 |
+| `Record` | `world` | 14 | 0 |
+| `Replay` | `world` | 32 | 0 |
+| `Radial` | `hud` | 18 | 0 |
+| `Touch` | `input` | 31 | 1 |
+| `Crystal` | `crystal` | 19 | 0 |
+| `Voice` | `voice` | 22 | 0 |
+| `ReplayMod` | `world` | 40 | 0 |
+| `Inventory` | `gamereads` | 8 | 0 |
+| `Server` | `gamereads` | 12 | 0 |
+| `Chat` | `gamereads` | 7 | 0 |
+| `Screen` | `gamereads` | 8 | 0 |
+
+Input injection: **absent** — no function in `Input`, `Intent` or `Touch` sends input into the game. Every macro in this client is a Java feature driving `GameBridge`, not a script (section 9).
+
+<!-- berry-surface:end -->
+
+## 2.2 What a macro can and cannot do (the input gap)
+
+The potion macro was the test case for "scripts instead of `.so` modules", and it lands on a real
+boundary. **A script cannot send input.** `Input` reads key state, CPS and velocity; `Touch` owns a
+gesture recogniser that the game's own input hook feeds and that a script may configure and read;
+`Intent` is a read-only policy query. None of them puts a press into the game. So the macro is a Java
+feature today: `PotionMacroPlan` (pure schedule) → `PotionMacroDialog` → `GameBridge.sendMouseButton`
+and `GameBridge.selectHotbarSlot`, which is the same seam the on-screen controls use. No offsets, no
+packet forging, and the server sees an ordinary use.
+
+Making macros scriptable is therefore a **new binding, not a port**. The shape that fits the existing
+security model is an intent the policy layer validates (the `Intent` module already describes
+"client-side intents … what normal player input could do"), implemented host-side by dispatching a
+synthetic touch or key through the same path a finger takes — the launcher's
+`MinecraftActivity.dispatchTouchEvent`, which reaches the game as an ordinary `MotionEvent`. It must
+stay capability-gated (`input`), rate-limited by the host, and refused for anything that is not a
+client-side action. Until that exists, a macro written as a script would be a script that cannot act,
+which is the failure mode this project badges rather than ships.
+
 ## 3. Rust, native `.so` modules, or scripts? (verdict per subsystem)
 
 The brief proposed moving 10–20 % of the Java to Rust and writing native hooks. The audit says that
@@ -78,7 +148,7 @@ would create a **second native runtime** beside one that already does the job. R
 | `core/replay` (53 files) | Java engine + UI, plus a partial `BerryApi` C-surface binding | **BerryAPI native replay**; keep the UI | BerryAPI has `replay_service`, `replay_format`, `replay_capture`, `replay_review`, `replay_camera`, `record`, `session_recorder`. Rust would duplicate it. |
 | `core/voice` (20 files) | Java codec/jitter/mixer/transport | **BerryAPI native voice**; keep UI/consent/blocklist | BerryAPI has `VoiceCodec` (IMA ADPCM), capture/playback seams, `VoiceService`, `voice_relay`, `voice_secure_transport`. |
 | `core/packguard` + cosmetics parsing (84 cosmetic files) | Java ZIP/JSON/hash checks + native helper | **BerryAPI `Package`/`CosmeticPackLoader`/`sigpack`/`inflate`/crypto** | One verifier, one hash implementation, already tested. |
-| Mod-like behaviour (HUD, PvP, overlays, input macros, cape animation) | Java + hand-written native modules with offsets | **Luau scripts** | No offsets, hot reload, capability-gated, 495-function surface. |
+| Mod-like behaviour (HUD, PvP, overlays, input macros, cape animation) | Java + hand-written native modules with offsets | **Luau scripts** | No offsets, hot reload, capability-gated, 505-function surface. |
 | Genuinely hot, non-existent binding | — | **BerryAPI C++ binding** (one native runtime) | Add it where the profiler proves a script misses budget; do not add a parallel Rust `.so`. |
 | Launcher-side offline work (replay transcode, pack hashing outside the game) | Java | Rust **only if measured** | Rust already exists for `.universe`/`.singularity`; reuse that workspace, do not start a third runtime. |
 
@@ -304,3 +374,40 @@ The phone is parked (`park_phone`) when idle; it auto-parks after 5 idle minutes
   matches the existing storage isolation and lets a script follow its instance's mods.
 - **Signing key custody:** one publisher key for all first-party scripts, or per-feature keys? One key
   is simpler; rotation needs a key id in the manifest.
+
+## 9. Macros: the potion macro as the test case (task list)
+
+The brief asked for a potion macro that throws without Bedrock's throw delay, and for it to be a
+script rather than a `.so` module. The first half is shipped and the second half is impossible on the
+current surface, for the reason in section 2.2. What exists today:
+
+| piece | file | state |
+|---|---|---|
+| schedule (pure, clamped, jittered, capped at 8/s) | `core/mods/inbuilt/catalog/PotionMacroPlan.java` | shipped, unit-tested |
+| dialog + the one-time warning + honest scope note | `launcher/core/content/PotionMacroDialog.java` | shipped |
+| the act itself | `GameBridge.selectHotbarSlot` + `GameBridge.sendMouseButton` | shipped (no offsets) |
+| catalogue entry | `combat_potion_macro`, `implemented = true` | shipped |
+
+So the macro is real, but it is a Java feature, and that is the honest answer to "why not a script".
+Closing that gap is P8:
+
+- **S8.1** Add the injection intent to the IDL (`Intent.request(name)` or a narrow `Action` module)
+  with the `input` capability, a documented allow-list of client-side actions, and no world-write
+  name that can reach it. Regenerate the bindings (`make idl`) and bump `api_version`.
+- **S8.2** Host side: a `BERRY_SetInputInjector` seam (one function pointer, installed by the
+  sweetloader/rustyloader) that the host calls with a synthesised press. The sweetloader implements
+  it by calling back into Java — `MinecraftActivity.dispatchTouchEvent` with an obtained
+  `MotionEvent` — so the game receives the same event a finger produces and no game symbol is
+  needed.
+- **S8.3** Rate-limit and attribute in the host, not the script: the same ceiling as
+  `PotionMacroPlan` (8/s), one in-flight burst per client, and a release-all on unload so a faulted
+  script cannot leave a button held.
+- **S8.4** Port `PotionMacroPlan` to a first-party signed script once S8.1–S8.3 land, and delete the
+  Java dialog. The plan class stays the shared test oracle: the script and the Java path must
+  produce the same schedule for the same inputs.
+- **S8.5** Verify on device with a Bedrock APK: the burst's throw count matches the plan, the game's
+  own log shows ordinary use, and the macro stops when the script is disabled.
+
+Until S8.1–S8.3 exist, adding a script that "presses use" would be a script that cannot act — the
+badge-don't-fake rule from `module-availability-badge-do-not-silently-no-op.md` applies to the
+script catalogue exactly as it applies to the mod catalogue.

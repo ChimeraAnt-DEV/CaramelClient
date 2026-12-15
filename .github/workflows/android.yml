@@ -214,6 +214,7 @@ jobs:
           python3 scripts/tests/release_notes_test.py
           python3 scripts/tests/sign_sweetloader_rules_test.py
           python3 scripts/tests/verify_berryapi_abi_test.py
+          python3 scripts/tests/berry_surface_test.py
           python3 scripts/tests/publish_emergency_news_test.py
 
       - name: Verify the shipped rule signature
