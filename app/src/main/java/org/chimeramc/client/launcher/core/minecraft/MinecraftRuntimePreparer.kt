@@ -164,6 +164,17 @@ object MinecraftRuntimePreparer {
                 PreloaderInput.setSignatureCacheDir(
                     File(context.applicationContext.filesDir, "signature_cache"))
                 PreloaderInput.configureSignatureRules(signatureRulesFile, version.versionCode)
+                // The packet-replay note is written on every launch, not only when the switch
+                // moves: a note left over from a previous launch must not outlive the setting.
+                val replayNoteError = org.chimeramc.client.core.replay.PacketReplaySettings
+                    .writeConfig(context.applicationContext)
+                if (replayNoteError.isEmpty()) {
+                    PreloaderInput.configureReplay(
+                        org.chimeramc.client.core.replay.PacketReplaySettings
+                            .configFile(context.applicationContext))
+                } else {
+                    fileListener.onLog("Replay note not written: $replayNoteError")
+                }
                 trace.mark("SweetLoader signature rules configured",
                     signatureRulesFile?.absolutePath ?: "<none>")
             } else {

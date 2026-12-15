@@ -147,6 +147,12 @@ public class PreloaderInput {
      */
     public static native void nativeSetSignatureCacheDir(String directory);
 
+    /**
+     * Points the packet-replay runtime at the note the launcher wrote. Must be called before the
+     * game libraries load: the runtime reads the note when it installs its hooks.
+     */
+    public static native void nativeConfigureReplay(String configPath);
+
     // --- Game Performance Mode -------------------------------------------------------------
 
     /**
@@ -515,6 +521,18 @@ public class PreloaderInput {
         } catch (UnsatisfiedLinkError e) {
             android.util.Log.w("SweetLoaderSigs",
                     "Signature scan cache not configured: libsweetloader.so is not loaded");
+        }
+    }
+
+    /** Delivers the replay note path. A null file disables recording for this launch. */
+    public static void configureReplay(File configFile) {
+        try {
+            nativeConfigureReplay(configFile == null ? "" : configFile.getAbsolutePath());
+        } catch (UnsatisfiedLinkError e) {
+            android.util.Log.w("SweetLoaderReplay",
+                    "Replay note was not delivered: libsweetloader.so is not loaded"
+                            + " (config=" + (configFile == null ? "<none>" : configFile.getAbsolutePath())
+                            + ")");
         }
     }
 
