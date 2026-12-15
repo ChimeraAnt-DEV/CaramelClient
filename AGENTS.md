@@ -128,3 +128,4 @@ file is missing from the index.
 - [Potion macro: plain burst and rapid throw](docs/agents/potion-macro-rapid-throw.md)
 - [BerryAPI script approval gate (`core.berry` + `launcher/core/mods`)](docs/agents/berryapi-script-approval-gate.md)
 - [Game replay (packet-based) — the architecture that actually works, and the plan](docs/agents/game-replay-packet-architecture.md)
+- [Replay: in-game control and the `/replay` command](docs/agents/replay-in-game-control-and-the-replay-command.md)
