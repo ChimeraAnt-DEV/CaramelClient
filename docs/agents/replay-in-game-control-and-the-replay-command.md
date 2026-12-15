@@ -58,6 +58,11 @@ a random function.
   Mod Menu, not the vanilla start screen.
 - **Playback.** The recorder writes `.crpl` files; nothing plays them back yet. See
   [game-replay-packet-architecture.md](game-replay-packet-architecture.md) for R2 onward.
-- **Device verification.** This pass was verified by the host tests (parser, session transitions) and
-  a clean arm64 build; it was not run on a phone (no device credit), so the tab's rendering and the
-  hook's log line are unproven on hardware.
+- **Device verification.** The arm64 build is clean and the host tests cover the parser and the
+  session transitions. On a cloud phone (Mobilebox, `caramel-replay`, Android 14) the debug APK
+  installs, the launcher boots and `LauncherApplication.runDeferredStartup` completes; the JNI
+  "no implementation found" lines for `PreloaderInput`/`BerryApi` in that log are the launcher
+  calling into the game library before a game session exists, and they are caught, not fatal. The
+  replay path itself is **not** proven on hardware: `StartReplayRuntime` only runs when a Minecraft
+  session starts, and that phone has no Bedrock import. Re-verify the tab and the hook's log line
+  the next time a real 1.26.60.4 instance is launched on a phone.
