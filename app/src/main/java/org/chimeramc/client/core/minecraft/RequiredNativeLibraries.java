@@ -69,6 +69,20 @@ public final class RequiredNativeLibraries {
         return libs;
     }
 
+    /**
+     * The required list for a cache judged outside the extractor.
+     *
+     * <p>The marker writer and the repair-need check have no {@code pairIpRequired} of their own,
+     * so they pass what they can read: whether the extracted game library names PairIP in its
+     * {@code DT_NEEDED}, and whether the package ships the file at all. Either is enough to require
+     * it; the monster-mcpe repack has neither, and requiring it there marked a complete cache as
+     * damaged and then refused every repair.
+     */
+    public static List<String> requiredFor(String versionCode, boolean gameLibraryNeedsPairIp,
+                                           boolean packageShipsPairIp) {
+        return required(versionCode, gameLibraryNeedsPairIp || packageShipsPairIp);
+    }
+
     /** Every library the extractor copies when the package ships it. */
     public static List<String> extractable() {
         List<String> libs = new ArrayList<>(BASE);

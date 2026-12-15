@@ -403,12 +403,7 @@ public class VersionManager {
                 if (cacheUsable) {
                     callback.onRepairCompleted(true);
                 } else {
-                    // Wording is load-bearing: UserFacingError classifies from the text, and the
-                    // phrase "ships 32-bit" is what routes this to the ABI cause (and its launch
-                    // screen wording) instead of the generic "bad response" a bare IOException got.
-                    callback.onRepairFailed(new IOException(
-                            "This build ships 32-bit native libraries only, and CaramelClient "
-                                    + "runs as a 64-bit app, so its libraries cannot be loaded."));
+                    callback.onRepairFailed(repairIncomplete(version, apkFiles, libDir));
                 }
 
             } catch (Throwable e) {
@@ -419,6 +414,56 @@ public class VersionManager {
                 callback.onRepairFailed(e);
             }
         });
+    }
+
+    /**
+     * The failure a repair reports when the copy loop finished but the cache is still not usable.
+     *
+     * <p>The message used to say "ships 32-bit native libraries only" for every case, which was
+     * wrong whenever the package did ship a loadable game library and merely lacked one of the
+     * required companions - the repack whose {@code libpairipcore.so} was stripped read as a 32-bit
+     * build. The ABI sentence is kept for the case it describes (nothing loadable was written) and
+     * the missing files are named otherwise.
+     */
+    private IOException repairIncomplete(GameVersion version, List<File> apkFiles, File libRoot) {
+        List<File> dirs = repairMarkerDirs(version);
+        boolean wroteGameLibrary = false;
+        for (File dir : dirs) {
+            File gameLib = new File(dir, "libminecraftpe.so");
+            if (gameLib.isFile() && gameLib.length() > 0L) {
+                wroteGameLibrary = true;
+                break;
+            }
+        }
+        if (!wroteGameLibrary) {
+            // Wording is load-bearing: UserFacingError classifies from the text, and the phrase
+            // "ships 32-bit" is what routes this to the ABI cause and its launch-screen wording.
+            return new IOException(
+                    "This build ships 32-bit native libraries only, and CaramelClient "
+                            + "runs as a 64-bit app, so its libraries cannot be loaded.");
+        }
+        List<String> required = RequiredNativeLibraries.requiredFor(
+                version.versionCode,
+                extractedGameLibraryNeedsPairIp(libRoot),
+                AbiBitness.INSTANCE.shipsLibrary(apkFiles, "libpairipcore.so"));
+        List<String> missing = new ArrayList<>();
+        for (String lib : required) {
+            boolean present = false;
+            for (File dir : dirs) {
+                File file = new File(dir, lib);
+                if (file.isFile() && file.length() > 0L) {
+                    present = true;
+                    break;
+                }
+            }
+            if (!present) missing.add(lib);
+        }
+        if (missing.isEmpty()) {
+            return new IOException("The extracted libraries could not be marked usable; "
+                    + "the instance folder may be read-only.");
+        }
+        return new IOException("The package does not ship " + String.join(", ", missing)
+                + ", so the extracted libraries cannot be complete.");
     }
 
     /**
@@ -622,7 +667,10 @@ public class VersionManager {
         // instance whose folder name is not already sanitised).
         File libRoot = getRuntimeLibDir(MinecraftLauncher.getStorageProfileId(version));
         if (!libRoot.isDirectory()) return false;
-        List<String> required = RequiredNativeLibraries.required(version.versionCode);
+        List<String> required = RequiredNativeLibraries.requiredFor(
+                version.versionCode,
+                extractedGameLibraryNeedsPairIp(libRoot),
+                packageShipsPairIp(version));
         String expectedMarker = String.valueOf(GamePackageManager.calculateNativeExtractionVersion());
         return ExtractedLibraryState.needsRepair(
                 required,
@@ -640,6 +688,49 @@ public class VersionManager {
                         return f.isFile() && f.length() > 0L;
                     }
                 });
+    }
+
+    /**
+     * Whether the extracted {@code libminecraftpe.so} names {@code libpairipcore.so} in its
+     * {@code DT_NEEDED}.
+     *
+     * <p>The extracted ELF is the truth once it exists: a repack can keep the 1.26.60 version code
+     * while removing PairIP, and the version code alone then demands a library the package cannot
+     * supply - which made every restart of a complete instance report "needs repair".
+     */
+    private static boolean extractedGameLibraryNeedsPairIp(File libRoot) {
+        for (String abiDir : MinecraftLauncher.repairTargetAbiDirs()) {
+            File gameLib = new File(new File(libRoot, abiDir), "libminecraftpe.so");
+            if (!gameLib.isFile() || gameLib.length() <= 0L) continue;
+            try {
+                org.chimeramc.client.core.minecraft.ElfLibraryReader.DynamicInfo info =
+                        org.chimeramc.client.core.minecraft.ElfLibraryReader.read(gameLib);
+                return info != null && info.getNeeded().contains("libpairipcore.so");
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the instance's own package ships {@code libpairipcore.so}. */
+    private static boolean packageShipsPairIp(GameVersion version) {
+        List<File> apks = new ArrayList<>();
+        File base = new File(version.versionDir, "base.apk.chimera");
+        if (base.isFile()) apks.add(base);
+        File[] splits = new File(version.versionDir, "splits")
+                .listFiles((dir, name) -> name.endsWith(".apk.chimera"));
+        if (splits != null) {
+            for (File split : splits) {
+                if (split.isFile()) apks.add(split);
+            }
+        }
+        if (apks.isEmpty()) return false;
+        try {
+            return AbiBitness.INSTANCE.shipsLibrary(apks, "libpairipcore.so");
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /**

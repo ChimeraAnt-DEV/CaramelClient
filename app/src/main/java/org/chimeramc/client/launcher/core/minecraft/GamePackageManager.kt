@@ -1268,7 +1268,19 @@ class GamePackageManager private constructor(
         ): Boolean {
             try {
                 if (version == null || abiDirs.isEmpty()) return false
-                val required = RequiredNativeLibraries.required(version.versionCode)
+                // PairIP is judged from what is on disk, not from the version code: a repack can
+                // keep 1.26.60 and drop libpairipcore.so, and demanding it here marked a complete
+                // extraction as unmarkable, which the repair then reported as a 32-bit package.
+                val gameLibraryNeedsPairIp = abiDirs.any { dir ->
+                    val gameLib = File(dir, "libminecraftpe.so")
+                    gameLib.isFile && gameLib.length() > 0L &&
+                        ElfLibraryReader.read(gameLib)?.needed?.contains("libpairipcore.so") == true
+                }
+                val required = RequiredNativeLibraries.requiredFor(
+                    version.versionCode,
+                    gameLibraryNeedsPairIp,
+                    AbiBitness.shipsLibrary(apkFiles, "libpairipcore.so")
+                )
                 val manifest = buildExtractionManifest(version, apkFiles)
                 val marker = calculateNativeExtractionVersion().toString()
                 var wrote = false

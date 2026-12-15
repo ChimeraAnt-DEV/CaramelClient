@@ -263,4 +263,32 @@ public class AbiBitnessTest {
         assertFalse(AbiBitness.INSTANCE.isIncompatible(shipped, true));
         assertFalse(AbiBitness.INSTANCE.isIncompatible(shipped, false));
     }
+
+    @Test
+    public void shipsLibraryReadsThePackageOwnEntries() throws Exception {
+        java.io.File apk = tmp.newFile("with-pairip.apk");
+        try (java.util.zip.ZipOutputStream out =
+                     new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(apk))) {
+            out.putNextEntry(new java.util.zip.ZipEntry("lib/arm64-v8a/libpairipcore.so"));
+            out.write(new byte[]{1});
+            out.closeEntry();
+        }
+        assertTrue(AbiBitness.INSTANCE.shipsLibrary(
+                java.util.Collections.singletonList(apk), "libpairipcore.so"));
+        assertFalse(AbiBitness.INSTANCE.shipsLibrary(
+                java.util.Collections.singletonList(apk), "libgxcore.so"));
+    }
+
+    @Test
+    public void aRepackThatStrippedPairIpDoesNotShipIt() throws Exception {
+        java.io.File apk = tmp.newFile("stripped.apk");
+        try (java.util.zip.ZipOutputStream out =
+                     new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(apk))) {
+            out.putNextEntry(new java.util.zip.ZipEntry("lib/arm64-v8a/libminecraftpe.so"));
+            out.write(new byte[]{1});
+            out.closeEntry();
+        }
+        assertFalse(AbiBitness.INSTANCE.shipsLibrary(
+                java.util.Collections.singletonList(apk), "libpairipcore.so"));
+    }
 }

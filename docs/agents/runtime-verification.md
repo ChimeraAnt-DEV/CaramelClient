@@ -77,6 +77,42 @@ The first run with an actual game package, imported from `/sdcard/Download`.
 - The `PreloaderInput` `UnsatisfiedLinkError`s in `launch_debug.log` are the pre-load probes and are
   caught (`Ignored a failure in …`); they are not a defect.
 
+### Verified on the cloud phone, 2026-12-15 (second run): the repair loop is gone
+
+The run that closed the `ABI_INCOMPATIBLE` failure from the first one. Same phone, a new container, so
+the debug keystore was new: `POST /apps` answered `signature_mismatch` and the install needs
+`?replace=true`, which **uninstalls first and wipes the instance data** (the game APK in
+`/sdcard/Download` survives). The wizard runs again (7 steps, RustyLoader default) and the import has
+to be repeated.
+
+- **The bug**: every restart of an instance whose package is the monster-mcpe repack asked for
+  "missing game library files", and the repair answered `ABI_INCOMPATIBLE` ("ships 32-bit native
+  libraries only"). The repack keeps the 1.26.60.4 version code but ships no `libpairipcore.so`, while
+  `RequiredNativeLibraries.required(versionCode)` required it for every 1.26.60+ build. The extractor
+  already knew better (`pairIpRequired` reads the ELF's `DT_NEEDED`, then the APK's entries); the two
+  cache judges - `GamePackageManager.writeExtractionMarkers` and `VersionManager.computeNeedsRepair` -
+  did not. So the first extraction could not write a "complete" marker, the next load saw a current
+  marker plus a missing required library, called the cache damaged, and the repair could never satisfy
+  the same list.
+- **The fix**: `RequiredNativeLibraries.requiredFor(versionCode, gameLibraryNeedsPairIp,
+  packageShipsPairIp)` (either source requires it) and `AbiBitness.shipsLibrary(apkFiles, name)`; both
+  judges pass the package's own facts. The repair's failure message also stopped claiming 32-bit for
+  every failure: when a game library was written it names the missing companions instead.
+- **Verified**: import → LAUNCH GAME → Bedrock main menu, then close the app, reopen, LAUNCH GAME
+  again → the main menu directly, no repair dialog, twice in a row. `AbiBitnessTest` and
+  `RequiredNativeLibrariesTest` cover the rule (26 and 5 tests).
+- Input on this run stopped landing after the launcher re-created itself at 05:51:41 (the log shows a
+  full `PreloaderInput` native batch failing plus `VersionManager` reloading at that second): the Play
+  screen's `Create new`, its back arrow and `key` events were all ignored, while the same screen
+  answered taps before that moment. The game keeps rendering, so the game activity is alive; the
+  launcher's activity above it is what takes the touches. Same wall as the first run, now with a
+  timestamp and a candidate cause - **not** a coordinate problem.
+- Correction to the line above: those `PreloaderInput` `UnsatisfiedLinkError`s are not all pre-load
+  probes. While the game runs, the launcher process calls `nativeReadAdaptiveBudget` about twice a
+  second (and `nativeSetJoinGrace`, `setPieceAtlas`, `clearCapeOverrides`, … around a launch), and the
+  preloader library that implements them is not loaded in the launcher process. They are caught, but
+  they are a live JNI-surface mismatch worth its own fix.
+
 ### Still needs a phone with the game signed in
 Anything past the launcher's own screens: the XAL export the game reads, the in-game "Signing in
 with your Microsoft account…" text, the real skin in game and every engine hook. A Microsoft sign-in

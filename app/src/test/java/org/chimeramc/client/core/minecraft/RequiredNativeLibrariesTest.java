@@ -34,4 +34,18 @@ public class RequiredNativeLibrariesTest {
         assertTrue(RequiredNativeLibraries.required("1.26.60.4", false)
                 .contains("libmaesdk.so"));
     }
+
+    @Test
+    public void pairIpIsNotRequiredWhenNeitherTheElfNorThePackageNamesIt() {
+        assertFalse(RequiredNativeLibraries.requiredFor("1.26.60.4", false, false)
+                .contains("libpairipcore.so"));
+    }
+
+    @Test
+    public void eitherSourceIsEnoughToRequirePairIp() {
+        assertTrue(RequiredNativeLibraries.requiredFor("1.26.60.4", true, false)
+                .contains("libpairipcore.so"));
+        assertTrue(RequiredNativeLibraries.requiredFor("1.26.60.4", false, true)
+                .contains("libpairipcore.so"));
+    }
 }

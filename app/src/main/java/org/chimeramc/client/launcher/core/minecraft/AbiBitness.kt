@@ -72,6 +72,33 @@ object AbiBitness {
         return !hasLoadableAbi(shippedAbis, processIs64Bit)
     }
 
+    /**
+     * Whether any of [apkFiles] ships [libraryName] under a native-library directory.
+     *
+     * The version gate says every 1.26.60+ build needs `libpairipcore.so`; a repack can keep the
+     * version code and drop the file. Anything that judges an extracted cache therefore has to ask
+     * the package rather than the version code, or it demands a library that can never appear and
+     * calls a complete cache damaged (the monster-mcpe 1.26.60.4 repack did exactly that).
+     */
+    fun shipsLibrary(apkFiles: Collection<java.io.File>, libraryName: String): Boolean {
+        for (file in apkFiles) {
+            if (!file.isFile) continue
+            try {
+                java.util.zip.ZipFile(file).use { zip ->
+                    for (abi in ABI_CANDIDATES) {
+                        if (zip.getEntry("lib/$abi/$libraryName") != null) return true
+                    }
+                }
+            } catch (t: Exception) {
+                AppLog.warnOnce(
+                    "CaramelClient", "AbiBitness:shipsLibrary",
+                    "Ignored a failure in shipsLibrary", t
+                )
+            }
+        }
+        return false
+    }
+
     /** ABIs worth looking for inside a game APK, in descending order of preference. */
     val ABI_CANDIDATES = listOf(ABI_ARM64, ABI_ARM32, "x86_64", "x86")
 
