@@ -37,3 +37,16 @@
 - **The spacing scale is `dimens.xml`'s `space_1/2/3/4/6/8` (4/8/12/16/24/32dp) plus
   `min_touch_target` (48dp)**, mirroring `UiTokens`. Layouts use those rather than raw dp so the
   vertical rhythm matches the code-drawn surfaces.
+- **The last wizard page has to fit 250 dp of content area.** `FinishPage` drew a 96 dp circle,
+  a 48 sp title, the body and the Enter button in a fixed centred column. On a 1080p landscape
+  phone at 420 dpi the content area between the header and the footer is about **250 dp**, so the
+  column overflowed, `AnimatedContent` clipped it, and **"Enter Caramel Client" was unreachable —
+  the wizard could not be finished at all**. It now switches to a compact page (60 dp circle,
+  28 sp title, 13 sp body, tighter spacers) below 360 dp of height and keeps a
+  `verticalScroll` + `heightIn(min = maxHeight)` fallback so it centres when it fits and scrolls
+  when it does not. Verified end to end on an Android 15 x86_64 emulator (420 dpi, 2400x1080
+  landscape): Enter → preloader picker → `MainActivity` Launchpad, then Mods tab.
+- **Only `FinishPage` needed that treatment.** The other pages already scroll their own columns
+  (`CustomizePage`'s card list has `verticalScroll`), and wrapping the whole `AnimatedContent` in a
+  scroll container would break every page that uses `fillMaxSize` + `weight`, because a scroll
+  parent measures children with an infinite height.

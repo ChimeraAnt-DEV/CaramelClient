@@ -21,6 +21,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -896,32 +898,44 @@ private fun FinishPage(state: SetupWizardState, actions: SetupWizardActions) {
         animationSpec = infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "glow",
     )
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // The content area is only about 250 dp tall on a 1080p landscape phone at 420 dpi, and the
+        // full-size column put "Enter Caramel Client" below the clip, so the wizard could not be
+        // finished. Short screens get a compact page, and a scroll fallback covers anything else.
+        val compact = maxHeight < 360.dp
+        Column(
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
             Box(
-                Modifier.size(96.dp).clip(CircleShape)
+                Modifier.size(if (compact) 60.dp else 96.dp).clip(CircleShape)
                     .background(C.Caramel.copy(alpha = 0.12f * glow))
                     .border(1.dp, C.Caramel.copy(alpha = glow), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Check, null, tint = C.Caramel, modifier = Modifier.size(48.dp))
+                Icon(Icons.Rounded.Check, null, tint = C.Caramel,
+                    modifier = Modifier.size(if (compact) 30.dp else 48.dp))
             }
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(if (compact) 12.dp else 26.dp))
             Text(
                 stringResource(R.string.setup_finish_title),
                 style = T.Display,
-                fontSize = 48.sp,
+                fontSize = if (compact) 28.sp else 48.sp,
                 letterSpacing = 1.sp,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             Text(
                 stringResource(R.string.setup_finish_body),
                 style = T.Body,
-                fontSize = 15.sp,
+                fontSize = if (compact) 13.sp else 15.sp,
                 color = C.Text2,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(if (compact) 14.dp else 28.dp))
             PrimaryButton(stringResource(R.string.setup_welcome_enter), enabled = true) {
                 actions.finishSetup()
             }
