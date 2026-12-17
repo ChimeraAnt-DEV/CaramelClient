@@ -330,6 +330,18 @@ to `partial GLES2 symbols`, and the GLES handle completes the table.
 `capabilities: fileio, hud` and `ok: 120 tick(s), 120 frame(s)`; the device screenshot is pending
 the Mobilebox pool.
 
+**P1 audit (2026-12-17):** S1.1-S1.5 are all in the tree already — `BerryConfigMirror` in the
+sweetloader, `BERRY_InjectWithConfig` resolved with the plain-inject fallback,
+`BerryApi.ensureAttachedWithConfig`, the per-instance `berry/scripts` + `berry/data` roots in
+`ModManager.pumpBerryRuntime`, and the shipped anchor at `res/raw/berry_script_pubkey.txt`.
+**S1.6 closed:** the Diagnostics sheet now prints a BerryAPI section — `library: loaded|absent`,
+`hooks: attached|not attached`, and `script host: not started|loaded|suspended|faulted` with the
+script name, version, tick/frame counts and the fault reason. The wording lives in
+`core/berry/ScriptHostReport` (pure, unit-tested) so "the library is bundled" can never read as "a
+script is running": an all-zero status in the launcher process is reported as *not started*, and a
+failure outranks a load. Verified on the emulator: a `-PuiOnly` build (no native preloader) shows
+`library: absent (libBerryAPI.so did not load)`.
+
 **Still open:** multi-script loading; S6.2 (cosmetics as scripts), S6.3 (engine hooks). Both preloaders carry
 the pump and the status JNI: the sweetloader and the C++ `rustyloader` (`librustyloader.so`, built
 from the updated submodule); `libcaramel_rusty.so` is the Rusty-mode **planner** and needs no JNI.

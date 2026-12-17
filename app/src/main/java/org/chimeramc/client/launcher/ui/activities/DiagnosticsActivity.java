@@ -19,11 +19,13 @@ import androidx.annotation.Nullable;
 
 import org.chimeramc.client.BuildConfig;
 import org.chimeramc.client.R;
+import org.chimeramc.client.core.berry.ScriptHostReport;
 import org.chimeramc.client.core.versions.GameVersion;
 import org.chimeramc.client.core.crash.CrashReportStore;
 import org.chimeramc.client.util.LauncherStorage;
 import org.chimeramc.client.core.versions.VersionManager;
 import org.chimeramc.client.ui.activities.BaseActivity;
+import org.chimeramc.client.preloader.BerryApi;
 import org.chimeramc.client.util.AppLog;
 
 import java.io.File;
@@ -71,6 +73,21 @@ public class DiagnosticsActivity extends BaseActivity {
         append(storageLine(getCacheDir()));
         appendCrashes();
         appendPackGuard();
+        appendScriptHost();
+    }
+
+    /**
+     * The BerryAPI script host: whether the library loaded, whether hooks attached, and whether a
+     * script is running. The three are separate facts, so they are printed separately.
+     */
+    private void appendScriptHost() {
+        append("");
+        append("BerryAPI");
+        boolean available = BerryApi.isAvailable();
+        boolean attached = available && BerryApi.isAttached();
+        for (String line : ScriptHostReport.lines(available, attached, BerryApi.scriptStatus())) {
+            append(line);
+        }
     }
 
     /**
