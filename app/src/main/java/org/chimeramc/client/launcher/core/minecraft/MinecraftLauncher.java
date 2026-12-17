@@ -66,7 +66,7 @@ public class MinecraftLauncher {
      * Every system-ABI directory the extractor can write into, as directory names.
      *
      * <p>One source of truth for the repair paths. The extraction folder is derived from the ABIs
-     * the version's APK actually ships ({@code GamePackageManager.getDeviceAbi}), while
+     * the version's APK actually ships ({@code GameAbiSupport.resolveDeviceAbi}), while
      * {@link #resolveLaunchAbi(GameVersion)} prefers the version's recorded {@code abiList} - and
      * that label records what was extracted <em>last</em>, so the two can name different folders.
      * A repair that cleared only the folder {@code resolveLaunchAbi} predicts would therefore leave

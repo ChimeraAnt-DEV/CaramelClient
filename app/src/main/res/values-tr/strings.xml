@@ -1828,4 +1828,15 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="caramel_scripts_revoke">Onayı geri al</string>
     <string name="caramel_scripts_refused">Son ret: %1$s</string>
     <string name="caramel_scripts_held_refused">Betik bekletiliyor: yetkilerini onaylamadınız. Aşağıdan onaylarsanız yerine döner ve bir sonraki açılışta yüklenir.</string>
+    <string name="caramel_tab_replay">Tekrarlar</string>
+    <string name="caramel_replay_title">Tekrarlar</string>
+    <string name="caramel_replay_sub">Girdiğin her dünya paket paket kaydedilir ve oyun içinde oynatılır.</string>
+    <string name="caramel_replay_record_title">Oturumlarımı kaydet</string>
+    <string name="caramel_replay_record_desc">Bir sonraki açılışta geçerli olur. Kayıt oyun içinde çalışır, bu yüzden kare süresi harcamaz.</string>
+    <string name="caramel_replay_empty_title">Henüz kayıt yok</string>
+    <string name="caramel_replay_empty_body">Kayıt açıkken bir dünyaya gir; çıktığında burada görünür.</string>
+    <string name="caramel_replay_unknown_world">Adsız dünya</string>
+    <string name="caramel_replay_unreadable">Bu kayıt okunamıyor (%1$s)</string>
+    <string name="caramel_replay_row_detail">%1$s · %2$d:%3$02d · %4$d paket</string>
+    <string name="caramel_replay_delete">Sil</string>
 </resources>

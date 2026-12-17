@@ -1822,4 +1822,15 @@
     <string name="caramel_scripts_revoke">撤销批准</string>
     <string name="caramel_scripts_refused">上次拒绝：%1$s</string>
     <string name="caramel_scripts_held_refused">脚本已被暂扣：您尚未批准其权限。在下方批准后，它会回到原位，下次启动时加载。</string>
+    <string name="caramel_tab_replay">回放</string>
+    <string name="caramel_replay_title">回放</string>
+    <string name="caramel_replay_sub">你加入的每个世界都会逐包录制，并可在游戏内回放。</string>
+    <string name="caramel_replay_record_title">录制我的会话</string>
+    <string name="caramel_replay_record_desc">下次启动时生效。录制在游戏内运行，不占用帧时间。</string>
+    <string name="caramel_replay_empty_title">还没有录制内容</string>
+    <string name="caramel_replay_empty_body">开启录制后进入一个世界，离开时它会出现在这里。</string>
+    <string name="caramel_replay_unknown_world">未命名世界</string>
+    <string name="caramel_replay_unreadable">无法读取此录制 (%1$s)</string>
+    <string name="caramel_replay_row_detail">%1$s · %2$d:%3$02d · %4$d 个数据包</string>
+    <string name="caramel_replay_delete">删除</string>
 </resources>

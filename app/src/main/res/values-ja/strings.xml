@@ -1798,4 +1798,15 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="caramel_scripts_revoke">承認を取り消す</string>
     <string name="caramel_scripts_refused">前回の拒否: %1$s</string>
     <string name="caramel_scripts_held_refused">スクリプトは保留されています。権限を承認していません。下で承認すると元に戻り、次回の起動で読み込まれます。</string>
+    <string name="caramel_tab_replay">リプレイ</string>
+    <string name="caramel_replay_title">リプレイ</string>
+    <string name="caramel_replay_sub">参加したワールドはパケット単位で記録され、ゲーム内で再生できます。</string>
+    <string name="caramel_replay_record_title">セッションを記録する</string>
+    <string name="caramel_replay_record_desc">次回起動時に有効になります。記録はゲーム内で実行されるため、フレーム時間はかかりません。</string>
+    <string name="caramel_replay_empty_title">まだ記録がありません</string>
+    <string name="caramel_replay_empty_body">記録を有効にしてワールドに参加すると、退出時にここへ表示されます。</string>
+    <string name="caramel_replay_unknown_world">名前のないワールド</string>
+    <string name="caramel_replay_unreadable">この記録を読み取れません (%1$s)</string>
+    <string name="caramel_replay_row_detail">%1$s · %2$d:%3$02d · %4$d パケット</string>
+    <string name="caramel_replay_delete">削除</string>
 </resources>

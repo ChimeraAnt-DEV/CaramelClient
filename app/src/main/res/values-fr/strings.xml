@@ -1801,4 +1801,15 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="caramel_scripts_revoke">Révoquer l\'approbation</string>
     <string name="caramel_scripts_refused">Dernier refus : %1$s</string>
     <string name="caramel_scripts_held_refused">Le script est retenu : vous n\'avez pas approuvé ses capacités. L\'approuver ci-dessous le remet en place pour que le prochain lancement le charge.</string>
+    <string name="caramel_tab_replay">Replays</string>
+    <string name="caramel_replay_title">Replays</string>
+    <string name="caramel_replay_sub">Chaque monde que vous rejoignez est enregistré, paquet par paquet, et se rejoue dans le jeu.</string>
+    <string name="caramel_replay_record_title">Enregistrer mes sessions</string>
+    <string name="caramel_replay_record_desc">Prend effet au prochain lancement. L\'enregistrement s\'exécute dans le jeu, il ne coûte donc pas de temps de frame.</string>
+    <string name="caramel_replay_empty_title">Rien d\'enregistré pour l\'instant</string>
+    <string name="caramel_replay_empty_body">Rejoignez un monde avec l\'enregistrement activé ; il apparaîtra ici en le quittant.</string>
+    <string name="caramel_replay_unknown_world">Monde sans nom</string>
+    <string name="caramel_replay_unreadable">Impossible de lire cet enregistrement (%1$s)</string>
+    <string name="caramel_replay_row_detail">%1$s · %2$d:%3$02d · %4$d paquets</string>
+    <string name="caramel_replay_delete">Supprimer</string>
 </resources>

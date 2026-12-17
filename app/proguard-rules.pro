@@ -30,6 +30,10 @@
 # The JNI helpers under core.jni.
 -keep class org.chimeramc.client.core.jni.** { *; }
 
+# The BerryAPI input injector's Java sink is called by name from native code
+# (GetStaticMethodID on "requestUse"), so R8 must not rename or strip it.
+-keep class org.chimeramc.client.core.berry.BerryInputBridge { *; }
+
 # The mod loader's lib bindings (io.bambosan.mbloader.launcherUtils.LibBindings).
 -keep class io.bambosan.mbloader.launcherUtils.** { *; }
 

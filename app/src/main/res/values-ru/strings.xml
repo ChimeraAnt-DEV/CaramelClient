@@ -1840,4 +1840,15 @@
     <string name="caramel_scripts_revoke">Отозвать одобрение</string>
     <string name="caramel_scripts_refused">Последний отказ: %1$s</string>
     <string name="caramel_scripts_held_refused">Скрипт задержан: вы не одобрили его разрешения. Одобрение ниже вернёт его на место, и следующий запуск его загрузит.</string>
+    <string name="caramel_tab_replay">Повторы</string>
+    <string name="caramel_replay_title">Повторы</string>
+    <string name="caramel_replay_sub">Каждый мир, в который вы заходите, записывается пакет за пакетом и воспроизводится в игре.</string>
+    <string name="caramel_replay_record_title">Записывать мои сеансы</string>
+    <string name="caramel_replay_record_desc">Вступит в силу при следующем запуске. Запись идёт внутри игры и не тратит время кадра.</string>
+    <string name="caramel_replay_empty_title">Пока ничего не записано</string>
+    <string name="caramel_replay_empty_body">Зайдите в мир с включённой записью — она появится здесь после выхода.</string>
+    <string name="caramel_replay_unknown_world">Мир без названия</string>
+    <string name="caramel_replay_unreadable">Не удаётся прочитать эту запись (%1$s)</string>
+    <string name="caramel_replay_row_detail">%1$s · %2$d:%3$02d · %4$d пакетов</string>
+    <string name="caramel_replay_delete">Удалить</string>
 </resources>

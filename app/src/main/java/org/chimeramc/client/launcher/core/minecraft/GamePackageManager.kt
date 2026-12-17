@@ -138,7 +138,7 @@ class GamePackageManager private constructor(
         // Hold it in a local: reading the mutable field back through `!!` would re-assert a
         // non-null the assignment just guaranteed, and would silently break if the field were
         // ever cleared between the two statements.
-        val resolvedAbi = getDeviceAbi(collectApkFiles())
+        val resolvedAbi = GameAbiSupport.resolveDeviceAbi(version, collectApkFiles())
         launchAbi = resolvedAbi
         nativeLibDir = MinecraftLauncher.getRuntimeLibAbiDir(
             context,
@@ -169,7 +169,7 @@ class GamePackageManager private constructor(
 
     /** ABI (e.g. arm64-v8a / armeabi-v7a) this launch uses for extracting and loading native libraries. */
     fun getLaunchAbi(): String {
-        return launchAbi ?: getDeviceAbi(collectApkFiles()).also { launchAbi = it }
+        return launchAbi ?: GameAbiSupport.resolveDeviceAbi(version, collectApkFiles()).also { launchAbi = it }
     }
 
     /**
@@ -226,14 +226,6 @@ class GamePackageManager private constructor(
     fun abiMismatchMessage(version: GameVersion?): String? = GameAbiSupport.mismatchMessage(
         shippedAbisOf(version), version, abiCompatibility(version) == AbiCompatibility.INCOMPATIBLE
     )
-
-    private fun is64BitProcess(): Boolean = GameAbiSupport.is64BitProcess()
-
-    private fun getDeviceAbi(apkFiles: List<File> = emptyList()): String =
-        resolveDeviceAbi(version, apkFiles)
-
-    private fun resolveAbiFromApks(apkFiles: List<File>): String? =
-        GameAbiSupport.resolveFromApks(apkFiles)
 
     private fun extractLibraries() {
         report("Preparing Minecraft library cache")
@@ -338,14 +330,14 @@ class GamePackageManager private constructor(
         if (version != null && !version.isInstalled) {
             // Resolve once: getDeviceAbi scans every APK, so calling it per file would
             // re-open all of them for each one.
-            abi = getDeviceAbi(apkFiles)
+            abi = GameAbiSupport.resolveDeviceAbi(version, apkFiles)
             apkFiles.forEach { extractFromApk(it.absolutePath, outputDir, abi, control, onFile) }
         } else {
             val appInfo = packageContext.applicationInfo
             if (File(appInfo.nativeLibraryDir).exists()) {
                 copyFromNativeDir(appInfo.nativeLibraryDir, outputDir, control, onFile)
             }
-            abi = getDeviceAbi(apkFiles)
+            abi = GameAbiSupport.resolveDeviceAbi(version, apkFiles)
             apkFiles.forEach { extractFromApk(it.absolutePath, outputDir, abi, control, onFile) }
         }
         report("Extracted $filesDone libraries")
@@ -439,7 +431,7 @@ class GamePackageManager private constructor(
      * extracted into, which is not always the volume the APK lives on.
      */
     private fun requireExtractionSpace(outputDir: File, apkFiles: List<File>) {
-        val needed = NativeLibrarySpace.neededBytes(apkFiles, getDeviceAbi(apkFiles))
+        val needed = NativeLibrarySpace.neededBytes(apkFiles, GameAbiSupport.resolveDeviceAbi(version, apkFiles))
         val free = try {
             android.os.StatFs(outputDir.absolutePath).availableBytes
         } catch (e: Exception) {
@@ -531,7 +523,7 @@ class GamePackageManager private constructor(
         // back into a cache miss.
         return ExtractionManifest.build(
             ExtractionCachePolicy.EXTRACTOR_VERSION,
-            getDeviceAbi(apkFiles),
+            GameAbiSupport.resolveDeviceAbi(version, apkFiles),
             EXTRACTION_MANIFEST_TOKEN,
             if (version != null && !version.isInstalled) "isolated" else "installed",
             shouldLoadHttpClient(),
@@ -753,7 +745,7 @@ class GamePackageManager private constructor(
      * so the diagnostics report and logcat agree about the failure cause.
      */
     private fun verifyLibraryAbi(dir: File) {
-        val processIs64Bit = is64BitProcess()
+        val processIs64Bit = GameAbiSupport.is64BitProcess()
         val libs = getCacheRequiredLibs().plus(systemLoadedLibs)
         for (name in libs) {
             val file = File(dir, name)
@@ -960,7 +952,7 @@ class GamePackageManager private constructor(
         return if (libFile.exists() && libFile.length() > 0) {
             // G3: refuse a library whose ELF architecture cannot load in this process before
             // dlopen; the raw error names neither the file nor the mismatch.
-            val processIs64Bit = is64BitProcess()
+            val processIs64Bit = GameAbiSupport.is64BitProcess()
             val abiMismatch = ElfHeaderValidator.describeMismatch(libFile, processIs64Bit)
             if (abiMismatch != null) {
                 mirrorLogcat('E', "Refusing to load $fileName from ${libFile.absolutePath}: $abiMismatch")
@@ -994,7 +986,7 @@ class GamePackageManager private constructor(
         progressEnd: Int = 74,
         excludeReasons: Map<String, String> = emptyMap()
     ): List<LibraryLoadResult> {
-        val deviceSupports64Bit = is64BitProcess()
+        val deviceSupports64Bit = GameAbiSupport.is64BitProcess()
         // DT_NEEDED binds to whichever copy loads first, so the launcher's bundled pair lead.
         val allLibs = NativeLibraryVersionGate.loadOrder(version?.versionCode, File(nativeLibDir)).toTypedArray()
         // The plan (which libraries load, which are skipped and why, and the progress arithmetic)
@@ -1311,47 +1303,6 @@ class GamePackageManager private constructor(
         }
 
         /**
-         * The ABI the extractor will target for [version], from [apkFiles].
-         *
-         * <p>The one implementation, shared by the instance path (`getDeviceAbi`) and the repair
-         * path's manifest. It has to be shared, not copied: the manifest records this value, and the
-         * reuse decision compares the recorded manifest against a freshly built one, so any drift
-         * between the two builders silently turns a repaired cache back into a cache miss.
-         */
-        @JvmStatic
-        fun resolveDeviceAbi(version: GameVersion?, apkFiles: List<File>): String {
-            // The APK is the authority: it is what actually decides which libraries exist to
-            // load. The version's label is a record of a previous extraction, so it is consulted
-            // only when no APK could be inspected.
-            val fromApk = try {
-                val shipped = AbiBitness.abisInApks(apkFiles)
-                if (shipped.isEmpty()) null
-                else AbiBitness.selectLaunchAbi(shipped, processIs64BitStatic())
-            } catch (_: Throwable) {
-                null
-            }
-            if (fromApk != null) return fromApk
-            if (version != null && "armeabi-v7a".equals(version.abiList)) {
-                return if (Build.SUPPORTED_32_BIT_ABIS.contains("armeabi-v7a")) {
-                    "armeabi-v7a"
-                } else {
-                    device64BitAbi() ?: device32BitAbi()
-                        ?: (Build.SUPPORTED_ABIS.firstOrNull() ?: "armeabi-v7a")
-                }
-            }
-            return device64BitAbi() ?: device32BitAbi()
-                ?: (Build.SUPPORTED_ABIS.firstOrNull() ?: "armeabi-v7a")
-        }
-
-        private fun device64BitAbi(): String? = Build.SUPPORTED_64_BIT_ABIS.firstOrNull {
-            it.contains("arm64-v8a") || it.contains("x86_64")
-        }
-
-        private fun device32BitAbi(): String? = Build.SUPPORTED_32_BIT_ABIS.firstOrNull {
-            it.contains("armeabi-v7a") || it.contains("x86")
-        }
-
-        /**
          * The manifest for an explicit version, matching the instance method byte for byte.
          *
          * <p>Static so the repair path can write the same record without constructing the package
@@ -1360,7 +1311,7 @@ class GamePackageManager private constructor(
         private fun buildExtractionManifest(version: GameVersion, apkFiles: List<File>): String =
             ExtractionManifest.build(
                 ExtractionCachePolicy.EXTRACTOR_VERSION,
-                resolveDeviceAbi(version, apkFiles),
+                GameAbiSupport.resolveDeviceAbi(version, apkFiles),
                 EXTRACTION_MANIFEST_TOKEN,
                 if (!version.isInstalled) "isolated" else "installed",
                 shouldLoadHttpClientStatic(version),
@@ -1369,12 +1320,6 @@ class GamePackageManager private constructor(
 
         private fun shouldLoadHttpClientStatic(version: GameVersion): Boolean =
             NativeLibraryVersionGate.shouldLoadHttpClient(version.versionCode)
-
-        private fun processIs64BitStatic(): Boolean = try {
-            android.os.Process.is64Bit()
-        } catch (_: Throwable) {
-            Build.SUPPORTED_64_BIT_ABIS.isNotEmpty() && Build.SUPPORTED_32_BIT_ABIS.isEmpty()
-        }
 
         @JvmStatic
         fun isExtractionAttempted(context: Context, version: GameVersion?): Boolean {
@@ -1452,43 +1397,15 @@ class GamePackageManager private constructor(
          * <p>{@link #getInstance} runs the entire native-library extraction and builds an
          * AssetManager in its `init` block, so asking it this one question from a diagnostics
          * screen performed the whole preparation on the UI thread - the same defect the launch
-         * preflight was fixed for. This reads the APK's own ABI table, which is the authority
-         * [getDeviceAbi] uses, and mirrors its fallback order exactly, so the diagnostics screen
-         * reports the ABI the launch would really use rather than "unknown".
+         * preflight was fixed for. The rule itself lives in [GameAbiSupport.resolveDeviceAbi], so
+         * the diagnostics screen and the extractor cannot drift apart.
          *
-         * @return the ABI name; never null.
+         * @return the ABI name, or null when it cannot be resolved.
          */
         @JvmStatic
         fun resolveLaunchAbi(context: Context, version: GameVersion?): String? {
             return try {
-                val shipped = AbiBitness.abisInApks(collectVersionApkFiles(context, version))
-                if (shipped.isNotEmpty()) {
-                    val processIs64Bit = try {
-                        android.os.Process.is64Bit()
-                    } catch (_: Throwable) {
-                        Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
-                    }
-                    return AbiBitness.selectLaunchAbi(shipped, processIs64Bit)
-                }
-                // No APK could be inspected. The version's label is a record of a previous
-                // extraction, so it is a hint at best; mirror getDeviceAbi's preference for an
-                // ABI this process can actually load.
-                if (version != null && "armeabi-v7a" == version.abiList) {
-                    return if (Build.SUPPORTED_32_BIT_ABIS.contains("armeabi-v7a")) {
-                        "armeabi-v7a"
-                    } else {
-                        Build.SUPPORTED_64_BIT_ABIS.firstOrNull {
-                            it.contains("arm64-v8a") || it.contains("x86_64")
-                        } ?: Build.SUPPORTED_32_BIT_ABIS.firstOrNull {
-                            it.contains("armeabi-v7a") || it.contains("x86")
-                        } ?: (Build.SUPPORTED_ABIS.firstOrNull() ?: "armeabi-v7a")
-                    }
-                }
-                Build.SUPPORTED_64_BIT_ABIS.firstOrNull {
-                    it.contains("arm64-v8a") || it.contains("x86_64")
-                } ?: Build.SUPPORTED_32_BIT_ABIS.firstOrNull {
-                    it.contains("armeabi-v7a") || it.contains("x86")
-                } ?: (Build.SUPPORTED_ABIS.firstOrNull() ?: "armeabi-v7a")
+                GameAbiSupport.resolveDeviceAbi(version, collectVersionApkFiles(context, version))
             } catch (_: Throwable) {
                 null
             }

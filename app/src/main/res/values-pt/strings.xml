@@ -1801,4 +1801,15 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
     <string name="caramel_scripts_revoke">Revogar aprovação</string>
     <string name="caramel_scripts_refused">Última recusa: %1$s</string>
     <string name="caramel_scripts_held_refused">O script está retido: você não aprovou as capacidades dele. Aprovar abaixo o devolve ao lugar, e a próxima abertura o carrega.</string>
+    <string name="caramel_tab_replay">Repetições</string>
+    <string name="caramel_replay_title">Repetições</string>
+    <string name="caramel_replay_sub">Cada mundo em que você entra é gravado, pacote por pacote, e reproduzido dentro do jogo.</string>
+    <string name="caramel_replay_record_title">Gravar minhas sessões</string>
+    <string name="caramel_replay_record_desc">Vale a partir do próximo lançamento. A gravação roda no jogo, então não custa tempo de quadro.</string>
+    <string name="caramel_replay_empty_title">Nada gravado ainda</string>
+    <string name="caramel_replay_empty_body">Entre em um mundo com a gravação ativa e ele aparece aqui ao sair.</string>
+    <string name="caramel_replay_unknown_world">Mundo sem nome</string>
+    <string name="caramel_replay_unreadable">Não é possível ler esta gravação (%1$s)</string>
+    <string name="caramel_replay_row_detail">%1$s · %2$d:%3$02d · %4$d pacotes</string>
+    <string name="caramel_replay_delete">Excluir</string>
 </resources>

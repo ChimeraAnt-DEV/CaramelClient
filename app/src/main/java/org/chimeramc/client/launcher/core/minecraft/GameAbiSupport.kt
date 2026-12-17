@@ -34,6 +34,45 @@ internal object GameAbiSupport {
         return AbiBitness.selectLaunchAbi(shipped, is64BitProcess())
     }
 
+    /**
+     * The ABI the extractor will target for [version], from [apkFiles].
+     *
+     * The one implementation, shared by the extraction path, the repair path's manifest and the
+     * diagnostics screen. It has to be shared, not copied: the manifest records this value, and the
+     * reuse decision compares the recorded manifest against a freshly built one, so any drift
+     * between the two builders silently turns a repaired cache back into a cache miss.
+     *
+     * The APK is the authority: it is what actually decides which libraries exist to load. The
+     * version's label is a record of a previous extraction, so it is consulted only when no APK
+     * could be inspected.
+     */
+    fun resolveDeviceAbi(version: GameVersion?, apkFiles: List<File>): String {
+        val fromApk = try {
+            resolveFromApks(apkFiles)
+        } catch (_: Throwable) {
+            null
+        }
+        if (fromApk != null) return fromApk
+        if (version != null && "armeabi-v7a" == version.abiList) {
+            return if (Build.SUPPORTED_32_BIT_ABIS.contains("armeabi-v7a")) {
+                "armeabi-v7a"
+            } else {
+                device64BitAbi() ?: device32BitAbi() ?: fallbackAbi()
+            }
+        }
+        return device64BitAbi() ?: device32BitAbi() ?: fallbackAbi()
+    }
+
+    private fun device64BitAbi(): String? = Build.SUPPORTED_64_BIT_ABIS.firstOrNull {
+        it.contains("arm64-v8a") || it.contains("x86_64")
+    }
+
+    private fun device32BitAbi(): String? = Build.SUPPORTED_32_BIT_ABIS.firstOrNull {
+        it.contains("armeabi-v7a") || it.contains("x86")
+    }
+
+    private fun fallbackAbi(): String = Build.SUPPORTED_ABIS.firstOrNull() ?: "armeabi-v7a"
+
     /** Whether a version shipping [shipped] can load here; an unknown ABI is allowed to try. */
     fun canLoad(shipped: List<String>): Boolean =
         shipped.isEmpty() || AbiBitness.hasLoadableAbi(shipped, is64BitProcess())
