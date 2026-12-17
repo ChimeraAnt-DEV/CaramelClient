@@ -23,10 +23,10 @@ exists, delete the Java duplicates, and write mod behaviour as Luau scripts** in
 
 | Claim | Evidence | State |
 |---|---|---|
-| The bundled library is BerryAPI 2.0.0, ABI 9 | `scripts/verify_berryapi_abi.py` passes: 18 required `BERRY_*` symbols, 8/8 constants, Dobby imports resolved | shipped |
+| The bundled library is BerryAPI 2.0.0, ABI 9, built from `Lynxifyy/BerryAPI` | `scripts/verify_berryapi_abi.py` passes: 23 required `BERRY_*` symbols (including `BERRY_SetInputInjector`), 8/8 constants, Dobby imports resolved | shipped |
 | Only the C surfaces are bound | `BerryApiBridge.cpp` resolves `BERRY_Inject`, world seam, replay, governor, cosmetic. **No `BERRY_InjectWithConfig`.** | partial |
 | The script host exists in the binary | `core/script/luau_vm.cpp`, `loader.cpp`, `host.cpp`, `manifest.cpp`, `reload.cpp`, `async.cpp`; exported C++ symbols include `BerryClient::LoadScript`, `ScriptLoader`, `ScriptHost` | present |
-| The script host has **no C ABI of its own** | `libBerryAPI.so` exports 29 `BERRY_*` symbols; none is `BERRY_Script*`/`BERRY_GetScriptApi` | gap (status/approval only) |
+| The script host has a C ABI | `libBerryAPI.so` exports `BERRY_ScriptStatus` / `BERRY_ScriptReload` / `BERRY_PresentPending`, mirrored by `BerryApiBridge.cpp` | present |
 | The config can already point at a script dir | `include/berry/config.h` at `bc4a267`: `enable_client`, `dev_mode`, `script_directory`, `script_anchor_key`, `script_data_directory`, `local_player_id` | ready |
 | The engine already ticks the client | `core/lifecycle/engine.cpp`: `OnGameTick` calls `client_->Tick(tick)`; `OnFrame` brackets `BeginFrame`/`EndFrame` | ready |
 | Loading uses no per-capability approval | `core/client/client.cpp`: `loader_->Load(dir, script, &outcome, nullptr)` → declared capabilities are granted as-is | security decision |
@@ -46,8 +46,8 @@ hands state across; `await` resumes on the script thread.
 |---|---|---|
 | Combat | `Combat` (3), `CombatState` (26), `Pvp` (16) | kills, reach validation, hitbox history, swing/CPS, projectile prediction, CPS/combo/armor/effects/target HUD |
 | World/player | `Player` (20), `World` (16), `Entity` (10), `Record` (14), `Replay` (32), `ReplayMod` (40) | position/rotation/health, entity/block/raycast reads, local recording and replay review |
-| Rendering/UI | `Render` (18), `Hud` (6), `Ui` (29), `Radial` (18), `Shader` (10) | 2D/3D primitives, retained HUD, immediate-mode windows/widgets, radial menus, script shaders |
-| Input | `Input` (3), `Intent` (6), `Touch` (31) | key/click observation, intent classification, touch gestures and pointer layers |
+| Rendering/UI | `Render` (18), `Hud` (16), `Ui` (29), `Radial` (18), `Shader` (10) | 2D/3D primitives, retained HUD, immediate-mode windows/widgets, radial menus, script shaders |
+| Input | `Input` (3), `Intent` (7), `Touch` (31) | key/click observation, intent classification, touch gestures and pointer layers |
 | Cosmetics | `Cosmetic` (14), `Animator` (22) | catalogue/loadout/presets, cape physics, keyframed bone animation |
 | Voice | `Voice` (22) | native capture/encode/transport/receive, proximity gating |
 | Content | `Fs` (10), `Package` (6), `Audio` (8), `Network` (2), `Ws` (10), `JsonRpc` (1) | sandboxed file store, package resolution, cues, HTTPS/WebSocket/JSON-RPC |
@@ -75,7 +75,7 @@ appears or disappears upstream shows up here as a diff:
 
 <!-- berry-surface:start -->
 
-Script API **1.1.0** — 35 modules, 505 functions, 16 event channels, generated from `tools/berry-api/berry.idl`.
+Script API **1.1.0** — 35 modules, 506 functions, 16 event channels, generated from `tools/berry-api/berry.idl`.
 
 | module | capability | functions | events |
 |---|---|---:|---:|
@@ -100,7 +100,7 @@ Script API **1.1.0** — 35 modules, 505 functions, 16 event channels, generated
 | `Cosmetic` | `cosmetic` | 14 | 0 |
 | `Animator` | `cosmetic` | 22 | 0 |
 | `Events` | `events` | 6 | 15 |
-| `Intent` | `input` | 6 | 0 |
+| `Intent` | `input` | 7 | 0 |
 | `Shader` | `render` | 10 | 0 |
 | `Package` | `fileio` | 6 | 0 |
 | `Record` | `world` | 14 | 0 |
@@ -346,19 +346,41 @@ failure outranks a load. Verified on the emulator: a `-PuiOnly` build (no native
 itself: `IntentKind::UseInput` ("use_input", Input group, client-side), `intent.request(name)` as
 the only *write* side of the intent layer (it refuses every other name, world writes, a disabled
 group and a missing policy), a 32-presses-per-second budget so a runaway script cannot become an
-auto-clicker, and `BERRY_SetInputInjector(fn, user)` as the C seam (`BERRY_ABI_VERSION` 10). The
+auto-clicker, and `BERRY_SetInputInjector(fn, user)` as the C seam. The
 host suite is green (`make test`, 84 binaries) and `test_intent` covers the seam, the binding and
 the budget.
 
-**It cannot ship yet.** The bundled `libBerryAPI.so` is not upstream BerryAPI: it exports three
-symbols that exist nowhere in `Lynxifyy/BerryAPI` (`BERRY_ScriptStatus`, `BERRY_ScriptReload`,
-`BERRY_PresentPending`) and depends on a `RenderSeam::FlushPending` and host tick/frame counters
-that the repo does not have. That patch was applied to a working copy and never committed, so the
-binary is the only copy. A rebuild from upstream main therefore *removes* the live script status
-the Scripts screen and Diagnostics use, and the present-boundary overlay flush
-(`scripts/verify_berryapi_abi.py` catches it: "missing script status symbols"). Recovering or
-reimplementing that patch is the prerequisite for P8 shipping, and it is a project of its own:
-status counters in `ScriptHost`, `FlushPending` in the render seam, and the three C entries.
+**Closed (2026-12-17, second pass).** The wall was real but the patch was small enough to
+reimplement rather than recover. `Lynxifyy/BerryAPI` now carries, in `include/berry/*` and
+`core/*`:
+
+* `BERRY_ScriptStatus(BerryScriptStatusC*)` — validates `size` and `abi_version` before writing,
+  returns 0 when no client is attached (so "no host" never reads as "loaded but idle"), and
+  borrows its strings only until the next call on the same thread.
+* `BERRY_ScriptReload()` — one pending reload check; true only when the script changed.
+* `BERRY_PresentPending()` — flushes the overlay batch the last frame staged.
+* `RenderSeam::FlushPending()` + `BackendSeam` staging: `Present` builds the batch on the tick
+  thread and `FlushPending` draws it on the render thread at the swap boundary, where a GL
+  context is current. Drawing inside `Present` never worked on device: the tick thread has no
+  context.
+* `ScriptHost::Ticks()` / `Frames()` — per-hook-kind counters, so a loaded-but-idle script is
+  distinguishable from a ticking one.
+* The HUD surface the fork had but the repo did not: `hud.set_size`, `set_text`, `set_value`,
+  `set_color`, `push_sample`, `create_bar`, `create_graph`, `create_child`, `remove`,
+  `measure_text`, and `text_truncated` in `hud.stats()` (labels in an explicit box are cut to fit
+  and counted; `MeasureText` uses the same per-character cell the draw uses, so a panel sized
+  from it fits exactly).
+
+The rebuilt library's binding surface is now a strict superset of the one it replaced: all 536
+`module.fn` names the bundled binary carried are present, plus `intent.request`; all 34 `BERRY_*`
+exports are present, plus `BERRY_SetInputInjector`. `verify_berryapi_abi.py` passes (23 required
+symbols, 8/8 constants, Dobby imports) and `make test` is green (84 binaries).
+
+`BERRY_ABI_VERSION` stays 9 on purpose: every addition is a new entry point plus a new
+self-describing struct (`BerryScriptStatusC` carries its own `size`/`abi_version`), no existing
+layout changed, and the loaders resolve the new entries by name. Bumping it would break every
+embedder whose config ABI is pinned (the submodule mirrors are at 9) for an addition none of them
+are required to use.
 
 **Still open:** multi-script loading; S6.2 (cosmetics as scripts), S6.3 (engine hooks). Both preloaders carry
 the pump and the status JNI: the sweetloader and the C++ `rustyloader` (`librustyloader.so`, built

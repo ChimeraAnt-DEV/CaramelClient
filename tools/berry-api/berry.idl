@@ -366,9 +366,9 @@ module Hud {
   fn create_child(parent: Widget, kind: string, text: string) -> Widget
   doc "Removes a widget and its subtree from the tree."
   fn remove(widget: Widget) -> nil
-  doc "The advance width of `text` in pixels at `scale` (pass the theme scale for the default look). There is no font atlas on this path, so the width is an estimate from a per-character advance table — accurate enough to size a panel around a label, not glyph-exact. Both arguments are required: the binding gate enforces the declared arity."
+  doc "The advance width of `text` in pixels at `scale`. There is no font atlas on this path, so the width is the same per-character cell the label draw uses — a panel sized from it fits the label exactly, though it is not glyph-exact. Both arguments are required: the binding gate enforces the declared arity."
   fn measure_text(text: string, scale: number) -> number
-  doc "The HUD's frame counters as {frames, layout_passes, widgets_drawn, widgets_culled, primitives, text_truncated}. `widgets_culled` counts widgets skipped because they were off-screen or hidden; `layout_passes` counts the subtrees re-laid-out this frame (the retained tree re-lays out only what was dirtied)."
+  doc "The HUD's frame counters as {frames, layout_passes, widgets_drawn, widgets_culled, primitives, text_truncated}. `widgets_culled` counts widgets skipped because they were off-screen or hidden; `text_truncated` counts labels cut to fit an explicit box this frame; `layout_passes` counts the subtrees re-laid-out this frame (the retained tree re-lays out only what was dirtied)."
   fn stats() -> Table
 }
 
@@ -578,6 +578,8 @@ module Intent {
   capability input
   doc "Intent layer. A script does not mutate the world; it requests an intent and a policy layer validates it. Client-side intents (zoom, freelook, fov, perspective, keybind, hud, nametag, cosmetic, sound, crystal_advise) are what normal player input could do or what stays on this screen. World writes are denied. A server policy profile can disable whole groups on servers that ban client mods. This module is the read side: query what is allowed here. It carries the input grant, the capability the client-side intent groups share."
   fn allowed(name: string) -> bool
+  doc "The write side of the intent layer, and the only one: a synthesised press. Only `use_input` has an action behind it; every other name is refused, as are a world write, a group the server profile disabled, a host with no injector installed, and a script past its budget of 32 presses per second. True only when the press was delivered."
+  fn request(name: string) -> bool
   fn classify(name: string) -> string
   fn server() -> string
   fn profile() -> string
