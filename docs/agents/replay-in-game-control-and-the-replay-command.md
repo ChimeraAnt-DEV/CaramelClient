@@ -66,3 +66,24 @@ a random function.
   replay path itself is **not** proven on hardware: `StartReplayRuntime` only runs when a Minecraft
   session starts, and that phone has no Bedrock import. Re-verify the tab and the hook's log line
   the next time a real 1.26.60.4 instance is launched on a phone.
+
+### Why the tab still looked disabled (2026-12-17)
+
+The tab bar drew REPLAY and `ReplayTab` was complete, but `RenderMenu`'s switch had
+`case MenuTab::Replay: s.tab = MenuTab::Mods;` — a leftover from when the tab was a notice — so any
+press on REPLAY was rewritten to MODS in the same frame and the tab could never be shown. The
+controller shoulder cycle skipped Replay for the same reason. Both are gone: Replay is an ordinary
+tab in the switch and in `VisibleTabs`. The runtime also ships in **both** loaders now
+(`rustyloader` got the same `src/pl/replay` tree, `sendToServerSig` in `GameHookRules`, and
+`pl::memory::resolveVtable` for the codec's hand-written stream vptr); before, only an install on
+the sweetloader had a recorder at all.
+
+### Panel placement (2026-12-17)
+
+The menu centred itself in whatever GL viewport the engine left set at present time. In a world that
+is not always the whole screen (an inset or scaled UI/world pass), so the panel opened off the middle
+— the "menu ends up somewhere else" report. The menu frame now draws into the largest rect the
+process has ever drawn to (the surface), sets that viewport, disables a leftover scissor, and the
+present hook's existing `SaveState`/`RestoreState` puts the engine's viewport and scissor back.
+`SetOpen(true)` also clears the drag offset so every open starts centred, and a display smaller than
+the 1040x580 panel clamps to the top-left instead of going negative.
