@@ -456,10 +456,16 @@ Closing that gap is P8:
   script cannot leave a button held.
 - **S8.4** Port `PotionMacroPlan` to a first-party signed script once S8.1–S8.3 land, and delete the
   Java dialog. The plan class stays the shared test oracle: the script and the Java path must
-  produce the same schedule for the same inputs.
+  produce the same schedule for the same inputs. **Partly done:** `potion_macro` in the bundled
+  `main.luau` sends the burst through `intent.request("use_input")` with the same clamps and the
+  same rest, and the manifest now carries the `input` grant. Rapid mode cannot be ported yet — the
+  API has no hotbar-slot write — so the dialog stays until a `select_slot` intent exists.
 - **S8.5** Verify on device with a Bedrock APK: the burst's throw count matches the plan, the game's
-  own log shows ordinary use, and the macro stops when the script is disabled.
+  own log shows ordinary use, and the macro stops when the script is disabled. **Open:** this
+  container cannot run arm64 guests (the emulator refuses them on an x86_64 host), so it needs an
+  arm64 phone. The Bedrock 1.26.60 APK is fetched and hash-checked (`50b166f8…86081f`, arm64-v8a
+  only) and ready for that run.
 
-Until S8.1–S8.3 exist, adding a script that "presses use" would be a script that cannot act — the
+Until S8.1–S8.3 existed, a script that "pressed use" was a script that could not act — the
 badge-don't-fake rule from `module-availability-badge-do-not-silently-no-op.md` applies to the
 script catalogue exactly as it applies to the mod catalogue.

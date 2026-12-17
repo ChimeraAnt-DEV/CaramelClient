@@ -1,10 +1,20 @@
-# Potion macro: an input burst, and why it cannot be a script
+# Potion macro: an input burst, on two paths
 
-The potion macro throws the potions in a set of hotbar slots at a cadence the player picks. It is a
-first-party feature built from `core.mods.inbuilt.catalog.PotionMacroPlan` (the schedule),
-`launcher.core.content.PotionMacroDialog` (the UI and the runner), and `core.backend.GameBridge` /
-`AndroidGameInputHost` (the delivery). It is not a BerryAPI script, and this note records why, so
-the next person does not "simplify" it into one.
+The potion macro throws the potions in a set of hotbar slots at a cadence the player picks. It
+exists twice on purpose:
+
+- **Java, and still the reference path:** `core.mods.inbuilt.catalog.PotionMacroPlan` (the
+  schedule), `launcher.core.content.PotionMacroDialog` (the UI and the runner), and
+  `core.backend.GameBridge` / `AndroidGameInputHost` (the delivery).
+- **As a script module (S8.4, shipped):** `potion_macro` in the bundled
+  `assets/berry/scripts/main.luau`, which asks `intent.request("use_input")` for each press. The
+  library validates it, the client's injector turns it into a `MotionEvent`, and it lands on the
+  same `GameBridge` path — one definition of "a use press", two triggers.
+
+This note started as an argument that the macro could not be a script. Half of that argument did
+not survive the frame pump (`BERRY_OnFrame`, so `on_frame(dt)` runs per frame, not per 50 ms tick)
+and the injector seam (`BERRY_SetInputInjector`). What did survive is recorded under "what the
+script cannot do", because it is the part still missing.
 
 ## What the macro does
 
@@ -21,28 +31,47 @@ throws: a new slot re-arms the use, so the next press is a new throw rather than
 swallows. That is an input-ordering trick, not a cooldown edit, and it is capped at eight throws a
 second with jitter, with a rest after each burst.
 
-## Why it is not a script
+## The script path
 
-1. **A script's timeline is the tick.** The script host is pumped from the game's 20 Hz tick, so
-   every script-visible moment is a 50 ms boundary. The macro's cadence floor is 60 ms and its
-   rapid gaps are jittered around 130 ms; rounding those to 50 ms boundaries turns a burst into a
-   metronome with a tick of added latency, and the "switch slot, then press" ordering can land in
-   the same tick, which is exactly the ordering the game swallows.
-2. **The macro is first-party and must not depend on the script host's lifecycle.** A script can be
-   suspended after an error, reloaded when its file changes, or simply not installed. A user who
-   pressed "throw" must get the whole burst or a clean refusal, never half a burst because a
-   third-party file was mid-reload.
-3. **Authority.** Script intents pass through the server policy profile and a script's grant set,
-   which is right for third-party code. The macro is the user acting: it has its own caps
-   (`MAX_THROWS`, `MAX_RAPID_THROWS_PER_SECOND`, the rest period) and its own availability check
-   (`GameBackend.Feature.HOTBAR_SLOT` and `MOUSE_BUTTON`), and it reports what it did. Making a
-   built-in feature require a signed script to exist would invert who is allowed to do what.
-4. **Testability.** The schedule is a pure function with unit tests; the delivery is an interface
-   with a fake backend in tests. A Luau implementation would move both out of reach of the client's
-   test suite, and a manifest update could change the behaviour of a shipped button.
-5. **"No Bedrock delay" is an input property.** The wait the user wants gone is the game's own
-   use-animation gate. The only honest way through it is to make each press a *fresh* use (slot
-   switch, which the macro does) — a script cannot influence that, it can only ask for a press.
+`potion_macro` declares a toggle, a keybind (`V` by default), a throws slider (1..8) and a cadence
+slider (60..1000 ms) — the same clamps as `PotionMacroPlan`, and the same rest after a burst
+(`max(400 ms, 1.5 × burst length)`). On a rising edge of the keybind it sends `throws` presses,
+one per cadence, through `intent.request("use_input")`, and reports the outcome in the HUD panel
+(`sent 3`, `refused`, `off`). A refused press ends the burst; it is never retried, because the
+library refuses for a reason (no injector, budget, server policy) and retrying would spin.
+
+Two properties are deliberate: a held key is one burst (rising edge only), and the macro is guarded
+by its own `pcall`, so a refused press cannot take the HUD panel down with it.
+
+## What the script cannot do, and why the dialog stays
+
+The API has **no hotbar-slot write**. `Inventory.selected_slot()` is a read; nothing selects a
+slot. So the script can do the plain burst (the player selects the potion slot; the macro presses
+use) but not rapid mode, which is exactly the slot-cycling that removes the game's delay. Closing
+that gap needs a `select_slot` intent in the IDL plus a host action behind it — the same shape as
+`use_input` — and a policy entry, because changing the held item is a bigger claim than pressing
+use.
+
+Until then the Java dialog stays: it is the only path with rapid mode, and it is the schedule the
+script is tested against. Do not delete it before a device run compares the two (S8.5).
+
+The other half of the original argument still holds and is why the macro is *not* third-party: it
+is first-party and signed, the schedule lives in the client, and a script can be disabled,
+suspended or reloaded while the user expects the burst they asked for.
+
+## Checking the script without a device
+
+The schedule is ordinary Lua, so it can be driven with stubs:
+
+```bash
+lua5.4 - <<'LUA'
+-- stub hud/pvp/mod/input/intent, then load the script and call on_frame(dt)
+LUA
+```
+
+The cases worth pinning are the ones the Java tests pin: a rising edge sends exactly `throws`
+presses, a trigger inside the rest window is refused, `throws=0` clamps to 1, a refused press ends
+the burst, and disabling the module stops an armed burst.
 
 ## Where a script does fit
 
