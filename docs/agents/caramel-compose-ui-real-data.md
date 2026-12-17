@@ -47,3 +47,10 @@ Both are leftovers from the migration to the Compose launcher (the Caramel UI pa
 - The grid tile must delegate to the shipped renderers. `CaramelCosmeticThumbnailWiringTest`
   pins the delegation to `CapeThumbnail`, `CapeAtlas`, `CosmeticThumbnail` and
   `BedrockGeometryParser`, and that the plain coloured swatch is gone.
+- **The wardrobe screen has to survive a 411 dp-tall landscape phone.** Two defects showed up on a
+  2400x1080 @ 420 dpi emulator: the six counted filter chips were a plain `Row`, so
+  "Favorites 0" wrapped and was clipped mid-word (the row now scrolls horizontally), and the
+  signed-out preview drew a 40 dp icon, a title and a three-line hint into a slot only about
+  120 dp tall, which clipped the text at both ends (it now switches to a compact stack under
+  150 dp of height, keeps `maxLines` + ellipsis, and has the same
+  `verticalScroll`/`heightIn(min = maxHeight)` fallback as the wizard's finish page).

@@ -3,9 +3,13 @@ package org.chimeramc.client.ui.compose.caramel.launcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +52,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import org.chimeramc.client.R
 import androidx.compose.ui.unit.dp
 import org.chimeramc.client.ui.compose.caramel.C
@@ -131,7 +137,13 @@ fun CaramelCosmeticsScreen(
                 val counts = remember(state.cosmetics) {
                     List(6) { filterCosmetics(state.cosmetics, it).size }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Six counted chips do not fit the wardrobe column on a 914 dp-wide landscape phone;
+                // "Favorites 0" was clipped at the edge, so the row scrolls instead of overflowing.
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     listOf(R.string.caramel_filter_all, R.string.caramel_filter_capes, R.string.caramel_filter_wings, R.string.caramel_filter_hats, R.string.caramel_filter_pets).forEachIndexed { i, t ->
                         FilterChip("${stringResource(t)} ${counts[i]}", chip == i, { chip = i })
                     }
@@ -242,20 +254,39 @@ private fun SkinViewport(
         if (signedIn) {
             skinViewer(Modifier.fillMaxSize().padding(8.dp))
         } else {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.padding(20.dp),
-            ) {
-                Icon(Icons.Rounded.PersonOff, null, Modifier.size(40.dp), C.Caption)
-                Text(
-                    stringResource(R.string.not_signed_in),
-                    style = T.Title.copy(color = C.Text2), textAlign = TextAlign.Center,
-                )
-                Text(
-                    stringResource(R.string.caramel_skin_signed_out_hint),
-                    style = T.Body, textAlign = TextAlign.Center,
-                )
+            // The preview slot is only about 120 dp tall on a 1080p landscape phone, and the full
+            // stack (40 dp icon, title, three-line hint) was clipped mid-line at both ends.
+            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val compact = maxHeight < 150.dp
+                Column(
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = maxHeight)
+                        .fillMaxWidth()
+                        .padding(if (compact) 12.dp else 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.PersonOff,
+                        null,
+                        Modifier.size(if (compact) 26.dp else 40.dp),
+                        C.Caption,
+                    )
+                    Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
+                    Text(
+                        stringResource(R.string.not_signed_in),
+                        style = T.Title.copy(color = C.Text2), textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(if (compact) 4.dp else 10.dp))
+                    Text(
+                        stringResource(R.string.caramel_skin_signed_out_hint),
+                        style = T.Body,
+                        textAlign = TextAlign.Center,
+                        maxLines = if (compact) 2 else 4,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
