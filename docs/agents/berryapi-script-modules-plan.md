@@ -342,6 +342,24 @@ script is running": an all-zero status in the launcher process is reported as *n
 failure outranks a load. Verified on the emulator: a `-PuiOnly` build (no native preloader) shows
 `library: absent (libBerryAPI.so did not load)`.
 
+**P8 groundwork, and the wall it hit (2026-12-17).** The seam is written and tested in BerryAPI
+itself: `IntentKind::UseInput` ("use_input", Input group, client-side), `intent.request(name)` as
+the only *write* side of the intent layer (it refuses every other name, world writes, a disabled
+group and a missing policy), a 32-presses-per-second budget so a runaway script cannot become an
+auto-clicker, and `BERRY_SetInputInjector(fn, user)` as the C seam (`BERRY_ABI_VERSION` 10). The
+host suite is green (`make test`, 84 binaries) and `test_intent` covers the seam, the binding and
+the budget.
+
+**It cannot ship yet.** The bundled `libBerryAPI.so` is not upstream BerryAPI: it exports three
+symbols that exist nowhere in `Lynxifyy/BerryAPI` (`BERRY_ScriptStatus`, `BERRY_ScriptReload`,
+`BERRY_PresentPending`) and depends on a `RenderSeam::FlushPending` and host tick/frame counters
+that the repo does not have. That patch was applied to a working copy and never committed, so the
+binary is the only copy. A rebuild from upstream main therefore *removes* the live script status
+the Scripts screen and Diagnostics use, and the present-boundary overlay flush
+(`scripts/verify_berryapi_abi.py` catches it: "missing script status symbols"). Recovering or
+reimplementing that patch is the prerequisite for P8 shipping, and it is a project of its own:
+status counters in `ScriptHost`, `FlushPending` in the render seam, and the three C entries.
+
 **Still open:** multi-script loading; S6.2 (cosmetics as scripts), S6.3 (engine hooks). Both preloaders carry
 the pump and the status JNI: the sweetloader and the C++ `rustyloader` (`librustyloader.so`, built
 from the updated submodule); `libcaramel_rusty.so` is the Rusty-mode **planner** and needs no JNI.
