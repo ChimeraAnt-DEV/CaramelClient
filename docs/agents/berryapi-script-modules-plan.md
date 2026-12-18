@@ -229,18 +229,33 @@ must leave the tree green. "Device" means the Mobilebox phone with a Bedrock APK
 - **Acceptance (device):** install a signed script from the UI, see it listed with its capabilities,
   hot-reload an edit, and see a deliberate fault surface the error overlay without killing the game.
 
-### P3 — Replay migration (delete the Java engine, keep the UI)
+### P3 — Replay migration (two subsystems, only one moves)
 
-- **S3.1** Inventory the 53 files: UI (`*View`, `*Dialog`, `*Panel`, `*Gesture`, `*Overlay`) vs engine
-  (`ReplayManager`, `ReplayRecorder`, `ReplaySimulator`, `ReplayFormat`, `ReplayExporter`,
-  `ReplayCameraPath`, `ReplayDocument`, `ReplaySidecar`). Mark the engine half for deletion.
-- **S3.2** Drive record/play/seek/speed/save from `BerryApi.replay*` and the `Replay`/`ReplayMod`
-  script bindings. Keep `BerryReplaySource` as the adapter.
-- **S3.3** Move highlight triggers and kill-streak counters to `Events.on("kill")` /
-  `combatConfirmed`; they become script modules, not Java watchers.
-- **S3.4** Delete the dead Java, update `docs/agents/replay-system.md` and the update-list audit.
-- **Acceptance (device):** record a session, list it, play/seek/export it; no Java packet
-  serialization remains on the hot path.
+`core/replay` is 55 files and two products, and the earlier draft of this plan conflated them:
+
+- **The clip recorder** (`ReplayCaptureService`, `ReplayExporter`, `ReplayClipRepository`,
+  `ReplayClip`, `ReplayClipActionsDialog`, `ClipCardView`, plus the 4 files that touch
+  `MediaCodec`/`MediaRecorder`/`MediaMuxer`/`MediaProjection`) captures the screen to an MP4. It is
+  not a packet tape, BerryAPI has no binding for it, and its hot path is already native MediaCodec
+  — the Java is the API surface and the file store. **It stays.**
+- **The game replay** (`PacketReplayFile`, `ReplayDocument`, `ReplayAbi`, `ReplayCamera`,
+  `ReplayCameraPath`, `ReplayCameraPathCodec`, `ReplayCinematic*`, `ReplayControls`,
+  `DeathWatcher`, `KillStreakCounter`, `BerryReplaySource`, ~24 files) duplicates `Replay` +
+  `ReplayMod`. **This is the half that migrates.**
+
+- **S3.1 (done)** Inventory: 55 files, 4 with MediaCodec, 24 in the tape/camera/highlight half.
+- **S3.2 (capability probe first)** The binding names are in the shipped `libBerryAPI.so`
+  (`capture_start`, `add_key`, `set_review_speed` all present), so the surface is real; a probe
+  script must still confirm each call answers on a device before any Java is deleted. Then drive
+  record/stop/save/load/review/seek/speed from the bindings and keep `BerryReplaySource` as the
+  adapter until the script path is proven.
+- **S3.3** Highlight triggers and kill-streak counters become script modules on
+  `Events.on("kill")` / `combatConfirmed`; they stop being Java watchers.
+- **S3.4** Delete the tape/camera Java only after S3.2's device run; leave the clip recorder alone.
+  Update `docs/agents/replay-system.md` (it already warns the clip recorder is not a game replay)
+  and the update-list audit.
+- **Acceptance (device):** record a session, list it, play/seek it, and a tampered tape is refused;
+  no Java packet serialization remains on the hot path; the clip recorder still produces an MP4.
 
 ### P4 — Voice migration
 
