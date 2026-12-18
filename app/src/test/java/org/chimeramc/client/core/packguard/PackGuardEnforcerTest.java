@@ -97,6 +97,37 @@ public class PackGuardEnforcerTest {
                 BUILT_IN));
     }
 
+    @Test
+    public void theSummaryNamesTheEngineThatAnswered() throws Exception {
+        File root = temp.newFolder("root3");
+        File minecraftPe = new File(root, "minecraftpe");
+        assertTrue(minecraftPe.mkdirs());
+        writeJson(new File(minecraftPe, "global_resource_packs.json"),
+                new JSONArray().put(entry(SMALL)));
+        writePack(new File(root, "resource_packs"), "small", SMALL, 64, 64);
+
+        PackGuardEnforcer.Result result = PackGuardEnforcer.enforce(null, root);
+        assertEquals(1, result.checked);
+        // libcaramel_packguard.so is not on java.library.path in a JVM test, so the Java
+        // inspector answers; the point is that the summary says which one did.
+        assertEquals(PackGuardReport.ENGINE_JAVA, result.engine());
+        assertTrue(result.summary(), result.summary().contains("engine java"));
+
+        JSONObject written = new JSONObject(new String(java.nio.file.Files.readAllBytes(
+                new File(minecraftPe, "packguard_report.json").toPath()),
+                java.nio.charset.StandardCharsets.UTF_8));
+        assertEquals(1, written.optInt("checked"));
+        assertEquals(0, written.optInt("native_checked"));
+    }
+
+    @Test
+    public void theEngineNameCoversNoneNativeJavaAndMixed() {
+        assertEquals("none", PackGuardReport.engineName(0, 0));
+        assertEquals(PackGuardReport.ENGINE_NATIVE, PackGuardReport.engineName(4, 4));
+        assertEquals(PackGuardReport.ENGINE_JAVA, PackGuardReport.engineName(4, 0));
+        assertEquals("mixed", PackGuardReport.engineName(4, 1));
+    }
+
     private static JSONObject entry(String uuid) throws Exception {
         JSONObject entry = new JSONObject();
         entry.put("pack_id", uuid);

@@ -11,6 +11,10 @@ import java.util.List;
 
 /** One PackGuard inspection result, as returned by the Rust core or the Java fallback. */
 public final class PackGuardReport {
+    /** Which implementation produced the report: the Rust core, or the Java inspector. */
+    public static final String ENGINE_NATIVE = "native";
+    public static final String ENGINE_JAVA = "java";
+
     public static final String VERDICT_KEEP = "keep";
     public static final String VERDICT_REDUCE = "reduce";
     public static final String VERDICT_BLOCK = "block";
@@ -29,11 +33,12 @@ public final class PackGuardReport {
     public final long maxExpandedBytes;
     public final long maxTextureBytes;
     public final long perPackTextureBytes;
+    public final String engine;
 
     public PackGuardReport(String path, String kind, String verdict, List<String> reasons,
             int entries, long compressedBytes, long expandedBytes, int textureCount,
             long textureBytes, long largestTextureBytes, int largestTextureEdge,
-            long maxExpandedBytes, long maxTextureBytes, long perPackTextureBytes) {
+            long maxExpandedBytes, long maxTextureBytes, long perPackTextureBytes, String engine) {
         this.path = path == null ? "" : path;
         this.kind = kind == null ? "directory" : kind;
         this.verdict = verdict == null ? VERDICT_KEEP : verdict;
@@ -50,6 +55,18 @@ public final class PackGuardReport {
         this.maxExpandedBytes = maxExpandedBytes;
         this.maxTextureBytes = maxTextureBytes;
         this.perPackTextureBytes = perPackTextureBytes;
+        this.engine = engine == null || engine.isEmpty() ? ENGINE_NATIVE : engine;
+    }
+
+    /**
+     * Which engine a batch of reports came from, named for a human. One definition so the summary
+     * line and the Diagnostics line cannot disagree about whether the native core answered.
+     */
+    public static String engineName(int checked, int nativeChecked) {
+        if (checked <= 0) return "none";
+        if (nativeChecked >= checked) return ENGINE_NATIVE;
+        if (nativeChecked <= 0) return ENGINE_JAVA;
+        return "mixed";
     }
 
     public boolean isBlocked() {
@@ -86,7 +103,8 @@ public final class PackGuardReport {
                 json.optInt("largest_texture_edge", 0),
                 limits == null ? 0 : limits.optLong("max_expanded_bytes", 0),
                 limits == null ? 0 : limits.optLong("max_texture_bytes", 0),
-                limits == null ? 0 : limits.optLong("per_pack_texture_bytes", 0));
+                limits == null ? 0 : limits.optLong("per_pack_texture_bytes", 0),
+                json.optString("engine", ENGINE_NATIVE));
     }
 
     public JSONObject toJson() {
@@ -95,6 +113,7 @@ public final class PackGuardReport {
             json.put("path", path);
             json.put("kind", kind);
             json.put("verdict", verdict);
+            json.put("engine", engine);
             json.put("entries", entries);
             json.put("compressed_bytes", compressedBytes);
             json.put("expanded_bytes", expandedBytes);

@@ -220,7 +220,8 @@ public final class PackGuardInspector {
         return new PackGuardReport(path.getAbsolutePath(), kind, verdict, reasons, stats.entries,
                 stats.compressedBytes, stats.expandedBytes, stats.textureCount, stats.textureBytes,
                 stats.largestTextureBytes, stats.largestEdge, limits.maxExpandedBytes,
-                limits.maxTextureBytes, limits.perPackTextureBytes);
+                limits.maxTextureBytes, limits.perPackTextureBytes,
+                PackGuardReport.ENGINE_JAVA);
     }
 
     private static final class Stats {

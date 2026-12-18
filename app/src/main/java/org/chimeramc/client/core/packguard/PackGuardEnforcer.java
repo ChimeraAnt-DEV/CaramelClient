@@ -46,13 +46,17 @@ public final class PackGuardEnforcer {
     public static final class Result {
         public final int checked;
         public final int blocked;
+        /** How many of {@link #checked} were inspected by the Rust core rather than Java. */
+        public final int nativeChecked;
         public final long textureBytes;
         public final long textureBudget;
         public final List<String> details;
 
-        Result(int checked, int blocked, long textureBytes, long textureBudget, List<String> details) {
+        Result(int checked, int blocked, int nativeChecked, long textureBytes, long textureBudget,
+                List<String> details) {
             this.checked = checked;
             this.blocked = blocked;
+            this.nativeChecked = nativeChecked;
             this.textureBytes = textureBytes;
             this.textureBudget = textureBudget;
             this.details = details;
@@ -61,7 +65,15 @@ public final class PackGuardEnforcer {
         public String summary() {
             return "checked " + checked + ", blocked " + blocked + ", textures "
                     + (textureBytes / PackGuardPolicy.MIB) + " MiB of "
-                    + (textureBudget / PackGuardPolicy.MIB) + " MiB";
+                    + (textureBudget / PackGuardPolicy.MIB) + " MiB, engine " + engine();
+        }
+
+        /**
+         * Which inspector answered. Named rather than inferred so a device run can prove the native
+         * core is live instead of the Java fallback: retiring the fallback depends on this line.
+         */
+        public String engine() {
+            return PackGuardReport.engineName(checked, nativeChecked);
         }
     }
 
@@ -70,10 +82,11 @@ public final class PackGuardEnforcer {
         PackGuardPolicy.Limits limits = PackGuardPolicy.forDevice(budget.ramBytes, budget.heapBytes);
         int checked = 0;
         int blockedCount = 0;
+        int nativeChecked = 0;
         long textureBytes = 0;
         List<String> details = new ArrayList<>();
         if (roots == null) {
-            return new Result(0, 0, 0, limits.maxTextureBytes, details);
+            return new Result(0, 0, 0, 0, limits.maxTextureBytes, details);
         }
         for (File root : roots) {
             if (root == null || !root.isDirectory()) continue;
@@ -81,6 +94,7 @@ public final class PackGuardEnforcer {
                 RootResult result = enforceRoot(root, budget, limits);
                 checked += result.checked;
                 blockedCount += result.blocked;
+                nativeChecked += result.nativeCount;
                 textureBytes += result.textureBytes;
                 details.addAll(result.details);
                 writeReport(root, result, limits);
@@ -88,7 +102,8 @@ public final class PackGuardEnforcer {
                 AppLog.warnOnce(TAG, "enforce-" + root.getName(), "PackGuard could not scan a root", t);
             }
         }
-        return new Result(checked, blockedCount, textureBytes, limits.maxTextureBytes, details);
+        return new Result(checked, blockedCount, nativeChecked, textureBytes,
+                limits.maxTextureBytes, details);
     }
 
     private static RootResult enforceRoot(File root, PackGuardInspector.DeviceBudget budget,
@@ -114,6 +129,7 @@ public final class PackGuardEnforcer {
             PackGuardReport report = PackGuardInspector.inspect(pack, budget);
             if (report == null) continue;
             result.checked++;
+            if (PackGuardReport.ENGINE_NATIVE.equals(report.engine)) result.nativeCount++;
             if (report.isBlocked()) {
                 blocked.add(uuid);
                 result.blocked++;
@@ -308,6 +324,7 @@ public final class PackGuardEnforcer {
         try {
             report.put("checked", result.checked);
             report.put("blocked", result.blocked);
+            report.put("native_checked", result.nativeCount);
             report.put("texture_bytes", result.textureBytes);
             report.put("texture_budget", limits.maxTextureBytes);
             report.put("per_pack_budget", limits.perPackTextureBytes);
@@ -353,6 +370,7 @@ public final class PackGuardEnforcer {
     private static final class RootResult {
         int checked;
         int blocked;
+        int nativeCount;
         long textureBytes;
         final List<String> details = new ArrayList<>();
     }

@@ -257,11 +257,24 @@ must leave the tree green. "Device" means the Mobilebox phone with a Bedrock APK
 
 - **S5.1** Move ZIP/JSON validation and SHA-256/Ed25519 checks to BerryAPI (`Package`,
   `CosmeticPackLoader`, `sigpack`, `inflate`, `crypto`). The launcher calls native and keeps policy.
-- **S5.2** Retire `PackGuardNative`'s Java fallback once the native path is proven; keep
-  `PackGuardPolicy` as the user-facing rule set.
-- **S5.3** Add an asset-hash binding if the current surface lacks one.
+- **S5.2 (engine line shipped)** Retire `PackGuardNative`'s Java fallback once the native path is
+  proven. Proof is now observable instead of assumed: every report carries `engine`
+  (`native`/`java`), `PackGuardEnforcer.Result.engine()` names the winner, the summary and the
+  Diagnostics line end with `engine native|java|mixed|none`, and `packguard_report.json` records
+  `native_checked`. Delete `PackGuardInspector.inspectJava` only after a device run shows
+  `engine native`; until then the fallback is the path the JVM tests exercise.
+- **S5.3 (specified, not implemented)** The surface has no content hash — `libcaramel_packguard.so`
+  reports sizes and PNG dimensions, and the IDL has no hash function, so the launcher still hashes
+  in Java (`ModHash`, `CryptoUtils`). The binding to add:
+  `module Package { fn hash(path: string) -> Table }` returning `{ok, sha256, bytes, error}` —
+  SHA-256 over the file's bytes, streamed, refusing anything over the pack size cap; plus
+  `fn hash_tree(path: string) -> Table` returning `{ok, sha256, files, bytes, error}` for
+  directories (sorted relative paths, `name\0size\0sha256` per line, hashed once). Implementing it
+  means rebuilding `libBerryAPI.so` from `Lynxifyy/BerryAPI` with NDK 28.2.13676358, re-syncing the
+  prebuilt, and regenerating the signature table (the lib refuses to run when the build fingerprint
+  does not match). PackGuard then calls it and the Java `MessageDigest` path for packs goes away.
 - **Acceptance (device):** a tampered pack is refused with the same reason as today; a good pack's
-  hash matches the launcher's report.
+  hash matches the launcher's report; Diagnostics reads `engine native`.
 
 ### P6 — Mod-like behaviour as scripts (tick/frame pump + S6.1 HUD shipped; S6.2-S6.3 open)
 

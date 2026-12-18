@@ -51,7 +51,7 @@ public final class PackGuardRuntime {
 
     public static PackGuardEnforcer.Result enforceNow() {
         File[] current = roots;
-        if (current.length == 0) return new PackGuardEnforcer.Result(0, 0, 0, 0, new ArrayList<>());
+        if (current.length == 0) return new PackGuardEnforcer.Result(0, 0, 0, 0, 0, new ArrayList<>());
         // The join watcher runs every two seconds. Inspecting every texture each time would add the
         // very I/O stall PackGuard exists to prevent, so skip a scan when the pack tree and the
         // active lists are unchanged since the last one.
@@ -129,11 +129,14 @@ public final class PackGuardRuntime {
                 JSONObject json = new JSONObject(new JSONTokener(
                         new String(Files.readAllBytes(report.toPath()), StandardCharsets.UTF_8)));
                 if (!found) {
-                    lines.add("Report: checked " + json.optInt("checked", 0)
+                    int checked = json.optInt("checked", 0);
+                    lines.add("Report: checked " + checked
                             + ", blocked " + json.optInt("blocked", 0)
                             + ", textures " + (json.optLong("texture_bytes", 0)
                             / PackGuardPolicy.MIB) + " MiB / "
-                            + (json.optLong("texture_budget", 0) / PackGuardPolicy.MIB) + " MiB");
+                            + (json.optLong("texture_budget", 0) / PackGuardPolicy.MIB) + " MiB"
+                            + ", engine " + PackGuardReport.engineName(checked,
+                            json.optInt("native_checked", 0)));
                     found = true;
                 }
                 JSONArray details = json.optJSONArray("details");
