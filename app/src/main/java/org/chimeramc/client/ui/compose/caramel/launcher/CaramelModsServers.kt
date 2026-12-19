@@ -6,8 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -85,7 +88,15 @@ import org.chimeramc.client.ui.compose.caramel.sp_
 
 private val accents = listOf(C.Blue, C.Caramel, C.Green, Color(0xFF966EFF))
 
-/** The pack's `Page` header: a display title, a subtitle and optional trailing actions. */
+/**
+ * The pack's `Page` header: a display title, a subtitle and optional trailing actions.
+ *
+ * <p>The actions are measured at their natural width, so on a phone-width page a single header
+ * row left the title column a few dozen dp wide — the title wrapped one character per line and the
+ * last action fell off the right edge (seen on the Mods tab at 420 dpi). Below [STACKED_HEADER]
+ * the actions move to their own wrapping row under the title instead.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CaramelPage(
     title: String,
@@ -94,14 +105,37 @@ internal fun CaramelPage(
     body: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f)) {
-                Text(title, style = T.Display)
-                Text(sub, style = T.Body.copy(fontSize = TSize.Small))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth < STACKED_HEADER) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HeaderText(title, sub)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) { actions() }
+                }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    HeaderText(title, sub, Modifier.weight(1f))
+                    actions()
+                }
             }
-            actions()
         }
         body()
+    }
+}
+
+/** Page width below which the header actions wrap under the title rather than sit beside it. */
+private val STACKED_HEADER = 900.dp
+
+@Composable
+private fun HeaderText(title: String, sub: String, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(title, style = T.Display)
+        Text(sub, style = T.Body.copy(fontSize = TSize.Small))
     }
 }
 

@@ -54,3 +54,10 @@ Both are leftovers from the migration to the Compose launcher (the Caramel UI pa
   120 dp tall, which clipped the text at both ends (it now switches to a compact stack under
   150 dp of height, keeps `maxLines` + ellipsis, and has the same
   `verticalScroll`/`heightIn(min = maxHeight)` fallback as the wizard's finish page).
+- **The page header has to survive that phone too.** `CaramelPage`'s header was one `Row` with the
+  title in a `weight(1f)` column and the actions measured at their natural width. On the Mods tab at
+  420 dpi the actions (a 300 dp search field plus three buttons) ate the whole row: the title
+  wrapped one character per line and "Import mod" fell off the right edge. An earlier patch made the
+  last button icon-only, which hid the symptom without fixing the row. Below 900 dp of page width the
+  actions now move to a `FlowRow` under the title, so they wrap instead of squeezing it. Verified on
+  the android-30 x86_64 emulator at 420 dpi (wrapped) and 240 dpi (inline, unchanged).
