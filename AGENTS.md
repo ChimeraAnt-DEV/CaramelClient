@@ -59,6 +59,7 @@ file is missing from the index.
 - [Cosmetics quality overhaul (catalogue, pet rig, lighting, live apply)](docs/agents/cosmetics-quality-overhaul.md)
 - [Combat module empty states](docs/agents/combat-module-empty-states.md)
 - [PvP Suite (V1.1) тАФ four overlay-only modules in the General tab](docs/agents/pvp-suite-four-overlay-only-modules-in-the-general-tab.md)
+- [Player bones: RTTI, vtables, and the vtable-anchored probe](docs/agents/native-player-bones.md)
 - [Native entity/camera feed тАФ what is and is not reachable (verified against 1.26.50.04_RC3, 1.26.60.28 and 1.26.60.30)](docs/agents/native-entity-camera-feed-what-is-and-is-not-reachable.md)
 - [Select Hit touch ordering](docs/agents/select-hit-touch-ordering.md)
 - [Proximity voice chat (core.voice + VoiceChatOverlay)](docs/agents/proximity-voice-chat.md)
