@@ -76,6 +76,32 @@ Many `bl` targets in a disassembly of this library land on **PLT thunks**, not c
 and its neighbours are a run of `b <addr>` stubs. A call target read off a listing is therefore not
 evidence of what was called. Resolve through the GOT before concluding anything about a callee.
 
+## The probe pipeline (start here on a device)
+
+Guessing one offset, rebuilding and launching again is what makes this kind of work expensive. The
+probe replaces that loop with a single run that reports everything it can see.
+
+`pl::cosmetics::BoneProbe` (`include/pl/cosmetics/BoneProbe.hpp`) scans this process's readable
+mappings for the **bone vtable constant** — no object offset is involved — and reports every hit
+with its name (read at `+0x08`), its index (`+0x3c`), whether the hierarchy vtable sits `0x10` bytes
+before it, and the raw `0x40` bytes of the element. The two vtable values come from
+`pl::memory::resolveVtable` at runtime, so no absolute address is baked in.
+
+It is reachable from Java as `PreloaderInput.probePlayerBones()` and printed verbatim in the
+Cosmetics diagnostics report under "Bone locator". A hit list with names means the hierarchy was
+found; `hierarchy=yes` on one entry identifies element 0 and therefore the hierarchy pointer; the raw
+words are what the remaining fields are read from. `0 hit(s)` means no player model was resident —
+be in a world.
+
+Why the constant is a valid anchor: every live element begins with the same vptr, and a libc++
+`std::string` in short form keeps its characters inline, so a real element reads as a printable name
+with a terminator. The probe requires that terminator, because ordinary data holding the constant
+often starts with two or three printable bytes (an address like `0x00007f3a1b2c3d4e` reads as `N=,`).
+
+Tests: `tests/cosmetics/BoneProbeTest.cpp` pins the positive case, the misaligned word, the binary
+name, the hit budget and the name rules, and then plants a bone on the heap and finds it through
+`/proc/self/maps` — the whole path runs on the host, so only the on-device numbers are unverified.
+
 ## Open questions, in the order they block progress
 
 1. **Where does the hierarchy pointer come from at render time?** The render detour currently

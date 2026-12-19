@@ -343,6 +343,15 @@ public class PreloaderInput {
      * always read -1; the array shape is kept so an older report reader still parses it.
      */
     public static native int[] nativeReadRenderDiagnostics();
+
+    /**
+     * Locates the player's live skeletal bones by their vtable constant and returns a report of
+     * every hit: the name, the index, whether the hierarchy was confirmed 16 bytes earlier, and the
+     * raw 0x40-byte element. Needs no object offset, so it is the first rung of the offset ladder;
+     * the raw bytes are what the remaining fields are read from. Empty when the native library is
+     * absent, and "0 hit(s)" means no player model was resident (be in a world).
+     */
+    public static native String nativeProbePlayerBones();
     public static native int nativeRenderHookFailureReason();
 
     /** Tells the native side the display refresh rate, so it can decide vsync lock. */
@@ -954,6 +963,16 @@ public class PreloaderInput {
             return padded;
         } catch (UnsatisfiedLinkError e) {
             return null;
+        }
+    }
+
+    /** The bone-location report, or "" when the native library is absent. */
+    public static String probePlayerBones() {
+        try {
+            String text = nativeProbePlayerBones();
+            return text == null ? "" : text;
+        } catch (UnsatisfiedLinkError e) {
+            return "";
         }
     }
 

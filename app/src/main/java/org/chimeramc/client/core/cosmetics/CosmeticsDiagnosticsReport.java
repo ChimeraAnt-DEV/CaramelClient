@@ -43,6 +43,12 @@ public final class CosmeticsDiagnosticsReport {
          */
         public String deviceModel = "unknown";
         public boolean nativeLoaded;
+
+        /**
+         * The bone-locator report, verbatim. Empty when the native library is absent; "0 hit(s)"
+         * means no player model was resident, not that the build is wrong.
+         */
+        public String boneProbe = "";
         /** The render slot the hook resolved to, or -1 when unknown. */
         public int renderSlot = -1;
         /** 1 = resolved by the render-diagnostic string scan, 0 = by configured index, -1 unknown. */
@@ -175,6 +181,7 @@ public final class CosmeticsDiagnosticsReport {
         in.minecraftVersion = selectedMinecraftVersion(context);
         in.deviceModel = deviceModelText();
 
+        in.boneProbe = PreloaderInput.probePlayerBones();
         int[] diag = PreloaderInput.readRenderDiagnostics();
         in.nativeLoaded = diag != null;
         if (diag != null) {
@@ -459,6 +466,14 @@ public final class CosmeticsDiagnosticsReport {
             b.append(v.lastCrashTruncated ? "(truncated)\n" : "\n");
             b.append(v.lastCrashReport);
             if (!v.lastCrashReport.endsWith("\n")) b.append('\n');
+        }
+        b.append('\n');
+        b.append("Bone locator (vtable-anchored, no offsets guessed):\n");
+        if (v.boneProbe == null || v.boneProbe.isEmpty()) {
+            b.append("  native library not loaded\n");
+        } else {
+            b.append(v.boneProbe);
+            if (!v.boneProbe.endsWith("\n")) b.append('\n');
         }
         b.append('\n');
         b.append("Note: whether cosmetics actually appear in game is unverified on device. This "
