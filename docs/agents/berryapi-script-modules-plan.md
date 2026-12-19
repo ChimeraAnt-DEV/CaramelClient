@@ -540,3 +540,37 @@ S6.1's HUD and the potion macro are the right kind of script and S6.2 (cosmetics
 (`docs/agents/update-list-audit-…`, `native-entity-camera-feed-…`), and until those slots are filled
 the 112 `ENGINE_HOOK`/`SERVER_DECIDED` entries stay badged — S6.3 is therefore a guardrail, not a
 port.
+
+## 5.3 Animator: real, and not connected to anything yet
+
+Probed headlessly through `berry-run` (no game): all 22 `Animator` functions are registered, and the
+clip pipeline works — `add_clip`/`add_key`/`play`/`sample`/`pose`/`save` answer, interpolation is
+linear (`rx` 0→10 between t=0 and t=1 samples as 5 at t=0.5), and the library authors two built-in
+clips at attach: `builtin.cape.flap` (back bone, 2 s, ±12°, z −0.08) and `builtin.aura.spin` (torso,
+3 s, 180°/s, scale 1.1).
+
+Three things follow, and only the first is good news:
+
+1. **The API is complete.** A script can author, play, sample and persist clips today.
+2. **One documented answer is wrong.** `animator.add_key` with an unknown bone *raises*
+   (`unknown bone 'tail'`, `core/script/api_bindings.cpp:2905`) although the IDL says it returns
+   false. A script that branches on the return value dies instead. One-line upstream fix (return
+   false) or a doc fix; either way it is not worked around here.
+3. **Nothing renders the pose.** The library wires the animator in through `AnimatedSkeletonSource`
+   over the host's `playerModelSkeleton_` (`core/client/client.cpp:74-76`), and the only way to
+   install that skeleton is `Cosmetic.set_player_model_hook` — which the sweetloader never calls.
+   Our cosmetics renderer draws from its own `BoneMatrixSource` and never asks for the pose, so
+   `animator.play` today moves a pose nobody reads.
+
+**S6.2 therefore has two routes, and both need a device to verify:**
+
+- **A — install BerryAPI's player-model hook** (`set_player_model_hook(target, reader)`): BerryAPI
+  then resolves *and draws* cosmetics through the animator seam. That deletes our native renderer's
+  role and risks the whole cosmetics pipeline; rejected unless the native path is being retired.
+- **B — export the pose** (`BERRY_AnimatorPose`, a small struct array + size/ABI pins) and apply the
+  offsets in `NativeRenderHook` on top of the bone matrices it already composes. Additive, no change
+  to what draws, but it needs a `libBerryAPI.so` rebuild (NDK 28.2, signature table) and a device
+  run to prove the rig moves.
+
+B is the recommendation. It is the first entry in the next task list; A stays documented as the
+alternative so nobody re-derives it.
