@@ -574,3 +574,41 @@ Three things follow, and only the first is good news:
 
 B is the recommendation. It is the first entry in the next task list; A stays documented as the
 alternative so nobody re-derives it.
+
+## 5.4 The cosmetics blocker is bones, not the renderer choice
+
+Measured on the real 1.26.60.28 `lib/arm64-v8a/libminecraftpe.so` (368,150,880 bytes, extracted
+from `minecraft-26-60-28.apk`, mcpedl `file_id` 7572 — byte-identical to the build in
+`native-cosmetics-seams-verified-offsets.md`).
+
+**Both routes need the same missing input.** `pl::cosmetics::NativeRenderHook` is fail-closed by
+design: with no `BoneMatrixSource` installed it composes no anchor and draws nothing, which is why
+cosmetics are invisible today — not a regression, a missing input. BerryAPI's device path needs the
+same thing from the other side: `PlayerModelHook::Handle(self, entity, ctx)` refreshes its cache
+through a host `PlayerModelBoneReader` whose `boneTransform` is required (`set_player_model_hook`
+returns `BERRY_COSMETIC_BAD_READER` when it is null). So route A (let BerryAPI draw) removes the
+*drawing* code, not the *bone* problem.
+
+**What the binary offers, resolved with the same method `Vtable.cpp` uses** (the resolver reproduces
+the documented `LivePlayerRenderer` vtable exactly — typeinfo `0x15145508`, vtable `0x15144a68`,
+slot 17 → `0xaeaefb4` — so the numbers below are trustworthy):
+
+| name | typeinfo | vtable | slots |
+|---|---|---|---|
+| `LivePlayerRenderer` | `0x15145508` | `0x15144a68` | 19, slot 17 = render `0xaeaefb4` |
+| `SkeletalHierarchyBone` | `0x15213938` | `0x15211b90` | 2 (`0xb869e2c`, `0xb869e4c`) |
+| `SkeletalHierarchy` | `0x15213948` | `0x15211bb0` | 2 (`0xb869e8c`, `0xb869f10`) |
+
+- `Skeleton` is **not a class**: the only `Skeleton` string (`0x45e8931`) sits in an entity-name
+  table (`Piglin\0Pillager\0Shulker\0…\0Skeleton\0…`). Do not chase it.
+- `SkeletalHierarchy` / `SkeletalHierarchyBone` are real polymorphic types, but both vtables hold
+  only a destructor pair — **there is no virtual bone accessor to call**. Bones are read by plain
+  field access inside the render body, so this is a disassembly pass, not a slot lookup.
+- `PlayerModel` / `ModelPart` have no typeinfo at all (non-polymorphic, like `Skin`).
+- The render body is reachable and disassembles; it makes an indirect call through `[x8 + 0xf8]` on
+  its third argument, so the model/actor it draws is passed in, not stored at a fixed offset. That
+  is the thread to pull: recover the call in that body that turns a hierarchy + bone index into a
+  matrix, and call *it* (a pinned address the rules system can carry) rather than reading fields.
+
+**Consequence for the plan.** A vs B is decided *after* a bone accessor exists. Until then both are
+inert, and the next block of work is the disassembly spike on `0xaeaefb4`, not a renderer swap.
