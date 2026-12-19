@@ -502,3 +502,41 @@ Closing that gap is P8:
 Until S8.1–S8.3 existed, a script that "pressed use" was a script that could not act — the
 badge-don't-fake rule from `module-availability-badge-do-not-silently-no-op.md` applies to the
 script catalogue exactly as it applies to the mod catalogue.
+
+## 5.2 The surface, measured (2026-12-13)
+
+`scripts/berry_capability_probe.py` turns the IDL into a measurement instead of a claim: it generates
+a Luau script that checks every declared `fn` for registration and calls the read-only ones through
+the real bindings (`berry-run run --dev`), then writes `docs/BERRYAPI_CAPABILITY_PROBE.md`. Mutating
+functions are registration-only by design — a probe must not write, connect or inject.
+
+Result against the shipped surface (IDL 1.1.0 = `origin/main` `0ce972e`, the commit the bundled
+`libBerryAPI.so` was built from):
+
+| | count |
+|---|---:|
+| declared functions | 506 |
+| **missing from the VM (drift)** | **0** |
+| answered with no game at all | 137 |
+| registered, no service behind it | 57 |
+
+Zero drift is the headline: the IDL and the binary agree function for function. The 57 that do not
+answer are the interesting half, and the reasons are specific:
+
+- `Player.*` (20) → `no level seam bound`. The host fills exactly **one of the twelve seam slots**
+  (`get_local_player`, `BerrySeamProvider.hpp`); `all_entities`, `get_block`, `raycast_*`,
+  `entities_in_*`, `get_time`, `get_biome`, `get_light`, `get_chunk_state` are null, which BerryAPI
+  reads as its fail-closed default.
+- `World.*` (14) and `Entity.*` (10) → the same null slots. `World.block_at` answers `0`, which is
+  "no data", not "air".
+- `Pvp.cps`, `Packets.summary`, `Cosmetic.equipped/equip/unequip/peer`, `Crystal.analyze/arm`,
+  `Hud.tween`, `CombatState.note_click` (argument validation) → need the game loop, a packet
+  capture, an equipped loadout or a valid button name.
+
+**Consequence for the plan.** `CombatState` (26/26), `Pvp`, `Render`, `Perf`, `Hud`, `Ui`, `Mod`,
+`Input`, `Events`, `Server`, `Chat`, `Screen`, `Inventory`, `Fs`, `Audio`, `Package` answer today, so
+S6.1's HUD and the potion macro are the right kind of script and S6.2 (cosmetics animation through
+`Animator`) is reachable. World/entity reading is **not** a scripting problem: it is the seam work
+(`docs/agents/update-list-audit-…`, `native-entity-camera-feed-…`), and until those slots are filled
+the 112 `ENGINE_HOOK`/`SERVER_DECIDED` entries stay badged — S6.3 is therefore a guardrail, not a
+port.
