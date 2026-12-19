@@ -32,6 +32,8 @@ Usage
     tools/verify-binary path/to/libminecraftpe.so [--rules resources/preloader/preloader_signature_rules_source.json]
     tools/verify-binary lib.so --json                 # machine-readable summary
     tools/verify-binary lib.so --version 1.26.33.1    # override the version label
+    tools/verify-binary lib.so --typeinfo SkeletalHierarchy        # typeinfo, vtable, slots
+    tools/verify-binary lib.so --xref 0x2fca24b                    # code that materialises a VA
 
 Exit code is 0 when the file parsed, 2 when it could not be read/parsed. A "not found" finding
 is normal on a stripped build and is not a failure.
@@ -336,6 +338,102 @@ class Elf:
         return lines
 
 
+# ---------------------------------------------------------------------------
+# RTTI/vtable and cross-reference queries
+# ---------------------------------------------------------------------------
+#
+# These answer the two questions a rules entry needs when a class has no exported symbol: which
+# vtable belongs to this type, and which code materialises this address. Both work from the
+# relocation table and the instruction stream alone, so a stripped build is enough.
+
+
+def decode_adrp(word, pc):
+    """Return the page VA an ADRP at ``pc`` targets, or None when ``word`` is not an ADRP."""
+    if (word & 0x9F000000) != 0x90000000:
+        return None
+    immlo = (word >> 29) & 0x3
+    immhi = (word >> 5) & 0x7FFFF
+    imm = (immhi << 2) | immlo
+    if imm & (1 << 20):
+        imm -= 1 << 21
+    return (pc & ~0xFFF) + (imm << 12)
+
+
+def decode_page_offset(word):
+    """Return ``(kind, byte_offset)`` for an ADD-imm or 64-bit LDR-imm, else None.
+
+    ``kind`` is ``"add"`` or ``"ldr"``. This is the second half of the ADRP + ADD/LDR pair the
+    compiler emits to materialise an absolute address.
+    """
+    if (word & 0xFF800000) == 0x91000000:
+        imm12 = (word >> 10) & 0xFFF
+        shift = (word >> 22) & 1
+        return "add", imm12 << (12 if shift else 0)
+    if (word & 0xFFC00000) == 0xF9400000:
+        imm12 = (word >> 10) & 0xFFF
+        return "ldr", imm12 * 8
+    return None
+
+
+def xrefs(elf, target_va, window=4):
+    """Code VAs that materialise ``target_va`` through ADRP + ADD/LDR.
+
+    A plain ``ADRP``/``ADD`` pair is what the compiler emits for a symbol address; ``ADRP``/``LDR``
+    is the GOT form. Both are reported because a typeinfo reached through the GOT is still reached.
+    """
+    text = elf.by_name.get(".text")
+    if not text:
+        return []
+    page, off = target_va & ~0xFFF, target_va & 0xFFF
+    base = text["addr"]
+    out = []
+    try:
+        import numpy as np  # optional: the pure-Python path is ~50x slower on a 300 MB .text
+        words = np.frombuffer(elf.mm[text["offset"]:text["offset"] + text["size"]], dtype="<u4")
+        is_adrp = ((words.astype(np.uint64) & np.uint64(0x9F000000)) == np.uint64(0x90000000))
+        candidates = np.nonzero(is_adrp)[0]
+    except Exception:
+        words = None
+        candidates = range(text["size"] // 4)
+    for i in candidates:
+        i = int(i)
+        pc = base + i * 4
+        word = int(words[i]) if words is not None else struct.unpack_from("<I", elf.mm, text["offset"] + i * 4)[0]
+        if decode_adrp(word, pc) != page:
+            continue
+        rd = word & 0x1F
+        for j in range(1, window + 1):
+            k = i + j
+            if k >= text["size"] // 4:
+                break
+            nxt = int(words[k]) if words is not None else struct.unpack_from("<I", elf.mm, text["offset"] + k * 4)[0]
+            if ((nxt >> 5) & 0x1F) != rd:
+                continue
+            dec = decode_page_offset(nxt)
+            if dec and dec[1] == off:
+                out.append(base + k * 4)
+    return out
+
+
+def describe_typeinfo(elf, name):
+    """Resolve one class name to its typeinfo, vtable and slots, with the evidence."""
+    name_va, ti_va = elf.typeinfo_va(name)
+    row = {"name": name, "name_va": name_va, "typeinfo_va": ti_va, "vtable": None, "slots": []}
+    if ti_va is None:
+        return row
+    ap = elf.vtable_address_point(ti_va)
+    if ap is None:
+        return row
+    row["vtable"] = ap - 2 * POINTER_SIZE
+    # The vtable ends at the first slot with no relocation: past that point the reader would walk
+    # into the next object's data, which is also full of pointers.
+    for i, target in elf.vtable_slots(ap):
+        if target is None:
+            break
+        row["slots"].append((i, target))
+    return row
+
+
 def _find_objdump():
     candidates = [
         os.environ.get("LLVM_OBJDUMP"),
@@ -627,11 +725,28 @@ def main(argv=None):
     parser.add_argument("--version", help="override the version label for the rules entry")
     parser.add_argument("--rules", help="path to the bundled preloader signature rules JSON")
     parser.add_argument("--json", action="store_true", help="emit the summary as JSON")
+    parser.add_argument("--typeinfo", action="append", default=[], metavar="CLASS",
+                        help="resolve a class name to its typeinfo, vtable and slots (repeatable)")
+    parser.add_argument("--xref", action="append", default=[], metavar="HEX",
+                        help="list code addresses that materialise this VA (repeatable)")
     args = parser.parse_args(argv)
 
     if not os.path.exists(args.library):
         print("no such file: %s" % args.library, file=sys.stderr)
         return 2
+    if args.typeinfo or args.xref:
+        elf = Elf(args.library)
+        for name in args.typeinfo:
+            row = describe_typeinfo(elf, name)
+            print("%s: name=%s typeinfo=%s vtable=%s slots=%d" % (
+                name, _h(row["name_va"]), _h(row["typeinfo_va"]), _h(row["vtable"]), len(row["slots"])))
+            for idx, target in row["slots"]:
+                print("  slot %2d -> %s" % (idx, _h(target)))
+        for value in args.xref:
+            va = int(value, 16)
+            hits = xrefs(elf, va)
+            print("%s: %d refs %s" % (_h(va), len(hits), " ".join(_h(h) for h in hits[:40])))
+        return 0
     try:
         result = analyze(args.library, args.version, args.rules)
     except ValueError as exc:
