@@ -380,6 +380,23 @@ public final class BerryApi {
         }
     }
 
+    /**
+     * True when {@code libBerryAPI.so} is loaded into this process, which is what makes its JNI
+     * surface resolve at all.
+     *
+     * <p>The launcher process never loads it — the sweetloader {@code dlopen}s it when a game
+     * session starts — so every call here answers the fail-closed default there. Diagnostics uses
+     * this to say "not loaded in this process" instead of reporting a failure that never happened.
+     */
+    public static boolean isLoadedInProcess() {
+        try {
+            nativeIsAvailable();
+            return true;
+        } catch (UnsatisfiedLinkError e) {
+            return false;
+        }
+    }
+
     /** Whether BerryAPI reports a live hook backend. False when absent or its own attach failed. */
     public static boolean isAttached() {
         try {

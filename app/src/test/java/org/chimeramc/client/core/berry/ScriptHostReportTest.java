@@ -1,6 +1,7 @@
 package org.chimeramc.client.core.berry;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -36,25 +37,33 @@ public class ScriptHostReportTest {
 
     @Test
     public void absentLibrarySaysAbsentAndNothingElse() {
-        List<String> lines = ScriptHostReport.lines(false, false, "");
+        List<String> lines = ScriptHostReport.lines(false, false, false, "");
         assertEquals(1, lines.size());
-        assertTrue(lines.get(0).contains("absent"));
+        assertTrue(lines.get(0).contains("not loaded in this process"));
         assertEquals(ScriptHostReport.State.ABSENT,
                 ScriptHostReport.stateOf(false, false, ScriptHostReport.parse("")));
+    }
+
+    @Test
+    public void aLoadedLibraryThatReportsUnavailableIsNotCalledAbsent() {
+        List<String> lines = ScriptHostReport.lines(true, false, false, "");
+        assertEquals(1, lines.size());
+        assertTrue(lines.get(0).contains("loaded, reports unavailable"));
+        assertFalse(lines.get(0).contains("not loaded"));
     }
 
     @Test
     public void allZeroStatusInTheLauncherIsNotStartedNotLoaded() {
         assertEquals(ScriptHostReport.State.NOT_STARTED,
                 ScriptHostReport.stateOf(true, true, ScriptHostReport.parse(IDLE)));
-        List<String> lines = ScriptHostReport.lines(true, true, IDLE);
+        List<String> lines = ScriptHostReport.lines(true, true, true, IDLE);
         assertTrue(lines.get(1).contains("hooks: attached"));
         assertTrue(lines.get(2).contains("not started"));
     }
 
     @Test
     public void loadedScriptNamesItselfAndItsWork() {
-        List<String> lines = ScriptHostReport.lines(true, true, LOADED);
+        List<String> lines = ScriptHostReport.lines(true, true, true, LOADED);
         assertTrue(lines.get(2).contains("loaded"));
         assertTrue(lines.get(2).contains("caramel-bootstrap 1.0.0"));
         assertTrue(lines.get(3).contains("60 tick(s), 120 frame(s)"));
@@ -64,7 +73,7 @@ public class ScriptHostReportTest {
     public void failureOutranksLoaded() {
         assertEquals(ScriptHostReport.State.FAULTED,
                 ScriptHostReport.stateOf(true, true, ScriptHostReport.parse(FAULTED)));
-        List<String> lines = ScriptHostReport.lines(true, true, FAULTED);
+        List<String> lines = ScriptHostReport.lines(true, true, true, FAULTED);
         assertTrue(lines.get(2).contains("faulted"));
         assertTrue(lines.get(2).contains("attempt to index nil"));
     }
@@ -73,7 +82,7 @@ public class ScriptHostReportTest {
     public void suspensionIsReportedAsSuspended() {
         assertEquals(ScriptHostReport.State.SUSPENDED,
                 ScriptHostReport.stateOf(true, true, ScriptHostReport.parse(SUSPENDED)));
-        assertTrue(ScriptHostReport.lines(true, true, SUSPENDED).get(2).contains("suspended"));
+        assertTrue(ScriptHostReport.lines(true, true, true, SUSPENDED).get(2).contains("suspended"));
     }
 
     @Test
@@ -86,6 +95,6 @@ public class ScriptHostReportTest {
     @Test
     public void garbageCountsDoNotThrow() {
         String garbage = "loaded=1\nticks=many\nframes=?\n";
-        assertTrue(ScriptHostReport.lines(true, true, garbage).get(3).contains("0 tick(s), 0 frame(s)"));
+        assertTrue(ScriptHostReport.lines(true, true, true, garbage).get(3).contains("0 tick(s), 0 frame(s)"));
     }
 }

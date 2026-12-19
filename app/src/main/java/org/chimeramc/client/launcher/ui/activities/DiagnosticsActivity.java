@@ -83,9 +83,11 @@ public class DiagnosticsActivity extends BaseActivity {
     private void appendScriptHost() {
         append("");
         append("BerryAPI");
-        boolean available = BerryApi.isAvailable();
+        boolean loadedInProcess = BerryApi.isLoadedInProcess();
+        boolean available = loadedInProcess && BerryApi.isAvailable();
         boolean attached = available && BerryApi.isAttached();
-        for (String line : ScriptHostReport.lines(available, attached, BerryApi.scriptStatus())) {
+        for (String line : ScriptHostReport.lines(loadedInProcess, available, attached,
+                BerryApi.scriptStatus())) {
             append(line);
         }
     }

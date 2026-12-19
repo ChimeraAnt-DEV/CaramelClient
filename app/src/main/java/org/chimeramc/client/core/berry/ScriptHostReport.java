@@ -65,12 +65,19 @@ public final class ScriptHostReport {
         return State.FAULTED;
     }
 
-    /** The lines the Diagnostics screen prints under its "BerryAPI" heading. */
-    public static List<String> lines(boolean available, boolean attached, String statusLines) {
+    /**
+     * The lines the Diagnostics screen prints under its "BerryAPI" heading.
+     *
+     * <p>The library's presence in *this* process is stated separately from whether it is usable:
+     * conflating the two made the launcher print "libBerryAPI.so did not load" on every device,
+     * because the launcher process never loads it — the sweetloader does that at session start.
+     */
+    public static List<String> lines(boolean loadedInProcess, boolean available, boolean attached,
+            String statusLines) {
         Map<String, String> status = parse(statusLines);
         State state = stateOf(available, attached, status);
         List<String> out = new ArrayList<>();
-        out.add("library: " + (available ? "loaded" : "absent (libBerryAPI.so did not load)"));
+        out.add(libraryLine(loadedInProcess, available));
         if (available) {
             out.add("hooks: " + (attached ? "attached" : "not attached"));
         }
@@ -101,6 +108,13 @@ public final class ScriptHostReport {
                     + parseLong(status.get("frames")) + " frame(s)");
         }
         return out;
+    }
+
+    /** One line stating whether the library is in this process and, if so, whether it is usable. */
+    public static String libraryLine(boolean loadedInProcess, boolean available) {
+        if (available) return "library: loaded";
+        if (loadedInProcess) return "library: loaded, reports unavailable";
+        return "library: not loaded in this process (the host loads with a game session)";
     }
 
     private static String describe(String name, String version) {
