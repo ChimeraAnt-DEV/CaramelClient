@@ -13,9 +13,12 @@ local failed = false
 -- path, which stays the oracle: clamps, the rest after a burst, and the same use press. The
 -- script cannot pick a hotbar slot (the API has no slot write), so the player selects the
 -- potion slot and the macro presses use; that is the plain burst, not the slot-cycling rapid one.
+-- These literals are PotionMacroPlan's constants and are asserted against it on the JVM
+-- (PotionMacroScriptParityTest); changing one here without changing the oracle fails the build.
 local MAX_THROWS = 8
 local MIN_CADENCE_MS = 60
 local MAX_CADENCE_MS = 1000
+local DEFAULT_CADENCE_MS = 120
 local REST_MS = 400
 
 local macro = {
@@ -23,7 +26,7 @@ local macro = {
     armed = false,
     left = 0,
     total = 0,
-    cadence = 0.13,
+    cadence = 0.12,
     wait = 0,
     rest = 0,
     held = false,
@@ -68,7 +71,7 @@ local function macro_setup()
     mod.add_toggle(handle, "enabled", "Enabled", true)
     mod.add_keybind(handle, "trigger", "Trigger", "V")
     mod.add_slider(handle, "throws", "Throws per burst", 1, MAX_THROWS, 3)
-    mod.add_slider(handle, "cadence", "Cadence (ms)", MIN_CADENCE_MS, MAX_CADENCE_MS, 130)
+    mod.add_slider(handle, "cadence", "Cadence (ms)", MIN_CADENCE_MS, MAX_CADENCE_MS, DEFAULT_CADENCE_MS)
 end
 
 local function clamp(n, lo, hi, fallback)
@@ -80,7 +83,7 @@ end
 
 local function macro_start()
     local throws = clamp(mod.number(macro.handle, "throws"), 1, MAX_THROWS, 3)
-    local cadence = clamp(mod.number(macro.handle, "cadence"), MIN_CADENCE_MS, MAX_CADENCE_MS, 130)
+    local cadence = clamp(mod.number(macro.handle, "cadence"), MIN_CADENCE_MS, MAX_CADENCE_MS, DEFAULT_CADENCE_MS)
     macro.left = throws
     macro.total = throws
     macro.cadence = cadence / 1000
@@ -125,7 +128,9 @@ local function macro_frame(dt)
         if macro.left == 0 then
             macro.status = "potion macro sent " .. fmt(macro.total)
             macro.armed = false
-            macro.rest = math.max(REST_MS / 1000, (macro.total * macro.cadence) * 1.5)
+            -- PotionMacroPlan.restAfter: the span from the first press to the last, times 1.5,
+            -- floored at REST_MS. A burst of one has no span, so the floor decides.
+            macro.rest = math.max(REST_MS / 1000, ((macro.total - 1) * macro.cadence) * 1.5)
             return
         end
         macro.wait = macro.wait + macro.cadence

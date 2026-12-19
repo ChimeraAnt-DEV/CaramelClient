@@ -488,6 +488,11 @@ Closing that gap is P8:
   `main.luau` sends the burst through `intent.request("use_input")` with the same clamps and the
   same rest, and the manifest now carries the `input` grant. Rapid mode cannot be ported yet — the
   API has no hotbar-slot write — so the dialog stays until a `select_slot` intent exists.
+  **The "same rest" claim was false until 2026-12-19:** the script rested for `throws × cadence`
+  while `restAfter` rests for the span between the first and last press (`(throws - 1) × cadence`),
+  and its default cadence was 130 ms against the plan's 120 ms. Both are now the oracle's values,
+  and `PotionMacroScriptParityTest` reads the script's literals and its rest expression and fails
+  the build when either parts from `PotionMacroPlan` again.
 - **S8.5** Verify on device with a Bedrock APK: the burst's throw count matches the plan, the game's
   own log shows ordinary use, and the macro stops when the script is disabled. **Open:** this
   container cannot run arm64 guests (the emulator refuses them on an x86_64 host), so it needs an
