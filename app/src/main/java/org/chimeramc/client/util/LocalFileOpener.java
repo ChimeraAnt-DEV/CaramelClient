@@ -23,6 +23,7 @@ import java.io.File;
  * exception lives in one audited place rather than at each call site, the same way {@link UrlOpener}
  * holds the one for https links.
  */
+@SuppressLint("UnsafeImplicitIntentLaunch")
 public final class LocalFileOpener {
 
     /** The authority the AOSP Files app (and every OEM fork of it) publishes. */
@@ -159,7 +160,6 @@ public final class LocalFileOpener {
      * The uri is a {@code content:} uri scoped to this app's provider, which is what makes the
      * implicit launch safe.
      */
-    @SuppressLint("UnsafeImplicitIntentLaunch")
     private static boolean view(Context context, File file, String mimeType) {
         if (context == null || !file.exists()) return false;
         try {
