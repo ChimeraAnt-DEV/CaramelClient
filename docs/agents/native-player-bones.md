@@ -98,6 +98,11 @@ Why the constant is a valid anchor: every live element begins with the same vptr
 with a terminator. The probe requires that terminator, because ordinary data holding the constant
 often starts with two or three printable bytes (an address like `0x00007f3a1b2c3d4e` reads as `N=,`).
 
+The walker reads `/proc/self/maps` and skips file-backed mappings (any pathname starting with `/`),
+because a bone object is never in one and the libraries are the bulk of the address space. Without
+that skip the byte budget can expire inside the libraries before the anonymous heap is reached,
+which is not hypothetical: it is what `BoneProbeTest` reported on CI while passing on a dev box.
+
 Tests: `tests/cosmetics/BoneProbeTest.cpp` pins the positive case, the misaligned word, the binary
 name, the hit budget and the name rules, and then plants a bone on the heap and finds it through
 `/proc/self/maps` — the whole path runs on the host, so only the on-device numbers are unverified.
