@@ -19,7 +19,7 @@ def run_tests() -> int:
     api_version, modules = b.parse(b.IDL.read_text(encoding="utf-8"))
     assert api_version == "1.1.0", f"unexpected script API version: {api_version}"
     assert len(modules) == 35, f"expected 35 modules, parsed {len(modules)}"
-    assert sum(len(m.functions) for m in modules) == 505, "function count drifted from the IDL"
+    assert sum(len(m.functions) for m in modules) == 506, "function count drifted from the IDL"
 
     names = {m.name for m in modules}
     for expected in ("Input", "Intent", "Touch", "Hud", "Packets", "Mod"):

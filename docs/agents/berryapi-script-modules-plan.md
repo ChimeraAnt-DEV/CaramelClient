@@ -37,7 +37,7 @@ BerryAPI's replay/governor/cosmetic C surfaces. The script API is bundled but ne
 
 ## 2. What the script API can do (IDL 1.1.0)
 
-35 modules, **505 functions** (section 2.1 is the generated count), 16 event channels. Every call is
+35 modules, **506 functions** (section 2.1 is the generated count), 16 event channels. Every call is
 capability-gated and runs on a dedicated script worker under `ScriptLimits` (200 000 instructions,
 8 MiB, 100 ms per invocation). A fault isolates and refuses further calls until reload; hot reload
 hands state across; `await` resumes on the script thread.
@@ -148,7 +148,7 @@ would create a **second native runtime** beside one that already does the job. R
 | `core/replay` (53 files) | Java engine + UI, plus a partial `BerryApi` C-surface binding | **BerryAPI native replay**; keep the UI | BerryAPI has `replay_service`, `replay_format`, `replay_capture`, `replay_review`, `replay_camera`, `record`, `session_recorder`. Rust would duplicate it. |
 | `core/voice` (20 files) | Java codec/jitter/mixer/transport | **BerryAPI native voice**; keep UI/consent/blocklist | BerryAPI has `VoiceCodec` (IMA ADPCM), capture/playback seams, `VoiceService`, `voice_relay`, `voice_secure_transport`. |
 | `core/packguard` + cosmetics parsing (84 cosmetic files) | Java ZIP/JSON/hash checks + native helper | **BerryAPI `Package`/`CosmeticPackLoader`/`sigpack`/`inflate`/crypto** | One verifier, one hash implementation, already tested. |
-| Mod-like behaviour (HUD, PvP, overlays, input macros, cape animation) | Java + hand-written native modules with offsets | **Luau scripts** | No offsets, hot reload, capability-gated, 505-function surface. |
+| Mod-like behaviour (HUD, PvP, overlays, input macros, cape animation) | Java + hand-written native modules with offsets | **Luau scripts** | No offsets, hot reload, capability-gated, 506-function surface. |
 | Genuinely hot, non-existent binding | — | **BerryAPI C++ binding** (one native runtime) | Add it where the profiler proves a script misses budget; do not add a parallel Rust `.so`. |
 | Launcher-side offline work (replay transcode, pack hashing outside the game) | Java | Rust **only if measured** | Rust already exists for `.universe`/`.singularity`; reuse that workspace, do not start a third runtime. |
 
