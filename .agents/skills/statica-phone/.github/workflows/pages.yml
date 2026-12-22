@@ -1,0 +1,37 @@
+name: Publish static site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish web/site to gh-pages
+        env:
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          set -e
+          rm -rf /tmp/gh-deploy
+          git clone -q --depth 1 --branch gh-pages "$URL" /tmp/gh-deploy || { \
+            GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 "$URL" /tmp/gh-deploy; \
+            git -C /tmp/gh-deploy checkout -q --orphan gh-pages; }
+          rm -rf /tmp/gh-deploy/*
+          cp -r web/site/. /tmp/gh-deploy/
+          cd /tmp/gh-deploy
+          git config user.name "Lynxifyy"
+          git config user.email "Lynxifyy@proton.me"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing new to publish"
+            exit 0
+          fi
+          git commit -q -m "Publish site to GitHub Pages"
+          git push -q origin HEAD:gh-pages

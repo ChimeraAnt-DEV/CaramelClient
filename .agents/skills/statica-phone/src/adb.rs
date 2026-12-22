@@ -1,0 +1,326 @@
+use std::path::PathBuf;
+use std::process::{Command, Output, Stdio};
+
+use crate::util;
+
+#[derive(Clone)]
+pub struct Adb {
+    pub serial: String,
+    pub path: PathBuf,
+}
+
+pub struct DeviceInfo {
+    pub serial: String,
+    pub state: String,
+}
+
+pub fn adb_path() -> PathBuf {
+    util::sdk_root().join("platform-tools/adb")
+}
+
+/// Host CPU architecture (`x86_64`, `aarch64`, ...). Used to reject emulator
+/// guests the bundled QEMU cannot execute.
+pub fn host_arch() -> &'static str {
+    std::env::consts::ARCH
+}
+
+/// True when this host can run x86/x86_64 system images under the SDK emulator.
+pub fn host_is_x86() -> bool {
+    matches!(host_arch(), "x86" | "x86_64")
+}
+
+pub fn parse_emulator_port(serial: &str) -> Option<u16> {
+    serial.strip_prefix("emulator-")?.parse().ok()
+}
+
+/// `host[:port]` -> `host:port`, defaulting to adb's 5555.
+pub fn normalize_target(target: &str) -> String {
+    if target.contains(':') || target.starts_with("emulator-") || target.contains('/') {
+        target.to_string()
+    } else {
+        format!("{target}:5555")
+    }
+}
+
+/// Attach to a device adb can already reach (physical phone, Redroid/Waydroid
+/// container, another emulator). Returns the serial to pass to `--serial`.
+pub fn connect(target: &str) -> Result<String, String> {
+    let path = adb_path();
+    if !path.is_file() {
+        return Err(format!(
+            "adb not found at {}; run scripts/bootstrap.sh first",
+            path.display()
+        ));
+    }
+    let target = normalize_target(target);
+    let out = Command::new(&path)
+        .args(["connect", &target])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("adb connect {target}: {e}"))?;
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let lower = text.to_lowercase();
+    if lower.contains("failed") || lower.contains("cannot") || lower.contains("unable") {
+        return Err(format!("adb connect {target} failed: {}", text.trim()));
+    }
+    Ok(target)
+}
+
+pub fn disconnect(serial: &str) -> Result<String, String> {
+    let path = adb_path();
+    let out = Command::new(&path)
+        .args(["disconnect", serial])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("adb disconnect {serial}: {e}"))?;
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+
+impl Adb {
+    pub fn new(serial: &str) -> Result<Self, String> {
+        let path = adb_path();
+        if !path.is_file() {
+            return Err(format!(
+                "adb not found at {}; run scripts/bootstrap.sh first",
+                path.display()
+            ));
+        }
+        Ok(Self {
+            serial: serial.to_string(),
+            path,
+        })
+    }
+
+    pub fn base(&self) -> Command {
+        let mut c = Command::new(&self.path);
+        c.arg("-s").arg(&self.serial);
+        c
+    }
+
+    pub fn output(&self, args: &[&str]) -> Result<Output, String> {
+        let mut c = self.base();
+        c.args(args).stdin(Stdio::null());
+        c.output().map_err(|e| format!("adb {}: {e}", args.join(" ")))
+    }
+
+    pub fn out(&self, args: &[&str]) -> Result<String, String> {
+        let o = self.output(args)?;
+        if !o.status.success() {
+            let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
+            return Err(format!(
+                "adb {} failed: {}",
+                args.join(" "),
+                if err.is_empty() { "exit ".to_string() + &o.status.to_string() } else { err }
+            ));
+        }
+        Ok(String::from_utf8_lossy(&o.stdout).trim().to_string())
+    }
+
+    pub fn try_out(&self, args: &[&str]) -> Option<String> {
+        self.output(args).ok().and_then(|o| {
+            if o.status.success() {
+                Some(String::from_utf8_lossy(&o.stdout).trim().to_string())
+            } else {
+                None
+            }
+        })
+    }
+
+    pub fn sh(&self, cmd: &str) -> Result<String, String> {
+        self.out(&["shell", cmd])
+    }
+
+    pub fn sh_try(&self, cmd: &str) -> Option<String> {
+        self.try_out(&["shell", cmd])
+    }
+
+    pub fn exec_out(&self, args: &[&str]) -> Result<Vec<u8>, String> {
+        let o = self.output(args)?;
+        if !o.status.success() {
+            return Err(format!(
+                "adb {} failed: {}",
+                args.join(" "),
+                String::from_utf8_lossy(&o.stderr).trim()
+            ));
+        }
+        Ok(o.stdout)
+    }
+
+    /// `adb root` restarts adbd; wait for the device to come back.
+    pub fn root(&self) -> Result<String, String> {
+        let out = self.out(&["root"])?;
+        self.wait_reconnect();
+        Ok(out)
+    }
+
+    pub fn reboot(&self) -> Result<(), String> {
+        let _ = self.try_out(&["reboot"]);
+        self.wait_reconnect();
+        Ok(())
+    }
+
+    pub fn unroot(&self) -> Result<String, String> {
+        let out = self.out(&["unroot"])?;
+        self.wait_reconnect();
+        Ok(out)
+    }
+
+    fn wait_reconnect(&self) {
+        for _ in 0..40 {
+            if self.alive() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+    }
+
+    pub fn alive(&self) -> bool {
+        self.try_out(&["get-state"]).as_deref() == Some("device")
+    }
+
+    /// Host -> guest socket forwarding (`adb forward tcp:8080 tcp:8080`).
+    pub fn forward(&self, local: &str, remote: &str) -> Result<String, String> {
+        self.out(&["forward", local, remote])
+    }
+
+    /// Guest -> host socket forwarding (`adb reverse tcp:8080 tcp:8080`), so a
+    /// bundler or MCP bridge on the host is reachable from the app under test.
+    pub fn reverse(&self, remote: &str, local: &str) -> Result<String, String> {
+        self.out(&["reverse", remote, local])
+    }
+
+    /// `adb shell -t` with inherited stdio: a real PTY the operator can type in.
+    pub fn interactive_shell(&self, command: Option<&str>) -> Result<i32, String> {
+        let mut c = self.base();
+        c.arg("shell").arg("-t");
+        if let Some(cmd) = command {
+            c.arg(cmd);
+        }
+        let status = c
+            .stdin(Stdio::inherit())
+            .stdout(Stdio::inherit())
+            .stderr(Stdio::inherit())
+            .status()
+            .map_err(|e| format!("adb shell -t: {e}"))?;
+        Ok(status.code().unwrap_or(1))
+    }
+
+    /// Spawn a long-lived adb command whose stdout can be read line by line
+    /// (logcat --follow, screenrecord streams).
+    pub fn spawn_stream(&self, args: &[&str]) -> Result<std::process::Child, String> {
+        let mut c = self.base();
+        c.args(args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        c.spawn().map_err(|e| format!("adb {}: {e}", args.join(" ")))
+    }
+
+    /// Best-effort emulator shutdown; harmless for physical devices.
+    pub fn emu_kill(&self) -> bool {
+        self.try_out(&["emu", "kill"]).is_some()
+    }
+
+
+    pub fn booted(&self) -> bool {
+        self.sh_try("getprop sys.boot_completed").as_deref() == Some("1")
+    }
+
+    pub fn pid_of(&self, pkg: &str) -> Option<String> {
+        self.sh_try(&format!("pidof {pkg}"))
+            .filter(|s| !s.trim().is_empty())
+            .map(|s| s.split_whitespace().next().unwrap_or("").to_string())
+            .filter(|s| !s.is_empty())
+    }
+
+    /// All key props in one adb round-trip instead of four.
+    pub fn props(&self) -> Props {
+        let raw = self
+            .sh_try("getprop ro.build.version.release; getprop ro.build.version.sdk; getprop ro.product.cpu.abi; getprop ro.product.cpu.abilist; getprop sys.boot_completed")
+            .unwrap_or_default();
+        let mut it = raw.lines().map(|l| l.trim().to_string());
+        Props {
+            release: it.next().unwrap_or_default(),
+            sdk: it.next().unwrap_or_default(),
+            abi: it.next().unwrap_or_default(),
+            abilist: it.next().unwrap_or_default(),
+            boot_completed: it.next().unwrap_or_default(),
+        }
+    }
+}
+
+pub struct Props {
+    pub release: String,
+    pub sdk: String,
+    pub abi: String,
+    pub abilist: String,
+    pub boot_completed: String,
+}
+
+pub fn devices() -> Vec<DeviceInfo> {
+    let path = adb_path();
+    let out = match Command::new(&path)
+        .arg("devices")
+        .stdin(Stdio::null())
+        .output()
+    {
+        Ok(o) => o,
+        Err(_) => return Vec::new(),
+    };
+    let text = String::from_utf8_lossy(&out.stdout);
+    text.lines()
+        .skip(1)
+        .filter(|l| !l.trim().is_empty())
+        .filter_map(|l| {
+            let mut parts = l.split_whitespace();
+            let serial = parts.next()?.to_string();
+            let state = parts.next().unwrap_or("unknown").to_string();
+            Some(DeviceInfo { serial, state })
+        })
+        .collect()
+}
+
+/// Start the adb server once so the first real command does not pay for it.
+pub fn warm_server() {
+    let path = adb_path();
+    if path.is_file() {
+        let _ = Command::new(&path)
+            .arg("start-server")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalizes_targets_with_default_port() {
+        assert_eq!(normalize_target("192.168.1.20"), "192.168.1.20:5555");
+        assert_eq!(normalize_target("phone:5556"), "phone:5556");
+        assert_eq!(normalize_target("emulator-5554"), "emulator-5554");
+    }
+
+    #[test]
+    fn parses_emulator_serials_only() {
+        assert_eq!(parse_emulator_port("emulator-5554"), Some(5554));
+        assert_eq!(parse_emulator_port("192.168.1.20:5555"), None);
+        assert_eq!(parse_emulator_port("R58M12345"), None);
+    }
+
+    #[test]
+    fn host_arch_is_known() {
+        assert!(!host_arch().is_empty());
+    }
+}

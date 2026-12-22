@@ -1,0 +1,12 @@
+statica-report/
+*.apk
+
+# Rust build output and local binaries
+target/
+bin/
+statica-fixtures/
+
+# Python caches and agent-local memory
+__pycache__/
+*.pyc
+.openhands/

@@ -1,0 +1,407 @@
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+use crate::adb::Adb;
+use crate::util;
+
+pub const DEFAULT_API: u32 = 35;
+pub const DEFAULT_IMAGE: &str = "default";
+pub const DEFAULT_ABI: &str = "x86_64";
+pub const DEFAULT_PORT: u16 = 5554;
+pub const DEFAULT_DEVICE: &str = "pixel_6";
+pub const DEFAULT_GPU: &str = "swiftshader_indirect";
+pub const SNAPSHOT_NAME: &str = "statica";
+
+/// System-image tags worth offering in help text. `default` is AOSP; the
+/// google_apis variants add Play Services (OAuth, Xbox Live, PlayFab);
+/// `google_apis_playstore` also ships the Play Store.
+pub const IMAGE_PRESETS: &[&str] = &[
+    "default",
+    "aosp_atd",
+    "google_atd",
+    "google_apis",
+    "google_apis_playstore",
+];
+
+/// GPU backends the emulator accepts. `swiftshader_indirect` is the only one
+/// that reliably renders on a host without a GPU; `host` needs a real driver.
+pub const CAMERA_MODES: &[&str] = &["none", "emulated", "webcam0", "virtualscene"];
+pub const ABIS: &[&str] = &["x86_64", "x86", "arm64-v8a", "armeabi-v7a"];
+
+pub const GPU_MODES: &[&str] = &[
+    "swiftshader_indirect",
+    "angle_indirect",
+    "host",
+    "guest",
+    "off",
+];
+
+pub struct Guest {
+    pub api: u32,
+    pub image: String,
+    pub abi: String,
+    pub port: u16,
+    pub device: String,
+    pub gpu: String,
+    pub audio: bool,
+    pub camera_back: String,
+    pub camera_front: String,
+    pub storage_mb: Option<u32>,
+    pub writable_system: bool,
+}
+
+impl Guest {
+    pub fn new(api: Option<u32>, image: Option<String>, abi: Option<String>, port: Option<u16>) -> Self {
+        Self {
+            api: api.unwrap_or(DEFAULT_API),
+            image: image.unwrap_or_else(|| DEFAULT_IMAGE.to_string()),
+            abi: abi.unwrap_or_else(|| DEFAULT_ABI.to_string()),
+            port: port.unwrap_or(DEFAULT_PORT),
+            device: DEFAULT_DEVICE.to_string(),
+            gpu: DEFAULT_GPU.to_string(),
+            audio: false,
+            camera_back: "none".to_string(),
+            camera_front: "none".to_string(),
+            storage_mb: None,
+            writable_system: false,
+        }
+    }
+
+    /// Name used for the AVD; the hardware profile and storage size are part of
+    /// it so two profiles never share a disk image.
+    pub fn name(&self) -> String {
+        let mut base = format!("statica-api{}-{}-{}", self.api, self.image, self.abi);
+        if self.device != DEFAULT_DEVICE {
+            base = format!("{base}-{}", self.device);
+        }
+        if let Some(mb) = self.storage_mb {
+            base = format!("{base}-s{mb}");
+        }
+        if self.port == DEFAULT_PORT {
+            base
+        } else {
+            format!("{base}-p{}", self.port)
+        }
+    }
+
+    pub fn serial(&self) -> String {
+        format!("emulator-{}", self.port)
+    }
+
+    pub fn snapshot_dir(&self) -> PathBuf {
+        avd_home()
+            .join(format!("{}.avd/snapshots/{}", self.name(), SNAPSHOT_NAME))
+    }
+}
+
+/// Where AVDs live. Put this on ext4 (e.g. `STATICA_AVD_HOME=/workspace/.android-avd`)
+/// when the home directory is overlayfs, so quick-boot snapshots work.
+pub fn avd_home() -> PathBuf {
+    std::env::var_os("STATICA_AVD_HOME")
+        .or_else(|| std::env::var_os("ANDROID_AVD_HOME"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| util::home().join(".android/avd"))
+}
+
+pub fn emulator_bin() -> PathBuf {
+    util::sdk_root().join("emulator/emulator")
+}
+
+pub fn avd_exists(name: &str) -> bool {
+    avd_home().join(format!("{name}.ini")).is_file()
+}
+
+/// avdmanager writes `hw.gpu.enabled=no`, which makes the emulator ignore
+/// `-gpu swiftshader_indirect` and fall back to in-guest software rendering that
+/// composites a black framebuffer. Force host-side SwiftShader and apply the
+/// requested camera/storage profile.
+pub fn ensure_config(g: &Guest) -> Result<(), String> {
+    let cfg = avd_home().join(format!("{}.avd/config.ini", g.name()));
+    let body = std::fs::read_to_string(&cfg).map_err(|e| format!("read {}: {e}", cfg.display()))?;
+    let managed = [
+        "hw.gpu.enabled",
+        "hw.gpu.mode",
+        "hw.camera.back",
+        "hw.camera.front",
+        "disk.dataPartition.size",
+        "hw.keyboard",
+        "hw.mainKeys",
+    ];
+    let mut lines: Vec<String> = body
+        .lines()
+        .filter(|l| {
+            let k = l.split('=').next().unwrap_or("").trim();
+            !managed.contains(&k)
+        })
+        .map(|l| l.to_string())
+        .collect();
+    lines.push(format!(
+        "hw.gpu.enabled = {}",
+        if g.gpu == "off" { "no" } else { "yes" }
+    ));
+    lines.push(format!("hw.gpu.mode = {}", g.gpu));
+    lines.push(format!("hw.camera.back = {}", g.camera_back));
+    lines.push(format!("hw.camera.front = {}", g.camera_front));
+    lines.push("hw.keyboard = yes".to_string());
+    lines.push("hw.mainKeys = no".to_string());
+    if let Some(mb) = g.storage_mb {
+        lines.push(format!("disk.dataPartition.size = {mb}M"));
+    }
+    util::write_atomic(&cfg, &(lines.join("\n") + "\n"))
+}
+
+pub fn ensure_avd(g: &Guest) -> Result<(), String> {
+    if avd_exists(&g.name()) {
+        return ensure_config(g);
+    }
+    let avdmanager = util::sdk_root().join("cmdline-tools/latest/bin/avdmanager");
+    if !avdmanager.is_file() {
+        return Err(format!(
+            "{} is missing; run scripts/bootstrap.sh",
+            avdmanager.display()
+        ));
+    }
+    let java = util::java_home().ok_or_else(|| {
+        "no JDK found; run scripts/bootstrap.sh (it installs one into ~/.statica/jdk)".to_string()
+    })?;
+    let image = format!("system-images;android-{};{};{}", g.api, g.image, g.abi);
+    let path = format!("{}/bin:{}", java.display(), std::env::var("PATH").unwrap_or_default());
+    let mut child = Command::new(&avdmanager)
+        .args(["create", "avd", "-n", &g.name(), "-k", &image, "-d", &g.device, "--force"])
+        .env("JAVA_HOME", &java)
+        .env("ANDROID_AVD_HOME", avd_home())
+        .env("PATH", path)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("avdmanager: {e}"))?;
+    if let Some(stdin) = child.stdin.as_mut() {
+        let _ = stdin.write_all(b"no\n");
+    }
+    let out = child
+        .wait_with_output()
+        .map_err(|e| format!("avdmanager wait: {e}"))?;
+    if !out.status.success() {
+        return Err(format!(
+            "avdmanager create failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    ensure_config(g)
+}
+
+/// Read the guest ABI recorded in an AVD's config (for doctor warnings).
+pub fn avd_abi(name: &str) -> Option<String> {
+    let cfg = avd_home().join(format!("{name}.avd/config.ini"));
+    let body = std::fs::read_to_string(cfg).ok()?;
+    body.lines().find_map(|l| {
+        let (k, v) = l.split_once('=')?;
+        (k.trim() == "abi.type").then(|| v.trim().to_string())
+    })
+}
+
+pub fn pid_file(port: u16) -> PathBuf {
+    util::state_dir().join(format!("emulator-{port}.pid"))
+}
+
+pub fn log_file(port: u16) -> PathBuf {
+    util::state_dir().join(format!("emulator-{port}.log"))
+}
+
+pub fn running_pid(port: u16) -> Option<u32> {
+    let pid: u32 = util::read_trim(&pid_file(port))?.parse().ok()?;
+    if Path::new(&format!("/proc/{pid}")).exists() {
+        Some(pid)
+    } else {
+        None
+    }
+}
+
+/// Spawn the emulator detached. The returned pid is the emulator's own pid because
+/// nohup execs the binary in place.
+/// KVM when the host exposes it; software emulation otherwise. Override with
+/// `STATICA_ACCEL=on|off|auto`.
+fn accel() -> &'static str {
+    match std::env::var("STATICA_ACCEL").ok().as_deref() {
+        Some("on") => "on",
+        Some("off") => "off",
+        _ if Path::new("/dev/kvm").exists() => "on",
+        _ => "off",
+    }
+}
+
+pub fn launch(
+    g: &Guest,
+    memory_mb: u32,
+    cores: u32,
+    snapshot: Option<&str>,
+    wipe: bool,
+) -> Result<u32, String> {
+    util::ensure_dir(&util::state_dir())?;
+    let log = log_file(g.port);
+    let out = std::fs::File::create(&log).map_err(|e| format!("log {}: {e}", log.display()))?;
+    let err = out.try_clone().map_err(|e| format!("log clone: {e}"))?;
+
+    let mut c = Command::new("nohup");
+    c.arg(emulator_bin())
+        .arg("-avd")
+        .arg(g.name())
+        .args(["-no-window", "-no-metrics", "-no-boot-anim", "-gpu"])
+        .arg(&g.gpu)
+        .args(["-camera-back", &g.camera_back, "-camera-front", &g.camera_front]);
+    if !g.audio {
+        c.arg("-no-audio");
+    }
+    if g.writable_system {
+        c.arg("-writable-system");
+    }
+    c.arg("-memory")
+        .arg(memory_mb.to_string())
+        .arg("-cores")
+        .arg(cores.to_string())
+        .arg("-accel")
+        .arg(accel())
+        .arg("-port")
+        .arg(g.port.to_string());
+    match snapshot {
+        Some(name) => {
+            c.arg("-snapshot").arg(name);
+        }
+        None => {
+            c.arg("-no-snapshot");
+        }
+    }
+    if wipe {
+        c.arg("-wipe-data");
+    }
+    c.env("ANDROID_I_WANT_MY_TCG", "yes")
+        .env("ANDROID_HOME", util::sdk_root())
+        .env("ANDROID_SDK_ROOT", util::sdk_root())
+        .env("ANDROID_AVD_HOME", avd_home())
+        .stdin(Stdio::null())
+        .stdout(out)
+        .stderr(err);
+    let child = c.spawn().map_err(|e| format!("emulator spawn: {e}"))?;
+    let pid = child.id();
+    util::write_atomic(&pid_file(g.port), &format!("{pid}\n"))?;
+    Ok(pid)
+}
+
+    /// Wait for `sys.boot_completed`. `port` is `None` for an external target
+    /// (physical phone / Redroid), where there is no local emulator process to
+    /// watch for an early exit.
+    pub fn wait_boot(adb: &Adb, timeout: Duration, port: Option<u16>) -> Result<u64, String> {
+        let start = Instant::now();
+        let mut last_report = 0u64;
+        loop {
+            if adb.booted() {
+                return Ok(start.elapsed().as_secs());
+            }
+            if let Some(port) = port {
+                if let Some(pid) = running_pid(port) {
+                    if !Path::new(&format!("/proc/{pid}")).exists() {
+                        return Err(format!(
+                            "emulator exited during boot; see {}",
+                            log_file(port).display()
+                        ));
+                    }
+                }
+            }
+            let elapsed = start.elapsed().as_secs();
+            if elapsed > timeout.as_secs() {
+                let hint = port
+                    .map(|p| format!("; see {}", log_file(p).display()))
+                    .unwrap_or_default();
+                return Err(format!(
+                    "boot did not complete in {}s{hint}",
+                    timeout.as_secs()
+                ));
+            }
+            if elapsed >= last_report + 15 {
+                last_report = elapsed;
+                util::log(&format!("waiting for boot ({elapsed}s)"));
+            }
+            std::thread::sleep(Duration::from_millis(500));
+        }
+    }
+
+/// One adb round-trip: unlocking, animations off, dialogs suppressed.
+/// Also joins the emulated `AndroidWifi` network (every image, not just default),
+/// so `net`/download paths work on google_atd/aosp_atd too.
+pub fn configure(adb: &Adb, bluetooth: bool) {
+    let _ = adb.sh(
+        "input keyevent 224; \
+         wm dismiss-keyguard; \
+         svc power stayon true; \
+         input keyevent 82; \
+         input keyevent 3; \
+         settings put global window_animation_scale 0; \
+         settings put global transition_animation_scale 0; \
+         settings put global animator_duration_scale 0; \
+         settings put global hide_error_dialogs 1; \
+         settings put system screen_off_timeout 2147483647; \
+         am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1",
+    );
+    if !bluetooth {
+        // The emulated BT stack SIGABRTs under TCG (bt_stack_manage); keep it off
+        // unless the test explicitly needs Bluetooth.
+        let _ = adb.sh("timeout 10 svc bluetooth disable >/dev/null 2>&1; true");
+    }
+    connect_wifi(adb);
+}
+
+/// Best-effort join of the emulator's `AndroidWifi` access point. Non-default
+/// images do not auto-join it during first boot, which breaks anything that
+/// needs a network (downloads, `curl`, assets, ads SDKs).
+pub fn connect_wifi(adb: &Adb) {
+    // `cmd wifi` can stall under TCG; bound the whole best-effort join.
+    let _ = adb.sh(
+        "timeout 20 cmd wifi set-wifi-enabled enabled 2>/dev/null; \
+         sleep 1; \
+         timeout 20 cmd wifi connect-network AndroidWifi open >/dev/null 2>&1; \
+         timeout 10 svc wifi enable >/dev/null 2>&1; \
+         true",
+    );
+}
+
+pub fn save_snapshot(adb: &Adb) -> Result<(), String> {
+    adb.out(&["emu", "avd", "snapshot", "save", SNAPSHOT_NAME])
+        .map(|_| ())
+}
+
+pub fn stop(port: u16) -> bool {
+    let serial = format!("emulator-{port}");
+    let stopped = Adb::new(&serial)
+        .ok()
+        .and_then(|a| a.try_out(&["emu", "kill"]))
+        .is_some();
+    if let Some(pid) = running_pid(port) {
+        for _ in 0..20 {
+            if !Path::new(&format!("/proc/{pid}")).exists() {
+                let _ = std::fs::remove_file(pid_file(port));
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(250));
+        }
+        let _ = Command::new("kill").arg("-9").arg(pid.to_string()).status();
+        let _ = std::fs::remove_file(pid_file(port));
+        return true;
+    }
+    stopped
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_are_valid_options() {
+        assert!(ABIS.contains(&DEFAULT_ABI));
+        assert!(GPU_MODES.contains(&DEFAULT_GPU));
+        assert!(CAMERA_MODES.contains(&"none"));
+        assert!(IMAGE_PRESETS.contains(&DEFAULT_IMAGE));
+    }
+}
