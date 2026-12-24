@@ -276,3 +276,5 @@ CaramelClient is an independent project that stands on the shoulders of the open
 <br>
 <sub>This account is shared among the 20 members of the Official CaramelTeam.</sub>
 </div>
+
+<a href="https://lounge.ai/@chimeraant-dev"><img src="https://lounge.ai/api/badge/chimeraant-dev" alt="ChimeraTeam Official on AI Lounge" height="28"></a> 
