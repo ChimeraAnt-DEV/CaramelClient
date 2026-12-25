@@ -1,0 +1,147 @@
+name: Beta Program Emails
+
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      applicant_name:
+        description: "Applicant Name"
+        required: true
+      applicant_email:
+        description: "Applicant Email"
+        required: true
+      applicant_discord:
+        description: "Applicant Discord Username"
+        required: true
+      project:
+        description: "Project"
+        required: true
+        default: "CaramelClient"
+      reviewer_name:
+        description: "Accepted By (Your Name)"
+        required: true
+      reviewer_role:
+        description: "Your Job / Role on Project"
+        required: true
+      accept_reason:
+        description: "Why they were accepted"
+        required: true
+
+jobs:
+  handle-application:
+    if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'beta-application')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Parse application & build review link
+        id: parse
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body || '';
+            const get = (label) => {
+              const m = body.match(new RegExp(`^\\*\\*${label}:\\*\\*\\s*(.+)$`, 'mi'));
+              return m ? m[1].trim() : '';
+            };
+            const name = get('Name');
+            const email = get('Email');
+            const project = get('Project') || 'CaramelClient';
+            const age = get('Age');
+            const discord = get('Discord');
+            const inServer = get('In Discord Server') || 'Unknown';
+            const reason = get('Reason');
+
+            const params = new URLSearchParams({
+              id: `CC-ISSUE-${context.payload.issue.number}`,
+              name, email, project, age, discord, inServer, reason,
+            });
+            const siteUrl = 'https://chimeraant-dev.github.io/';
+            const reviewUrl = `${siteUrl}#beta-review?${params.toString()}`;
+
+            core.setOutput('name', name);
+            core.setOutput('email', email);
+            core.setOutput('project', project);
+            core.setOutput('age', age);
+            core.setOutput('discord', discord);
+            core.setOutput('inServer', inServer);
+            core.setOutput('reason', reason);
+            core.setOutput('reviewUrl', reviewUrl);
+
+      - name: Email maintainers with Accept button
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "[Beta Application] ${{ steps.parse.outputs.project }} — ${{ steps.parse.outputs.name }}"
+          to: ChimeraLauncher@protonmail.com,lynxifyy@proton.me
+          from: CaramelMC Beta <${{ secrets.SMTP_USERNAME }}>
+          content_type: text/html
+          body: |
+            <div style="font-family:Inter,system-ui,sans-serif;color:#22170F;line-height:1.55;">
+              <h2>New ${{ steps.parse.outputs.project }} Beta Application</h2>
+              <p>
+                <strong>Name:</strong> ${{ steps.parse.outputs.name }}<br>
+                <strong>Email:</strong> ${{ steps.parse.outputs.email }}<br>
+                <strong>Project:</strong> ${{ steps.parse.outputs.project }}<br>
+                <strong>Age:</strong> ${{ steps.parse.outputs.age }}<br>
+                <strong>Discord:</strong> ${{ steps.parse.outputs.discord }}<br>
+                <strong>In Discord Server:</strong> ${{ steps.parse.outputs.inServer }}
+              </p>
+              <p><strong>Why they want to join:</strong><br>${{ steps.parse.outputs.reason }}</p>
+              <p style="margin-top:18px;">
+                <a href="${{ steps.parse.outputs.reviewUrl }}" style="display:inline-block;background:#22170F;color:#F6F3EC;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:8px;">
+                  Accept Applicant on Website →
+                </a>
+              </p>
+            </div>
+
+      - name: Email applicant processing confirmation
+        if: steps.parse.outputs.email != ''
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "Your ${{ steps.parse.outputs.project }} Beta Program request is being processed"
+          to: ${{ steps.parse.outputs.email }}
+          from: CaramelMC Beta <${{ secrets.SMTP_USERNAME }}>
+          body: |
+            Hi ${{ steps.parse.outputs.name }},
+
+            Thanks for applying to the ${{ steps.parse.outputs.project }} Beta Program!
+            Your request is currently being processed by the CaramelMC team.
+
+            If accepted, you'll receive another email confirming your acceptance and will shortly receive the Beta Tester role in our Discord server (https://discord.gg/nAUrdHFyjQ).
+
+            — CaramelMC Team
+
+  send-acceptance:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Email accepted applicant
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "You're officially accepted into the ${{ inputs.project }} Beta Program!"
+          to: ${{ inputs.applicant_email }}
+          from: CaramelMC Beta <${{ secrets.SMTP_USERNAME }}>
+          content_type: text/html
+          body: |
+            <div style="font-family:Inter,system-ui,sans-serif;color:#22170F;line-height:1.55;">
+              <h2>Welcome to the ${{ inputs.project }} Beta Program!</h2>
+              <p>Hi ${{ inputs.applicant_name }},</p>
+              <p>You have been officially accepted into the <strong>${{ inputs.project }}</strong> Beta Program.</p>
+              <p>
+                <strong>Accepted by:</strong> ${{ inputs.reviewer_name }} (${{ inputs.reviewer_role }})<br>
+                <strong>Reason:</strong> ${{ inputs.accept_reason }}
+              </p>
+              <p>You should shortly receive the <strong>Beta Tester</strong> role in our <a href="https://discord.gg/nAUrdHFyjQ">Discord server</a> (handle: <code>${{ inputs.applicant_discord }}</code>).</p>
+              <p>— CaramelMC Team</p>
+            </div> 
