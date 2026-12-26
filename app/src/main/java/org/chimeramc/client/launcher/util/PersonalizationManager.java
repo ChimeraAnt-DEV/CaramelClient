@@ -230,6 +230,7 @@ public class PersonalizationManager {
         try {
             return BitmapFactory.decodeFile(path);
         } catch (Exception e) {
+            AppLog.warn(TAG, "could not decode customized background bitmap", e);
             return null;
         }
     }
@@ -730,6 +731,7 @@ public class PersonalizationManager {
             working.setPixels(output, 0, w, 0, 0, w, h);
             return working;
         } catch (Exception e) {
+            AppLog.warn(TAG, "could not blur background bitmap", e);
             return null;
         }
     }

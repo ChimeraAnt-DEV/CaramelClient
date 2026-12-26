@@ -9,6 +9,7 @@ import org.chimeramc.client.core.minecraft.MinecraftLauncher;
 import org.chimeramc.client.core.versions.GameVersion;
 import org.chimeramc.client.preloader.SweetLoaderSignatureRulesManager;
 import org.chimeramc.client.util.PlayStoreValidator;
+import org.chimeramc.client.util.AppLog;
 import org.chimeramc.client.core.auth.MsftAccountStore;
 
 import java.io.File;
@@ -27,6 +28,22 @@ import java.io.File;
  * fallback. {@link LaunchProbe#gather} reads it without a fallback for the same reason.
  */
 public final class AndroidLaunchProbe implements LaunchProbe.Source {
+
+    private static final String TAG = "AndroidLaunchProbe";
+    private static final java.util.Set<String> PROBE_FAILURES_LOGGED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * Logs the first failure of a given preflight fact once. The preflight is re-run on every
+     * launch, so a device where a read always fails must not write a log line per launch; the fact
+     * still falls back to its existing fail-closed default.
+     */
+    private static void noteProbeFailure(String fact, Throwable cause) {
+        if (PROBE_FAILURES_LOGGED.add(fact)) {
+            AppLog.warn(TAG, "launch probe '" + fact + "' failed; using its fail-closed default",
+                    cause);
+        }
+    }
 
     private final Context context;
     private final GameVersion version;
@@ -90,6 +107,7 @@ public final class AndroidLaunchProbe implements LaunchProbe.Source {
         } catch (Throwable ignored) {
             // A read that fails is not proof of a bad install; leave it to the other facts rather
             // than accusing the user's Play Store build on the strength of an exception.
+            noteProbeFailure("installedPackageUnreadable", ignored);
             return false;
         }
     }
@@ -140,6 +158,7 @@ public final class AndroidLaunchProbe implements LaunchProbe.Source {
         } catch (Throwable ignored) {
             // An unreadable package is reported as missing game files by gameFilesPresent(), not as
             // an ABI problem; leaving the flag false keeps the message honest.
+            noteProbeFailure("abiIncompatible", ignored);
             return false;
         }
     }
@@ -152,6 +171,7 @@ public final class AndroidLaunchProbe implements LaunchProbe.Source {
         try {
             return !GamePackageManager.isExtractionCacheCurrent(context, version);
         } catch (Throwable ignored) {
+            noteProbeFailure("extractionStale", ignored);
             return false;
         }
     }
@@ -167,6 +187,7 @@ public final class AndroidLaunchProbe implements LaunchProbe.Source {
             return SweetLoaderSignatureRulesManager.describeCoverageFailure(context, version.versionCode)
                     == null;
         } catch (Throwable ignored) {
+            noteProbeFailure("signatureRulesCoverBuild", ignored);
             return true;
         }
     }
@@ -180,6 +201,7 @@ public final class AndroidLaunchProbe implements LaunchProbe.Source {
             return SweetLoaderSignatureRulesManager.installedBuildNewerThanRules(
                     context, version.versionCode);
         } catch (Throwable ignored) {
+            noteProbeFailure("signatureRulesNewerBuild", ignored);
             return false;
         }
     }
@@ -189,6 +211,7 @@ public final class AndroidLaunchProbe implements LaunchProbe.Source {
         try {
             return PlayStoreValidator.isMinecraftInstalled(context);
         } catch (Throwable ignored) {
+            noteProbeFailure("minecraftInstalled", ignored);
             return true;
         }
     }
@@ -199,6 +222,7 @@ public final class AndroidLaunchProbe implements LaunchProbe.Source {
             return org.chimeramc.client.settings.FeatureSettings.getInstance()
                     .isLauncherManagedMcLoginEnabled();
         } catch (Throwable ignored) {
+            noteProbeFailure("signInRequired", ignored);
             return false;
         }
     }
@@ -213,6 +237,7 @@ public final class AndroidLaunchProbe implements LaunchProbe.Source {
             }
             return false;
         } catch (Throwable ignored) {
+            noteProbeFailure("signedIn", ignored);
             return true;
         }
     }

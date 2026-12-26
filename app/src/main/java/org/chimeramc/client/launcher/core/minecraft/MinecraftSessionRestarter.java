@@ -35,6 +35,8 @@ import org.chimeramc.client.util.MainThread;
  */
 public final class MinecraftSessionRestarter {
 
+    private static final String TAG = "MinecraftSessionRestarter";
+
     private static final String PREFS = "minecraft_session_restart";
     private static final String KEY_PENDING = "pending_relaunch";
     private static final String KEY_PENDING_AT = "pending_relaunch_at";
@@ -113,6 +115,7 @@ public final class MinecraftSessionRestarter {
             return requestedAt > 0L
                     && System.currentTimeMillis() - requestedAt <= PENDING_MAX_AGE_MS;
         } catch (Throwable t) {
+            AppLog.warn(TAG, "could not read pending relaunch flag; treating as none", t);
             return false;
         }
     }

@@ -164,6 +164,8 @@ public class VersionManager {
         try {
             return metadataStore.loadOrCreate(metadataDir, defaults);
         } catch (IOException ignored) {
+            AppLog.warn(TAG, "could not load profile metadata; using defaults for "
+                    + defaults.profileId, ignored);
             VersionProfileMetadata metadata = new VersionProfileMetadata();
             metadata.profileId = defaults.profileId;
             metadata.directoryName = defaults.directoryName;
@@ -313,6 +315,7 @@ public class VersionManager {
                 // dialog and releases the flow latch. Extraction streams a several-hundred-megabyte
                 // APK, so an OutOfMemoryError is realistic - and with the latch still set,
                 // attemptRepairLibs refused every later repair for the life of the process.
+                AppLog.warn(TAG, "instance repair failed", e);
                 callback.onRepairFailed(e);
             }
         });
@@ -536,6 +539,7 @@ public class VersionManager {
                     }
             );
         } catch (IOException ignored) {
+            AppLog.warn(TAG, "could not load installed-profile metadata; using defaults", ignored);
             metadata.profileId = LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID;
             metadata.directoryName = LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID;
             metadata.versionName = versionName;
@@ -610,6 +614,7 @@ public class VersionManager {
                         org.chimeramc.client.core.minecraft.ElfLibraryReader.read(gameLib);
                 return info != null && info.getNeeded().contains("libpairipcore.so");
             } catch (Throwable ignored) {
+                AppLog.warn(TAG, "could not read ELF NEEDED from " + gameLib, ignored);
                 return false;
             }
         }
@@ -632,6 +637,7 @@ public class VersionManager {
         try {
             return AbiBitness.INSTANCE.shipsLibrary(apks, "libpairipcore.so");
         } catch (Throwable ignored) {
+            AppLog.warn(TAG, "could not read ABI table from split APKs", ignored);
             return false;
         }
     }
@@ -904,6 +910,7 @@ public class VersionManager {
             updateCachedInstance(version, cached -> cached.displayName = finalDisplayName);
             return true;
         } catch (Exception ignored) {
+            AppLog.warn(TAG, "could not persist display name", ignored);
             return false;
         }
     }
@@ -1174,6 +1181,7 @@ public class VersionManager {
                 if (callback != null)
                     callback.onRenameCompleted(true);
             } catch (Exception e) {
+                AppLog.warn(TAG, "instance rename failed", e);
                 if (callback != null)
                     callback.onRenameFailed(e);
             }
@@ -1237,6 +1245,7 @@ public class VersionManager {
                 if (callback != null)
                     callback.onDeleteCompleted(true);
             } catch (Exception e) {
+                AppLog.warn(TAG, "instance delete failed", e);
                 if (callback != null)
                     callback.onDeleteFailed(e);
             }
