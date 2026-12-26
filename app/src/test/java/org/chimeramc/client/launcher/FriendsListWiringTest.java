@@ -92,6 +92,32 @@ public class FriendsListWiringTest {
     }
 
     @Test
+    public void theFriendsReadDoesNotGoThroughJavaMinecraftServices() {
+        // api.minecraftservices.com/friends needs a Minecraft Services bearer a Bedrock-only
+        // account cannot mint, and it returns Minecraft profile UUIDs where the request split, the
+        // Caramel-user list and the badge are all keyed on Xbox XUIDs. Reading it first is what
+        // stalled the list and made every friend unbadgeable.
+        String activity = read(
+                "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java");
+        assertFalse("the friends screen must not read the Java friends endpoint",
+                activity.contains("fetchMinecraftServices("));
+        assertFalse("the friends read must not mint a Minecraft Services bearer",
+                activity.contains("minecraftServicesBearer("));
+    }
+
+    @Test
+    public void aFollowersOnlyFailureLeavesTheListStanding() {
+        String activity = read(
+                "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java");
+        assertTrue("a loaded list must keep its rows when only the follower read failed",
+                activity.contains("boolean failed = error != null && !hasFriends;"));
+        assertTrue("the follower failure must not blank the friends card",
+                activity.contains("s.setFriendsFailed(failed);"));
+        assertTrue("a reach failure must read as offline, not as an unknown error",
+                activity.contains("lower.contains(\"could not reach\")"));
+    }
+
+    @Test
     public void aFriendWearsTheBadgeOnlyWhenConfirmedOnACaramelChannel() {
         String activity = read(
                 "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java");

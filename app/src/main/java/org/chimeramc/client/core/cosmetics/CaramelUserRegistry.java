@@ -80,10 +80,17 @@ public final class CaramelUserRegistry {
         return out;
     }
 
-    /** The last successfully fetched list, or an empty set when none was ever fetched. */
+    /**
+     * The last successfully fetched list, falling back to the copy shipped in the APK.
+     *
+     * <p>The shipped copy is what a first run has before any fetch has landed, so a device that is
+     * offline (or whose GitHub request is blocked) can still badge a published id. It is the same
+     * document, so the two cannot disagree about who is on it.
+     */
     public static Set<String> ids(Context context) {
         if (context == null) return new LinkedHashSet<>();
         String json = readCache(context);
+        if (json == null) json = readShipped(context);
         if (json == null) return new LinkedHashSet<>();
         return parse(json);
     }
@@ -132,6 +139,21 @@ public final class CaramelUserRegistry {
             return read > 0 ? new String(buffer, 0, read, StandardCharsets.UTF_8) : null;
         } catch (Throwable t) {
             AppLog.warnOnce(TAG, "cache:read", "The cached Caramel user list could not be read", t);
+            return null;
+        }
+    }
+
+    /** The copy in the APK's assets, which is the published document at build time. */
+    private static String readShipped(Context context) {
+        try (InputStream in = context.getAssets().open("launcher/" + CACHE_FILE)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Throwable t) {
+            AppLog.warnOnce(TAG, "shipped:read",
+                    "The shipped Caramel user list could not be read", t);
             return null;
         }
     }

@@ -17,7 +17,8 @@ import org.json.JSONObject;
  *
  * <p>PeopleHub is reached with the {@code http://xboxlive.com} XSTS token the Bedrock auth chain
  * already mints, so no extra consent is needed: the token is the account's own, obtained at sign-in.
- * The call is the standard {@code /users/xuid({xuid})/people} read.
+ * The reads are the social routes ({@code /users/me/people/social} and {@code /people/followers})
+ * with their decorations as path segments, which is the shape PeopleHub serves.
  *
  * <p>The fetch runs on its own single-thread executor and reports back on a caller-supplied callback,
  * so the account screen never blocks on the network. Failures are reported as a reason string rather
@@ -30,7 +31,6 @@ public final class XboxFriendsClient {
         void onResult(List<XboxPeopleHub.Friend> friends, String error);
     }
 
-    private static final int MAX_ITEMS = 100;
     private static final int TIMEOUT_MS = 12_000;
     private static final String NOT_SIGNED_IN =
             "This account is not signed in, so its friends cannot be read.";
@@ -53,7 +53,7 @@ public final class XboxFriendsClient {
             return;
         }
         executor.execute(() -> {
-            Read result = read(XboxPeopleHub.friendsUrl(xuid, MAX_ITEMS), userHash, token);
+            Read result = read(XboxPeopleHub.friendsUrl(), userHash, token);
             callback.onResult(result.people, result.error);
         });
     }
@@ -73,12 +73,12 @@ public final class XboxFriendsClient {
             return;
         }
         executor.execute(() -> {
-            Read following = read(XboxPeopleHub.friendsUrl(xuid, MAX_ITEMS), userHash, token);
+            Read following = read(XboxPeopleHub.friendsUrl(), userHash, token);
             if (following.error != null) {
                 callback.onResult(null, following.error);
                 return;
             }
-            Read followers = read(XboxPeopleHub.followersUrl(xuid, MAX_ITEMS), userHash, token);
+            Read followers = read(XboxPeopleHub.followersUrl(), userHash, token);
             boolean known = followers.error == null;
             callback.onResult(
                     XboxPeopleHub.classify(following.people, followers.people, known),
@@ -89,9 +89,10 @@ public final class XboxFriendsClient {
     /**
      * Reads the official Minecraft Services friends list.
      *
-     * <p>This is the endpoint the game itself uses, authenticated with the account's Minecraft
-     * Services bearer. It is tried before PeopleHub; a null graph with an error tells the caller to
-     * fall back, which keeps an account whose services list is not served on the old path.
+     * <p>The launcher does not read this endpoint for its friends screen: it needs a Minecraft
+     * Services bearer that a Bedrock-only account cannot mint, and it identifies people by Minecraft
+     * profile UUID, which never matches an Xbox XUID - the id the Caramel-user list and the badge
+     * are keyed on. {@link #fetchGraph} reads PeopleHub instead.
      */
     public void fetchMinecraftServices(String bearer, GraphCallback callback) {
         if (bearer == null || bearer.isEmpty()) {
@@ -162,6 +163,8 @@ public final class XboxFriendsClient {
             connection.setRequestProperty("x-xbl-contract-version",
                     XboxPeopleHub.contractVersion());
             connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Accept-Language",
+                    java.util.Locale.getDefault().toLanguageTag());
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
 
@@ -170,16 +173,12 @@ public final class XboxFriendsClient {
                     : connection.getInputStream());
             if (code >= 200 && code < 300) {
                 people = XboxPeopleHub.parsePeople(body);
-            } else if (code == 404) {
-                // PeopleHub answers 404 for a profile that has never opened Xbox social, and for an
-                // account whose id is not its numeric xuid. Neither is a network failure, so show
-                // "no friends yet" instead of an error. Log the route with the id masked, so a wrong
-                // id is still visible in a bug report without printing the token or the full xuid.
-                AppLog.warnOnce("CaramelClient", "XboxFriendsClient:404",
-                        "PeopleHub answered 404 for " + maskXuid(requestUrl)
-                                + "; treating as no friends", null);
-                people = java.util.Collections.emptyList();
             } else {
+                // A 404 is a wrong route or an account Xbox has no social profile for, not "no
+                // friends": reporting it is what made a broken path look like an empty list.
+                AppLog.warnOnce("CaramelClient", "XboxFriendsClient:read:" + code,
+                        "PeopleHub answered " + code + " for " + route(requestUrl)
+                                + ": " + snippet(body), null);
                 String parsed = XboxPeopleHub.parseError(body);
                 error = parsed != null ? parsed : ("Xbox Live returned " + code + ".");
             }
@@ -198,16 +197,18 @@ public final class XboxFriendsClient {
         executor.shutdownNow();
     }
 
-    /** The request route with the xuid reduced to its length, for a log line safe to quote. */
-    private static String maskXuid(String requestUrl) {
+    /** The route of a request without its query, for a log line safe to quote. */
+    private static String route(String requestUrl) {
         if (requestUrl == null) return "<null>";
-        int open = requestUrl.indexOf("xuid(");
-        int close = open < 0 ? -1 : requestUrl.indexOf(')', open);
-        if (open < 0 || close < 0) return requestUrl;
-        String id = requestUrl.substring(open + "xuid(".length(), close);
-        return requestUrl.substring(0, open + "xuid(".length())
-                + "<" + id.length() + " digits>"
-                + requestUrl.substring(close);
+        int query = requestUrl.indexOf('?');
+        return query < 0 ? requestUrl : requestUrl.substring(0, query);
+    }
+
+    /** A bounded error body, so a bug report carries the server's words and not a wall of JSON. */
+    private static String snippet(String body) {
+        if (body == null || body.isEmpty()) return "<empty>";
+        String oneLine = body.replace('\n', ' ').replace('\r', ' ').trim();
+        return oneLine.length() <= 200 ? oneLine : oneLine.substring(0, 200) + "...";
     }
 
     private static String read(java.io.InputStream stream) {

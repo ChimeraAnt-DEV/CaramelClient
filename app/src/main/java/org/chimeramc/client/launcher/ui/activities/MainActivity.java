@@ -415,30 +415,15 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     }
 
     /**
-     * Reads the official Minecraft Services friends list first, then falls back to PeopleHub.
+     * Reads the account's Xbox Live friends from PeopleHub.
      *
-     * <p>{@code api.minecraftservices.com/friends} is the endpoint the game itself uses, and it is
-     * the account's authoritative list. It needs a Minecraft Services bearer rather than the Xbox
-     * Live XSTS token, so one is minted here (off the UI thread). When that read fails — an account
-     * whose services list is not served, or a mint that could not complete — the old PeopleHub path
-     * runs, so a fallback costs a retry and never an empty list with no explanation.
+     * <p>{@code api.minecraftservices.com/friends} is not read here: it needs a Minecraft Services
+     * bearer that a Bedrock-only account cannot mint, and it answers with Minecraft profile UUIDs
+     * where everything downstream (the request split, the Caramel-user list, the badge) is keyed on
+     * Xbox XUIDs. PeopleHub is read with the account's own XSTS token, so no token exchange stands
+     * between a signed-in account and its list.
      */
     private void fetchFriends(MsftAccountStore.MsftAccount account, String[] tokens) {
-        String bearer = MsftAuthManager.minecraftServicesBearer(account);
-        if (bearer == null) {
-            fetchFriendsViaPeopleHub(account, tokens);
-            return;
-        }
-        friendsClient.fetchMinecraftServices(bearer, (graph, error) -> {
-            if (graph == null && error != null) {
-                fetchFriendsViaPeopleHub(account, tokens);
-            } else {
-                runOnUiThread(() -> applyFriendsGraph(graph, error));
-            }
-        });
-    }
-
-    private void fetchFriendsViaPeopleHub(MsftAccountStore.MsftAccount account, String[] tokens) {
         friendsClient.fetchGraph(account.xuid, tokens[0], tokens[1],
                 (graph, error) -> runOnUiThread(() -> applyFriendsGraph(graph, error)));
     }
@@ -454,16 +439,23 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
             addFriendRows(rows, graph.outgoing, CaramelFriendRelation.REQUEST_SENT);
         }
         friendsLoading = false;
-        // A read that came back with a reason did not succeed, so it is retried on the next resume;
-        // only a clean read (even an empty one) marks the account as loaded. A follow-read failure
-        // still returns the friend list, so it counts as loaded with its reason on screen rather
-        // than looping the whole read.
+        // A read that came back with no graph did not succeed, so it is retried on the next resume;
+        // only a read (even an empty one) marks the account as loaded. A failed follow read still
+        // returns the friend list, and losing the request labels must not blank the friends card:
+        // that failure is logged and the list stands on its own.
         friendsLoaded = graph != null;
+        boolean hasFriends = graph != null && !graph.friends.isEmpty();
+        boolean failed = error != null && !hasFriends;
+        if (error != null && !failed) {
+            AppLog.warnOnce(TAG, "friends:followers",
+                    "The follower read failed; the friend list is drawn without the requests: "
+                            + error, null);
+        }
         mutateState(s -> {
             s.setFriends(rows);
-            s.setFriendsFailed(error != null);
+            s.setFriendsFailed(failed);
             s.setFriendsLoading(false);
-            s.setFriendsStatus(error == null ? "" : friendsErrorText(error));
+            s.setFriendsStatus(failed ? friendsErrorText(error) : "");
         });
     }
 
@@ -474,12 +466,12 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
     private String friendsErrorText(String error) {
         String lower = error == null ? "" : error.toLowerCase(java.util.Locale.ROOT);
         if (lower.contains("401") || lower.contains("403") || lower.contains("token")
-                || lower.contains("auth")) {
+                || lower.contains("auth") || lower.contains("not signed in")) {
             return getString(R.string.caramel_friends_sign_in_again);
         }
         if (lower.contains("timeout") || lower.contains("timed out") || lower.contains("network")
                 || lower.contains("connect") || lower.contains("unknown host")
-                || lower.contains("unreachable")) {
+                || lower.contains("unreachable") || lower.contains("could not reach")) {
             return getString(R.string.caramel_friends_offline);
         }
         return getString(R.string.caramel_friends_error);

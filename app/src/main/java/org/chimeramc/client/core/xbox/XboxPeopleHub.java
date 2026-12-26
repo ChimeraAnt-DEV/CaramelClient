@@ -21,6 +21,15 @@ import org.json.JSONObject;
  */
 public final class XboxPeopleHub {
 
+    private static final String PEOPLEHUB = "https://peoplehub.xboxlive.com";
+
+    /**
+     * The decorations the friends screens need: the profile colour and the presence line.
+     *
+     * <p>Names and pictures are on the person object itself; these two add what the rows draw.
+     */
+    private static final String DECORATIONS = "preferredColor,presenceDetail";
+
     private XboxPeopleHub() {
     }
 
@@ -200,18 +209,25 @@ public final class XboxPeopleHub {
         return false;
     }
 
-    /** The PeopleHub URL for the accounts that follow {@code xuid}, capped. */
-    public static String followersUrl(String xuid, int maxItems) {
-        int cap = Math.max(1, Math.min(100, maxItems));
-        return "https://peoplehub.xboxlive.com/users/xuid(" + xuid + ")/people/followers"
-                + "?decoration=preferredColor,presenceDetail&maxItems=" + cap;
+    /**
+     * The PeopleHub URL for the accounts that follow the signed-in account.
+     *
+     * <p>PeopleHub reads decorations as path segments on the social routes. A {@code ?decoration=}
+     * query is not served, and the non-social {@code /users/xuid(...)/people} route answers without
+     * the names and presence these screens draw. The signed-in account is addressed as {@code me}
+     * because the XSTS token already names it.
+     */
+    public static String followersUrl() {
+        return PEOPLEHUB + "/users/me/people/followers/decoration/" + DECORATIONS;
     }
 
-    /** The PeopleHub URL that lists the friends of {@code xuid}, most recent first, capped. */
-    public static String friendsUrl(String xuid, int maxItems) {
-        int cap = Math.max(1, Math.min(100, maxItems));
-        return "https://peoplehub.xboxlive.com/users/xuid(" + xuid + ")/people"
-                + "?decoration=preferredColor,presenceDetail&maxItems=" + cap;
+    /**
+     * The PeopleHub URL that lists the signed-in account's Xbox Live social graph.
+     *
+     * @see #followersUrl()
+     */
+    public static String friendsUrl() {
+        return PEOPLEHUB + "/users/me/people/social/decoration/" + DECORATIONS;
     }
 
     /** The {@code Authorization} header value PeopleHub expects from an XSTS token. */

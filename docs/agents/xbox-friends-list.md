@@ -59,6 +59,37 @@ Not verified on a device: that `/people/followers` is served for a Bedrock accou
 The code degrades to the plain friend list with the error line when it is not, which is the old
 behaviour, so a wrong path costs the request labels and nothing else.
 
+## The list that still never loaded (wrong PeopleHub route, and the Java endpoint)
+
+Even wired up, the card sat on "Friends did not load. Try again." and no friend ever wore the
+Caramel chip. Five separate faults, each now pinned by a test:
+
+- **The PeopleHub URL shape was wrong.** `friendsUrl`/`followersUrl` built
+  `/users/xuid({xuid})/people?decoration=preferredColor,presenceDetail&maxItems=…`. PeopleHub reads
+  decorations as **path segments on the social routes** and serves no query on them, so that shape
+  is rejected or answered without names and presence. They now build
+  `/users/me/people/social/decoration/preferredColor,presenceDetail` and
+  `/users/me/people/followers/decoration/preferredColor,presenceDetail`. The account is `me`
+  because the XSTS token already names it, so the `xuid`/`maxItems` parameters were dropped rather
+  than left looking load-bearing. Requests also send `Accept-Language`, so presence comes back in
+  the player's language.
+- **`api.minecraftservices.com/friends` ran first.** That read needs a Minecraft Services bearer
+  (a Bedrock-to-Java token exchange a Bedrock-only account cannot complete) and it answers with
+  Minecraft **profile UUIDs** where everything downstream — the request split, `CaramelUserRegistry`,
+  `CaramelIdentity`, the badge — is keyed on Xbox **XUIDs**. `MainActivity.fetchFriends` now reads
+  PeopleHub directly; `XboxFriendsClient.fetchMinecraftServices` is kept and documented as *not* on
+  this path, because its ids can never match a friend row.
+- **A 404 was read as "no friends".** `XboxFriendsClient.read` turned every 404 into an empty list,
+  which is how a wrong route looked like an empty social graph. A 404 is now an error carrying the
+  route (query stripped) and a bounded body snippet, so a bug report shows what Xbox said.
+- **`friendsErrorText` did not recognise the client's own wording.** It matched `connect`/`network`
+  but not `Could not reach Xbox Live.`, so an offline read collapsed into the generic "Try again"
+  line. It now maps `could not reach` to the offline string and `not signed in` to the sign-in one.
+- **A follower-only failure blanked the card.** `fetchGraph` returns the friend list *plus* an error
+  when only `/people/followers` failed; `applyFriendsGraph` now fails the card only when the graph
+  is missing or empty (`failed = error != null && !hasFriends`), and logs the follower failure
+  instead of drawing it. Losing the request labels must not lose the friends.
+
 ### The Caramel badge: wire evidence, plus a published list
 
 The chip beside a name is a claim about another person ("this account runs CaramelClient"), so the
@@ -79,3 +110,19 @@ another world. That is half of what the friends screen is for.
 - Tests: `CaramelUserRegistryTest` (both document shapes, normalisation, junk entries, malformed
   document) and the extended `CaramelUserDirectoryTest` (published id earns the badge, unknown and
   blank ids do not).
+
+### What is still missing for the badge
+
+The badge rule is correct and now has real XUIDs to compare against, but
+`resources/launcher/caramel_users.json` holds `"xuids": []`, so the only badge source in practice is
+wire evidence (voice or cosmetic sync) — a friend you have never stood next to in a world is still
+unbadged. Two things changed to make the published list usable when it is populated:
+
+- `CaramelUserRegistry.ids` falls back to the copy **shipped in the APK** (`assets/launcher/…`,
+  because `resources/` is an assets root) when no fetch has landed yet, so a first run that is
+  offline or has GitHub blocked can still badge a published id.
+- A friend row now carries a real Xbox XUID, so an id added to that file actually matches.
+
+Populating it stays an operator action — an id goes in only with its owner's consent. The real fix
+(and what is still open) is a small opt-in presence endpoint that registers a signed-in account's
+XUID, with an opt-out toggle, and is queried in batches for the loaded friends.

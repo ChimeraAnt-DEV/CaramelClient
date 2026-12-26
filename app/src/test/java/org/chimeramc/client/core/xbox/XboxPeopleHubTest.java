@@ -71,12 +71,17 @@ public class XboxPeopleHubTest {
 
     @Test
     public void theUrlAndHeaderAreBuiltCorrectly() {
-        assertEquals("https://peoplehub.xboxlive.com/users/xuid(123)/people"
-                        + "?decoration=preferredColor,presenceDetail&maxItems=100",
-                XboxPeopleHub.friendsUrl("123", 100));
-        // The cap is clamped to a sane range.
-        assertTrue(XboxPeopleHub.friendsUrl("1", 0).endsWith("maxItems=1"));
-        assertTrue(XboxPeopleHub.friendsUrl("1", 999).endsWith("maxItems=100"));
+        // Decorations are path segments on the social route. A "?decoration=..." query is not
+        // served, and the response then carries no names or presence at all.
+        assertEquals("https://peoplehub.xboxlive.com/users/me/people/social"
+                        + "/decoration/preferredColor,presenceDetail",
+                XboxPeopleHub.friendsUrl());
+        assertEquals("https://peoplehub.xboxlive.com/users/me/people/followers"
+                        + "/decoration/preferredColor,presenceDetail",
+                XboxPeopleHub.followersUrl());
+        assertFalse("the social route takes no query",
+                XboxPeopleHub.friendsUrl().contains("?"));
+        assertFalse(XboxPeopleHub.followersUrl().contains("?"));
         assertEquals("XBL3.0 x=hash;token",
                 XboxPeopleHub.authorizationHeader("hash", "token"));
         assertEquals("5", XboxPeopleHub.contractVersion());

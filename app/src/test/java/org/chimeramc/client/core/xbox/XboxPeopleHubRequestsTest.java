@@ -98,10 +98,12 @@ public class XboxPeopleHubRequestsTest {
 
     @Test
     public void theFollowListIsReadFromTheFollowersPath() {
-        String url = XboxPeopleHub.followersUrl("253327479", 500);
-        assertTrue(url, url.startsWith("https://peoplehub.xboxlive.com/users/xuid(253327479)/people/followers"));
-        assertTrue(url, url.contains("maxItems=100"));
-        assertTrue("the friends read keeps its own path",
-                XboxPeopleHub.friendsUrl("253327479", 10).endsWith("/people?decoration=preferredColor,presenceDetail&maxItems=10"));
+        String followers = XboxPeopleHub.followersUrl();
+        assertEquals("https://peoplehub.xboxlive.com/users/me/people/followers"
+                + "/decoration/preferredColor,presenceDetail", followers);
+        assertEquals("the friends read keeps its own path",
+                "https://peoplehub.xboxlive.com/users/me/people/social"
+                        + "/decoration/preferredColor,presenceDetail",
+                XboxPeopleHub.friendsUrl());
     }
 }
