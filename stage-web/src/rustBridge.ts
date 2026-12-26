@@ -186,13 +186,33 @@ interface WasmExports {
   stage_cape_z: () => number;
 }
 
+/**
+ * Reads the wasm bytes. `fetch` is blocked for `file://` URLs by Android WebView, so an XHR with an
+ * arraybuffer response is used; the host enables `allowFileAccessFromFileURLs` for exactly this.
+ */
+function loadBytes(url: string): Promise<ArrayBuffer> {
+  return new Promise((resolve, reject) => {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.responseType = 'arraybuffer';
+      xhr.onload = () => {
+        if (xhr.status === 0 || xhr.status === 200) resolve(xhr.response as ArrayBuffer);
+        else reject(new Error(`wasm status ${xhr.status}`));
+      };
+      xhr.onerror = () => reject(new Error('wasm request failed'));
+      xhr.send();
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
 /** Loads the Rust core's wasm, falling back to {@link JsStage} when it is not present. */
 export async function loadStageCore(seed = 0xc0ffee): Promise<import('./types').StageCore> {
   try {
     const url = new URL('stage_core.wasm', window.location.href).toString();
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('no wasm');
-    const bytes = await res.arrayBuffer();
+    const bytes = await loadBytes(url);
     const { instance } = await WebAssembly.instantiate(bytes, {});
     const e = instance.exports as unknown as WasmExports;
     if (typeof e.stage_init !== 'function') throw new Error('unexpected exports');

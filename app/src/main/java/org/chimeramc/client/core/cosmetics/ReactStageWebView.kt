@@ -48,6 +48,9 @@ class ReactStageWebView(context: Context) : FrameLayout(context) {
             domStorageEnabled = true
             allowFileAccess = true
             allowContentAccess = true
+            // The stage loads its wasm over XHR from file://; WebView requires this for that origin.
+            allowFileAccessFromFileURLs = true
+            allowUniversalAccessFromFileURLs = true
             mediaPlaybackRequiresUserGesture = false
         }
         webView.isVerticalScrollBarEnabled = false
