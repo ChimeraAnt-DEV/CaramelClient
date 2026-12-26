@@ -1,0 +1,13 @@
+[package]
+name = "cos-pack"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Build-time compiler: Blockbench .geo.json + .png -> .caramelcos (CMCS), sharing the stage-core codec."
+
+[dependencies]
+stage-core = { path = "../stage-core" }
+
+[[bin]]
+name = "cos-pack"
+path = "src/main.rs"

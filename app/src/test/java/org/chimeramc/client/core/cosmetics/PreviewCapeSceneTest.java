@@ -85,4 +85,61 @@ public class PreviewCapeSceneTest {
         PreviewCapeScene.addCape(scene, cape(), null);
         assertTrue(scene.faces().isEmpty());
     }
+
+    /** A 64x32 atlas with a distinct colour per pixel, so a UV-mapped face can be checked. */
+    private static int[] authoredAtlas() {
+        int[] a = new int[64 * 32];
+        for (int y = 0; y < 32; y++) {
+            for (int x = 0; x < 64; x++) {
+                a[y * 64 + x] = 0xFF000000 | (x << 8) | y;
+            }
+        }
+        return a;
+    }
+
+    @Test
+    public void anAuthoredCapeIsSixTexturedFacesNotAGridOfFlatCells() {
+        PreviewScene scene = new PreviewScene();
+        PreviewCapeScene.addCape(scene, cape(), settledCloth(), authoredAtlas(), 64, 32, 0.0);
+        // Outer panel, inner panel and the four 1-pixel edge strips: the six faces of a real box.
+        assertEquals("an authored cape is the six faces of a 10x16x1 box", 6, scene.faces().size());
+        for (PreviewScene.Face f : scene.faces()) {
+            assertTrue("every authored face is textured from the sheet", f.atlas != null);
+            assertEquals("a textured face carries no flat colour", 0, f.flatColor);
+        }
+    }
+
+    @Test
+    public void theOuterPanelSamplesTheVisibleBackPanelOfTheSheet() {
+        PreviewScene scene = new PreviewScene();
+        PreviewCapeScene.addCape(scene, cape(), settledCloth(), authoredAtlas(), 64, 32, 0.0);
+        // The outer face is the only face whose UVs sit entirely in the x=12..21 back panel.
+        float uMin = Float.MAX_VALUE, uMax = -Float.MAX_VALUE, vMin = Float.MAX_VALUE,
+                vMax = -Float.MAX_VALUE;
+        boolean found = false;
+        for (PreviewScene.Face f : scene.faces()) {
+            float a = f.uv[0], b = f.uv[2], c = f.uv[1], d = f.uv[5];
+            if (a >= 12f / 64f && b <= 22f / 64f) {
+                found = true;
+                uMin = Math.min(uMin, a); uMax = Math.max(uMax, b);
+                vMin = Math.min(vMin, c); vMax = Math.max(vMax, d);
+            }
+        }
+        assertTrue("no face samples the visible back panel", found);
+        assertEquals(12f / 64f, uMin, 1e-4f);
+        assertEquals(22f / 64f, uMax, 1e-4f);
+        assertEquals(1f / 32f, vMin, 1e-4f);
+        assertEquals(17f / 32f, vMax, 1e-4f);
+    }
+
+    @Test
+    public void anAuthoredCapeKeepsTheVanillaTenBySixteenSlab() {
+        PreviewScene scene = new PreviewScene();
+        PreviewCapeScene.addCape(scene, cape(), settledCloth(), authoredAtlas(), 64, 32, 0.0);
+        float[] bounds = scene.bounds();
+        assertEquals("the authored cape is 10 pixels wide", 10f, bounds[3] - bounds[0], 0.05f);
+        assertEquals("the authored cape is 16 pixels tall", 16f, bounds[4] - bounds[1], 0.2f);
+        assertTrue("the authored slab is one texel thick: " + (bounds[5] - bounds[2]),
+                bounds[5] - bounds[2] <= PreviewCapeScene.THICKNESS_PIXELS + 1.5f);
+    }
 }

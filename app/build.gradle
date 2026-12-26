@@ -618,3 +618,58 @@ if (!uiOnly) {
         dependsOn buildRustEngine, buildRustyCore, buildPackGuard
     }
 }
+
+// The Rust + React character stage: stage-core (wasm32) and stage-web (Vite) publish into
+// src/main/assets/stage, which is already an assets source root so the APK packages them. The built
+// artefacts are committed, so an Android-only build needs neither a wasm toolchain nor Node; pass
+// -PbuildStageCore and/or -PbuildStageWeb to regenerate them from source when those tools exist.
+def stageAssetsDir = layout.projectDirectory.dir('src/main/assets/stage')
+def stageCoreDir = layout.projectDirectory.dir('src/main/rust/stage-core')
+def stageWebDir = rootProject.file('stage-web')
+
+tasks.register('buildStageCore') {
+    description = 'Builds stage-core to wasm32 and copies stage_core.wasm into assets/stage.'
+    group = 'build'
+    onlyIf { project.hasProperty('buildStageCore') }
+    inputs.files(fileTree(stageCoreDir) { include '**/*.rs', '**/Cargo.toml', '**/Cargo.lock' })
+    outputs.file(stageAssetsDir.file('stage_core.wasm'))
+    doLast {
+        def homeCargo = new File(System.getProperty('user.home'), '.cargo/bin/cargo')
+        def cargo = homeCargo.canExecute() ? homeCargo.absolutePath : 'cargo'
+        exec {
+            workingDir stageCoreDir.asFile
+            commandLine cargo, 'build', '--target', 'wasm32-unknown-unknown', '--release'
+        }
+        copy {
+            from new File(stageCoreDir.asFile, 'target/wasm32-unknown-unknown/release/stage_core.wasm')
+            into stageAssetsDir
+        }
+    }
+}
+
+tasks.register('buildStageWeb') {
+    description = 'Builds stage-web with Vite into assets/stage (then restores the wasm).'
+    group = 'build'
+    onlyIf { project.hasProperty('buildStageWeb') }
+    inputs.files(fileTree(stageWebDir) {
+        include 'src/**', 'package.json', 'tsconfig.json', 'vite.config.ts', 'index.html'
+    })
+    outputs.dir(stageAssetsDir)
+    doLast {
+        exec {
+            workingDir stageWebDir
+            commandLine 'npm', 'run', 'build'
+        }
+        // Vite empties outDir, so put the (previously built) wasm back.
+        def wasm = new File(stageCoreDir.asFile, 'target/wasm32-unknown-unknown/release/stage_core.wasm')
+        if (wasm.isFile()) {
+            copy { from wasm; into stageAssetsDir }
+        }
+    }
+}
+
+if (project.hasProperty('buildStageCore') || project.hasProperty('buildStageWeb')) {
+    tasks.matching { it.name == 'preBuild' }.configureEach {
+        dependsOn 'buildStageCore', 'buildStageWeb'
+    }
+}

@@ -132,3 +132,4 @@ file is missing from the index.
 - [Replay: in-game control and the `/replay` command](docs/agents/replay-in-game-control-and-the-replay-command.md)
 - [Native migration: scripts first, BerryAPI second, Rust last (what moves out of Java, in what order)](docs/agents/native-migration-scripts-first-rust-last.md)
 - [Potion macro input injection (why the macro is not a script)](docs/agents/potion-macro-input-injection.md)
+- [BerryAPI cosmetics and the Rust + React stage](docs/agents/berryapi-cosmetics-and-rust-stage.md)

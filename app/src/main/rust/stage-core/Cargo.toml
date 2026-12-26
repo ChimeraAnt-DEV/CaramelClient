@@ -1,0 +1,16 @@
+[package]
+name = "stage-core"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Pure Rust core for the CaramelClient React character stage: skin, rig, idle pose, blink, cape, hit/TNT, particles, world stage, and the .caramelcos decoder."
+
+# A lib, not cdylib-only, so `cargo test` runs the whole core on the host and the WebView build can
+# link the same crate for wasm32-unknown-unknown. No external dependencies: the core stays pure std
+# so it is fast to test and trivial to audit.
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"

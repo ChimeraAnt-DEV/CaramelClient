@@ -30,10 +30,10 @@ import java.util.List;
  * <p>The three decisions that can be wrong are pure and unit-tested: which world is newest, how its
  * name is read, and how a picture's pixels are laid out for the native menu.
  */
-final class LastWorldProvider {
+public final class LastWorldProvider {
 
-    static final int IMAGE_WIDTH = 256;
-    static final int IMAGE_HEIGHT = 144;
+    public static final int IMAGE_WIDTH = 256;
+    public static final int IMAGE_HEIGHT = 144;
     private static final int MAX_NAME_CHARS = 48;
 
     private LastWorldProvider() {
@@ -53,21 +53,26 @@ final class LastWorldProvider {
     }
 
     /** What the card shows. */
-    static final class Info {
-        final String name;
-        final String line1;
-        final String line2;
-        final byte[] rgba;   // IMAGE_WIDTH x IMAGE_HEIGHT, or null when the world has no picture
-        final int width;
-        final int height;
+    public static final class Info {
+        public final String name;
+        public final String line1;
+        public final String line2;
+        /** IMAGE_WIDTH x IMAGE_HEIGHT, or null when the world has no picture. */
+        public final byte[] rgba;
+        public final int width;
+        public final int height;
+        /** The world's save folder ({@code minecraftWorlds/<id>}), for a stage that wants more. */
+        public final File worldDir;
 
-        Info(String name, String line1, String line2, byte[] rgba, int width, int height) {
+        public Info(String name, String line1, String line2, byte[] rgba, int width, int height,
+                    File worldDir) {
             this.name = name;
             this.line1 = line1;
             this.line2 = line2;
             this.rgba = rgba;
             this.width = width;
             this.height = height;
+            this.worldDir = worldDir;
         }
     }
 
@@ -113,7 +118,7 @@ final class LastWorldProvider {
      * The card for {@code profileId}, or null when the instance has no world yet. Reads files and
      * decodes a picture, so it must not run on the game's main thread.
      */
-    static Info find(Context context, String profileId) {
+    public static Info find(Context context, String profileId) {
         try {
             List<WorldEntry> worlds = new ArrayList<>();
             for (File root : LauncherStorage.getCandidateGameDataDirs(context, profileId, true)) {
@@ -136,7 +141,7 @@ final class LastWorldProvider {
                     ? context.getString(R.string.mod_menu_last_world_hours, PlaytimeManager.formatPlaytime(played))
                     : "";
             return new Info(name, line1, line2, decodePicture(new File(world.dir, "world_icon.jpeg")),
-                    IMAGE_WIDTH, IMAGE_HEIGHT);
+                    IMAGE_WIDTH, IMAGE_HEIGHT, world.dir);
         } catch (Throwable t) {
             AppLog.warnOnce("LastWorldProvider", "find", "Could not read the last world", t);
             return null;

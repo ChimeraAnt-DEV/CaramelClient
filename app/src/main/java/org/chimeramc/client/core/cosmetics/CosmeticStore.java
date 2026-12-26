@@ -87,6 +87,22 @@ public final class CosmeticStore {
         prefs.edit().putString(KEY_PET, petId == null ? CosmeticCatalog.NONE : petId).apply();
     }
 
+    /**
+     * The equipped cosmetic ids (cape, accessory, pet), skipping any left at
+     * {@link CosmeticCatalog#NONE}. Read by the character stage so its chips show the same set the
+     * tiles do.
+     */
+    public java.util.List<String> equippedIds() {
+        java.util.List<String> ids = new java.util.ArrayList<>(3);
+        String cape = getEquippedCapeId();
+        if (!CosmeticCatalog.NONE.equals(cape)) ids.add(cape);
+        String accessory = getEquippedAccessoryId();
+        if (!CosmeticCatalog.NONE.equals(accessory)) ids.add(accessory);
+        String pet = getEquippedPetId();
+        if (!CosmeticCatalog.NONE.equals(pet)) ids.add(pet);
+        return ids;
+    }
+
     /** The ids the player has starred, in the order they were starred. */
     public Set<String> getFavourites() {
         Set<String> stored = prefs.getStringSet(KEY_FAVOURITES, null);

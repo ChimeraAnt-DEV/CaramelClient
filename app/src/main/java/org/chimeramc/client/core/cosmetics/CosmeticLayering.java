@@ -20,11 +20,14 @@ public final class CosmeticLayering {
     /** The body box's back face, in model pixels; anything less than this is behind the player. */
     public static final float BODY_BACK_Z = -2f;
 
-    /** Where the cape hangs, in model pixels, matching the simulator's anchor plane. */
-    public static final float CAPE_Z = -2.4f;
+    /**
+     * Where the cape hinges, in model pixels: flush with the body's back face so the shoulder seam
+     * has no gap. The simulated resting lean separates the hem, not a fixed standoff.
+     */
+    public static final float CAPE_Z = -2.05f;
 
     /** Where the wings sit, in model pixels: behind the cape so they fan out from under it. */
-    public static final float WINGS_Z = -2.9f;
+    public static final float WINGS_Z = -2.35f;
 
     private CosmeticLayering() {
     }

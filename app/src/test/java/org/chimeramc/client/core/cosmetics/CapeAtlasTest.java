@@ -79,4 +79,30 @@ public class CapeAtlasTest {
                 CapeAtlas.sample(atlas, 64, 32, 0.9f, 0.9f));
         assertTrue(CapeAtlas.PANEL_WIDTH > 1 && CapeAtlas.PANEL_HEIGHT > 1);
     }
+
+    @Test
+    public void theUvRectsMatchTheOfficialCapeBoxLayout() {
+        // 64x32 cape box unwrap: [right 1][front 10][left 1][back 10] across, [top 1][body 16][bottom 1] down.
+        assertRect(CapeAtlas.FACE_OUTER, 12, 1, 10, 16);
+        assertRect(CapeAtlas.FACE_INNER, 1, 1, 10, 16);
+        assertRect(CapeAtlas.EDGE_LEFT, 0, 1, 1, 16);
+        assertRect(CapeAtlas.EDGE_RIGHT, 11, 1, 1, 16);
+        assertRect(CapeAtlas.EDGE_TOP, 1, 0, 10, 1);
+        assertRect(CapeAtlas.EDGE_BOTTOM, 11, 0, 10, 1);
+    }
+
+    @Test
+    public void theEdgeStripsJoinThePanelsWithoutAColumnGap() {
+        // The left panel ends at x=10 inclusive, the right strip starts at x=11, the back panel at 12.
+        assertEquals(CapeAtlas.FACE_INNER.x + CapeAtlas.FACE_INNER.w, CapeAtlas.EDGE_RIGHT.x);
+        assertEquals(CapeAtlas.EDGE_RIGHT.x + CapeAtlas.EDGE_RIGHT.w, CapeAtlas.FACE_OUTER.x);
+        assertEquals(CapeAtlas.EDGE_LEFT.x + CapeAtlas.EDGE_LEFT.w, CapeAtlas.FACE_INNER.x);
+    }
+
+    private static void assertRect(CapeAtlas.UvRect r, int x, int y, int w, int h) {
+        assertEquals(x, r.x);
+        assertEquals(y, r.y);
+        assertEquals(w, r.w);
+        assertEquals(h, r.h);
+    }
 }

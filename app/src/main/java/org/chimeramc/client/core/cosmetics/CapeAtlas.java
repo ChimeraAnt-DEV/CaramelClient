@@ -15,6 +15,18 @@ package org.chimeramc.client.core.cosmetics;
  */
 public final class CapeAtlas {
 
+    /** A rectangle of texels in the sheet, in pixels. */
+    public static final class UvRect {
+        public final int x, y, w, h;
+
+        public UvRect(int x, int y, int w, int h) {
+            this.x = x;
+            this.y = y;
+            this.w = w;
+            this.h = h;
+        }
+    }
+
     /** The visible panel's left column in the sheet. */
     public static final int PANEL_X = 12;
     /** The visible panel's top row in the sheet. */
@@ -23,6 +35,24 @@ public final class CapeAtlas {
     public static final int PANEL_WIDTH = 10;
     /** The panel's height in pixels (the vanilla 16-px cape). */
     public static final int PANEL_HEIGHT = 16;
+
+    /**
+     * The official Minecraft 64x32 cape box UV layout, for a 10(w) x 16(h) x 1(d) box at uv [0,0]:
+     * {@code [right 1][front 10][left 1][back 10]} across, {@code [top 1][body 16][bottom 1]} down.
+     *
+     * <p>{@link #FACE_OUTER} is the back panel — x=12..21 — which is the surface a viewer sees from
+     * behind the player and the panel {@link CapeTexturePainter} paints the artwork into, so the
+     * preview and the in-game texture show the same art. {@link #FACE_INNER} is the panel pressed
+     * against the player's back. The four one-pixel strips wrap the slab's silhouette; sampling them
+     * instead of one flat colour is what keeps the sides reading as the cape's own design rather
+     * than a hardcoded tint.
+     */
+    public static final UvRect FACE_OUTER = new UvRect(12, 1, 10, 16);
+    public static final UvRect FACE_INNER = new UvRect(1, 1, 10, 16);
+    public static final UvRect EDGE_LEFT = new UvRect(0, 1, 1, 16);
+    public static final UvRect EDGE_RIGHT = new UvRect(11, 1, 1, 16);
+    public static final UvRect EDGE_TOP = new UvRect(1, 0, 10, 1);
+    public static final UvRect EDGE_BOTTOM = new UvRect(11, 0, 10, 1);
 
     private CapeAtlas() {
     }
