@@ -15,7 +15,7 @@ import org.junit.Test;
 public class CapeGeometryTest {
 
     @Test
-    public void theCapeIsATenBySixteenByOneSlabOnTheBody() {
+    public void theCapeIsATenBySixteenByOneSlabOnTheBody() throws Exception {
         JSONObject root = new JSONObject(CapeGeometry.capeGeometryJson());
         JSONObject geometry = root.getJSONArray("minecraft:geometry").getJSONObject(0);
         JSONObject description = geometry.getJSONObject("description");
@@ -45,7 +45,7 @@ public class CapeGeometryTest {
     }
 
     @Test
-    public void theEmptyCarveOutStillDrawsNothing() {
+    public void theEmptyCarveOutStillDrawsNothing() throws Exception {
         JSONObject root = new JSONObject(CapeGeometry.emptyGeometryJson());
         JSONArray bones = root.getJSONArray("minecraft:geometry").getJSONObject(0)
                 .getJSONArray("bones");
