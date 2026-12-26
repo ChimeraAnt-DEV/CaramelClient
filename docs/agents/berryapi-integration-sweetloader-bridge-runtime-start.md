@@ -26,16 +26,18 @@ The Java surface is `org.chimeramc.client.preloader.BerryApi` (file under
 | world seam | 112 | 8 | `SeamMirror` == 112, `kHostSeamAbiVersion` == 8 |
 | replay     | 144 | 2 | `ReplayApiMirror` == 144, `kHostReplayAbiVersion` == 2 |
 | governor   |  48 | 1 | `GovernorApiMirror` == 48, `kHostGovernorAbiVersion` == 1 |
-| cosmetic   | 160 | 1 | `CosmeticApiMirror` == 160, `kHostCosmeticAbiVersion` == 1 |
+| cosmetic   | 168 | 2 | `CosmeticApiMirror` == 168, `kHostCosmeticAbiVersion` == 2 |
 
 A mismatch is refused by a number (`MirrorMatches`), so a layout drift can never be bound through.
 
 **Bundled binaries.** `libBerryAPI.so` is a prebuilt from `Lynxifyy/BerryAPI` `main`
-(`bc4a267`, "harden audit findings and animate every cape by default"), built with
-`tools/build-android.sh`. That commit bumped the *script* API to 1.1.0 and added
-`Cosmetic.set_cape_physics` / `Cosmetic.cape_physics` to `api/berry.idl`, and grew the C++
-`cosmetic.h`; the C ABI headers (`seam.h`, `replay_c.h`, `governor_c.h`, `cosmetic_c.h`)
-and the 29 `BERRY_*` exports are unchanged, so the mirrors above need no edit.
+(`512585a`, "own the .caramelcos binary format and a real cape mesh"), built with
+`tools/build-android.sh` for `arm64-v8a` against NDK 28.2.13676358 (API 28). That commit
+adds the `.caramelcos` (`CMCS`) loader and the real `10x16x1` cape mesh, and appends
+`load_caramelcos` to `BerryCosmeticApi`, bumping `BERRY_COSMETIC_ABI_VERSION` to 2. The
+sweetloader mirror therefore moved to 168 / `kHostCosmeticAbiVersion` 2; every other C
+ABI header is unchanged. The build exports 36 `BERRY_*` symbols (the previous set plus
+`BERRY_LoadCaramelCos`).
 
 `libdobby.so` is built from the Dobby snapshot vendored in BerryAPI, with the missing
 `DobbyGetVersion` definition added (`docs/patches/dobby-get-version.patch`). BerryAPI's

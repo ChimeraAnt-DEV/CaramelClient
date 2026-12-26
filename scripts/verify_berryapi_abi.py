@@ -104,8 +104,8 @@ EXPECTED_GOVERNOR_STRUCT_SIZE = 48
 # (pl::berry::CosmeticApiMirror); the struct size, the surface ABI and the bone-reader struct size
 # are the numbers the sweetloader compares before it reads a single function pointer, so a drift here
 # leaves the launcher's cosmetics screen silently dark.
-EXPECTED_COSMETIC_ABI = 1
-EXPECTED_COSMETIC_STRUCT_SIZE = 160
+EXPECTED_COSMETIC_ABI = 2
+EXPECTED_COSMETIC_STRUCT_SIZE = 168
 EXPECTED_COSMETIC_BONE_READER_STRUCT_SIZE = 32
 
 # (symbol, expected value, human description) checked by decoding the function's

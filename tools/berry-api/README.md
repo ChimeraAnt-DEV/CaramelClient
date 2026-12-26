@@ -1,7 +1,7 @@
 # The BerryAPI script IDL, vendored
 
 `berry.idl` is a byte-for-byte copy of `api/berry.idl` from `Lynxifyy/BerryAPI`
-(`feat/host-tick-frame-pump`, commit `6870bd4`). It is vendored so the capability table in
+(`main`, commit `512585a`; unchanged since `6870bd4`). It is vendored so the capability table in
 `docs/agents/berryapi-script-modules-plan.md` can be regenerated and checked in CI without a
 network fetch or a BerryAPI checkout.
 

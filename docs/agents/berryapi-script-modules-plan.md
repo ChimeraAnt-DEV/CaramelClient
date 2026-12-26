@@ -2,7 +2,7 @@
 
 This note answers one question: **the launcher claims BerryAPI scripting, but does it use it, what can
 the script host actually do, and what should move where?** It is grounded in the bundled
-`libBerryAPI.so` (BerryAPI `bc4a267`, version 2.0.0, `BERRY_ABI_VERSION` 9), its exported symbols, the
+`libBerryAPI.so` (BerryAPI `512585a`, version 2.0.0, `BERRY_ABI_VERSION` 9), its exported symbols, the
 sweetloader bridge at `caf08954`, and `api/berry.idl` on BerryAPI `main` (script API 1.1.0).
 
 ## Verdict in one paragraph
@@ -27,7 +27,7 @@ exists, delete the Java duplicates, and write mod behaviour as Luau scripts** in
 | Only the C surfaces are bound | `BerryApiBridge.cpp` resolves `BERRY_Inject`, world seam, replay, governor, cosmetic. **No `BERRY_InjectWithConfig`.** | partial |
 | The script host exists in the binary | `core/script/luau_vm.cpp`, `loader.cpp`, `host.cpp`, `manifest.cpp`, `reload.cpp`, `async.cpp`; exported C++ symbols include `BerryClient::LoadScript`, `ScriptLoader`, `ScriptHost` | present |
 | The script host has a C ABI | `libBerryAPI.so` exports `BERRY_ScriptStatus` / `BERRY_ScriptReload` / `BERRY_PresentPending`, mirrored by `BerryApiBridge.cpp` | present |
-| The config can already point at a script dir | `include/berry/config.h` at `bc4a267`: `enable_client`, `dev_mode`, `script_directory`, `script_anchor_key`, `script_data_directory`, `local_player_id` | ready |
+| The config can already point at a script dir | `include/berry/config.h` at `512585a`: `enable_client`, `dev_mode`, `script_directory`, `script_anchor_key`, `script_data_directory`, `local_player_id` | ready |
 | The engine already ticks the client | `core/lifecycle/engine.cpp`: `OnGameTick` calls `client_->Tick(tick)`; `OnFrame` brackets `BeginFrame`/`EndFrame` | ready |
 | Loading uses no per-capability approval | `core/client/client.cpp`: `loader_->Load(dir, script, &outcome, nullptr)` → declared capabilities are granted as-is | security decision |
 | One script per client | `BerryClient` owns one `LoadedScript`; BerryAPI's own `FLARIAL.md` lists multi-script as the top gap | upstream gap |
