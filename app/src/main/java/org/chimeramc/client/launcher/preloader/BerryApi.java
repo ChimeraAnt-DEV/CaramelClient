@@ -1,5 +1,7 @@
 package org.chimeramc.client.preloader;
 
+import org.chimeramc.client.util.AppLog;
+
 /**
  * Bridge to the bundled BerryAPI native runtime ({@code libBerryAPI.so}).
  *
@@ -13,6 +15,23 @@ package org.chimeramc.client.preloader;
  * feature that depends on BerryAPI is greyed out rather than appearing to work.
  */
 public final class BerryApi {
+
+    private static final String TAG = "BerryApi";
+    private static final java.util.concurrent.atomic.AtomicBoolean LINK_FAILURE_LOGGED =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    /**
+     * Logs the first native-surface failure once, with the throwing call's stack. Later calls stay
+     * quiet so a screen that polls an absent library does not flood logcat; the feature still stays
+     * fail-closed because every caller returns its own default.
+     */
+    private static void noteUnavailable(Throwable cause) {
+        if (LINK_FAILURE_LOGGED.compareAndSet(false, true)) {
+            AppLog.warn(TAG,
+                    "BerryAPI native surface unavailable; dependent features stay fail-closed",
+                    cause);
+        }
+    }
 
     /** Capability bits, mirroring {@code pl::berry::Capability}. */
     public static final int CAP_LIBRARY_LOADED = 1;
@@ -39,6 +58,7 @@ public final class BerryApi {
         try {
             return nativeReplayAvailable();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -48,6 +68,7 @@ public final class BerryApi {
         try {
             return nativeReplayLoaded();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -63,6 +84,7 @@ public final class BerryApi {
             long[] v = nativeReplayInfo();
             return v != null && v.length == 8 ? v : null;
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return null;
         }
     }
@@ -77,6 +99,7 @@ public final class BerryApi {
             long[] v = nativeReplayPlayback();
             return v != null && v.length == 5 ? v : null;
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return null;
         }
     }
@@ -86,6 +109,7 @@ public final class BerryApi {
         try {
             return nativeReplayLoad(bytes);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return 1; // not attached
         }
     }
@@ -95,6 +119,7 @@ public final class BerryApi {
         try {
             return nativeReplayPlay();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return 1;
         }
     }
@@ -104,6 +129,7 @@ public final class BerryApi {
         try {
             return nativeReplaySeek(tick);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return 1;
         }
     }
@@ -112,6 +138,7 @@ public final class BerryApi {
         try {
             nativeReplaySetSpeed(speed);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             reportUnavailable("replaySetSpeed", e);
         }
     }
@@ -120,6 +147,7 @@ public final class BerryApi {
         try {
             nativeReplayPause();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             reportUnavailable("replayPause", e);
         }
     }
@@ -128,6 +156,7 @@ public final class BerryApi {
         try {
             nativeReplayStop();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             reportUnavailable("replayStop", e);
         }
     }
@@ -136,6 +165,7 @@ public final class BerryApi {
         try {
             nativeReplayUnload();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             reportUnavailable("replayUnload", e);
         }
     }
@@ -157,6 +187,7 @@ public final class BerryApi {
             String s = nativeReplayStatus();
             return s == null ? "" : s;
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return "";
         }
     }
@@ -200,6 +231,7 @@ public final class BerryApi {
             byte[] bytes = nativeReplaySave();
             return bytes != null ? bytes : new byte[0];
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return new byte[0];
         }
     }
@@ -225,6 +257,7 @@ public final class BerryApi {
         try {
             return nativeReplayCaptureAvailable();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -234,6 +267,7 @@ public final class BerryApi {
         try {
             return nativeReplayCaptureStart();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return REPLAY_STATUS_NOT_ATTACHED;
         }
     }
@@ -243,6 +277,7 @@ public final class BerryApi {
         try {
             return nativeReplayCaptureStop();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return REPLAY_STATUS_NOT_ATTACHED;
         }
     }
@@ -256,6 +291,7 @@ public final class BerryApi {
         try {
             return nativeReplayCaptureState();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return -1;
         }
     }
@@ -272,6 +308,7 @@ public final class BerryApi {
         try {
             return nativeReplayCapturePacket(dir, id, payload, tick);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return REPLAY_STATUS_NOT_ATTACHED;
         }
     }
@@ -297,6 +334,7 @@ public final class BerryApi {
         try {
             return nativeGovernorAvailable();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -316,6 +354,7 @@ public final class BerryApi {
             long[] v = nativeGovernorStatus();
             return v != null && v.length == 17 ? v : null;
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return null;
         }
     }
@@ -325,6 +364,7 @@ public final class BerryApi {
         try {
             return nativeGovernorSetThermal(state);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return -1;
         }
     }
@@ -334,6 +374,7 @@ public final class BerryApi {
         try {
             nativeGovernorSetPlatform(platform);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             org.chimeramc.client.util.AppLog.warnOnce("BerryApi", "governor:platform",
                     "BerryAPI governor platform could not reach the library", e);
         }
@@ -344,6 +385,7 @@ public final class BerryApi {
         try {
             nativeGovernorSetCeiling(ceiling);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             org.chimeramc.client.util.AppLog.warnOnce("BerryApi", "governor:ceiling",
                     "BerryAPI governor ceiling could not reach the library", e);
         }
@@ -367,6 +409,7 @@ public final class BerryApi {
         try {
             return nativeEnsureLoaded();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -376,6 +419,7 @@ public final class BerryApi {
         try {
             return nativeIsAvailable();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -393,6 +437,7 @@ public final class BerryApi {
             nativeIsAvailable();
             return true;
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -402,6 +447,7 @@ public final class BerryApi {
         try {
             return nativeIsAttached();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -421,6 +467,7 @@ public final class BerryApi {
         try {
             return nativeEnsureAttached();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -443,6 +490,7 @@ public final class BerryApi {
             return nativeEnsureAttachedWithConfig(scriptDirectory, anchorKey, devMode,
                     dataDirectory, localPlayerId);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -452,6 +500,7 @@ public final class BerryApi {
         try {
             return nativeRecentLog();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return "";
         }
     }
@@ -461,6 +510,7 @@ public final class BerryApi {
         try {
             nativePumpFrame(dtSeconds);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             // An older preloader has no pump; the script host then stays on on_load only.
             org.chimeramc.client.util.AppLog.warnOnce("BerryApi", "pump:missing",
                     "This preloader has no frame pump; scripts run on_load only", e);
@@ -472,6 +522,7 @@ public final class BerryApi {
         try {
             return nativeScriptStatus();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return "";
         }
     }
@@ -481,6 +532,7 @@ public final class BerryApi {
         try {
             return nativeScriptReload();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -497,6 +549,7 @@ public final class BerryApi {
         try {
             return nativeBindWorldSeam();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -506,6 +559,7 @@ public final class BerryApi {
         try {
             return nativeWorldSeamBound();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -516,6 +570,7 @@ public final class BerryApi {
             String v = nativeVersion();
             return v != null ? v : "";
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return "";
         }
     }
@@ -525,6 +580,7 @@ public final class BerryApi {
         try {
             return nativeCapabilities();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return 0;
         }
     }
@@ -551,6 +607,7 @@ public final class BerryApi {
             String s = nativeSummary();
             return s != null && !s.isEmpty() ? s : "BerryAPI: not available";
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return "BerryAPI: not available (sweetloader not loaded)";
         }
     }
@@ -667,7 +724,7 @@ public final class BerryApi {
         private static int intOf(String v) {
             try {
                 return (int) Float.parseFloat(v);
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException e) { AppLog.warn(TAG, "BerryApi: could not parse a numeric native value", e);
                 return 0;
             }
         }
@@ -675,7 +732,7 @@ public final class BerryApi {
         private static long longOf(String v) {
             try {
                 return (long) Double.parseDouble(v);
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException e) { AppLog.warn(TAG, "BerryApi: could not parse a numeric native value", e);
                 return 0L;
             }
         }
@@ -683,7 +740,7 @@ public final class BerryApi {
         private static float floatOf(String v) {
             try {
                 return Float.parseFloat(v);
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException e) { AppLog.warn(TAG, "BerryApi: could not parse a numeric native value", e);
                 return 0f;
             }
         }
@@ -717,6 +774,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticAvailable();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return false;
         }
     }
@@ -731,6 +789,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticReload(packDir, assetDir);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return 0;
         }
     }
@@ -740,6 +799,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticRegistryCount();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return 0;
         }
     }
@@ -754,6 +814,7 @@ public final class BerryApi {
                 if (row != null && row.length >= 20) out.add(new CosmeticRecord(row));
             }
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             // best-effort: fail closed to an empty catalog when the library is absent.
         }
         return out;
@@ -764,6 +825,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticEquip(assetId);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return COSMETIC_NOT_ATTACHED;
         }
     }
@@ -773,6 +835,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticUnequip(slot);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return COSMETIC_NOT_ATTACHED;
         }
     }
@@ -783,6 +846,7 @@ public final class BerryApi {
             String id = nativeCosmeticEquipped(slot);
             return id != null ? id : "";
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return "";
         }
     }
@@ -792,6 +856,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticClearLoadout();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return COSMETIC_NOT_ATTACHED;
         }
     }
@@ -801,6 +866,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticSavePreset(name);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return COSMETIC_NOT_ATTACHED;
         }
     }
@@ -810,6 +876,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticApplyPreset(name);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return COSMETIC_NOT_ATTACHED;
         }
     }
@@ -819,6 +886,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticHasPreset(name);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return -1;
         }
     }
@@ -829,6 +897,7 @@ public final class BerryApi {
             String[] names = nativeCosmeticPresetNames();
             return names != null ? names : new String[0];
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return new String[0];
         }
     }
@@ -838,6 +907,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticSetLocalOnly(localOnly);
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return COSMETIC_NOT_ATTACHED;
         }
     }
@@ -847,6 +917,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticLocalOnly();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return -1;
         }
     }
@@ -857,6 +928,7 @@ public final class BerryApi {
             long[] v = nativeCosmeticStats();
             return v != null && v.length == 8 ? new CosmeticCounters(v) : null;
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return null;
         }
     }
@@ -866,6 +938,7 @@ public final class BerryApi {
         try {
             return nativeCosmeticHasPlayerModelHook();
         } catch (UnsatisfiedLinkError e) {
+            noteUnavailable(e);
             return -1;
         }
     }

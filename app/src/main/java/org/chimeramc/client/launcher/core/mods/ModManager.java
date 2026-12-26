@@ -47,6 +47,16 @@ import java.util.concurrent.TimeUnit;
 
 public class ModManager {
     private static final String TAG = "ModManager";
+    private static final java.util.concurrent.atomic.AtomicBoolean NATIVE_GAP_LOGGED =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    /** Logs the first native-entry gap once; the diagnostics screen polls these, so per-call
+     *  logging would flood logcat when the runtime is present but a symbol is missing. */
+    private static void noteNativeGap(String what, Throwable cause) {
+        if (NATIVE_GAP_LOGGED.compareAndSet(false, true)) {
+            AppLog.warn(TAG, "ModManager native entry unavailable: " + what, cause);
+        }
+    }
     private static final String MANIFEST_FILE_NAME = "manifest.json";
     /** The manifest name of the first-party script staged from assets; also names its data dir. */
     private static final String BUNDLED_SCRIPT_NAME = "caramel-bootstrap";
@@ -344,6 +354,7 @@ public class ModManager {
         try {
             return nativePumpGameHookInstall();
         } catch (UnsatisfiedLinkError e) {
+            noteNativeGap("pumpGameHookInstall", e);
             return false;
         }
     }
@@ -402,6 +413,7 @@ public class ModManager {
             try {
                 attached = BerryApi.isAttached();
             } catch (Throwable t) {
+                AppLog.warn(TAG, "berry seam: isAttached failed; deferring bind", t);
                 return;
             }
             if (attached) {
@@ -424,6 +436,8 @@ public class ModManager {
                 try {
                     Thread.sleep(2000);
                 } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    AppLog.warn(TAG, "berry log pump interrupted; stopping", e);
                     return;
                 }
                 java.io.File dir = berryLogDir;
@@ -531,6 +545,7 @@ public class ModManager {
             while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
             return out.toString("UTF-8").trim();
         } catch (Exception e) {
+            AppLog.warn(TAG, "could not read bundled berry script resource", e);
             return "";
         }
     }
@@ -555,6 +570,7 @@ public class ModManager {
             while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
             return out.toString("UTF-8").trim();
         } catch (IOException e) {
+            AppLog.warn(TAG, "could not read berry script file", e);
             return "";
         }
     }
@@ -570,6 +586,7 @@ public class ModManager {
             }
             return new File(dataDir, hex.toString());
         } catch (Exception e) {
+            AppLog.warn(TAG, "could not derive bundled script path; using plain name", e);
             return new File(dataDir, BUNDLED_SCRIPT_NAME);
         }
     }
@@ -592,6 +609,7 @@ public class ModManager {
         try {
             return nativeIsGameHookInstallPending();
         } catch (UnsatisfiedLinkError e) {
+            noteNativeGap("isGameHookInstallPending", e);
             return false;
         }
     }
@@ -609,6 +627,7 @@ public class ModManager {
             int[] value = nativeGameHookInstallState();
             return value != null && value.length >= 1 ? value[0] : 0;
         } catch (UnsatisfiedLinkError e) {
+            noteNativeGap("gameHookInstallState", e);
             return 0;
         }
     }
@@ -623,6 +642,7 @@ public class ModManager {
             int[] value = nativeGameHookInstallState();
             return value != null && value.length >= 3 && value[2] != 0;
         } catch (UnsatisfiedLinkError e) {
+            noteNativeGap("gameHookInstallAttempted", e);
             return false;
         }
     }
@@ -634,6 +654,7 @@ public class ModManager {
             int[] value = nativeGameHookInstallState();
             return value != null && value.length >= 2 ? value[1] : 0;
         } catch (UnsatisfiedLinkError e) {
+            noteNativeGap("gameHookInstallFrameTicks", e);
             return 0;
         }
     }
@@ -645,6 +666,7 @@ public class ModManager {
             String value = nativeGameHookRulesSummary();
             return value == null ? "" : value;
         } catch (UnsatisfiedLinkError e) {
+            noteNativeGap("gameHookRulesSummary", e);
             return "";
         }
     }
@@ -660,6 +682,7 @@ public class ModManager {
             String value = nativeFeatureAvailability();
             return value == null ? "" : value;
         } catch (UnsatisfiedLinkError e) {
+            noteNativeGap("featureAvailability", e);
             return "";
         }
     }
@@ -674,6 +697,7 @@ public class ModManager {
             String value = nativeHookSelfTest();
             return value == null ? "" : value;
         } catch (UnsatisfiedLinkError e) {
+            noteNativeGap("hookSelfTest", e);
             return "";
         }
     }
@@ -828,6 +852,7 @@ public class ModManager {
                 updateConfigFromDirectory();
             }
         } catch (Exception e) {
+            AppLog.warn(TAG, "mod config update failed; rebuilding from directory", e);
             updateConfigFromDirectory();
         }
     }
@@ -1233,6 +1258,7 @@ public class ModManager {
             }
             return text.trim();
         } catch (UnsupportedOperationException | IllegalStateException ignored) {
+            AppLog.warn(TAG, "json value is not a string; using fallback", ignored);
             return fallback;
         }
     }
@@ -1356,6 +1382,7 @@ public class ModManager {
                 return null;
             }
         } catch (IOException e) {
+            AppLog.warn(TAG, "could not canonicalize mod icon path; rejecting icon", e);
             return null;
         }
 
