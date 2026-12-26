@@ -626,11 +626,16 @@ if (!uiOnly) {
 def stageAssetsDir = layout.projectDirectory.dir('src/main/assets/stage')
 def stageCoreDir = layout.projectDirectory.dir('src/main/rust/stage-core')
 def stageWebDir = rootProject.file('stage-web')
+// `project.hasProperty` also matches registered task names, so checking it here would always be
+// true once the tasks below exist and every build would demand cargo/node. Read the real Gradle
+// properties instead; the committed assets are enough unless a caller asks to regenerate them.
+def buildStageCoreRequested = providers.gradleProperty('buildStageCore').isPresent()
+def buildStageWebRequested = providers.gradleProperty('buildStageWeb').isPresent()
 
 tasks.register('buildStageCore') {
     description = 'Builds stage-core to wasm32 and copies stage_core.wasm into assets/stage.'
     group = 'build'
-    onlyIf { project.hasProperty('buildStageCore') }
+    onlyIf { buildStageCoreRequested }
     inputs.files(fileTree(stageCoreDir) { include '**/*.rs', '**/Cargo.toml', '**/Cargo.lock' })
     outputs.file(stageAssetsDir.file('stage_core.wasm'))
     doLast {
@@ -650,7 +655,7 @@ tasks.register('buildStageCore') {
 tasks.register('buildStageWeb') {
     description = 'Builds stage-web with Vite into assets/stage (then restores the wasm).'
     group = 'build'
-    onlyIf { project.hasProperty('buildStageWeb') }
+    onlyIf { buildStageWebRequested }
     inputs.files(fileTree(stageWebDir) {
         include 'src/**', 'package.json', 'tsconfig.json', 'vite.config.ts', 'index.html'
     })
@@ -668,7 +673,7 @@ tasks.register('buildStageWeb') {
     }
 }
 
-if (project.hasProperty('buildStageCore') || project.hasProperty('buildStageWeb')) {
+if (buildStageCoreRequested || buildStageWebRequested) {
     tasks.matching { it.name == 'preBuild' }.configureEach {
         dependsOn 'buildStageCore', 'buildStageWeb'
     }
