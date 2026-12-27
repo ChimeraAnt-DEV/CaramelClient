@@ -2569,7 +2569,7 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="dock_profile_default">Default Profile</string>
     <string name="launch_toggle_mods">Mods</string>
     <string name="launch_toggle_voice">Voice Chat</string>
-    <string name="launch_toggle_replay">Replays</string>
+    <string name="launch_toggle_replay">Recorder</string>
     <plurals name="launch_mods_status_ready">
         <item quantity="one">%1$d mod pack installed</item>
         <item quantity="other">%1$d mod packs installed</item>
