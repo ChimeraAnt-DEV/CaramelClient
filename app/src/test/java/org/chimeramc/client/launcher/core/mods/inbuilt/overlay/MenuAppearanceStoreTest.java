@@ -55,6 +55,15 @@ public class MenuAppearanceStoreTest {
     }
 
     @Test
+    public void theFontFamilyIsAccepted() {
+        assertTrue(MenuAppearanceStore.isValid(
+                "accent=F5A742;panel=101820;glass=70;on=1;text=1;fs=1;ms=1;cr=16;shd=0;ff=1"));
+        assertTrue(MenuAppearanceStore.isValid("ff=0"));
+        assertFalse(MenuAppearanceStore.isValid("ff=2"));
+        assertFalse(MenuAppearanceStore.isValid("ff=1;evil=1"));
+    }
+
+    @Test
     public void unknownKeysAndInjectionAreRejected() {
         assertFalse(MenuAppearanceStore.isValid("accent=FFF;evil=1"));
         assertFalse(MenuAppearanceStore.isValid("accent=FFF\nglass=1"));

@@ -1181,6 +1181,12 @@ public final class InGameMenuController {
         registerFont(2, R.font.inter);
         registerFont(3, R.font.poppins);
         registerFont(4, R.font.poppins);
+        // The alternate ("Minecraft") family: Minecraftia 2.0, a free pixel face, same role layout.
+        registerFontAlt(0, R.font.minecraftia);
+        registerFontAlt(1, R.font.minecraftia);
+        registerFontAlt(2, R.font.minecraftia);
+        registerFontAlt(3, R.font.minecraftia);
+        registerFontAlt(4, R.font.minecraftia);
     }
 
     private void registerFont(int role, int fontRes) {
@@ -1189,6 +1195,15 @@ public final class InGameMenuController {
             if (bytes != null) PreloaderMenu.registerFont(role, bytes);
         } catch (Exception e) {
             AppLog.warnOnce(TAG, "font", "A menu font could not be read; the default is used", e);
+        }
+    }
+
+    private void registerFontAlt(int role, int fontRes) {
+        try {
+            byte[] bytes = readResource(fontRes);
+            if (bytes != null) PreloaderMenu.registerFontAlt(role, bytes);
+        } catch (Exception e) {
+            AppLog.warnOnce(TAG, "font", "The alternate menu font could not be read", e);
         }
     }
 

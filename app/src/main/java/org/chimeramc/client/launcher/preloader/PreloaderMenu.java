@@ -246,6 +246,15 @@ public final class PreloaderMenu {
         }
     }
 
+    /** Registers a face for the alternate ("Minecraft") family, same role layout. */
+    public static boolean registerFontAlt(int role, byte[] data) {
+        try {
+            return nativeRegisterFontAlt(role, data);
+        } catch (UnsatisfiedLinkError e) {
+            return false;
+        }
+    }
+
     private static native void nativeInstallMenu();
 
     private static native boolean nativeIsMenuLive();
@@ -315,4 +324,6 @@ public final class PreloaderMenu {
     private static native String nativeDrainEvents();
 
     private static native boolean nativeRegisterFont(int role, byte[] data);
+
+    private static native boolean nativeRegisterFontAlt(int role, byte[] data);
 }
