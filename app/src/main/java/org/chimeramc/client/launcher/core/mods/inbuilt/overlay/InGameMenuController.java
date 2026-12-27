@@ -20,6 +20,8 @@ import org.chimeramc.client.core.mods.inbuilt.UnifiedMod;
 import org.chimeramc.client.core.mods.inbuilt.manager.InbuiltModManager;
 import org.chimeramc.client.core.mods.inbuilt.manager.ModProfileStore;
 import org.chimeramc.client.core.mods.inbuilt.model.ModAvailability;
+import org.chimeramc.client.core.mods.inbuilt.model.ModIds;
+import org.chimeramc.client.core.voice.VoiceChatModule;
 import org.chimeramc.client.core.mods.inbuilt.overlay.InbuiltOverlayManager;
 import org.chimeramc.client.core.mods.inbuilt.overlay.ModNotificationManager;
 import org.chimeramc.client.launcher.controller.ControllerConnectionMonitor;
@@ -76,6 +78,8 @@ public final class InGameMenuController {
     private int lastCosmeticsHash;
     /** The equipped ids that produced that document; the document is rebuilt only when they move. */
     private String lastCosmeticsKey;
+    /** The last voice state sent, so an unchanged state is not re-sent every frame. */
+    private String lastVoiceStateKey;
     private final java.util.concurrent.atomic.AtomicBoolean lastWorldLoading =
             new java.util.concurrent.atomic.AtomicBoolean(false);
     private long pendingSinceMs;
@@ -499,6 +503,7 @@ public final class InGameMenuController {
             pushCatalogue();
             pushCosmetics();
             pushControllerState();
+            pushVoiceState();
             PreloaderMenu.setOpen(true);
         } else if (openGate.isPending() && !PreloaderMenu.isMenuLive()
                 && SystemClock.elapsedRealtime() - pendingSinceMs >= NATIVE_GRACE_MS) {
@@ -514,6 +519,7 @@ public final class InGameMenuController {
             // unchanged list costs nothing, and a tab that opened without it no longer reads as
             // empty.
             pushCosmetics();
+            pushVoiceState();
             final long now = SystemClock.elapsedRealtime();
             if (now - lastControllerStateAtMs >= CONTROLLER_STATE_REFRESH_MS) {
                 lastControllerStateAtMs = now;
@@ -581,6 +587,8 @@ public final class InGameMenuController {
         }
         if ("toggle_cosmetic".equals(kind)) return applyCosmetic(key);
         if ("controller_profile".equals(kind)) return applyControllerProfile(value);
+        if ("voice_enabled".equals(kind)) return applyVoiceEnabled("true".equals(value));
+        if ("voice_config".equals(kind)) return applyVoiceConfig(value);
         if (key.isEmpty()) return false;
         final UnifiedMod mod = findMod(key);
         if (mod == null) return false;
@@ -654,6 +662,61 @@ public final class InGameMenuController {
         store.save(store.nextName(), enabled);
         invalidateMods();
         return true;
+    }
+
+    /**
+     * Turns proximity voice on or off through the same module path the launcher's own toggle uses,
+     * so the consent gate and the RECORD_AUDIO request run exactly as they do outside the menu.
+     */
+    private boolean applyVoiceEnabled(boolean enabled) {
+        for (UnifiedMod mod : loadMods()) {
+            if (!ModIds.VOICE_CHAT.equals(mod.getId())) continue;
+            if (!ModAvailability.isInteractive(mod.getId())) return false;
+            mod.applyEnabled(enabled);
+            pushVoiceState();
+            return true;
+        }
+        return false;
+    }
+
+    /** Applies a voice setting the Voice tab raised: "mic", "volume" (0..1) or "range" (0..1). */
+    private boolean applyVoiceConfig(String keyValue) {
+        final int sep = keyValue.indexOf('=');
+        if (sep <= 0) return false;
+        final String key = keyValue.substring(0, sep);
+        final String value = keyValue.substring(sep + 1);
+        InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+        if (manager == null) return false;
+        switch (key) {
+            case "mic":
+                manager.setVoiceMicEnabled("true".equals(value));
+                break;
+            case "volume":
+                try {
+                    manager.setVoiceVolumePercent(Math.round(Float.parseFloat(value) * 100f));
+                } catch (NumberFormatException e) {
+                    return false;
+                }
+                break;
+            case "range": {
+                final float v;
+                try {
+                    v = Float.parseFloat(value);
+                } catch (NumberFormatException e) {
+                    return false;
+                }
+                final float min = InbuiltModManager.minVoiceRangeBlocks();
+                final float max = InbuiltModManager.maxVoiceRangeBlocks();
+                manager.setVoiceRangeBlocks(min + v * (max - min));
+                break;
+            }
+            default:
+                return false;
+        }
+        final VoiceChatModule module = VoiceChatModule.peek();
+        if (module != null && module.isRunning()) module.applyConfig(manager);
+        pushVoiceState();
+        return false;
     }
 
     private boolean applyConfig(UnifiedMod mod, String keyValue) {
@@ -858,6 +921,24 @@ public final class InGameMenuController {
         }
         pushCosmetics();
         return false;
+    }
+
+    /** Pushes the launcher's current voice state so the Voice tab reflects the running module. */
+    public void pushVoiceState() {
+        if (!installed) return;
+        InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+        if (manager == null) return;
+        VoiceChatModule module = VoiceChatModule.peek();
+        final boolean enabled = module != null && module.isRunning();
+        final boolean mic = manager.isVoiceMicEnabled();
+        final float volume01 = Math.max(0f, Math.min(1f, manager.getVoiceVolumePercent() / 100f));
+        final float min = InbuiltModManager.minVoiceRangeBlocks();
+        final float span = Math.max(0.0001f, InbuiltModManager.maxVoiceRangeBlocks() - min);
+        final float range01 = Math.max(0f, Math.min(1f, (manager.getVoiceRangeBlocks() - min) / span));
+        final String key = enabled + "|" + mic + "|" + volume01 + "|" + range01;
+        if (key.equals(lastVoiceStateKey)) return;
+        lastVoiceStateKey = key;
+        PreloaderMenu.setVoiceState(enabled, mic, volume01, range01);
     }
 
     /**

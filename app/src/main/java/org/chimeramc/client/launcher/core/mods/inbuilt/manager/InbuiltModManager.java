@@ -1192,6 +1192,15 @@ public class InbuiltModManager {
                 Math.max(MIN_VOICE_RANGE, Math.min(MAX_VOICE_RANGE, blocks))).apply();
     }
 
+    /** The lowest/highest proximity range, so the menu can map its 0..1 slider onto real blocks. */
+    public static float minVoiceRangeBlocks() {
+        return MIN_VOICE_RANGE;
+    }
+
+    public static float maxVoiceRangeBlocks() {
+        return MAX_VOICE_RANGE;
+    }
+
     public int getVoiceVolumePercent() {
         return prefs.getInt(KEY_VOICE_VOLUME, DEFAULT_VOICE_VOLUME);
     }

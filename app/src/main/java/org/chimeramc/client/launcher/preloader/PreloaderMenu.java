@@ -293,6 +293,25 @@ public final class PreloaderMenu {
 
     private static native void nativeSetProfiles(String[] names, int activeIndex);
 
+    /**
+     * Sends the launcher's current voice state so the Voice tab reflects it.
+     *
+     * <p>{@code enabled} is whether proximity voice is running, {@code micEnabled} is the mic
+     * (transmit) flag, and the two fractions are the output volume and proximity range normalised to
+     * 0..1. Without this the tab would show defaults that do not match the running module.
+     */
+    public static void setVoiceState(boolean enabled, boolean micEnabled, float volume01,
+                                     float range01) {
+        try {
+            nativeSetVoiceState(enabled, micEnabled, volume01, range01);
+        } catch (UnsatisfiedLinkError e) {
+            AppLog.warnOnce(TAG, "voice-state", "Mod Menu voice bridge is missing", e);
+        }
+    }
+
+    private static native void nativeSetVoiceState(boolean enabled, boolean micEnabled,
+                                                   float volume01, float range01);
+
     private static native String nativeDrainEvents();
 
     private static native boolean nativeRegisterFont(int role, byte[] data);
