@@ -12,6 +12,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import kotlin.math.abs
+
+/** Per-axis tilt below this is treated as rest, so sensor noise does not move the backdrop. */
+private const val kTiltDeadzone = 0.04f
+/** A drift smaller than this is not written to state, so a settled backdrop stops recomposing. */
+private const val kTiltSettleEpsilon = 0.001f
 
 /**
  * The device tilt, normalised to -1..1 on each axis, for the background parallax.
@@ -47,8 +53,22 @@ fun rememberTilt(): State<Offset> {
                 } else {
                     Offset(event.values.getOrElse(0) { 0f } / 9.81f, event.values.getOrElse(1) { 0f } / 9.81f)
                 }
-                val target = Offset(raw.x.coerceIn(-1f, 1f), raw.y.coerceIn(-1f, 1f))
-                tilt.value += (target - tilt.value) * 0.15f
+                val clamped = Offset(raw.x.coerceIn(-1f, 1f), raw.y.coerceIn(-1f, 1f))
+                // Deadzone: a phone resting flat still reports a little noise on every axis, and
+                // without this the pools shiver and the backdrop redraws continuously. Snap each
+                // axis below the threshold to zero so only a real tilt moves anything.
+                val target = Offset(
+                    if (abs(clamped.x) < kTiltDeadzone) 0f else clamped.x,
+                    if (abs(clamped.y) < kTiltDeadzone) 0f else clamped.y,
+                )
+                val next = tilt.value + (target - tilt.value) * 0.15f
+                // Skip the state write once the drift is negligible: a settled backdrop should stop
+                // recomposing, not tick the sensor into a redraw dozens of times a second.
+                if (abs(next.x - tilt.value.x) > kTiltSettleEpsilon ||
+                    abs(next.y - tilt.value.y) > kTiltSettleEpsilon
+                ) {
+                    tilt.value = next
+                }
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
