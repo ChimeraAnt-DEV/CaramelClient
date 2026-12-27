@@ -85,6 +85,13 @@ object MinecraftRuntimePreparer {
         // The launcher's own Xbox/PlayFab chain reports this build in the session start; reporting
         // the version the launcher was written against made a 26.60 launch describe a 1.21 client.
         org.chimeramc.client.core.auth.MsftAuthManager.setActiveGameVersion(version.versionCode)
+        // Record the normalized version the chain will actually report: the PlayFab/Xbox session
+        // start carries it, and a mismatch here is a common reason the in-game servers tab stays
+        // empty. Persisted to launch_debug.log so the Diagnostics screen shows it without a rebuild.
+        fileListener.onLog(
+            "Sign-in chain reports Bedrock version " +
+                org.chimeramc.client.core.auth.MsftAuthManager.activeGameVersion()
+        )
 
         fileListener.onProgress(12,"Preparing game files")
         // Hand the loading screen's listener to the package manager so the extraction - by far the
