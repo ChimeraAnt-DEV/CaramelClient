@@ -33,6 +33,7 @@ import net.raphimc.minecraftauth.xbl.model.XblXstsToken;
 
 import org.chimeramc.client.BuildConfig;
 import org.chimeramc.client.core.auth.storage.XalExporter;
+import org.chimeramc.client.core.minecraft.LaunchLog;
 import org.chimeramc.client.util.AppLog;
 
 import java.net.ConnectException;
@@ -436,8 +437,8 @@ public final class MsftAuthManager {
             // Per-service tokens are best-effort: PlayFab is telemetry and Realms is only used when
             // the player opens Realms, so neither may fail the refresh. They are logged rather than
             // swallowed, so a persistent failure is visible.
-            refreshBestEffort("PlayFab", authManager.getPlayFabXstsToken());
-            refreshBestEffort("Realms", authManager.getRealmsXstsToken());
+            refreshBestEffort(context, "PlayFab", authManager.getPlayFabXstsToken());
+            refreshBestEffort(context, "Realms", authManager.getRealmsXstsToken());
             authManager.getMinecraftCertificateChain().getUpToDate();
 
             JsonObject refreshedJson = BedrockAuthManager.toJson(authManager);
@@ -450,18 +451,48 @@ public final class MsftAuthManager {
             return true;
         } catch (Throwable t) {
             Log.w(TAG, "Could not refresh the stored sign-in material", t);
+            // Surface the rejection in launch_debug.log: an HTTP/XSTS status here is exactly the
+            // evidence the Diagnostics screen needs when the in-game servers tab comes up empty.
+            logLaunch(context, "Sign-in refresh failed: " + describeAuthError(t));
             return false;
         }
     }
 
-    /** Renews one optional relying party without failing the whole refresh. */
+    /**
+     * Renews one optional relying party without failing the whole refresh.
+     *
+     * <p>The outcome is written to {@code launch_debug.log} as well as logcat: a rejected PlayFab
+     * or Realms token is the usual reason the in-game servers tab has no featured servers, and the
+     * exception carries the HTTP status that explains it.
+     */
     private static void refreshBestEffort(
-            String name, net.raphimc.minecraftauth.util.holder.Holder<XblXstsToken> holder) {
+            Context context, String name,
+            net.raphimc.minecraftauth.util.holder.Holder<XblXstsToken> holder) {
         try {
             holder.getUpToDate();
+            logLaunch(context, name + " token refreshed for this launch");
         } catch (Exception e) {
             Log.w(TAG, name + " token unavailable during refresh", e);
+            logLaunch(context, name + " token refresh failed: " + describeAuthError(e));
         }
+    }
+
+    /** Appends one line to {@code launch_debug.log}, best-effort. */
+    private static void logLaunch(Context context, String message) {
+        if (context == null) return;
+        try {
+            LaunchLog.append(context.getApplicationContext(), message);
+        } catch (Throwable ignored) {
+            // The log sink is best-effort; diagnostics must never break the refresh.
+        }
+    }
+
+    /** A short, status-carrying description of an auth failure for {@code launch_debug.log}. */
+    private static String describeAuthError(Throwable error) {
+        if (error == null) return "unknown error";
+        String type = error.getClass().getSimpleName();
+        String message = error.getMessage();
+        return (message == null || message.isEmpty()) ? type : type + ": " + message;
     }
 
     /**
