@@ -247,24 +247,23 @@ public final class ModIds {
             return !org.chimeramc.client.core.mods.inbuilt.catalog.PvpModuleScopes
                     .isReachable(modId);
         }
-        return ARMOR_HUD.equals(modId) || CRYSTAL_OPTIMIZER.equals(modId)
-                || TRAJECTORY_PREDICTION.equals(modId) || KILL_EFFECTS.equals(modId)
-                // These visual modules act on the game's rendered frame or its entity list, which
-                // this build exposes to no mod yet, so with no native provider they cannot produce
-                // anything. Listing them as if they worked would be the defect. Not listed here,
-                // because they reach a result through a route
-                // this build already has: Fullbright (a brightness option), Crosshair (an overlay),
-                // and List Players / Debug Menu (the local-player feed and the proximity-voice peer
-                // list).
-                || TIME_CHANGER.equals(modId) || LOW_FIRE.equals(modId)
-                || BLOCK_OUTLINE.equals(modId)
-                || SATURATION.equals(modId) || ARMOR_VIEW_BENDING.equals(modId)
-                || PROJECTILE_SCALER.equals(modId) || FREECAM.equals(modId)
-                || TNT.equals(modId)
-                // Third-person nametags need the drawn actor's world position, which needs the
-                // native entity feed.
-                || THIRD_PERSON_NAMETAG.equals(modId);
+        return GAME_DATA_DEPENDENT.contains(modId);
     }
+
+    /**
+     * The modules that are <em>entirely</em> dependent on a per-frame data feed this build does not
+     * provide: durability/target reads (Armor HUD), placement geometry (Crystal Optimizer), the held
+     * item (Trajectory Prediction), the opponent-death feed (Kill Effects), and the visual modules
+     * that act on the game's rendered frame or entity list (time, fire, outline, saturation, armor
+     * bend, projectile scale, freecam, TNT, third-person nametags). They are badged and refused
+     * rather than offered as switches that do nothing. Kept as one set so the list has a single
+     * source of truth; {@code NewModulesTest} pins the classification, so the provider, the badge
+     * and the UI cannot disagree.
+     */
+    private static final java.util.Set<String> GAME_DATA_DEPENDENT = Api28Compat.setOf(
+            ARMOR_HUD, CRYSTAL_OPTIMIZER, TRAJECTORY_PREDICTION, KILL_EFFECTS,
+            TIME_CHANGER, LOW_FIRE, BLOCK_OUTLINE, SATURATION, ARMOR_VIEW_BENDING,
+            PROJECTILE_SCALER, FREECAM, TNT, THIRD_PERSON_NAMETAG);
 
     /**
      * Hitbox outputs that can only be produced by the native entity feed.
