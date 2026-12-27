@@ -100,10 +100,39 @@ public class XboxPeopleHubRequestsTest {
     public void theFollowListIsReadFromTheFollowersPath() {
         String followers = XboxPeopleHub.followersUrl();
         assertEquals("https://peoplehub.xboxlive.com/users/me/people/followers"
-                + "/decoration/preferredColor,presenceDetail", followers);
+                + "/decoration/preferredColor,detail,presenceDetail", followers);
         assertEquals("the friends read keeps its own path",
                 "https://peoplehub.xboxlive.com/users/me/people/social"
-                        + "/decoration/preferredColor,presenceDetail",
+                        + "/decoration/preferredColor,detail,presenceDetail",
                 XboxPeopleHub.friendsUrl());
+    }
+
+    /**
+     * A failed follow read may only fail the card when there is nothing to draw.
+     *
+     * <p>Counting mutual friends alone reported a card as failed while it was drawing request rows:
+     * an account whose only relationships are pending requests, plus an offline follow read, saw
+     * "friends did not load" over a populated list.
+     */
+    @Test
+    public void anyRelationshipKeepsTheCardFromFailing() {
+        XboxPeopleHub.Graph friendsOnly = XboxPeopleHub.classify(
+                Arrays.asList(person("1")), Arrays.asList(person("1")), true);
+        assertTrue("a mutual friend is something to draw", XboxPeopleHub.anyRelationship(friendsOnly));
+
+        XboxPeopleHub.Graph receivedOnly = XboxPeopleHub.classify(
+                null, Arrays.asList(person("3")), true);
+        assertTrue("a received request is something to draw",
+                XboxPeopleHub.anyRelationship(receivedOnly));
+
+        XboxPeopleHub.Graph sentOnly = XboxPeopleHub.classify(
+                Arrays.asList(person("2")), Arrays.asList(person("9")), true);
+        assertEquals("the follow is not returned", Arrays.asList("2"), xuids(sentOnly.outgoing));
+        assertTrue("a sent request is something to draw",
+                XboxPeopleHub.anyRelationship(sentOnly));
+
+        XboxPeopleHub.Graph empty = XboxPeopleHub.classify(null, null, true);
+        assertFalse("an empty graph has nothing to draw", XboxPeopleHub.anyRelationship(empty));
+        assertFalse("a read that failed has nothing to draw", XboxPeopleHub.anyRelationship(null));
     }
 }

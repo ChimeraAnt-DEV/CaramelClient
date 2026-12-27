@@ -68,8 +68,8 @@ Caramel chip. Five separate faults, each now pinned by a test:
   `/users/xuid({xuid})/people?decoration=preferredColor,presenceDetail&maxItems=…`. PeopleHub reads
   decorations as **path segments on the social routes** and serves no query on them, so that shape
   is rejected or answered without names and presence. They now build
-  `/users/me/people/social/decoration/preferredColor,presenceDetail` and
-  `/users/me/people/followers/decoration/preferredColor,presenceDetail`. The account is `me`
+  `/users/me/people/social/decoration/preferredColor,detail,presenceDetail` and
+  `/users/me/people/followers/decoration/preferredColor,detail,presenceDetail`. The account is `me`
   because the XSTS token already names it, so the `xuid`/`maxItems` parameters were dropped rather
   than left looking load-bearing. Requests also send `Accept-Language`, so presence comes back in
   the player's language.
@@ -86,9 +86,34 @@ Caramel chip. Five separate faults, each now pinned by a test:
   but not `Could not reach Xbox Live.`, so an offline read collapsed into the generic "Try again"
   line. It now maps `could not reach` to the offline string and `not signed in` to the sign-in one.
 - **A follower-only failure blanked the card.** `fetchGraph` returns the friend list *plus* an error
-  when only `/people/followers` failed; `applyFriendsGraph` now fails the card only when the graph
-  is missing or empty (`failed = error != null && !hasFriends`), and logs the follower failure
-  instead of drawing it. Losing the request labels must not lose the friends.
+  when only `/people/followers` failed; `applyFriendsGraph` now fails the card only when nothing at
+  all came back (`failed = error != null && !hasAny`, where `XboxPeopleHub.anyRelationship` is true
+  for a friend *or* a received *or* a sent request), and logs the follower failure instead of
+  drawing it. Counting only mutual friends failed the card while it was drawing request rows: an
+  account whose only relationships are pending requests saw the error line over a populated list.
+  Losing the request labels must not lose the friends.
+
+### Decorations and contract version (what the string was checked against)
+
+The route shape is pinned by the tests; the decoration names and the contract version were checked
+against clients that read the same endpoints in production:
+
+| source | request |
+| --- | --- |
+| `LucienHH/bedrock-portal` (Bedrock) | `/users/me/people/social/decoration/detail,preferredColor,follower` and `/users/me/people/followers/decoration/…`, `x-xbl-contract-version: 5` |
+| `xcclycs/PCL-X` (Minecraft launcher) | first candidate `…/people/social/decoration/preferredColor,detail,multiplayerSummary,presenceDetail` @5, fallbacks dropping decorations before dropping to @3 |
+| `JordanWebDev/xcloud`, `iegoff/greenlight-rs`, `MondoBoricua/mt3k-launcher` | `…/people/social/decoration/preferredcolor,detail,multiplayersummary,presencedetail` @3 |
+
+- **Casing:** tokens are matched case-insensitively. `bedrock-portal` sends
+  `decoration/detail,preferredcolor` for a single profile and `decoration/detail,preferredColor,…`
+  for the social routes in the same file, and both are served. The camelCase spelling is kept
+  because it is the spelling PCL-X's first two candidates use, and it matches the JSON field names.
+- **`detail` is required for the rows this screen draws.** It is what adds `displayPicRaw` and
+  `realName`, which `parsePeople` reads; without it an avatar is blank. Every reference client that
+  draws pictures asks for it. `preferredColor` adds the profile colour and `presenceDetail` the
+  presence line.
+- **Contract version stays 5.** Both `bedrock-portal` and `PCL-X` read these two routes at 5 with
+  this decoration set; 3 is only their fallback for a server that rejects the newer decorations.
 
 ### The Caramel badge: wire evidence, plus a published list
 
@@ -121,6 +146,12 @@ unbadged. Two things changed to make the published list usable when it is popula
 - `CaramelUserRegistry.ids` falls back to the copy **shipped in the APK** (`assets/launcher/…`,
   because `resources/` is an assets root) when no fetch has landed yet, so a first run that is
   offline or has GitHub blocked can still badge a published id.
+- That asset has exactly **one** copy, `resources/launcher/caramel_users.json`: `resources/` is an
+  assets source root, so a Gradle copy into `app/src/main/assets` would package the same path twice
+  and fail `mergeDebugAssets` with "Duplicate resources" (the changelog feed hit that). The
+  `verifyFriendsRegistryAsset` task, wired into `preBuild`, fails the build if the file is missing,
+  if a second copy reappears under `src/main/assets/launcher/`, or if it is no longer a
+  `{"schemaVersion":1,"xuids":[…]}` object.
 - A friend row now carries a real Xbox XUID, so an id added to that file actually matches.
 
 Populating it stays an operator action — an id goes in only with its owner's consent. The real fix

@@ -74,10 +74,10 @@ public class XboxPeopleHubTest {
         // Decorations are path segments on the social route. A "?decoration=..." query is not
         // served, and the response then carries no names or presence at all.
         assertEquals("https://peoplehub.xboxlive.com/users/me/people/social"
-                        + "/decoration/preferredColor,presenceDetail",
+                        + "/decoration/preferredColor,detail,presenceDetail",
                 XboxPeopleHub.friendsUrl());
         assertEquals("https://peoplehub.xboxlive.com/users/me/people/followers"
-                        + "/decoration/preferredColor,presenceDetail",
+                        + "/decoration/preferredColor,detail,presenceDetail",
                 XboxPeopleHub.followersUrl());
         assertFalse("the social route takes no query",
                 XboxPeopleHub.friendsUrl().contains("?"));

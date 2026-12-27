@@ -109,8 +109,13 @@ public class FriendsListWiringTest {
     public void aFollowersOnlyFailureLeavesTheListStanding() {
         String activity = read(
                 "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java");
+        // The rule itself (a friend, a received request or a sent one) is exercised with real
+        // graphs in XboxPeopleHubRequestsTest.anyRelationshipKeepsTheCardFromFailing; this pins
+        // that the card consults it instead of counting mutual friends only.
+        assertTrue("any relationship must keep the card from failing",
+                activity.contains("boolean hasAny = XboxPeopleHub.anyRelationship(graph);"));
         assertTrue("a loaded list must keep its rows when only the follower read failed",
-                activity.contains("boolean failed = error != null && !hasFriends;"));
+                activity.contains("boolean failed = error != null && !hasAny;"));
         assertTrue("the follower failure must not blank the friends card",
                 activity.contains("s.setFriendsFailed(failed);"));
         assertTrue("a reach failure must read as offline, not as an unknown error",

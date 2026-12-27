@@ -442,10 +442,11 @@ public class MainActivity extends BaseActivity implements CaramelLauncherHost.Ac
         // A read that came back with no graph did not succeed, so it is retried on the next resume;
         // only a read (even an empty one) marks the account as loaded. A failed follow read still
         // returns the friend list, and losing the request labels must not blank the friends card:
-        // that failure is logged and the list stands on its own.
+        // that failure is logged and the list stands on its own. Any relationship counts, not just
+        // mutual friends, or a card showing only requests would be reported as failed.
         friendsLoaded = graph != null;
-        boolean hasFriends = graph != null && !graph.friends.isEmpty();
-        boolean failed = error != null && !hasFriends;
+        boolean hasAny = XboxPeopleHub.anyRelationship(graph);
+        boolean failed = error != null && !hasAny;
         if (error != null && !failed) {
             AppLog.warnOnce(TAG, "friends:followers",
                     "The follower read failed; the friend list is drawn without the requests: "

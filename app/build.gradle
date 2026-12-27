@@ -415,6 +415,39 @@ tasks.matching { it.name == 'preBuild' }.configureEach {
     dependsOn 'syncChangelogAsset'
 }
 
+// The Caramel-user registry reaches the APK as assets/launcher/caramel_users.json with no copy step:
+// `resources/` is an assets source root (see sourceSets), so resources/launcher/caramel_users.json is
+// packaged as it stands. There is one copy on purpose - a second one under src/main/assets would be
+// packaged twice and fail mergeDebugAssets with "Duplicate resources" (the changelog feed hit exactly
+// that), and a hand-synced copy would drift from the one the client fetches from GitHub. This task
+// keeps it that way: it fails the build if the source is gone, if a second copy reappears, or if the
+// file is no longer the {"schemaVersion":1,"xuids":[...]} shape CaramelUserRegistry parses.
+def friendsRegistry = rootProject.file('resources/launcher/caramel_users.json')
+def friendsRegistryDuplicate = file('src/main/assets/launcher/caramel_users.json')
+def verifyFriendsRegistry = tasks.register('verifyFriendsRegistryAsset') {
+    doFirst {
+        if (!friendsRegistry.isFile()) {
+            throw new GradleException("The Caramel-user registry is missing: ${friendsRegistry.path}.\n"
+                    + "The friends list reads it as assets/launcher/caramel_users.json.")
+        }
+        if (friendsRegistryDuplicate.exists()) {
+            throw new GradleException("A second copy of the Caramel-user registry exists: "
+                    + "${friendsRegistryDuplicate.path}.\n"
+                    + "Delete it: ${friendsRegistry.name} is packaged from "
+                    + "resources/launcher/ already, and two copies fail mergeAssets.")
+        }
+        def registry = new groovy.json.JsonSlurper().parse(friendsRegistry)
+        if (!(registry instanceof Map) || !(registry.xuids instanceof List)) {
+            throw new GradleException("${friendsRegistry.path} must be a JSON object with a xuids "
+                    + "array; CaramelUserRegistry reads that array and nothing else.")
+        }
+    }
+}
+
+tasks.matching { it.name == 'preBuild' }.configureEach {
+    dependsOn verifyFriendsRegistry
+}
+
 // The .universe / .singularity engine is a Rust Cargo workspace inside the sweetloader submodule
 // (rust/). Like the C++ sweetloader, it must be cross-compiled for arm64-v8a and packaged into the
 // APK's lib/ directory; the JNI-bound Java classes load it with System.loadLibrary.

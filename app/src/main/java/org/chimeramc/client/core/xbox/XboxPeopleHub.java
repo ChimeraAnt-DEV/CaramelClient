@@ -24,11 +24,21 @@ public final class XboxPeopleHub {
     private static final String PEOPLEHUB = "https://peoplehub.xboxlive.com";
 
     /**
-     * The decorations the friends screens need: the profile colour and the presence line.
+     * The decorations the friends screens need: the profile colour, the profile detail and the
+     * presence line.
      *
-     * <p>Names and pictures are on the person object itself; these two add what the rows draw.
+     * <p>Names are on the person object itself; {@code preferredColor} adds the profile colour the
+     * rows tint with, {@code detail} adds the picture ({@code displayPicRaw}) and real name this
+     * parser reads, and {@code presenceDetail} adds the presence line. The exact string is PCL-X's
+     * second candidate (contract 5); its first adds {@code multiplayerSummary}, which nothing here
+     * reads, and the same tokens appear in xcloud, greenlight and bedrock-portal.
+     *
+     * <p>PeopleHub matches decoration tokens case-insensitively: bedrock-portal sends
+     * {@code detail,preferredcolor} for a single profile and {@code detail,preferredColor,follower}
+     * for the social routes in the same file, and both are served. The camelCase spelling is kept
+     * because it matches the JSON field names and the clients above.
      */
-    private static final String DECORATIONS = "preferredColor,presenceDetail";
+    private static final String DECORATIONS = "preferredColor,detail,presenceDetail";
 
     private XboxPeopleHub() {
     }
@@ -199,6 +209,19 @@ public final class XboxPeopleHub {
             }
         }
         return new Graph(friends, incoming, outgoing, followersKnown);
+    }
+
+    /**
+     * Whether a graph holds any relationship at all: a friend, a received request or a sent one.
+     *
+     * <p>This decides whether a failed follow read leaves the friends card standing. Counting only
+     * mutual friends reported a card as failed while it was drawing request rows, so an account
+     * whose only relationships are pending requests saw the error state over a populated list.
+     */
+    public static boolean anyRelationship(Graph graph) {
+        return graph != null
+                && (!graph.friends.isEmpty() || !graph.incoming.isEmpty()
+                        || !graph.outgoing.isEmpty());
     }
 
     private static boolean containsXuid(List<Friend> people, String xuid) {
