@@ -210,11 +210,17 @@ fun CaramelBackgroundImage(modifier: Modifier = Modifier) {
     // Re-read on every store change: the panel can pick, clear or restyle the image while this
     // composition is alive, and without the key it would keep drawing the first image it decoded.
     val generation = CaramelPersonalizationSignal.generation
-    val bitmap = remember(context, generation) {
-        try {
-            if (pm.hasBackgroundImage()) pm.loadBackgroundBitmap() else null
-        } catch (t: Throwable) {
-            null
+    val bitmap by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(
+        initialValue = null,
+        context,
+        generation,
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                if (pm.hasBackgroundImage()) pm.loadBackgroundBitmap() else null
+            } catch (t: Throwable) {
+                null
+            }
         }
     }
     if (bitmap == null) {

@@ -264,13 +264,13 @@ private fun CaramelSidebar(state: CaramelLauncherState) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val slot = 44.dp
             val gap = 10.dp
-            val navIndex = nav.indexOfFirst { it.first == state.tab }
-            // The rail's last item is pinned to the bottom by a weight, so its offset comes from
-            // the measured height rather than from the list index.
+            val navIndex = navOrder.indexOfFirst { it == state.tab.name }
+            val topPad = 14.dp
+            // Include the Column's 14.dp vertical padding so the indicator bar centers on every tab.
             val target = if (navIndex >= 0) {
-                (slot + gap) * navIndex + (slot - 22.dp) / 2
+                topPad + (slot + gap) * navIndex + (slot - 22.dp) / 2
             } else {
-                maxHeight - 14.dp - slot + (slot - 22.dp) / 2
+                maxHeight - topPad - slot + (slot - 22.dp) / 2
             }
             val y by androidx.compose.animation.core.animateDpAsState(
                 target,
@@ -326,16 +326,21 @@ private fun CaramelNavItem(icon: ImageVector, active: Boolean, label: String?, o
  */
 @Composable
 private fun CaramelCurseForgeNavItem(active: Boolean, label: String?, onClick: () -> Unit) {
-    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "curseforge")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            animation = androidx.compose.animation.core.tween(1800, easing = androidx.compose.animation.core.LinearEasing),
-        ),
-        label = "curseforge-swing",
-    )
-    val swing = kotlin.math.sin(phase * 2.0 * kotlin.math.PI).toFloat()
+    // Only run the infinite swing animation while CurseForge is active to avoid pinning 60/120Hz.
+    val swing = if (active) {
+        val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "curseforge")
+        val phase by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(1800, easing = androidx.compose.animation.core.LinearEasing),
+            ),
+            label = "curseforge-swing",
+        )
+        kotlin.math.sin(phase * 2.0 * kotlin.math.PI).toFloat()
+    } else {
+        0f
+    }
     val tint = when {
         !active -> C.Caption
         else -> androidx.compose.ui.graphics.lerp(C.Orange, C.Red, (swing + 1f) / 2f)
