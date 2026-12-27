@@ -16,9 +16,9 @@ final class MenuAppearanceStore {
 
     private static final String PREFS = "mod_menu_appearance";
     private static final String KEY = "encoded";
-    /** {@code accent=RRGGBB;panel=RRGGBB;glass=N;on=0|1;text=0|1|2;fs=F;ms=F}, any subset, any order. */
+    /** {@code accent=RRGGBB;panel=RRGGBB;glass=N;on=0|1;text=0|1|2;fs=F;ms=F;cr=N;shd=0|1}, subset, any order. */
     private static final Pattern VALID = Pattern.compile(
-            "(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2]|fs=[0-9.]+|ms=[0-9.]+)(?:;(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2]|fs=[0-9.]+|ms=[0-9.]+))*;?");
+            "(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2]|fs=[0-9.]+|ms=[0-9.]+|cr=\\d{1,2}|shd=[01])(?:;(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2]|fs=[0-9.]+|ms=[0-9.]+|cr=\\d{1,2}|shd=[01]))*;?");
 
     private MenuAppearanceStore() {
     }

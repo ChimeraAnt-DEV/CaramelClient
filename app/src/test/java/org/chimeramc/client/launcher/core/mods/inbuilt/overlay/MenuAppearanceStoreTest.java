@@ -45,6 +45,16 @@ public class MenuAppearanceStoreTest {
     }
 
     @Test
+    public void theCornerRadiusAndTextShadowAreAccepted() {
+        assertTrue(MenuAppearanceStore.isValid(
+                "accent=F5A742;panel=101820;glass=70;on=1;text=1;fs=1;ms=1;cr=16;shd=0"));
+        assertTrue(MenuAppearanceStore.isValid("cr=24;shd=1"));
+        assertFalse(MenuAppearanceStore.isValid("cr=7"));
+        assertFalse(MenuAppearanceStore.isValid("cr=25"));
+        assertFalse(MenuAppearanceStore.isValid("shd=2"));
+    }
+
+    @Test
     public void unknownKeysAndInjectionAreRejected() {
         assertFalse(MenuAppearanceStore.isValid("accent=FFF;evil=1"));
         assertFalse(MenuAppearanceStore.isValid("accent=FFF\nglass=1"));
