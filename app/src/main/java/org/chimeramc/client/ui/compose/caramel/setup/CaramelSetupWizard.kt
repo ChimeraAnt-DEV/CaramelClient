@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -101,8 +102,18 @@ fun CaramelSetupWizard(state: SetupWizardState, actions: SetupWizardActions) {
             .background(Brush.verticalGradient(listOf(C.Abyss, C.Navy, C.DeepBlue))),
     ) {
         Aurora()
-        Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 48.dp, vertical = 26.dp)) {
-            WizardHeader(state)
+        // A dark scrim behind the card reads the wizard as a modal over the aurora backdrop.
+        Box(Modifier.fillMaxSize().background(Color(0x99050918)))
+        Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
+            GlassCard(
+                Modifier
+                    .fillMaxWidth(0.96f)
+                    .widthIn(max = 920.dp)
+                    .fillMaxHeight(0.94f)
+                    .heightIn(max = 560.dp),
+            ) {
+                Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 40.dp, vertical = 22.dp)) {
+                    WizardHeader(state)
             AnimatedContent(
                 targetState = step,
                 transitionSpec = {
@@ -125,7 +136,9 @@ fun CaramelSetupWizard(state: SetupWizardState, actions: SetupWizardActions) {
                     SetupWizard.Step.READY -> FinishPage(state, actions)
                 }
             }
-            WizardFooter(state, actions)
+                    WizardFooter(state, actions)
+                }
+            }
         }
         if (state.preloaderPickerOpen) {
             PreloaderPicker(state, actions)
@@ -322,6 +335,10 @@ private fun LicensePage(state: SetupWizardState, actions: SetupWizardActions) {
         delay(5000)
         state.licenseGateOpen = true
     }
+    val scroll = rememberScrollState()
+    // How far through the terms the player has read, for the progress pill. maxValue is 0 when the
+    // text fits without scrolling, in which case it reads as fully read.
+    val readProgress = if (scroll.maxValue <= 0) 1f else (scroll.value.toFloat() / scroll.maxValue).coerceIn(0f, 1f)
     Row(
         Modifier.fillMaxSize().padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(42.dp),
@@ -332,6 +349,33 @@ private fun LicensePage(state: SetupWizardState, actions: SetupWizardActions) {
             Spacer(Modifier.height(14.dp))
             Text(stringResource(R.string.setup_license_body), style = T.Body, fontSize = 15.sp)
             Spacer(Modifier.weight(1f))
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(C.sheen(0.12f)),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(readProgress)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(C.Caramel),
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    if (readProgress >= 0.999f) stringResource(R.string.setup_license_read_done)
+                    else stringResource(R.string.setup_license_read_progress, (readProgress * 100).toInt()),
+                    style = T.Label,
+                    color = C.Text3,
+                )
+            }
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -365,7 +409,7 @@ private fun LicensePage(state: SetupWizardState, actions: SetupWizardActions) {
                     AnnotatedString(terms),
                     style = T.Body,
                     color = C.Text2,
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.weight(1f).verticalScroll(scroll),
                 )
             }
         }
