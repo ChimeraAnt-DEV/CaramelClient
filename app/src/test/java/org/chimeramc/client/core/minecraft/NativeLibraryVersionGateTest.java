@@ -249,6 +249,20 @@ public class NativeLibraryVersionGateTest {
     }
 
     @Test
+    public void yearBasedVersionsNormalizeBeforeComparing() {
+        // Mojang labels some builds without the leading "1." (26.60.0 == 1.26.60.0). Compared
+        // verbatim, "26" > "1" made every such build look newer than any 1.26.x, so a 26.60 build
+        // wrongly passed the 1.26.70 malloc-redirect gate. Normalising the prefix fixes ordering.
+        assertFalse(NativeLibraryVersionGate.isVersionAtLeast("26.60.0", "1.26.70.0"));
+        assertTrue(NativeLibraryVersionGate.isVersionAtLeast("26.70.26", "1.26.70.0"));
+        assertTrue(NativeLibraryVersionGate.isVersionAtLeast("1.26.60.0", "26.60.0"));
+        assertFalse(NativeLibraryVersionGate.shouldLoadMallocRedirect("26.60.0"));
+        assertTrue(NativeLibraryVersionGate.shouldLoadMallocRedirect("26.70.26"));
+        assertFalse(NativeLibraryVersionGate.shouldLoadPairIp("26.50.0"));
+        assertTrue(NativeLibraryVersionGate.shouldLoadPairIp("26.60.0"));
+    }
+
+    @Test
     public void mallocRedirectIsOpenedBeforeTheGameLibrary() {
         java.util.List<String> order = NativeLibraryVersionGate.loadOrder("1.26.70.20");
         int malloc = order.indexOf("libMallocRedirect.so");

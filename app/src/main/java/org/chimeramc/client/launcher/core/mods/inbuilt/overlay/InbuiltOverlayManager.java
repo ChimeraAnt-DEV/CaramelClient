@@ -1053,8 +1053,24 @@ public class InbuiltOverlayManager {
             // the pref on would show the feature as enabled while nothing runs. Revert the switch
             // and say why, so the state on screen matches reality.
             if (!manager.hasVoiceConsent()) {
-                manager.setInbuiltModEnabled(ModIds.VOICE_CHAT, false);
-                org.chimeramc.client.ui.compose.caramel.CaramelNoticeBus.postWarning(activity, org.chimeramc.client.R.string.voice_consent_required);
+                // Show an in-game consent prompt instead of posting to the launcher-only notice bus,
+                // and immediately chain the Android RECORD_AUDIO permission request when allowed.
+                activity.runOnUiThread(() -> new android.app.AlertDialog.Builder(activity)
+                        .setTitle(org.chimeramc.client.R.string.voice_consent_required)
+                        .setMessage("Allow CaramelClient Voice Chat to connect to proximity audio and request microphone access?")
+                        .setPositiveButton("Allow", (d, w) -> {
+                            manager.recordVoiceConsent();
+                            manager.setInbuiltModEnabled(ModIds.VOICE_CHAT, true);
+                            if (activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                activity.requestPermissions(
+                                        new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_VOICE_MIC);
+                            }
+                            startVoiceChat(manager);
+                        })
+                        .setNegativeButton("Cancel", (d, w) -> manager.setInbuiltModEnabled(ModIds.VOICE_CHAT, false))
+                        .setOnCancelListener(d -> manager.setInbuiltModEnabled(ModIds.VOICE_CHAT, false))
+                        .show());
                 return;
             }
             if (manager.isVoiceMicEnabled()

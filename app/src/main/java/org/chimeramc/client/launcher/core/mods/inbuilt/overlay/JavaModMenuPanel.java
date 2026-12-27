@@ -222,6 +222,11 @@ final class JavaModMenuPanel {
         final LinearLayout header = new LinearLayout(activity);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
+        final android.widget.ImageView logo = new android.widget.ImageView(activity);
+        logo.setImageResource(R.drawable.ic_caramel_logo);
+        final LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(dp(24), dp(24));
+        logoLp.rightMargin = dp(8);
+        header.addView(logo, logoLp);
         final TextView title = text(activity.getString(R.string.mod_menu_title), 19, TEXT, true);
         header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final TextView close = text("\u2715", 18, MUTED, true);

@@ -228,6 +228,20 @@ public final class NativeLibraryVersionGate {
                 && versionCode.toLowerCase(java.util.Locale.ROOT).contains("beta");
     }
 
+    /** Normalizes year-based Bedrock versions (e.g. {@code 26.70.26} -> {@code 1.26.70.26}). */
+    private static String normalizeVersion(String version) {
+        if (version == null) return "";
+        String cleaned = version.replaceAll("[^0-9.]", "").replaceAll("^\\.+|\\.+$", "");
+        String[] parts = cleaned.split("\\.");
+        if (parts.length > 0 && !parts[0].isEmpty()) {
+            int major = part(parts, 0);
+            if (major >= 26 && major < 100) {
+                return "1." + cleaned;
+            }
+        }
+        return cleaned;
+    }
+
     /**
      * Component-wise "is {@code current} at least {@code target}".
      *
@@ -239,8 +253,8 @@ public final class NativeLibraryVersionGate {
     public static boolean isVersionAtLeast(String currentVersion, String targetVersion) {
         if (currentVersion == null || targetVersion == null) return false;
         try {
-            String[] current = currentVersion.replaceAll("[^0-9.]", "").split("\\.");
-            String[] target = targetVersion.split("\\.");
+            String[] current = normalizeVersion(currentVersion).split("\\.");
+            String[] target = normalizeVersion(targetVersion).split("\\.");
             int maxLength = Math.max(current.length, target.length);
             for (int i = 0; i < maxLength; i++) {
                 int currentPart = part(current, i);

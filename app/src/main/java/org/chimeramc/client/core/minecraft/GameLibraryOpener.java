@@ -64,8 +64,15 @@ public final class GameLibraryOpener {
         // because c++_shared is the first library opened and the redirect is not present on every
         // build.
         mapIfPresent(new File(nativeDir, MCFIX_LIBRARY));
-        if (!"libc++_shared.so".equals(library.getName())) {
+        final String name = library.getName();
+        if (!"libc++_shared.so".equals(name)) {
             mapIfPresent(new File(nativeDir, MALLOC_LIBRARY));
+        }
+        // Dependency-only libraries (PairIP, mcfix, MallocRedirect) must never have System.load
+        // called on them directly: their JNI_OnLoad leaves 1.26.70+ with a white crash screen.
+        if (PAIRIP_LIBRARY.equals(name) || MCFIX_LIBRARY.equals(name) || MALLOC_LIBRARY.equals(name)) {
+            Log.i(TAG, "Skipping System.load for mapped dependency " + name);
+            return;
         }
         System.load(library.getAbsolutePath());
     }
