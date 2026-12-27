@@ -37,6 +37,14 @@ public class MenuAppearanceStoreTest {
     }
 
     @Test
+    public void theFontAndMenuScaleAreAccepted() {
+        assertTrue(MenuAppearanceStore.isValid(
+                "accent=F5A742;panel=101820;glass=70;on=1;text=1;fs=1;ms=1"));
+        assertTrue(MenuAppearanceStore.isValid("fs=1.4;ms=0.75"));
+        assertFalse(MenuAppearanceStore.isValid("fs=abc"));
+    }
+
+    @Test
     public void unknownKeysAndInjectionAreRejected() {
         assertFalse(MenuAppearanceStore.isValid("accent=FFF;evil=1"));
         assertFalse(MenuAppearanceStore.isValid("accent=FFF\nglass=1"));

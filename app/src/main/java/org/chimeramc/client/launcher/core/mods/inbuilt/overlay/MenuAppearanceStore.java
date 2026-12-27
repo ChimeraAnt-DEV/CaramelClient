@@ -16,16 +16,16 @@ final class MenuAppearanceStore {
 
     private static final String PREFS = "mod_menu_appearance";
     private static final String KEY = "encoded";
-    /** {@code accent=RRGGBB;panel=RRGGBB;glass=N;on=0|1;text=0|1|2}, any subset, in any order. */
+    /** {@code accent=RRGGBB;panel=RRGGBB;glass=N;on=0|1;text=0|1|2;fs=F;ms=F}, any subset, any order. */
     private static final Pattern VALID = Pattern.compile(
-            "(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2])(?:;(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2]))*;?");
+            "(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2]|fs=[0-9.]+|ms=[0-9.]+)(?:;(?:(?:accent|panel)=[0-9A-Fa-f]{1,6}|glass=\\d{1,3}|on=[01]|text=[0-2]|fs=[0-9.]+|ms=[0-9.]+))*;?");
 
     private MenuAppearanceStore() {
     }
 
     /** Whether {@code encoded} is a well-formed appearance string of sane length. */
     static boolean isValid(String encoded) {
-        return encoded != null && encoded.length() <= 96 && VALID.matcher(encoded).matches();
+        return encoded != null && encoded.length() <= 128 && VALID.matcher(encoded).matches();
     }
 
     /** The saved string, or null when nothing valid is saved. */
