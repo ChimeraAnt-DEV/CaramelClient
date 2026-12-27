@@ -89,8 +89,11 @@ public class InbuiltOverlayManager {
      */
     private boolean gameWorldSeen = false;
 
-    /** Result code for the microphone request issued when proximity voice starts. */
-    private static final int REQUEST_VOICE_MIC = 0x7C01;
+    /**
+     * The request code for the microphone request issued when proximity voice starts. Public so the
+     * host Activity can match the RECORD_AUDIO result in {@code onRequestPermissionsResult}.
+     */
+    public static final int REQUEST_VOICE_MIC = 0x7C01;
 
     public InbuiltOverlayManager(Activity activity) {
         this.activity = activity;
@@ -1110,6 +1113,25 @@ public class InbuiltOverlayManager {
             if (module != null) module.stop();
         } catch (Throwable t) {
             android.util.Log.w("InbuiltOverlayManager", "Voice chat stop failed", t);
+        }
+    }
+
+    /**
+     * Called from the host Activity when the RECORD_AUDIO result for voice chat arrives.
+     *
+     * <p>The module already starts listen-only when the mic is unavailable, so a denial is a no-op.
+     * A grant must switch a running module into transmit: {@code VoiceChatModule.applyConfig}
+     * re-opens capture for exactly that case, without tearing the link down or restarting the game.
+     */
+    public static void onVoiceMicPermissionResult(android.content.Context context, boolean granted) {
+        if (!granted) return;
+        try {
+            org.chimeramc.client.core.voice.VoiceChatModule module =
+                    org.chimeramc.client.core.voice.VoiceChatModule.peek();
+            if (module == null || !module.isRunning()) return;
+            module.applyConfig(InbuiltModManager.getInstance(context));
+        } catch (Throwable t) {
+            android.util.Log.w("InbuiltOverlayManager", "Voice mic permission apply failed", t);
         }
     }
 

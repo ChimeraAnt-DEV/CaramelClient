@@ -439,6 +439,21 @@ open class MinecraftActivity : MainActivity(), PojavControlsHost {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // Voice chat asks for RECORD_AUDIO mid-session. Granting it must switch a running
+        // listen-only module into transmit without tearing the link down or restarting the game.
+        if (requestCode == InbuiltOverlayManager.REQUEST_VOICE_MIC) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+            InbuiltOverlayManager.onVoiceMicPermissionResult(this, granted)
+        }
+    }
+
     fun openSweetLoaderDocumentPicker(mimeType: String) {
         runOnUiThread {
             try {
