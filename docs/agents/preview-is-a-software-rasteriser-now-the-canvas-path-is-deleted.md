@@ -28,7 +28,10 @@
 - **Golden-image tests** (`PreviewSceneGoldenTest`) render 7 scenes × 8 yaw angles into 56 golden
   PNGs under `app/src/test/resources/golden-preview/`; the first run writes the baseline, later runs
   compare with a per-pixel tolerance and write a `*.diff.png` on failure. It also asserts no face
-  vanishes across a full turn and the fit keeps every corner on screen.
+  vanishes across a full turn and the fit keeps every corner on screen. The 8 `cape_yaw*.png`
+  baselines were regenerated on 2026-12-26 for the `10x16x1` slab and the official 64x32 unwrap
+  (`CapeAtlas`): only the cape scenes changed, the body/hat/pet scenes stayed pixel-identical, and
+  the cape render was checked to still be a figure with a cape (not blank) at every angle.
 - **Every preview stage is unverified on device.** The pure pipeline is verified by the tests and the
   goldens; whether the wiring renders as expected in the app can only be confirmed on a device.
 - **Resource packs are not used for cosmetics.** There is no pack builder and no pack route: a
