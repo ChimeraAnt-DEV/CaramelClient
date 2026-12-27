@@ -255,6 +255,19 @@ public final class PreloaderMenu {
         }
     }
 
+    /**
+     * Shares the launcher's HUD widgets with the native HUD Studio. Each entry carries the stored
+     * position fractions, size and opacity, so the studio edits real values without re-reading prefs.
+     */
+    public static boolean setHudWidgets(String json) {
+        if (json == null) return false;
+        try {
+            return nativeSetHudWidgets(json);
+        } catch (UnsatisfiedLinkError e) {
+            return false;
+        }
+    }
+
     private static native void nativeInstallMenu();
 
     private static native boolean nativeIsMenuLive();
@@ -326,4 +339,6 @@ public final class PreloaderMenu {
     private static native boolean nativeRegisterFont(int role, byte[] data);
 
     private static native boolean nativeRegisterFontAlt(int role, byte[] data);
+
+    private static native boolean nativeSetHudWidgets(String json);
 }

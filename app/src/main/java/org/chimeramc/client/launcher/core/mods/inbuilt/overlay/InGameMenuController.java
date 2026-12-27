@@ -9,6 +9,7 @@ import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.ViewGroup;
 
 import org.chimeramc.client.R;
 import org.chimeramc.client.core.cosmetics.CosmeticCatalog;
@@ -272,6 +273,7 @@ public final class InGameMenuController {
         hide();
         hudEditing = true;
         manager.setHudEditorMode(true);
+        sendHudWidgetSnapshot();
         if (hudBar == null) hudBar = new HudEditorBar(activity, manager);
         hudBar.show(this::finishHudEditor);
         return true;
@@ -285,6 +287,88 @@ public final class InGameMenuController {
         if (hudBar != null) hudBar.hide();
         show();
     }
+
+    /**
+     * Applies a HUD Studio edit raised by the menu. The JSON names a widget and the fields it
+     * changed; every write goes through the launcher's real per-widget storage, and a live overlay
+     * (when one exists) is moved, resized or re-coloured in place so the change is visible without
+     * the editor bar.
+     */
+    private boolean applyHudConfig(String value) {
+        final JSONObject json;
+        try {
+            json = new JSONObject(value);
+        } catch (Exception e) {
+            return false;
+        }
+        final String mod = json.optString("mod", "");
+        if (mod.isEmpty()) return false;
+        final InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+        if (manager == null) return false;
+        final boolean reset = json.optInt("reset", 0) == 1;
+        final float x = (float) json.optDouble("x", 0.5);
+        final float y = (float) json.optDouble("y", 0.2);
+        if (reset || json.has("x") || json.has("y")) {
+            manager.setOverlayPositionFraction(mod, reset ? 0.5f : x, reset ? 0.5f : y);
+        }
+        if (json.has("size")) {
+            manager.setOverlayButtonSize(mod, json.optInt("size", 40));
+        }
+        if (json.has("opacity")) {
+            manager.setOverlayOpacity(mod, json.optInt("opacity", 80));
+        }
+        final InbuiltOverlayManager overlayManager = InbuiltOverlayManager.getInstance();
+        if (overlayManager != null) {
+            final BaseOverlayButton overlay = overlayManager.hudEditorOverlayFor(mod);
+            if (overlay != null) {
+                if (reset) {
+                    overlay.centerInParent();
+                } else if (json.has("x") || json.has("y")) {
+                    final ViewGroup parent = (ViewGroup) overlay.getParent();
+                    final int pw = parent != null && parent.getWidth() > 0
+                            ? parent.getWidth()
+                            : activity.getResources().getDisplayMetrics().widthPixels;
+                    final int ph = parent != null && parent.getHeight() > 0
+                            ? parent.getHeight()
+                            : activity.getResources().getDisplayMetrics().heightPixels;
+                    overlay.updatePosition(
+                            Math.round(x * pw - overlay.getWidth() / 2f),
+                            Math.round(y * ph - overlay.getHeight() / 2f));
+                }
+                overlay.applyConfigurationChanges();
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Sends the HUD Studio its widget list, each with the stored position fractions, size and
+     * opacity, so the native panel edits real values instead of a guessed layout.
+     */
+    private void sendHudWidgetSnapshot() {
+        try {
+            final InbuiltOverlayManager overlayManager = InbuiltOverlayManager.getInstance();
+            final InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+            if (overlayManager == null || manager == null) return;
+            final JSONObject root = new JSONObject();
+            final JSONArray widgets = new JSONArray();
+            for (String modId : overlayManager.hudEditorModIds()) {
+                if (modId == null || modId.isEmpty()) continue;
+                final JSONObject entry = new JSONObject();
+                entry.put("mod", modId);
+                entry.put("x", manager.getOverlayFractionX(modId, 0.5f));
+                entry.put("y", manager.getOverlayFractionY(modId, 0.2f));
+                entry.put("size", manager.getOverlayButtonSize(modId));
+                entry.put("opacity", manager.getOverlayOpacity(modId));
+                widgets.put(entry);
+            }
+            root.put("widgets", widgets);
+            PreloaderMenu.setHudWidgets(root.toString());
+        } catch (Exception e) {
+            AppLog.warn(TAG, "HUD studio snapshot failed", e);
+        }
+    }
+
 
     /**
      * Opens the menu. The native menu when it is up; otherwise, if it cannot arrive soon, the
@@ -589,6 +673,7 @@ public final class InGameMenuController {
         if ("controller_profile".equals(kind)) return applyControllerProfile(value);
         if ("voice_enabled".equals(kind)) return applyVoiceEnabled("true".equals(value));
         if ("voice_config".equals(kind)) return applyVoiceConfig(value);
+        if ("hud_config".equals(kind)) return applyHudConfig(value);
         if (key.isEmpty()) return false;
         final UnifiedMod mod = findMod(key);
         if (mod == null) return false;
