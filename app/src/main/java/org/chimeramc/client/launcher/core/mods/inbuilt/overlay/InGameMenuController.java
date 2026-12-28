@@ -23,6 +23,7 @@ import org.chimeramc.client.core.mods.inbuilt.manager.ModProfileStore;
 import org.chimeramc.client.core.mods.inbuilt.model.ModAvailability;
 import org.chimeramc.client.core.mods.inbuilt.model.ModIds;
 import org.chimeramc.client.core.voice.VoiceChatModule;
+import org.chimeramc.client.core.mods.inbuilt.overlay.BaseOverlayButton;
 import org.chimeramc.client.core.mods.inbuilt.overlay.InbuiltOverlayManager;
 import org.chimeramc.client.core.mods.inbuilt.overlay.ModNotificationManager;
 import org.chimeramc.client.launcher.controller.ControllerConnectionMonitor;
