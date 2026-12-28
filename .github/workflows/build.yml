@@ -1,10 +1,12 @@
 name: Build Release APK
 
+# Release builds are expensive and only meaningful when they can be signed and shipped, so this
+# workflow runs manually or on a version tag — not on every push or pull request. The sign-rules /
+# test-apk workflows cover commit-level validation cheaply.
 on:
   push:
-    branches:
-      - main
-  pull_request:
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 jobs:
