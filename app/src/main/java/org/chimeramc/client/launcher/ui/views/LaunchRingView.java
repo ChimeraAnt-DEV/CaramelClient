@@ -31,7 +31,9 @@ public class LaunchRingView extends View {
     private static final float SIZE_DP = 56f;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint secondaryPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF bounds = new RectF();
+    private final RectF innerBounds = new RectF();
 
     private LaunchRingPalette.Phase phase = LaunchRingPalette.Phase.PREPARING;
     private float rotationDegrees;
@@ -46,6 +48,8 @@ public class LaunchRingView extends View {
         super(context, attrs);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
+        secondaryPaint.setStyle(Paint.Style.STROKE);
+        secondaryPaint.setStrokeCap(Paint.Cap.ROUND);
         try {
             animationsEnabled = new PersonalizationManager(context).isShowAnimations();
         } catch (Throwable t) {
@@ -114,15 +118,22 @@ public class LaunchRingView extends View {
         int near = LaunchRingPalette.nearColor(phase);
         int far = LaunchRingPalette.farColor(phase);
         paint.setShader(new SweepGradient(cx, cy, new int[]{near, far, near}, new float[]{0f, 0.5f, 1f}));
+        secondaryPaint.setShader(new SweepGradient(cx, cy, new int[]{far, near, far}, new float[]{0f, 0.5f, 1f}));
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        float stroke = STROKE_DP * getResources().getDisplayMetrics().density;
+        float density = getResources().getDisplayMetrics().density;
+        float stroke = STROKE_DP * density;
         paint.setStrokeWidth(stroke);
         float inset = stroke / 2f + 1f;
         bounds.set(inset, inset, w - inset, h - inset);
+        // The secondary arc is a thinner ring a step inside the primary, so the two never overlap.
+        float secondaryStroke = Math.max(1.25f * density, stroke * 0.42f);
+        secondaryPaint.setStrokeWidth(secondaryStroke);
+        float innerInset = inset + stroke + secondaryStroke + 2f * density;
+        innerBounds.set(innerInset, innerInset, w - innerInset, h - innerInset);
         updateShader();
     }
 
@@ -138,6 +149,15 @@ public class LaunchRingView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if (bounds.isEmpty()) return;
+        // Secondary arc: a thinner, counter-rotating band inside the primary so the screen reads as
+        // layered motion instead of a single rung. Painted first, so the primary sweeps over it.
+        canvas.save();
+        canvas.rotate(-rotationDegrees * 0.5f, getWidth() / 2f, getHeight() / 2f);
+        if (!innerBounds.isEmpty()) {
+            secondaryPaint.setAlpha(120);
+            canvas.drawArc(innerBounds, 0f, 150f, false, secondaryPaint);
+        }
+        canvas.restore();
         canvas.save();
         canvas.rotate(rotationDegrees, getWidth() / 2f, getHeight() / 2f);
         canvas.drawArc(bounds, 0f, 300f, false, paint);

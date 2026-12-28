@@ -151,6 +151,21 @@ class MinecraftLoadingActivity : BaseActivity(), MinecraftRuntimePreparer.Progre
         } catch (ignored: Throwable) {
             true
         }
+        // Stage A of the launch settle: the screen fades and zooms in from dark instead of popping
+        // on. Pure cosmetic alpha/scale on the content, launched after the views are inflated, so it
+        // can not disturb the timed first-frame handoff in transitionToGame.
+        if (animationsEnabled) {
+            binding.root.alpha = 0f
+            binding.root.scaleX = 0.97f
+            binding.root.scaleY = 0.97f
+            binding.root.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(520L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
         // Extraction can take minutes; the screen must not sleep under it and cut the launch.
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         logContainer = binding.minecraftLaunchLogContainer

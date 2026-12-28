@@ -3,6 +3,7 @@ package org.chimeramc.client.ui.compose.caramel.launcher
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -12,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -58,6 +60,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -397,6 +400,12 @@ private fun Hero(state: CaramelLauncherState, onLaunch: () -> Unit, onOpenScreen
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp, Alignment.CenterVertically),
                 ) {
+                    state.version?.label?.let { label ->
+                        CaramelPill {
+                            Box(Modifier.size(6.dp).background(C.Caramel, CircleShape))
+                            Text(label, style = T.Label, color = C.Text)
+                        }
+                    }
                     Text(stringResource(R.string.caramel_ready), style = T.Body)
                     LaunchSplitButton(state, onLaunch, Modifier.fillMaxWidth().widthIn(max = 340.dp))
                     FlowRow(
@@ -434,17 +443,36 @@ private fun LaunchSplitButton(state: CaramelLauncherState, onLaunch: () -> Unit,
     ) {
         Box(
             Modifier.weight(1f).fillMaxHeight()
-                .caramelFocusRing(RoundedCornerShape(18.dp))
-                .clickable(enabled = state.launchEnabled && !state.launching, onClick = onLaunch),
+                .caramelFocusRing(RoundedCornerShape(18.dp)),
             Alignment.Center,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                if (state.launching) {
-                    CircularProgressIndicator(color = C.OnGreen, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-                } else {
-                    Text(stringResource(R.string.caramel_launch_game), style = T.Display.copy(fontSize = 19.sp_, color = C.OnGreen))
-                    val sub = state.version?.label?.let { stringResource(R.string.caramel_instance_launch_sub, it) } ?: stringResource(R.string.caramel_no_version_installed)
-                    Text(sub, style = T.Chip.copy(color = C.OnGreen.copy(0.85f)))
+            // A press sinks the button a fraction and springs back on release, so the CTA answers
+            // the finger instead of sitting flat while the game is already on its way.
+            val launchInteraction = remember { MutableInteractionSource() }
+            val pressed by launchInteraction.collectIsPressedAsState()
+            val pressScale by animateFloatAsState(
+                if (pressed && state.launchEnabled && !state.launching) 0.96f else 1f,
+                animationSpec = tween(90),
+                label = "launch-press",
+            )
+            Box(
+                Modifier.matchParentSize().scale(pressScale)
+                    .clickable(
+                        interactionSource = launchInteraction,
+                        indication = null,
+                        enabled = state.launchEnabled && !state.launching,
+                        onClick = onLaunch,
+                    ),
+                Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    if (state.launching) {
+                        CircularProgressIndicator(color = C.OnGreen, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                    } else {
+                        Text(stringResource(R.string.caramel_launch_game), style = T.Display.copy(fontSize = 19.sp_, color = C.OnGreen))
+                        val sub = state.version?.label?.let { stringResource(R.string.caramel_instance_launch_sub, it) } ?: stringResource(R.string.caramel_no_version_installed)
+                        Text(sub, style = T.Chip.copy(color = C.OnGreen.copy(0.85f)))
+                    }
                 }
             }
         }
