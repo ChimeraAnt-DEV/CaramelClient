@@ -7,7 +7,7 @@ import org.chimeramc.client.core.mods.inbuilt.manager.InbuiltModManager;
  *
  * <p>Kept out of the (large) overlay manager so the file-size ratchet stays honest.
  */
-final class VoiceChatLifecycle {
+public final class VoiceChatLifecycle {
 
     private VoiceChatLifecycle() {
     }
@@ -21,7 +21,7 @@ final class VoiceChatLifecycle {
      * session down, which is exactly the "turn voice off and the client crashes" report. Stopping
      * is best-effort: the module is left stopped and the UI stays alive either way.
      */
-    static void stop() {
+    public static void stop() {
         try {
             org.chimeramc.client.core.voice.VoiceChatModule module =
                     org.chimeramc.client.core.voice.VoiceChatModule.peek();
@@ -38,7 +38,7 @@ final class VoiceChatLifecycle {
      * A grant must switch a running module into transmit: {@code VoiceChatModule.applyConfig}
      * re-opens capture for exactly that case, without tearing the link down or restarting the game.
      */
-    static void onMicPermissionResult(android.content.Context context, boolean granted) {
+    public static void onMicPermissionResult(android.content.Context context, boolean granted) {
         if (!granted) return;
         try {
             org.chimeramc.client.core.voice.VoiceChatModule module =
