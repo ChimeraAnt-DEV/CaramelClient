@@ -35,6 +35,16 @@
   installs without an app update — but only to installs whose bundled public key matches the
   signing key.
 
+### 1.26.70 / 1.26.71 stay fail-closed (2026-12-27)
+- Deriving patterns for 1.26.70/1.26.71 requires a `libminecraftpe.so` from a build we are licensed
+  to inspect; no such dump exists in the project and none is downloaded from unofficial sources.
+  Until one is provided, those builds keep the 26.60 library set and the byte-pattern hooks stay
+  dark (`PreloaderRules.newerThanRules` reports "newer than the rules" for anything above
+  1.26.66.01, and the launcher warns with GAME_NEWER_THAN_RULES instead of forcing a rule that
+  matches nothing). The RTTI-slot seams resolve by name and are not covered either: 26.70+ strips
+  RTTI, so the seams are fail-closed there as well. Do not widen any range across a build that has
+  not been derived from a real, licensed dump.
+
 ### Menu/HUD entries derived for 1.26.60.04 and 1.26.62.01 (2026-12-01)
 - `tools/gen-menu-rule` derives the four `sigs` patterns and `isShowingMenuVtableIndex` from a real
   `libminecraftpe.so`: `PauseScreenController` / `HudScreenController` are found by RTTI name (slot 0
