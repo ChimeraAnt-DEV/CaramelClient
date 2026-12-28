@@ -230,7 +230,7 @@ fun CaramelBackgroundImage(modifier: Modifier = Modifier) {
     }
     // ProduceState backs `bitmap`, so it is a delegated property and cannot be smart-cast; bind a
     // local non-null view once past the null check.
-    val bmp = bitmap
+    val bmp = requireNotNull(bitmap)
     val brightness = pm.getBackgroundImageBrightness() / 100f
     val veil = (pm.getBackgroundImageBlur() / 25f) * 0.5f
     // Pick the text colour that contrasts with what is really behind it: this picture, dimmed by the
