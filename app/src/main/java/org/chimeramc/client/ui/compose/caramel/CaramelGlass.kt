@@ -228,16 +228,19 @@ fun CaramelBackgroundImage(modifier: Modifier = Modifier) {
         SideEffect { CaramelContrast.clear() }
         return
     }
+    // ProduceState backs `bitmap`, so it is a delegated property and cannot be smart-cast; bind a
+    // local non-null view once past the null check.
+    val bmp = bitmap
     val brightness = pm.getBackgroundImageBrightness() / 100f
     val veil = (pm.getBackgroundImageBlur() / 25f) * 0.5f
     // Pick the text colour that contrasts with what is really behind it: this picture, dimmed by the
     // brightness and blur settings, under the glass at the chosen transparency.
     val imageLuminance = remember(bitmap) {
         try {
-            val sample = android.graphics.Bitmap.createScaledBitmap(bitmap, 16, 16, true)
+            val sample = android.graphics.Bitmap.createScaledBitmap(bmp, 16, 16, true)
             val pixels = IntArray(16 * 16)
             sample.getPixels(pixels, 0, 16, 0, 0, 16, 16)
-            if (sample !== bitmap) sample.recycle()
+            if (sample !== bmp) sample.recycle()
             CaramelContrast.averageLuminance(pixels)
         } catch (t: Throwable) {
             0.18f
@@ -262,7 +265,7 @@ fun CaramelBackgroundImage(modifier: Modifier = Modifier) {
     val scrimColor = if (C.light) Color(0xFFF2F5FB) else Color(0xFF050918)
     Box(modifier.fillMaxSize()) {
         Image(
-            bitmap = bitmap.asImageBitmap(),
+            bitmap = bmp.asImageBitmap(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
