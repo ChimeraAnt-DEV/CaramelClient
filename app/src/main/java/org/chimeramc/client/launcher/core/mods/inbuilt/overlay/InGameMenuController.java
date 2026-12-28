@@ -9,7 +9,6 @@ import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
-import android.view.ViewGroup;
 
 import org.chimeramc.client.R;
 import org.chimeramc.client.core.cosmetics.CosmeticCatalog;
@@ -325,16 +324,14 @@ public final class InGameMenuController {
                 if (reset) {
                     overlay.centerInParent();
                 } else if (json.has("x") || json.has("y")) {
-                    final ViewGroup parent = (ViewGroup) overlay.getParent();
-                    final int pw = parent != null && parent.getWidth() > 0
-                            ? parent.getWidth()
-                            : activity.getResources().getDisplayMetrics().widthPixels;
-                    final int ph = parent != null && parent.getHeight() > 0
-                            ? parent.getHeight()
-                            : activity.getResources().getDisplayMetrics().heightPixels;
+                    // updatePosition takes screen pixels for the button's top-left. BaseOverlayButton
+                    // is not a View, so the fraction is placed from the screen metrics and its own
+                    // stored size instead of a parent width/height.
+                    final android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+                    final int sizePx = Math.round(overlay.getCurrentButtonSizeDp() * metrics.density);
                     overlay.updatePosition(
-                            Math.round(x * pw - overlay.getWidth() / 2f),
-                            Math.round(y * ph - overlay.getHeight() / 2f));
+                            Math.round(x * metrics.widthPixels - sizePx / 2f),
+                            Math.round(y * metrics.heightPixels - sizePx / 2f));
                 }
                 overlay.applyConfigurationChanges();
             }
