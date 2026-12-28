@@ -14,10 +14,8 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import org.chimeramc.client.core.mods.ModHash;
@@ -428,58 +426,121 @@ public class ModNativeLoader {
      * loads them dependencies-first; the entry itself is excluded (the caller loads it).
      *
      * <p>A single-library package collects one file and returns without loading anything, so the
-     * ordinary case is untouched. A library that is not a readable ELF, or that declares no
-     * dynamic section, is loaded in file order rather than dropped, because a statically linked
-     * sibling may still be needed and only the linker can say otherwise.
+     * ordinary case is untouched. A sibling whose name ends in {@code .so} but that is not a
+     * readable ELF — a Frida gadget's {@code .config.so}/{@code .script.so} text sidecars, for
+     * example, which are named {@code .so} only so Android admits them into {@code lib/} — is
+     * skipped: handing it to {@code System.load} aborts the whole mod before the entry ever loads.
+     * The sidecars are still copied into the cache (the gadget reads them from disk next to
+     * {@code libgadget.so}), only the load step skips them.
      */
     private static void loadLibraryDependencies(File targetDirectory, File entryFile, Mod mod,
                                                 File allowedRoot)
             throws IOException {
-        List<File> libraries = new ArrayList<>();
-        collectSharedLibraries(targetDirectory, libraries);
-        if (libraries.size() <= 1) {
+        PackageSiblings siblings = gatherSiblings(targetDirectory, entryFile);
+        if (siblings.loadOrder.isEmpty() && siblings.skippedSidecars.isEmpty()) {
             return;
         }
+        for (String sidecar : siblings.skippedSidecars) {
+            Log.i(TAG, "Skipping non-ELF sidecar " + sidecar + " for " + mod.getDisplayName());
+        }
+        for (File library : siblings.loadOrder) {
+            String refusal = describeDependencyRefusal(
+                    library, Build.SUPPORTED_64_BIT_ABIS.length > 0, allowedRoot);
+            if (refusal != null) {
+                throw new IOException("dependency of " + mod.getDisplayName()
+                        + " cannot be loaded here: " + refusal);
+            }
+            try {
+                System.load(library.getAbsolutePath());
+            } catch (UnsatisfiedLinkError e) {
+                throw new IOException("failed to load dependency " + library.getName() + " of "
+                        + mod.getDisplayName() + ": " + e.getMessage(), e);
+            }
+        }
+    }
+
+    /**
+     * The siblings of one package sorted into load order, with the non-ELF sidecars set aside.
+     *
+     * <p>Pure JVM apart from the files themselves, so the non-ELF skip and the ELF dependency
+     * ordering are unit-tested without a device. The entry library is excluded (the caller loads
+     * it); every other {@code .so} either lands in {@link PackageSiblings#loadOrder} (a readable
+     * ELF, ordered so dependencies come first) or in {@link PackageSiblings#skippedSidecars} (a
+     * file that is not an ELF at all and must never reach {@code System.load}).
+     */
+    static PackageSiblings gatherSiblings(File targetDirectory, File entryFile) throws IOException {
+        List<File> libraries = new ArrayList<>();
+        collectSharedLibraries(targetDirectory, libraries);
 
         String entryPath = entryFile.getAbsolutePath();
         List<NativeLibraryLoadOrder.Entry> entries = new ArrayList<>();
-        Map<String, File> byFileName = new HashMap<>();
+        List<String> skipped = new ArrayList<>();
         for (File library : libraries) {
             if (library.getAbsolutePath().equals(entryPath)) {
                 continue;
             }
             String name = library.getName();
-            byFileName.put(name, library);
+            // A non-ELF `.so` (a gadget `.config.so` / `.script.so` text sidecar) is copied into
+            // the cache but never handed to the linker: `System.load` on it aborts the mod. The
+            // strict ABI check below still applies to real ELF siblings.
+            if (!ElfHeaderValidator.isElf(library)) {
+                skipped.add(name);
+                continue;
+            }
             ElfLibraryReader.DynamicInfo info = ElfLibraryReader.read(library);
             entries.add(new NativeLibraryLoadOrder.Entry(name,
                     info == null ? null : info.getSoname(),
                     info == null ? Collections.<String>emptyList() : info.getNeeded()));
         }
 
+        List<File> loadOrder = new ArrayList<>();
         for (String fileName : NativeLibraryLoadOrder.order(entries)) {
-            File library = byFileName.get(fileName);
-            if (library == null) {
-                continue;
+            File library = findByFileName(libraries, fileName);
+            if (library != null) {
+                loadOrder.add(library);
             }
-            String mismatch = ElfHeaderValidator.describeMismatch(
-                    library, Build.SUPPORTED_64_BIT_ABIS.length > 0);
-            if (mismatch != null) {
-                throw new IOException("dependency of " + mod.getDisplayName()
-                        + " cannot load here: " + mismatch);
+        }
+        return new PackageSiblings(loadOrder, skipped);
+    }
+
+    /**
+     * The reason a sibling cannot be loaded by this process, or null when it may proceed.
+     *
+     * <p>Two checks share this path: a recognised ELF whose ABI does not match the process (a
+     * 32-bit library in a 64-bit process) and a dependency that escapes the package's private root.
+     * Both are pure rules, so the wrong-ABI rejection is unit-tested without a device.
+     */
+    static String describeDependencyRefusal(File library, boolean processIs64Bit, File allowedRoot) {
+        // Strict for real ELF files: describes a wrong-class/machine header. Non-ELF files are
+        // filtered out of the load order before this runs, so they are not "compatible" here.
+        String mismatch = ElfHeaderValidator.describeMismatch(library, processIs64Bit);
+        if (mismatch != null) {
+            return mismatch;
+        }
+        // A dependency is loaded from the same private root as the entry; a sibling that escaped it
+        // (a symlink out of the package) is refused before the linker sees it.
+        return NativeLoadPolicy.describeRefusal(library, allowedRoot);
+    }
+
+    private static File findByFileName(List<File> libraries, String fileName) {
+        for (File library : libraries) {
+            if (library.getName().equals(fileName)) {
+                return library;
             }
-            // A dependency is loaded from the same private root as the entry; a sibling
-            // that escaped it (a symlink out of the package) is refused before the linker sees it.
-            String rootRefusal = NativeLoadPolicy.describeRefusal(library, allowedRoot);
-            if (rootRefusal != null) {
-                throw new IOException("refusing dependency " + fileName + " of "
-                        + mod.getDisplayName() + ": " + rootRefusal);
-            }
-            try {
-                System.load(library.getAbsolutePath());
-            } catch (UnsatisfiedLinkError e) {
-                throw new IOException("failed to load dependency " + fileName + " of "
-                        + mod.getDisplayName() + ": " + e.getMessage(), e);
-            }
+        }
+        return null;
+    }
+
+    /** What {@link #gatherSiblings} found: the ordered ELF siblings and the skipped sidecars. */
+    static final class PackageSiblings {
+        /** ELF siblings to load, dependencies first; never contains the entry library. */
+        final List<File> loadOrder;
+        /** Non-ELF {@code .so} file names that are skipped instead of being handed to the linker. */
+        final List<String> skippedSidecars;
+
+        PackageSiblings(List<File> loadOrder, List<String> skippedSidecars) {
+            this.loadOrder = loadOrder;
+            this.skippedSidecars = skippedSidecars;
         }
     }
 
@@ -643,7 +704,7 @@ public class ModNativeLoader {
         ensureReadOnly(dst);
     }
 
-    private static void copyPackageDirectory(File src, File dst) throws IOException {
+    static void copyPackageDirectory(File src, File dst) throws IOException {
         copyDirectory(src, dst, src);
     }
 
