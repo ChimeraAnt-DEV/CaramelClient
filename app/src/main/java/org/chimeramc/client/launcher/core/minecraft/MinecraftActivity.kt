@@ -36,6 +36,7 @@ import org.chimeramc.client.core.backend.GameBridge
 import org.chimeramc.client.core.backend.LauncherGameBackend
 import org.chimeramc.client.launcher.core.mods.inbuilt.nativemod.PojavControlsMod
 import org.chimeramc.client.core.mods.inbuilt.overlay.InbuiltOverlayManager
+import org.chimeramc.client.core.mods.inbuilt.overlay.VoiceChatLifecycle
 import org.chimeramc.client.launcher.controller.ControllerInputProcessor
 import org.chimeramc.client.settings.PerformancePresetManager
 import org.chimeramc.client.util.DisplayModePreference
@@ -450,7 +451,7 @@ open class MinecraftActivity : MainActivity(), PojavControlsHost {
         if (requestCode == InbuiltOverlayManager.REQUEST_VOICE_MIC) {
             val granted = grantResults.isNotEmpty() &&
                 grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
-            InbuiltOverlayManager.onVoiceMicPermissionResult(this, granted)
+            VoiceChatLifecycle.onMicPermissionResult(this, granted)
         }
     }
 
