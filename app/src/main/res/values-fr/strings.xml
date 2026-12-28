@@ -1686,6 +1686,8 @@ La migration doit être terminée avant de continuer avec CaramelClient.</string
     <string name="setup_language_body">Cela définit la langue du launcher et celle utilisée par Minecraft en jeu. Vous pouvez modifier l’une ou l’autre plus tard dans les Paramètres.</string>
     <string name="setup_license_eyebrow">Étape 2 · Conditions</string>
     <string name="setup_license_terms_heading">Contrat de licence CaramelClient</string>
+    <string name="setup_license_read_progress">%1$d%% lu</string>
+    <string name="setup_license_read_done">Lu jusqu\'au bout</string>
     <string name="setup_account_eyebrow">Étape 3 · Compte</string>
     <string name="setup_signed_in_as">Connecté en tant que %1$s</string>
     <string name="setup_signed_in_hint">Votre compte Microsoft est prêt pour le jeu en ligne.</string>

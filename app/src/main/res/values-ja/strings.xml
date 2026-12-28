@@ -1683,6 +1683,8 @@ CaramelClient を続行するには移行を完了する必要があります。
     <string name="setup_language_body">ランチャーの言語と、ゲーム内で Minecraft が使う言語を設定します。どちらも後で設定から変更できます。</string>
     <string name="setup_license_eyebrow">ステップ 2 · 利用規約</string>
     <string name="setup_license_terms_heading">CaramelClient ライセンス契約</string>
+    <string name="setup_license_read_progress">%1$d%% 読みました</string>
+    <string name="setup_license_read_done">最後まで読みました</string>
     <string name="setup_account_eyebrow">ステップ 3 · アカウント</string>
     <string name="setup_signed_in_as">%1$s としてサインイン中</string>
     <string name="setup_signed_in_hint">Microsoft アカウントでオンラインプレイの準備ができました。</string>

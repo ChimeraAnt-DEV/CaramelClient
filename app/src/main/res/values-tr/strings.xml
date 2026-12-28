@@ -1713,6 +1713,8 @@ CaramelClient\'ın devam edebilmesi için taşımanın tamamlanması gerekiyor.<
     <string name="setup_language_body">Bu, başlatıcının dilini ve Minecraft\'ın oyun içinde kullandığı dili belirler. İkisini de daha sonra Ayarlar\'dan değiştirebilirsiniz.</string>
     <string name="setup_license_eyebrow">Adım 2 · Koşullar</string>
     <string name="setup_license_terms_heading">CaramelClient Lisans Sözleşmesi</string>
+    <string name="setup_license_read_progress">%1$d%% okundu</string>
+    <string name="setup_license_read_done">Sonuna kadar okundu</string>
     <string name="setup_account_eyebrow">Adım 3 · Hesap</string>
     <string name="setup_signed_in_as">%1$s olarak giriş yapıldı</string>
     <string name="setup_signed_in_hint">Microsoft hesabınız çevrimiçi oynamaya hazır.</string>

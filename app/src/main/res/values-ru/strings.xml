@@ -1725,6 +1725,8 @@
     <string name="setup_language_body">Это задаёт язык лаунчера и язык, который Minecraft использует в игре. Любой из них можно изменить позже в настройках.</string>
     <string name="setup_license_eyebrow">Шаг 2 · Условия</string>
     <string name="setup_license_terms_heading">Лицензионное соглашение CaramelClient</string>
+    <string name="setup_license_read_progress">Прочитано %1$d%%</string>
+    <string name="setup_license_read_done">Прочитано до конца</string>
     <string name="setup_account_eyebrow">Шаг 3 · Аккаунт</string>
     <string name="setup_signed_in_as">Вы вошли как %1$s</string>
     <string name="setup_signed_in_hint">Ваш аккаунт Microsoft готов к игре по сети.</string>

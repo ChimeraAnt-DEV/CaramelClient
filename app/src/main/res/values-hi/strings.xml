@@ -1714,6 +1714,8 @@ CaramelClient जारी रखने से पहले माइग्र�
     <string name="setup_language_body">यह लॉन्चर की भाषा और खेल में Minecraft की भाषा निर्धारित करता है। आप दोनों को बाद में सेटिंग्स में बदल सकते हैं।</string>
     <string name="setup_license_eyebrow">चरण 2 · शर्तें</string>
     <string name="setup_license_terms_heading">CaramelClient लाइसेंस समझौता</string>
+    <string name="setup_license_read_progress">%1$d%% पढ़ा गया</string>
+    <string name="setup_license_read_done">अंत तक पढ़ा</string>
     <string name="setup_account_eyebrow">चरण 3 · खाता</string>
     <string name="setup_signed_in_as">%1$s के रूप में साइन इन</string>
     <string name="setup_signed_in_hint">आपका Microsoft खाता ऑनलाइन खेलने के लिए तैयार है।</string>

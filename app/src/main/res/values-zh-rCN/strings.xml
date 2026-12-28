@@ -1707,6 +1707,8 @@
     <string name="setup_language_body">这会设置启动器语言和 Minecraft 在游戏内使用的语言。你之后可以在设置中分别更改。</string>
     <string name="setup_license_eyebrow">第 2 步 · 条款</string>
     <string name="setup_license_terms_heading">CaramelClient 许可协议</string>
+    <string name="setup_license_read_progress">已阅读 %1$d%%</string>
+    <string name="setup_license_read_done">已阅读至结尾</string>
     <string name="setup_account_eyebrow">第 3 步 · 账户</string>
     <string name="setup_signed_in_as">已登录为 %1$s</string>
     <string name="setup_signed_in_hint">你的 Microsoft 账户已准备好进行在线游戏。</string>

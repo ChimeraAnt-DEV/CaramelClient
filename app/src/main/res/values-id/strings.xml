@@ -1710,6 +1710,8 @@ Migrasi harus selesai sebelum CaramelClient dapat melanjutkan.</string>
     <string name="setup_language_body">Ini mengatur bahasa launcher dan bahasa yang dipakai Minecraft di dalam game. Anda dapat mengubah keduanya nanti di Pengaturan.</string>
     <string name="setup_license_eyebrow">Langkah 2 · Ketentuan</string>
     <string name="setup_license_terms_heading">Perjanjian Lisensi CaramelClient</string>
+    <string name="setup_license_read_progress">%1$d%% dibaca</string>
+    <string name="setup_license_read_done">Dibaca sampai akhir</string>
     <string name="setup_account_eyebrow">Langkah 3 · Akun</string>
     <string name="setup_signed_in_as">Masuk sebagai %1$s</string>
     <string name="setup_signed_in_hint">Akun Microsoft Anda siap untuk bermain online.</string>
