@@ -24,10 +24,10 @@ import java.nio.file.Paths;
 public class LoaderActivitySelectionTest {
 
     private static final String[] LAUNCH_PATHS = {
-        "app/src/main/java/org/chimeramc/client/launcher/ui/activities/IntentHandler.java",
-        "app/src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt",
-        "app/src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftForegroundService.kt",
-        "app/src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftImportIntents.java",
+        "app/src/main/java/org/chimeramc/client/ui/activities/IntentHandler.java",
+        "app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt",
+        "app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftForegroundService.kt",
+        "app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftImportIntents.java",
     };
 
     @Test

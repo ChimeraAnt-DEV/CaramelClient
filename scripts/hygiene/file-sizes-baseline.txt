@@ -3,12 +3,12 @@
 # threshold. Splitting a file is what lowering an entry looks like. Checked by
 # FileSizeBudgetTest; third-party sources under libHttpClient are out of scope.
 
-app/src/main/java/org/chimeramc/client/launcher/core/minecraft/GamePackageManager.kt 1553
-app/src/main/java/org/chimeramc/client/launcher/core/mods/FileHandler.java 1544
-app/src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/InbuiltModuleProvider.java 1765
-app/src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/manager/InbuiltModManager.java 1701
-app/src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/InbuiltOverlayManager.java 2129
-app/src/main/java/org/chimeramc/client/launcher/core/versions/VersionManager.java 1490
-app/src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java 1663
-app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java 3066
-app/src/main/java/org/chimeramc/client/launcher/ui/activities/SettingsActivity.java 1840
+app/src/main/java/org/chimeramc/client/core/minecraft/GamePackageManager.kt 1553
+app/src/main/java/org/chimeramc/client/core/mods/FileHandler.java 1544
+app/src/main/java/org/chimeramc/client/core/mods/inbuilt/InbuiltModuleProvider.java 1765
+app/src/main/java/org/chimeramc/client/core/mods/inbuilt/manager/InbuiltModManager.java 1701
+app/src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/InbuiltOverlayManager.java 2129
+app/src/main/java/org/chimeramc/client/core/versions/VersionManager.java 1490
+app/src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java 1663
+app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java 3066
+app/src/main/java/org/chimeramc/client/ui/activities/SettingsActivity.java 1840

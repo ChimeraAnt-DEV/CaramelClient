@@ -55,7 +55,7 @@ public class HudReadoutLayoutTest {
 
     @Test
     public void theFpsOverlayBindsTheHudPanelIds() throws IOException {
-        String source = read("app/src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/FpsDisplayOverlay.java");
+        String source = read("app/src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/FpsDisplayOverlay.java");
         // The overlay reads the panel through the generated ViewBinding, so a renamed id is a
         // compile error rather than a null at runtime. The binding is generated from the layout, so
         // the layout still owns the ids.
@@ -82,7 +82,7 @@ public class HudReadoutLayoutTest {
         // the panel carries a marker element so the number is never passed off as the game's FPS.
         assertTrue("the readout must carry the approximation marker",
                 hud.contains("@+id/hud_approx"));
-        String source = read("app/src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/FpsDisplayOverlay.java");
+        String source = read("app/src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/FpsDisplayOverlay.java");
         assertTrue("the overlay must choose the reading through FpsReadout",
                 source.contains("FpsReadout.of("));
     }
@@ -103,7 +103,7 @@ public class HudReadoutLayoutTest {
      */
     @Test
     public void theHostMeterIsNamedAsTheLauncherRefreshNotTheGameRate() throws IOException {
-        String meter = read("app/src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/FrameRateMeter.java");
+        String meter = read("app/src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/FrameRateMeter.java");
         assertTrue("the meter's own doc must say it is not the game's rate",
                 meter.contains("not</em> the game's frame rate"));
         assertFalse("the meter must not be described as the game's present rate",

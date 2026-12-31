@@ -31,4 +31,4 @@ HSPLorg/chimeramc/client/launcher/util/PersonalizationManager;->isDarkMode(Landr
 
 # The design tokens and the shared type/shape/motion entry points.
 HSPLorg/chimeramc/client/ui/components/UiTokens;-><clinit>()V
-HSPLorg/chimeramc/client/launcher/ui/animation/DynamicAnim;->applyPressScale(Landroid/view/View;)V
+HSPLorg/chimeramc/client/ui/animation/DynamicAnim;->applyPressScale(Landroid/view/View;)V

@@ -23,8 +23,7 @@ public class LaunchScreenBrandingTest {
     private static final String LAYOUT =
             "app/src/main/res/layout/activity_minecraft_loading.xml";
     private static final String ACTIVITY =
-            "app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                    + "MinecraftLoadingActivity.kt";
+            "app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt";
 
     @Test
     public void theWordmarkReplacesTheGenericLogo() throws IOException {

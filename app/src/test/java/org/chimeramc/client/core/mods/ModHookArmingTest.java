@@ -23,8 +23,7 @@ public class ModHookArmingTest {
 
     @Test
     public void enableLoadedModsDoesNotSkipOnAnEmptyModSet() throws IOException {
-        String source = read("app/src/main/java/org/chimeramc/client/launcher/core/mods/"
-                + "ModManager.java");
+        String source = read("app/src/main/java/org/chimeramc/client/core/mods/ModManager.java");
         int start = source.indexOf("public static void enableLoadedMods()");
         assertTrue("enableLoadedMods must exist", start >= 0);
         int end = source.indexOf("public static boolean pumpGameHookInstall()", start);

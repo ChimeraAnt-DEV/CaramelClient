@@ -51,7 +51,7 @@
         errorLine1="    protected void onDestroy() {"
         errorLine2="                   ~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/MainActivity.java"
             line="2953"
             column="20"/>
     </issue>
@@ -62,7 +62,7 @@
         errorLine1="    override fun onBackPressed() {"
         errorLine2="                 ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="511"
             column="18"/>
     </issue>
@@ -89,7 +89,7 @@
         errorLine1="                    .commit();"
         errorLine2="                     ~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftSessionRestarter.java"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftSessionRestarter.java"
             line="169"
             column="22"/>
     </issue>
@@ -100,11 +100,11 @@
         errorLine1="        View content = findViewById(android.R.id.content);"
         errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/dialogs/CustomAlertDialog.java"
+            file="src/main/java/org/chimeramc/client/ui/dialogs/CustomAlertDialog.java"
             line="255"
             column="24"/>
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/dialogs/CustomAlertDialog.java"
+            file="src/main/java/org/chimeramc/client/ui/dialogs/CustomAlertDialog.java"
             line="121"
             column="25"
             message="First usage here"/>
@@ -132,7 +132,7 @@
         errorLine1="                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="1572"
             column="25"/>
     </issue>
@@ -154,7 +154,7 @@
         errorLine1="                                WifiManager.WIFI_MODE_FULL_LOW_LATENCY,"
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/settings/LowLatencyNetworkManager.java"
+            file="src/main/java/org/chimeramc/client/settings/LowLatencyNetworkManager.java"
             line="241"
             column="33"/>
     </issue>
@@ -165,7 +165,7 @@
         errorLine1="        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);"
         errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/MainActivity.java"
             line="1118"
             column="47"/>
     </issue>
@@ -176,7 +176,7 @@
         errorLine1="                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftForegroundService.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftForegroundService.kt"
             line="45"
             column="17"/>
     </issue>
@@ -187,7 +187,7 @@
         errorLine1="                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="563"
             column="21"/>
     </issue>
@@ -198,7 +198,7 @@
         errorLine1="                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="563"
             column="21"/>
     </issue>
@@ -209,7 +209,7 @@
         errorLine1="            RECEIVER_NOT_EXPORTED"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftProcessRestarter.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftProcessRestarter.kt"
             line="204"
             column="13"/>
     </issue>
@@ -231,7 +231,7 @@
         errorLine1="                                Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,"
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/PermissionsHandler.java"
+            file="src/main/java/org/chimeramc/client/util/PermissionsHandler.java"
             line="112"
             column="60"/>
     </issue>
@@ -264,7 +264,7 @@
         errorLine1="    private static final int EFFECT_TICK = VibrationEffect.EFFECT_TICK;"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/animation/UiTouchFeedback.java"
+            file="src/main/java/org/chimeramc/client/ui/animation/UiTouchFeedback.java"
             line="32"
             column="44"/>
     </issue>
@@ -275,7 +275,7 @@
         errorLine1="    private static final int EFFECT_CLICK = VibrationEffect.EFFECT_CLICK;"
         errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/animation/UiTouchFeedback.java"
+            file="src/main/java/org/chimeramc/client/ui/animation/UiTouchFeedback.java"
             line="33"
             column="45"/>
     </issue>
@@ -286,7 +286,7 @@
         errorLine1="    private static final int EFFECT_HEAVY_CLICK = VibrationEffect.EFFECT_HEAVY_CLICK;"
         errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/animation/UiTouchFeedback.java"
+            file="src/main/java/org/chimeramc/client/ui/animation/UiTouchFeedback.java"
             line="34"
             column="51"/>
     </issue>
@@ -297,7 +297,7 @@
         errorLine1="                VibratorManager manager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);"
         errorLine2="                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/animation/UiTouchFeedback.java"
+            file="src/main/java/org/chimeramc/client/ui/animation/UiTouchFeedback.java"
             line="82"
             column="86"/>
     </issue>
@@ -308,7 +308,7 @@
         errorLine1="            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);"
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/WorldBackupService.java"
+            file="src/main/java/org/chimeramc/client/util/WorldBackupService.java"
             line="143"
             column="60"/>
     </issue>
@@ -414,7 +414,7 @@
         errorLine1="            getWindow().setStatusBarContrastEnforced(false);"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="1563"
             column="25"/>
     </issue>
@@ -425,7 +425,7 @@
         errorLine1="            getWindow().setNavigationBarContrastEnforced(false);"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="1564"
             column="25"/>
     </issue>
@@ -436,7 +436,7 @@
         errorLine1="            getWindow().setDecorFitsSystemWindows(false);"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="1568"
             column="25"/>
     </issue>
@@ -447,7 +447,7 @@
         errorLine1="            WindowInsetsController controller = decorView.getWindowInsetsController();"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="1569"
             column="59"/>
     </issue>
@@ -458,7 +458,7 @@
         errorLine1="                controller.setSystemBarsBehavior("
         errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="1571"
             column="28"/>
     </issue>
@@ -469,7 +469,7 @@
         errorLine1="                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());"
         errorLine2="                                                                                   ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="1573"
             column="84"/>
     </issue>
@@ -480,7 +480,7 @@
         errorLine1="                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());"
         errorLine2="                                                  ~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="1573"
             column="51"/>
     </issue>
@@ -491,7 +491,7 @@
         errorLine1="                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());"
         errorLine2="                           ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="1573"
             column="28"/>
     </issue>
@@ -568,7 +568,7 @@
         errorLine1="            target.uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);"
         errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/InstanceBackupManager.java"
+            file="src/main/java/org/chimeramc/client/util/InstanceBackupManager.java"
             line="408"
             column="42"/>
     </issue>
@@ -579,7 +579,7 @@
         errorLine1="            val current = display?.mode ?: return"
         errorLine2="                          ~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt"
             line="229"
             column="27"/>
     </issue>
@@ -590,7 +590,7 @@
         errorLine1="            val modes = display?.supportedModes?.map {"
         errorLine2="                        ~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt"
             line="230"
             column="25"/>
     </issue>
@@ -601,7 +601,7 @@
         errorLine1="            startForeground("
         errorLine2="            ~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftForegroundService.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftForegroundService.kt"
             line="42"
             column="13"/>
     </issue>
@@ -612,7 +612,7 @@
         errorLine1="            window.isStatusBarContrastEnforced = false"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="555"
             column="20"/>
     </issue>
@@ -623,7 +623,7 @@
         errorLine1="            window.isStatusBarContrastEnforced = false"
         errorLine2="                                               ~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="555"
             column="48"/>
     </issue>
@@ -634,7 +634,7 @@
         errorLine1="            window.isNavigationBarContrastEnforced = false"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="556"
             column="20"/>
     </issue>
@@ -645,7 +645,7 @@
         errorLine1="            window.isNavigationBarContrastEnforced = false"
         errorLine2="                                                   ~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="556"
             column="52"/>
     </issue>
@@ -656,7 +656,7 @@
         errorLine1="            window.setDecorFitsSystemWindows(false)"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="560"
             column="20"/>
     </issue>
@@ -667,7 +667,7 @@
         errorLine1="            decorView.windowInsetsController?.let { controller ->"
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="561"
             column="23"/>
     </issue>
@@ -678,7 +678,7 @@
         errorLine1="                controller.systemBarsBehavior ="
         errorLine2="                           ~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="562"
             column="28"/>
     </issue>
@@ -689,7 +689,7 @@
         errorLine1="                controller.systemBarsBehavior ="
         errorLine2="                                              ~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="562"
             column="47"/>
     </issue>
@@ -700,7 +700,7 @@
         errorLine1="                controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())"
         errorLine2="                                                                                    ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="564"
             column="85"/>
     </issue>
@@ -711,7 +711,7 @@
         errorLine1="                controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())"
         errorLine2="                                                  ~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="564"
             column="51"/>
     </issue>
@@ -722,7 +722,7 @@
         errorLine1="                controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())"
         errorLine2="                           ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="564"
             column="28"/>
     </issue>
@@ -733,7 +733,7 @@
         errorLine1="            window.isStatusBarContrastEnforced = false"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftProcessRestarter.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftProcessRestarter.kt"
             line="218"
             column="20"/>
     </issue>
@@ -744,7 +744,7 @@
         errorLine1="            window.isStatusBarContrastEnforced = false"
         errorLine2="                                               ~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftProcessRestarter.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftProcessRestarter.kt"
             line="218"
             column="48"/>
     </issue>
@@ -755,7 +755,7 @@
         errorLine1="            window.isNavigationBarContrastEnforced = false"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftProcessRestarter.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftProcessRestarter.kt"
             line="219"
             column="20"/>
     </issue>
@@ -766,7 +766,7 @@
         errorLine1="            window.isNavigationBarContrastEnforced = false"
         errorLine2="                                                   ~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftProcessRestarter.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftProcessRestarter.kt"
             line="219"
             column="52"/>
     </issue>
@@ -777,7 +777,7 @@
         errorLine1="            intent.getParcelableExtra(MinecraftLauncher.EXTRA_GAME_VERSION, GameVersion::class.java)"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftRuntimePreparer.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftRuntimePreparer.kt"
             line="264"
             column="20"/>
     </issue>
@@ -799,7 +799,7 @@
         errorLine1="                    return Environment.isExternalStorageManager();"
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/PermissionsHandler.java"
+            file="src/main/java/org/chimeramc/client/util/PermissionsHandler.java"
             line="64"
             column="40"/>
     </issue>
@@ -810,7 +810,7 @@
         errorLine1="                bgView.setRenderEffect(RenderEffect.createBlurEffect("
         errorLine2="                                                    ~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/PersonalizationManager.java"
+            file="src/main/java/org/chimeramc/client/util/PersonalizationManager.java"
             line="551"
             column="53"/>
     </issue>
@@ -821,7 +821,7 @@
         errorLine1="                bgView.setRenderEffect(RenderEffect.createBlurEffect("
         errorLine2="                       ~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/PersonalizationManager.java"
+            file="src/main/java/org/chimeramc/client/util/PersonalizationManager.java"
             line="551"
             column="24"/>
     </issue>
@@ -832,7 +832,7 @@
         errorLine1="                bgView.setRenderEffect(null);"
         errorLine2="                       ~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/PersonalizationManager.java"
+            file="src/main/java/org/chimeramc/client/util/PersonalizationManager.java"
             line="554"
             column="24"/>
     </issue>
@@ -865,7 +865,7 @@
         errorLine1="                android.app.LocaleManager localeManager = getSystemService(android.app.LocaleManager.class);"
         errorLine2="                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/SplashActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/SplashActivity.java"
             line="535"
             column="76"/>
     </issue>
@@ -876,7 +876,7 @@
         errorLine1="                    android.os.LocaleList appLocales = localeManager.getApplicationLocales();"
         errorLine2="                                                                     ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/SplashActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/SplashActivity.java"
             line="537"
             column="70"/>
     </issue>
@@ -887,7 +887,7 @@
         errorLine1="                    android.os.LocaleList systemLocales = localeManager.getSystemLocales();"
         errorLine2="                                                                        ~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/SplashActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/SplashActivity.java"
             line="538"
             column="73"/>
     </issue>
@@ -898,7 +898,7 @@
         errorLine1="                        localeManager.setApplicationLocales(android.os.LocaleList.getEmptyLocaleList());"
         errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/SplashActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/SplashActivity.java"
             line="540"
             column="39"/>
     </issue>
@@ -909,7 +909,7 @@
         errorLine1="                &amp;&amp; !Environment.isExternalStorageManager()) {"
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/StorageMigrationManager.java"
+            file="src/main/java/org/chimeramc/client/util/StorageMigrationManager.java"
             line="147"
             column="33"/>
     </issue>
@@ -931,7 +931,7 @@
         errorLine1="            Api29.startListener(sAppContext);"
         errorLine2="                  ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/settings/ThermalGovernor.java"
+            file="src/main/java/org/chimeramc/client/settings/ThermalGovernor.java"
             line="39"
             column="19"/>
     </issue>
@@ -942,7 +942,7 @@
         errorLine1="            int severity = ThermalPolicy.severityFor(Api29.currentStatus(context));"
         errorLine2="                                                           ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/settings/ThermalGovernor.java"
+            file="src/main/java/org/chimeramc/client/settings/ThermalGovernor.java"
             line="56"
             column="60"/>
     </issue>
@@ -953,7 +953,7 @@
         errorLine1="                VibratorManager manager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);"
         errorLine2="                                           ~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/animation/UiTouchFeedback.java"
+            file="src/main/java/org/chimeramc/client/ui/animation/UiTouchFeedback.java"
             line="82"
             column="44"/>
     </issue>
@@ -964,7 +964,7 @@
         errorLine1="                if (manager != null) vibrator = manager.getDefaultVibrator();"
         errorLine2="                                                        ~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/animation/UiTouchFeedback.java"
+            file="src/main/java/org/chimeramc/client/ui/animation/UiTouchFeedback.java"
             line="83"
             column="57"/>
     </issue>
@@ -975,7 +975,7 @@
         errorLine1="                    vibrator.vibrate(VibrationEffect.createPredefined(predefined));"
         errorLine2="                                                     ~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/animation/UiTouchFeedback.java"
+            file="src/main/java/org/chimeramc/client/ui/animation/UiTouchFeedback.java"
             line="90"
             column="54"/>
     </issue>
@@ -997,7 +997,7 @@
         errorLine1="            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);"
         errorLine2="            ~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/WorldBackupService.java"
+            file="src/main/java/org/chimeramc/client/util/WorldBackupService.java"
             line="143"
             column="13"/>
     </issue>
@@ -1008,7 +1008,7 @@
         errorLine1="public class BaseActivity extends AppCompatActivity {"
         errorLine2="             ~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="71"
             column="14"/>
     </issue>
@@ -1019,7 +1019,7 @@
         errorLine1="public class WorldBackupService extends Service {"
         errorLine2="             ~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/WorldBackupService.java"
+            file="src/main/java/org/chimeramc/client/util/WorldBackupService.java"
             line="40"
             column="14"/>
     </issue>
@@ -1030,7 +1030,7 @@
         errorLine1="            RECEIVER_NOT_EXPORTED"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftProcessRestarter.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftProcessRestarter.kt"
             line="204"
             column="13"/>
     </issue>
@@ -1085,7 +1085,7 @@
         errorLine1="        config.setLocale(locale);"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="132"
             column="9"/>
     </issue>
@@ -1107,7 +1107,7 @@
         errorLine1="        View root = getLayoutInflater().inflate(R.layout.dialog_apk_version_confirm, null);"
         errorLine2="                                                                                     ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/dialogs/ApkVersionConfirmDialog.java"
+            file="src/main/java/org/chimeramc/client/ui/dialogs/ApkVersionConfirmDialog.java"
             line="64"
             column="86"/>
     </issue>
@@ -1118,7 +1118,7 @@
         errorLine1="        View content = LayoutInflater.from(activity).inflate(R.layout.dialog_changelog_content, null, false);"
         errorLine2="                                                                                                ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/changelog/ChangelogManager.java"
+            file="src/main/java/org/chimeramc/client/core/changelog/ChangelogManager.java"
             line="52"
             column="97"/>
     </issue>
@@ -1140,7 +1140,7 @@
         errorLine1="            overlayView = LayoutInflater.from(activity).inflate(R.layout.overlay_stats_display, null);"
         errorLine2="                                                                                                ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/CpsDisplayOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/CpsDisplayOverlay.java"
             line="154"
             column="97"/>
     </issue>
@@ -1151,7 +1151,7 @@
         errorLine1="        overlayView = LayoutInflater.from(activity).inflate(R.layout.overlay_stats_display, null);"
         errorLine2="                                                                                            ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/CpsDisplayOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/CpsDisplayOverlay.java"
             line="194"
             column="93"/>
     </issue>
@@ -1162,7 +1162,7 @@
         errorLine1="        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_loading, null);"
         errorLine2="                                                                                       ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/dialogs/LoadingDialog.java"
+            file="src/main/java/org/chimeramc/client/ui/dialogs/LoadingDialog.java"
             line="30"
             column="88"/>
     </issue>
@@ -1173,7 +1173,7 @@
         errorLine1="        View content = LayoutInflater.from(this).inflate(R.layout.popup_account_switch, null);"
         errorLine2="                                                                                        ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/MainActivity.java"
             line="572"
             column="89"/>
     </issue>
@@ -1184,7 +1184,7 @@
         errorLine1="        View popupView = LayoutInflater.from(this).inflate(R.layout.popup_instance_selector, null);"
         errorLine2="                                                                                             ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/MainActivity.java"
             line="2507"
             column="94"/>
     </issue>
@@ -1239,7 +1239,7 @@
         errorLine1="            View notificationView = LayoutInflater.from(activity).inflate(R.layout.overlay_mod_notification, null);"
         errorLine2="                                                                                                             ~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/ModNotificationManager.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/ModNotificationManager.java"
             line="77"
             column="110"/>
     </issue>
@@ -1558,7 +1558,7 @@
         errorLine1="            Switch sw = (Switch) view;"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/PersonalizationManager.java"
+            file="src/main/java/org/chimeramc/client/util/PersonalizationManager.java"
             line="808"
             column="13"/>
     </issue>
@@ -1855,7 +1855,7 @@
         errorLine1="            requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt"
             line="179"
             column="13"/>
     </issue>
@@ -1866,7 +1866,7 @@
         errorLine1="            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLoadingActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt"
             line="175"
             column="13"/>
     </issue>
@@ -1910,7 +1910,7 @@
         errorLine1="            int resId = activity.getResources().getIdentifier(resName, &quot;drawable&quot;, activity.getPackageName());"
         errorLine2="                                                ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/ExternalButtonOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/ExternalButtonOverlay.java"
             line="289"
             column="49"/>
     </issue>
@@ -1921,7 +1921,7 @@
         errorLine1="            val identifier = resources.getIdentifier(name, &quot;string&quot;, packageName)"
         errorLine2="                                       ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/GamePackageManager.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/GamePackageManager.kt"
             line="1084"
             column="40"/>
     </issue>
@@ -2449,7 +2449,7 @@
         errorLine1="                        tv.setCompoundDrawableTintList(ColorStateList.valueOf(accentColor));"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/PersonalizationManager.java"
+            file="src/main/java/org/chimeramc/client/util/PersonalizationManager.java"
             line="900"
             column="25"/>
     </issue>
@@ -6474,7 +6474,7 @@
         errorLine1="            context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(value)));"
         errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/changelog/ChangelogManager.java"
+            file="src/main/java/org/chimeramc/client/core/changelog/ChangelogManager.java"
             line="222"
             column="35"/>
     </issue>
@@ -6507,7 +6507,7 @@
         errorLine1="                        activity.startActivity(new Intent(Intent.ACTION_VIEW,"
         errorLine2="                                               ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/curseforge/CurseForgeKeyDialog.java"
+            file="src/main/java/org/chimeramc/client/core/curseforge/CurseForgeKeyDialog.java"
             line="51"
             column="48"/>
     </issue>
@@ -6529,7 +6529,7 @@
         errorLine1="                                Intent intent = new Intent(Intent.ACTION_VIEW);"
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/GithubReleaseUpdater.java"
+            file="src/main/java/org/chimeramc/client/util/GithubReleaseUpdater.java"
             line="334"
             column="49"/>
     </issue>
@@ -6540,7 +6540,7 @@
         errorLine1="            Intent intent = new Intent(Intent.ACTION_VIEW,"
         errorLine2="                            ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/MainActivity.java"
             line="2212"
             column="29"/>
     </issue>
@@ -6562,7 +6562,7 @@
         errorLine1="                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(&quot;https://github.com/ChimeraAnt-DEV/CaramelClient&quot;))));"
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/SettingsActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/SettingsActivity.java"
             line="1598"
             column="31"/>
     </issue>
@@ -6573,7 +6573,7 @@
         errorLine1="                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(&quot;https://discord.gg/jsnzw4ueAt&quot;))));"
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/SettingsActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/SettingsActivity.java"
             line="1601"
             column="31"/>
     </issue>
@@ -6584,7 +6584,7 @@
         errorLine1="            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));"
         errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/SettingsActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/SettingsActivity.java"
             line="1693"
             column="29"/>
     </issue>
@@ -6606,7 +6606,7 @@
         errorLine1="                System.load(targetFile.getAbsolutePath());"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/ModNativeLoader.java"
+            file="src/main/java/org/chimeramc/client/core/mods/ModNativeLoader.java"
             line="167"
             column="17"/>
     </issue>
@@ -6617,7 +6617,7 @@
         errorLine1="                System.load(library.getAbsolutePath());"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/ModNativeLoader.java"
+            file="src/main/java/org/chimeramc/client/core/mods/ModNativeLoader.java"
             line="328"
             column="17"/>
     </issue>
@@ -6650,7 +6650,7 @@
         errorLine1="                acquire()"
         errorLine2="                ~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftForegroundService.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftForegroundService.kt"
             line="69"
             column="17"/>
     </issue>
@@ -6661,7 +6661,7 @@
         errorLine1="            wakeLock.acquire();"
         errorLine2="            ~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/StorageMigrationService.java"
+            file="src/main/java/org/chimeramc/client/util/StorageMigrationService.java"
             line="642"
             column="13"/>
     </issue>
@@ -6690,7 +6690,7 @@
         errorLine1="        @JvmStatic"
         errorLine2="        ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/Application.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/Application.kt"
             line="93"
             column="9"/>
     </issue>
@@ -6712,7 +6712,7 @@
         errorLine1="        @Volatile"
         errorLine2="        ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/GamePackageManager.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/GamePackageManager.kt"
             line="1122"
             column="9"/>
     </issue>
@@ -6723,7 +6723,7 @@
         errorLine1="    private static volatile InbuiltOverlayManager instance;"
         errorLine2="            ~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/InbuiltOverlayManager.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/InbuiltOverlayManager.java"
             line="32"
             column="13"/>
     </issue>
@@ -6745,7 +6745,7 @@
         errorLine1="    private static volatile PermissionsHandler instance;"
         errorLine2="            ~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/PermissionsHandler.java"
+            file="src/main/java/org/chimeramc/client/util/PermissionsHandler.java"
             line="34"
             column="13"/>
     </issue>
@@ -6778,7 +6778,7 @@
         errorLine1="    private static volatile VersionManager instance;"
         errorLine2="            ~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/versions/VersionManager.java"
+            file="src/main/java/org/chimeramc/client/core/versions/VersionManager.java"
             line="53"
             column="13"/>
     </issue>
@@ -6789,7 +6789,7 @@
         errorLine1="    private static android.widget.ImageView cursorView;"
         errorLine2="            ~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/VirtualCursorMod.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/VirtualCursorMod.java"
             line="18"
             column="13"/>
     </issue>
@@ -6800,7 +6800,7 @@
         errorLine1="    private static ViewGroup cursorRoot;"
         errorLine2="            ~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/VirtualCursorMod.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/VirtualCursorMod.java"
             line="19"
             column="13"/>
     </issue>
@@ -6943,7 +6943,7 @@
         errorLine1="            android.util.Log.d(&quot;NavBounds&quot;, org.chimeramc.client.ui.navigation.NavDebugBounds"
         errorLine2="            ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="470"
             column="13"/>
     </issue>
@@ -6954,7 +6954,7 @@
         errorLine1="        android.util.Log.d(&quot;NavLayout&quot;, &quot;mode=&quot; + navLayoutMode"
         errorLine2="        ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/BaseActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java"
             line="515"
             column="9"/>
     </issue>
@@ -6965,7 +6965,7 @@
         errorLine1="                    Log.d(TAG, &quot;Importing file: &quot; + fileName);"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/ContentImporter.java"
+            file="src/main/java/org/chimeramc/client/core/content/ContentImporter.java"
             line="93"
             column="21"/>
     </issue>
@@ -6976,7 +6976,7 @@
         errorLine1="        Log.d(TAG, &quot;getFileName: uri=&quot; + uri + &quot;, result=&quot; + result);"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/ContentImporter.java"
+            file="src/main/java/org/chimeramc/client/core/content/ContentImporter.java"
             line="599"
             column="9"/>
     </issue>
@@ -6987,7 +6987,7 @@
         errorLine1="            Log.i(&quot;CrashReporter&quot;, &quot;xCrash captured $crashType crash: $summary&quot;)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/crash/CrashReporter.kt"
+            file="src/main/java/org/chimeramc/client/core/crash/CrashReporter.kt"
             line="84"
             column="13"/>
     </issue>
@@ -6998,7 +6998,7 @@
         errorLine1="                            Log.i(TAG, &quot;Linked package &quot; + fileName + &quot; sha256=&quot; + digest);"
         errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/FileHandler.java"
+            file="src/main/java/org/chimeramc/client/core/mods/FileHandler.java"
             line="253"
             column="29"/>
     </issue>
@@ -7009,7 +7009,7 @@
         errorLine1="            Log.d(TAG, &quot;FlatWorldLayers JSON: &quot; + result);"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/FlatWorldGenerator.java"
+            file="src/main/java/org/chimeramc/client/core/content/FlatWorldGenerator.java"
             line="60"
             column="13"/>
     </issue>
@@ -7020,7 +7020,7 @@
         errorLine1="            Log.d(TAG, &quot;Generated flat world: &quot; + worldName + &quot; with &quot; + layers.size() + &quot; layers, biome=&quot; + biomeId + &quot;, spawnY=&quot; + spawnY);"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/FlatWorldGenerator.java"
+            file="src/main/java/org/chimeramc/client/core/content/FlatWorldGenerator.java"
             line="96"
             column="13"/>
     </issue>
@@ -7031,7 +7031,7 @@
         errorLine1="            Log.d(TAG, &quot;FlatWorldLayers: &quot; + buildFlatWorldLayersJson(layers, biomeId));"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/FlatWorldGenerator.java"
+            file="src/main/java/org/chimeramc/client/core/content/FlatWorldGenerator.java"
             line="97"
             column="13"/>
     </issue>
@@ -7042,7 +7042,7 @@
         errorLine1="        Log.d(TAG, &quot;Handling Minecraft URI: &quot; + uri.toString());"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/IntentHandler.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/IntentHandler.java"
             line="88"
             column="9"/>
     </issue>
@@ -7053,7 +7053,7 @@
         errorLine1="                Log.d(TAG, &quot;Loaded &quot; + entries.size() + &quot; entries from database&quot;);"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBManager.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBManager.java"
             line="52"
             column="17"/>
     </issue>
@@ -7064,7 +7064,7 @@
         errorLine1="                Log.d(TAG, &quot;Found &quot; + structureEntries.size() + &quot; structures&quot;);"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBManager.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBManager.java"
             line="58"
             column="17"/>
     </issue>
@@ -7075,7 +7075,7 @@
         errorLine1="        Log.d(TAG, &quot;Categorization complete: &quot; + structureEntries.size() + &quot; structures found&quot;);"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBManager.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBManager.java"
             line="87"
             column="9"/>
     </issue>
@@ -7086,7 +7086,7 @@
         errorLine1="                Log.d(TAG, &quot;Starting export of &quot; + total + &quot; structures to &quot; + outputDir.getAbsolutePath());"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBManager.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBManager.java"
             line="105"
             column="17"/>
     </issue>
@@ -7097,7 +7097,7 @@
         errorLine1="                Log.d(TAG, &quot;Export complete: &quot; + exported + &quot;/&quot; + total + &quot; structures exported to &quot; + outputPath);"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBManager.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBManager.java"
             line="151"
             column="17"/>
     </issue>
@@ -7108,7 +7108,7 @@
         errorLine1="        Log.d(TAG, &quot;Total entries read: &quot; + entries.size());"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBReader.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBReader.java"
             line="75"
             column="9"/>
     </issue>
@@ -7119,7 +7119,7 @@
         errorLine1="        Log.d(TAG, &quot;Total structures found: &quot; + structureCount);"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBReader.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBReader.java"
             line="84"
             column="9"/>
     </issue>
@@ -7130,7 +7130,7 @@
         errorLine1="        Log.d(TAG, &quot;Reading log file: &quot; + logFile.getName() + &quot; size: &quot; + logFile.length());"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBReader.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBReader.java"
             line="90"
             column="9"/>
     </issue>
@@ -7141,7 +7141,7 @@
         errorLine1="        Log.d(TAG, &quot;Reading SSTable: &quot; + file.getName() + &quot; size: &quot; + file.length());"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBReader.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBReader.java"
             line="210"
             column="9"/>
     </issue>
@@ -7152,7 +7152,7 @@
         errorLine1="            Log.d(TAG, &quot;Found &quot; + dataBlocks.size() + &quot; data blocks in &quot; + file.getName());"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBReader.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBReader.java"
             line="246"
             column="13"/>
     </issue>
@@ -7163,7 +7163,7 @@
         errorLine1="        Log.d(TAG, &quot;Raw scanning file: &quot; + file.getName());"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBReader.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBReader.java"
             line="262"
             column="9"/>
     </issue>
@@ -7174,7 +7174,7 @@
         errorLine1="            Log.d(TAG, &quot;Raw scan found &quot; + found + &quot; structures in &quot; + file.getName());"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/leveldb/LevelDBReader.java"
+            file="src/main/java/org/chimeramc/client/core/content/leveldb/LevelDBReader.java"
             line="313"
             column="13"/>
     </issue>
@@ -7185,7 +7185,7 @@
         errorLine1="        Log.d(TAG, &quot;Loaded &quot; + options.size() + &quot; options from &quot; + optionsFile.getAbsolutePath());"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/OptionsEditor.java"
+            file="src/main/java/org/chimeramc/client/core/content/OptionsEditor.java"
             line="56"
             column="9"/>
     </issue>
@@ -7196,7 +7196,7 @@
         errorLine1="        Log.d(TAG, &quot;Saved &quot; + options.size() + &quot; options to &quot; + optionsFile.getAbsolutePath());"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/OptionsEditor.java"
+            file="src/main/java/org/chimeramc/client/core/content/OptionsEditor.java"
             line="77"
             column="9"/>
     </issue>
@@ -7207,7 +7207,7 @@
         errorLine1="        Log.d(TAG, &quot;getFileName: uri=&quot; + uri + &quot;, result=&quot; + result);"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/ResourcePackManager.java"
+            file="src/main/java/org/chimeramc/client/core/content/ResourcePackManager.java"
             line="557"
             column="9"/>
     </issue>
@@ -7218,7 +7218,7 @@
         errorLine1="        Log.d(TAG, &quot;Loaded level.dat, version: &quot; + levelDatVersion);"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/WorldEditor.java"
+            file="src/main/java/org/chimeramc/client/core/content/WorldEditor.java"
             line="40"
             column="9"/>
     </issue>
@@ -7229,7 +7229,7 @@
         errorLine1="        String url = String.format(GITHUB_LATEST_API, owner, repo);"
         errorLine2="                                   ~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/GithubReleaseUpdater.java"
+            file="src/main/java/org/chimeramc/client/util/GithubReleaseUpdater.java"
             line="127"
             column="36"/>
     </issue>
@@ -7240,7 +7240,7 @@
         errorLine1="        String url = String.format(GITHUB_LATEST_API, owner, repo);"
         errorLine2="                                   ~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/GithubReleaseUpdater.java"
+            file="src/main/java/org/chimeramc/client/util/GithubReleaseUpdater.java"
             line="183"
             column="36"/>
     </issue>
@@ -7251,7 +7251,7 @@
         errorLine1="        return String.format(&quot;NbtTag{type=%s, name=&apos;%s&apos;, value=%s}&quot;, "
         errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/nbt/NbtTag.java"
+            file="src/main/java/org/chimeramc/client/core/content/nbt/NbtTag.java"
             line="104"
             column="30"/>
     </issue>
@@ -7262,7 +7262,7 @@
         errorLine1="        return String.format(&quot;Version: %s&quot;, version != null ? version : &quot;Unknown&quot;);"
         errorLine2="                             ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/ResourcePackItem.java"
+            file="src/main/java/org/chimeramc/client/core/content/ResourcePackItem.java"
             line="65"
             column="30"/>
     </issue>
@@ -7273,7 +7273,7 @@
         errorLine1="                throw new IOException(String.format(Locale.US, &quot;Size mismatch for %s&quot;, file.relativePath));"
         errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/util/StorageMigrationManager.java"
+            file="src/main/java/org/chimeramc/client/util/StorageMigrationManager.java"
             line="347"
             column="64"/>
     </issue>
@@ -7284,7 +7284,7 @@
         errorLine1="        return String.format(&quot;Game Mode: %s&quot;, gameMode != null ? gameMode : &quot;Unknown&quot;);"
         errorLine2="                             ~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/content/WorldItem.java"
+            file="src/main/java/org/chimeramc/client/core/content/WorldItem.java"
             line="36"
             column="30"/>
     </issue>
@@ -12505,7 +12505,7 @@
         errorLine1="public class HudOverlay extends View {"
         errorLine2="             ~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/HudOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/HudOverlay.java"
             line="14"
             column="14"/>
     </issue>
@@ -12516,7 +12516,7 @@
         errorLine1="        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(resolveLaunchBackgroundColor()))"
         errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt"
             line="122"
             column="38"/>
     </issue>
@@ -12527,7 +12527,7 @@
         errorLine1="                ?.takeIf { it.isAttachedToWindow &amp;&amp; it.visibility == View.VISIBLE }"
         errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftActivity.kt"
+            file="src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt"
             line="975"
             column="53"/>
     </issue>
@@ -12538,7 +12538,7 @@
         errorLine1="            view.setOnTouchListener(this::handleTouch);"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/ArmorHudOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/ArmorHudOverlay.java"
             line="84"
             column="13"/>
     </issue>
@@ -12549,7 +12549,7 @@
         errorLine1="            view.setOnTouchListener(this::handleTouchFallback);"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/ArmorHudOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/ArmorHudOverlay.java"
             line="98"
             column="13"/>
     </issue>
@@ -12560,7 +12560,7 @@
         errorLine1="    public boolean onTouchEvent(MotionEvent event) {"
         errorLine2="                   ~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/CapePreviewView.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/CapePreviewView.java"
             line="644"
             column="20"/>
     </issue>
@@ -12571,7 +12571,7 @@
         errorLine1="        chickView.setOnTouchListener(this::handleTouch);"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/ChickPetOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/ChickPetOverlay.java"
             line="132"
             column="9"/>
     </issue>
@@ -12593,7 +12593,7 @@
         errorLine1="        view.setOnTouchListener((v, event) -> {"
         errorLine2="                                ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/animation/DynamicAnim.java"
+            file="src/main/java/org/chimeramc/client/ui/animation/DynamicAnim.java"
             line="252"
             column="33"/>
     </issue>
@@ -12604,7 +12604,7 @@
         errorLine1="            view.setOnTouchListener(this::handleTouch);"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/HitTimingOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/HitTimingOverlay.java"
             line="97"
             column="13"/>
     </issue>
@@ -12615,7 +12615,7 @@
         errorLine1="            view.setOnTouchListener(this::handleTouchFallback);"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/HitTimingOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/HitTimingOverlay.java"
             line="111"
             column="13"/>
     </issue>
@@ -12626,7 +12626,7 @@
         errorLine1="    public boolean onTouchEvent(android.view.MotionEvent event) {"
         errorLine2="                   ~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/HudOverlay.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/HudOverlay.java"
             line="285"
             column="20"/>
     </issue>
@@ -12648,7 +12648,7 @@
         errorLine1="            overlayHeader.setOnTouchListener((v, e) -> {"
         errorLine2="                                             ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/dialogs/LogcatOverlay.java"
+            file="src/main/java/org/chimeramc/client/ui/dialogs/LogcatOverlay.java"
             line="237"
             column="46"/>
     </issue>
@@ -12659,7 +12659,7 @@
         errorLine1="            bottomResizeBar.setOnTouchListener((v, e) -> {"
         errorLine2="                                               ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/dialogs/LogcatOverlay.java"
+            file="src/main/java/org/chimeramc/client/ui/dialogs/LogcatOverlay.java"
             line="268"
             column="48"/>
     </issue>
@@ -12670,7 +12670,7 @@
         errorLine1="            cornerBottomRight.setOnTouchListener((v, e) -> {"
         errorLine2="                                                 ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/dialogs/LogcatOverlay.java"
+            file="src/main/java/org/chimeramc/client/ui/dialogs/LogcatOverlay.java"
             line="293"
             column="50"/>
     </issue>
@@ -12681,7 +12681,7 @@
         errorLine1="            cornerBottomLeft.setOnTouchListener((v, e) -> {"
         errorLine2="                                                ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/dialogs/LogcatOverlay.java"
+            file="src/main/java/org/chimeramc/client/ui/dialogs/LogcatOverlay.java"
             line="323"
             column="49"/>
     </issue>
@@ -12692,7 +12692,7 @@
         errorLine1="            minimizeBubble.setOnTouchListener((v, e) -> {"
         errorLine2="            ^">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/dialogs/LogcatOverlay.java"
+            file="src/main/java/org/chimeramc/client/ui/dialogs/LogcatOverlay.java"
             line="360"
             column="13"/>
     </issue>
@@ -12747,7 +12747,7 @@
         errorLine1="    public boolean onTouchEvent(MotionEvent event) {"
         errorLine2="                   ~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/animation/OverscrollRefreshLayout.java"
+            file="src/main/java/org/chimeramc/client/ui/animation/OverscrollRefreshLayout.java"
             line="105"
             column="20"/>
     </issue>
@@ -12934,7 +12934,7 @@
         errorLine1="        modMenuButton.setText(getString(R.string.mod_menu) + &quot;: &quot; + (isMenuEnabled ? &quot;ON&quot; : &quot;OFF&quot;));"
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/ModsFullscreenActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/ModsFullscreenActivity.java"
             line="148"
             column="31"/>
     </issue>
@@ -12945,7 +12945,7 @@
         errorLine1="            modMenuButton.setText(getString(R.string.mod_menu) + &quot;: &quot; + (!current ? &quot;ON&quot; : &quot;OFF&quot;));"
         errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/ModsFullscreenActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/ModsFullscreenActivity.java"
             line="152"
             column="35"/>
     </issue>
@@ -13187,7 +13187,7 @@
         errorLine1="            versionText.setText(getString(R.string.version_prefix) + localVersion);"
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/ui/activities/SettingsActivity.java"
+            file="src/main/java/org/chimeramc/client/ui/activities/SettingsActivity.java"
             line="1245"
             column="33"/>
     </issue>
@@ -13323,11 +13323,11 @@
         errorLine1="    public long getCooldownMs() {"
         errorLine2="                ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/HitTimingSolver.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/HitTimingSolver.java"
             line="82"
             column="17"/>
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/HitTimingSolver.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/HitTimingSolver.java"
             line="78"
             column="17"
             message="Setter here"/>
@@ -13339,7 +13339,7 @@
         errorLine1="    public boolean blockedPointerStream() {"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/preloader/PreloaderMouseState.java"
+            file="src/main/java/org/chimeramc/client/preloader/PreloaderMouseState.java"
             line="114"
             column="20"/>
     </issue>
@@ -13724,7 +13724,7 @@
         errorLine1="                             String sourceName) {"
         errorLine2="                             ~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/overlay/GamepadAxes.java"
+            file="src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/GamepadAxes.java"
             line="71"
             column="30"/>
     </issue>
@@ -13790,7 +13790,7 @@
         errorLine1="                                ProgressListener listener, FileDownloadCallback callback) {"
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/org/chimeramc/client/launcher/core/installer/PackageSourceClient.java"
+            file="src/main/java/org/chimeramc/client/core/installer/PackageSourceClient.java"
             line="308"
             column="60"/>
     </issue>

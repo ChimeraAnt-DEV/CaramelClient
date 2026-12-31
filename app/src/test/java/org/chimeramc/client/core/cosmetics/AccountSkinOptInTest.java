@@ -21,8 +21,7 @@ public class AccountSkinOptInTest {
 
     @Test
     public void startupEnablesTheLookupForAnExistingAccount() throws IOException {
-        String app = read("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                + "Application.kt");
+        String app = read("app/src/main/java/org/chimeramc/client/core/minecraft/Application.kt");
         assertTrue("startup must enable the lookup for an account that signed in before it existed",
                 app.contains("ensureEnabledForExistingAccount(applicationContext)"));
     }

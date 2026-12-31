@@ -26,8 +26,7 @@ public class SkinResolveOffMainThreadTest {
 
     @Test
     public void thePreviewNeverResolvesOnTheUiThread() throws IOException {
-        String preview = read("app/src/main/java/org/chimeramc/client/launcher/core/mods/"
-                + "inbuilt/overlay/CapePreviewView.java");
+        String preview = read("app/src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/CapePreviewView.java");
         assertFalse("the preview must not call the blocking resolve on the UI thread",
                 preview.contains("PlayerSkinProvider.resolve("));
         assertTrue("the preview must resolve off the UI thread",

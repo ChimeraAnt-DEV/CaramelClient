@@ -59,7 +59,7 @@ public class SignInFlowTest {
     @Test
     public void theBrowserFallbackIsStillWired() throws IOException {
         String source = read(ROOT.resolve(
-                "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java"));
+                "app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java"));
         int start = source.indexOf("public void openDeviceCodePage()");
         assertTrue("the deliberate system-browser fallback must stay for sign-in steps a WebView "
                 + "cannot finish", start >= 0);
@@ -91,7 +91,7 @@ public class SignInFlowTest {
         // preview can never resolve the player's own skin, which is the "3D skin is not my actual
         // Minecraft skin" report.
         String auth = read(ROOT.resolve(
-                "app/src/main/java/org/chimeramc/client/launcher/core/auth/MsftAuthManager.java"));
+                "app/src/main/java/org/chimeramc/client/core/auth/MsftAuthManager.java"));
         int start = auth.indexOf("public static MsftAccountStore.MsftAccount saveAccountAndActivate(");
         assertTrue("saveAccountAndActivate no longer exists", start >= 0);
         int end = auth.indexOf("public static MsftAccountStore.MsftAccount saveAccountOrThrow(", start);
@@ -103,7 +103,7 @@ public class SignInFlowTest {
     /** The body of {@code MainActivity.startSignIn()}, from its declaration to the next override. */
     private static String startSignInBody() throws IOException {
         String source = read(ROOT.resolve(
-                "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java"));
+                "app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java"));
         int start = source.indexOf("public void startSignIn()");
         assertTrue("MainActivity.startSignIn no longer exists", start >= 0);
         int end = source.indexOf("@Override", start);

@@ -83,8 +83,7 @@ public class LaunchStallWatchdogTest {
         assertTrue("the poll loop must consult the pure decision rule",
                 watchdog.contains("shouldRecover(armedAtMs, settled,"));
 
-        String activity = read("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                + "MinecraftActivity.kt");
+        String activity = read("app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt");
         assertTrue("the watchdog must be armed in onCreate, before the launch can block",
                 activity.contains("LaunchStallWatchdog.arm(this)"));
         assertTrue("the game's frame tick must settle the watchdog",

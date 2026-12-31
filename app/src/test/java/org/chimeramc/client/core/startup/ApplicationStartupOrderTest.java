@@ -48,7 +48,7 @@ public class ApplicationStartupOrderTest {
 
     private static String readApplicationSource() throws IOException {
         Path file = projectRoot()
-                .resolve("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/Application.kt");
+                .resolve("app/src/main/java/org/chimeramc/client/core/minecraft/Application.kt");
         assertTrue("Application.kt not found at " + file, Files.isRegularFile(file));
         return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
     }

@@ -38,8 +38,7 @@ public class LaunchReturnButtonTest {
 
     @Test
     public void theRevealPopsTheButtonIn() throws IOException {
-        String kt = read("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                + "MinecraftLoadingActivity.kt");
+        String kt = read("app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt");
         assertTrue("the reveal must be a helper, not a bare VISIBLE", kt.contains("showReturnButton()"));
         int at = kt.indexOf("private fun showReturnButton()");
         assertTrue("the helper must exist", at > 0);

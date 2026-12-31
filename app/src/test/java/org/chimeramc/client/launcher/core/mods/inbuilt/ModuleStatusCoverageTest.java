@@ -59,10 +59,9 @@ public class ModuleStatusCoverageTest {
 
     private static Set<String> registeredModuleIds() throws IOException {
         Path provider = projectRoot().resolve(
-                "app/src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/"
-                        + "InbuiltModuleProvider.java");
+                "app/src/main/java/org/chimeramc/client/core/mods/inbuilt/InbuiltModuleProvider.java");
         Path modIds = projectRoot().resolve(
-                "app/src/main/java/org/chimeramc/client/launcher/core/mods/inbuilt/model/ModIds.java");
+                "app/src/main/java/org/chimeramc/client/core/mods/inbuilt/model/ModIds.java");
         String providerText = read(provider);
         String modIdsText = read(modIds);
 

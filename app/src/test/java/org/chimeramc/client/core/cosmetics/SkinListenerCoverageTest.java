@@ -42,8 +42,7 @@ public class SkinListenerCoverageTest {
 
     @Test
     public void theCapePreviewRegistersForSkinUpdates() throws IOException {
-        String preview = read("app/src/main/java/org/chimeramc/client/launcher/core/mods/"
-                + "inbuilt/overlay/CapePreviewView.java");
+        String preview = read("app/src/main/java/org/chimeramc/client/core/mods/inbuilt/overlay/CapePreviewView.java");
         assertTrue(preview.contains("AccountSkinService.addListener("));
         assertTrue(preview.contains("AccountSkinService.removeListener("));
     }

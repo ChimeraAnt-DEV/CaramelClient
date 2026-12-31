@@ -23,8 +23,7 @@ public class InstanceCountTest {
 
     @Test
     public void theCountComesFromTheInstanceList() throws IOException {
-        String activity = read("app/src/main/java/org/chimeramc/client/launcher/ui/activities/"
-                + "MainActivity.java");
+        String activity = read("app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java");
         assertTrue("the count must be the size of the instance list",
                 activity.contains("setInstancesCount(s.getVersions().size())"));
         assertFalse("the count must not be the running-game flag",
