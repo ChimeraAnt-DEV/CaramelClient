@@ -41,6 +41,7 @@ public final class Crpl2Format {
     public static final int TYPE_CAMERA_TRACK = 5;
     public static final int TYPE_BOOKMARK = 6;
     public static final int TYPE_META = 7;
+    public static final int TYPE_BLOCK_CHANGE = 8;
 
     /** A segment may not exceed this, so a corrupt length cannot make the reader allocate. */
     public static final int MAX_SEGMENT_BYTES = 256 * 1024 * 1024;
@@ -58,6 +59,7 @@ public final class Crpl2Format {
             case TYPE_CAMERA_TRACK: return "camera-track";
             case TYPE_BOOKMARK: return "bookmark";
             case TYPE_META: return "meta";
+            case TYPE_BLOCK_CHANGE: return "block-change";
             default: return "type-" + type;
         }
     }
