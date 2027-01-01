@@ -36,6 +36,10 @@ final class ReplayClipActionsDialog {
 
         void onExport(ReplayClip clip);
 
+        /** Renders a packet replay to MP4 by playing it back under the screen recorder. */
+        default void onExportMp4(ReplayClip clip) {
+        }
+
         void onShare(ReplayClip clip);
 
         void onFavorite(ReplayClip clip);
@@ -49,6 +53,16 @@ final class ReplayClipActionsDialog {
 
     static void showActions(Activity activity, ReplayStyle style, ReplayClip clip,
                             Actions actions) {
+        showActions(activity, style, clip, false, actions);
+    }
+
+    /**
+     * @param packetReplay true when the clip is a packet replay (played back by the game), which is
+     *     the only kind that can be rendered to MP4. A recorded video clip is already an MP4, so the
+     *     row would be a second export of the same bytes.
+     */
+    static void showActions(Activity activity, ReplayStyle style, ReplayClip clip,
+                            boolean packetReplay, Actions actions) {
         Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
@@ -83,6 +97,13 @@ final class ReplayClipActionsDialog {
                     dialog.dismiss();
                     if (actions != null) actions.onExport(clip);
                 }));
+        if (packetReplay) {
+            root.addView(actionRow(activity, style, R.string.replay_action_export_mp4, false,
+                    v -> {
+                        dialog.dismiss();
+                        if (actions != null) actions.onExportMp4(clip);
+                    }));
+        }
         root.addView(actionRow(activity, style, R.string.replay_action_share, false,
                 v -> {
                     dialog.dismiss();

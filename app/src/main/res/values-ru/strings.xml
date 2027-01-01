@@ -1853,4 +1853,6 @@
     <string name="caramel_replay_unreadable">Не удаётся прочитать эту запись (%1$s)</string>
     <string name="caramel_replay_row_detail">%1$s · %2$d:%3$02d · %4$d пакетов</string>
     <string name="caramel_replay_delete">Удалить</string>
+    <string name="replay_action_export_mp4">Export MP4</string>
+    <string name="replay_export_busy">An export is already running</string>
 </resources>

@@ -1814,4 +1814,6 @@ A migração deve ser concluída antes que o CaramelClient continue.</string>
     <string name="caramel_replay_unreadable">Não é possível ler esta gravação (%1$s)</string>
     <string name="caramel_replay_row_detail">%1$s · %2$d:%3$02d · %4$d pacotes</string>
     <string name="caramel_replay_delete">Excluir</string>
+    <string name="replay_action_export_mp4">Export MP4</string>
+    <string name="replay_export_busy">An export is already running</string>
 </resources>

@@ -106,6 +106,7 @@ public final class ReplayPanel {
             new org.chimeramc.client.core.replay.BerryReplaySource();
 
     private final Handler mainHandler = MainThread.handler();
+    private ReplayMp4ExportController mp4Export;
     private final ReplayManager.Listener stateListener = new ReplayManager.Listener() {
         @Override
         public void onReplayStateChanged(ReplayManager.State state, long elapsed,
@@ -245,6 +246,7 @@ public final class ReplayPanel {
     /** Releases the panel's background executor when the host discards it. */
     public void dispose() {
         onHidden();
+        if (mp4Export != null) mp4Export.cancel();
         io.shutdownNow();
     }
 
@@ -882,7 +884,7 @@ public final class ReplayPanel {
 
     /** The touch action sheet for a clip: play, trim, export, favorite, rename, delete. */
     private void showClipActions(ReplayClip clip) {
-        ReplayClipActionsDialog.showActions(activity, style, clip,
+        ReplayClipActionsDialog.showActions(activity, style, clip, isBerryReplay(clip),
                 new ReplayClipActionsDialog.Actions() {
                     @Override
                     public void onPlay(ReplayClip c) {
@@ -897,6 +899,11 @@ public final class ReplayPanel {
                     @Override
                     public void onExport(ReplayClip c) {
                         exportClip(c);
+                    }
+
+                    @Override
+                    public void onExportMp4(ReplayClip c) {
+                        mp4Export().export(c);
                     }
 
                     @Override
@@ -924,6 +931,14 @@ public final class ReplayPanel {
                         confirmDelete(c);
                     }
                 });
+    }
+
+    private ReplayMp4ExportController mp4Export() {
+        if (mp4Export == null) {
+            mp4Export = new ReplayMp4ExportController(activity, berryReplay, mainHandler, io,
+                    this::refreshLibrary);
+        }
+        return mp4Export;
     }
 
     private void trimClip(ReplayClip clip) {
