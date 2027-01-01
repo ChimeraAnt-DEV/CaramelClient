@@ -2462,6 +2462,8 @@ CaramelClient must complete the migration before continuing.</string>
     <string name="replay_action_play">Play</string>
     <string name="replay_action_trim">Trim</string>
     <string name="replay_action_export">Export</string>
+    <string name="replay_action_export_mp4">Export MP4</string>
+    <string name="replay_export_busy">An export is already running</string>
     <string name="replay_action_share">Share</string>
     <string name="replay_action_rename">Rename</string>
     <string name="replay_action_delete">Delete</string>
