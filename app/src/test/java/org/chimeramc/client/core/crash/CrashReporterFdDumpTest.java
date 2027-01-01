@@ -32,7 +32,7 @@ public class CrashReporterFdDumpTest {
 
     @Test
     public void theFdDumpIsDisabledOnEveryHandler() throws IOException {
-        String src = read("app/src/main/java/org/chimeramc/client/launcher/core/crash/"
+        String src = read("app/src/main/java/org/chimeramc/client/core/crash/"
                 + "CrashReporter.kt");
         assertTrue("the Java handler must not dump fds, or a non-UTF-8 fd target aborts the "
                 + "process inside JNI while the report is written",

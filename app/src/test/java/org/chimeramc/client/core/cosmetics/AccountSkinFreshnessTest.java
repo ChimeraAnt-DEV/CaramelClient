@@ -82,8 +82,7 @@ public class AccountSkinFreshnessTest {
     public void theSyncRunsAtStartupOnTheDeferredPath() throws Exception {
         // The re-sync must happen without the player opening a preview, and must not block the first
         // frame, so it is a deferred startup step. This pins both halves of that wiring.
-        String app = read("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                + "Application.kt");
+        String app = read("app/src/main/java/org/chimeramc/client/core/minecraft/Application.kt");
         assertTrue("startup must call the account skin re-sync",
                 app.contains("AccountSkinService") && app.contains("refreshIfStale"));
         assertTrue("the re-sync must be a deferred step, not on the critical path",

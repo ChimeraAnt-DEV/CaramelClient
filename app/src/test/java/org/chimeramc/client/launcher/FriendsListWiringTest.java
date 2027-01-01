@@ -36,7 +36,7 @@ public class FriendsListWiringTest {
     @Test
     public void theActivityLoadsFriendsThroughTheRealClient() {
         String activity = read(
-                "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java");
+                "app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java");
         assertTrue("the activity must call the Xbox friends client for the whole graph",
                 activity.contains("friendsClient.fetchGraph("));
         assertTrue("a received request must be kept apart from a friend",
@@ -61,7 +61,7 @@ public class FriendsListWiringTest {
     @Test
     public void aFailedFriendsReadIsRetriedRatherThanStuck() {
         String activity = read(
-                "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java");
+                "app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java");
         assertTrue("a read only counts as loaded when it succeeded",
                 activity.contains("friendsLoaded = graph != null;"));
         assertTrue("a token that was not ready must not mark the account loaded",
@@ -98,7 +98,7 @@ public class FriendsListWiringTest {
         // Caramel-user list and the badge are all keyed on Xbox XUIDs. Reading it first is what
         // stalled the list and made every friend unbadgeable.
         String activity = read(
-                "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java");
+                "app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java");
         assertFalse("the friends screen must not read the Java friends endpoint",
                 activity.contains("fetchMinecraftServices("));
         assertFalse("the friends read must not mint a Minecraft Services bearer",
@@ -108,7 +108,7 @@ public class FriendsListWiringTest {
     @Test
     public void aFollowersOnlyFailureLeavesTheListStanding() {
         String activity = read(
-                "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java");
+                "app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java");
         // The rule itself (a friend, a received request or a sent one) is exercised with real
         // graphs in XboxPeopleHubRequestsTest.anyRelationshipKeepsTheCardFromFailing; this pins
         // that the card consults it instead of counting mutual friends only.
@@ -125,7 +125,7 @@ public class FriendsListWiringTest {
     @Test
     public void aFriendWearsTheBadgeOnlyWhenConfirmedOnACaramelChannel() {
         String activity = read(
-                "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java");
+                "app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java");
         assertTrue("a friend row's badge must come from the Caramel-user directory",
                 activity.contains("CaramelUserDirectory.isCaramelUser(this, f.xuid)"));
         String labels = read(

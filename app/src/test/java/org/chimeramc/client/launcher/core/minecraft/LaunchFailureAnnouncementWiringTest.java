@@ -32,9 +32,9 @@ import java.nio.file.Paths;
 public class LaunchFailureAnnouncementWiringTest {
 
     private static final String MAIN_ACTIVITY =
-            "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java";
+            "app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java";
     private static final String LAUNCHER =
-            "app/src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftLauncher.java";
+            "app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftLauncher.java";
 
     @Test
     public void theLauncherConsumesAPendingLaunchFailureOnStart() throws IOException {

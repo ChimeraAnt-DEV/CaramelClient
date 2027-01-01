@@ -24,8 +24,7 @@ public class ModEnableBudgetTest {
 
     @Test
     public void theEnableRunsOffTheCallingThreadAndDoesNotWait() throws IOException {
-        String source = read("app/src/main/java/org/chimeramc/client/launcher/core/mods/"
-                + "ModManager.java");
+        String source = read("app/src/main/java/org/chimeramc/client/core/mods/ModManager.java");
         int start = source.indexOf("public static void enableLoadedMods()");
         assertTrue("enableLoadedMods must exist", start >= 0);
         int end = source.indexOf("public static void enableLoadedEngineMods(", start);
@@ -44,8 +43,7 @@ public class ModEnableBudgetTest {
 
     @Test
     public void theGameActivityDispatchesTheEnableAfterSuperOnCreate() throws IOException {
-        String activity = read("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                + "MinecraftActivity.kt");
+        String activity = read("app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt");
         int superOnCreate = activity.indexOf("super.onCreate(savedInstanceState)");
         int modEnable = activity.indexOf("ModManager.enableLoadedMods()");
         int engineEnable = activity.indexOf("ModManager.enableLoadedEngineMods(");
@@ -60,8 +58,7 @@ public class ModEnableBudgetTest {
 
     @Test
     public void theTimeoutIsObservableForDiagnostics() throws IOException {
-        String source = read("app/src/main/java/org/chimeramc/client/launcher/core/mods/"
-                + "ModManager.java");
+        String source = read("app/src/main/java/org/chimeramc/client/core/mods/ModManager.java");
         assertTrue("the timeout state must be readable",
                 source.contains("public static boolean lastEnableTimedOut()"));
         assertTrue("the timeout state must be volatile",

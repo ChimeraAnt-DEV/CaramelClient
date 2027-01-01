@@ -42,8 +42,7 @@ public class ScreenshotEntryPointsTest {
 
     @Test
     public void theContentActionNoLongerStartsTheBlankLibrary() throws IOException {
-        String activity = read("app/src/main/java/org/chimeramc/client/launcher/ui/activities/"
-                + "MainActivity.java");
+        String activity = read("app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java");
         assertFalse("openContent must not start the blank LibraryActivity",
                 activity.contains("startActivity(new Intent(this, LibraryActivity.class))"));
         assertTrue("the folder action must open the instance's real Screenshots folder",

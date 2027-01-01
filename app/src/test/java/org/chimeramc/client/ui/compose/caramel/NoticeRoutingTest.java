@@ -33,7 +33,7 @@ public class NoticeRoutingTest {
     private static final String BUS =
             "app/src/main/java/org/chimeramc/client/ui/compose/caramel/CaramelNoticeBus.kt";
     private static final String MAIN_ACTIVITY =
-            "app/src/main/java/org/chimeramc/client/launcher/ui/activities/MainActivity.java";
+            "app/src/main/java/org/chimeramc/client/ui/activities/MainActivity.java";
 
     @Test
     public void noShippedSourceRaisesARawSystemToast() throws IOException {

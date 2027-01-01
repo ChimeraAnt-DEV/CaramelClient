@@ -22,16 +22,14 @@ public class LaunchScreenNavBarTest {
 
     @Test
     public void theLaunchScreenDoesNotHideTheSystemBars() throws IOException {
-        String activity = read("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                + "MinecraftLoadingActivity.kt");
+        String activity = read("app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftLoadingActivity.kt");
         assertTrue("the launch screen must opt in to the system bars so a hang cannot trap the user",
                 activity.contains("shouldSkipNavBar(): Boolean = false"));
     }
 
     @Test
     public void baseActivityHonoursTheFlag() throws IOException {
-        String base = read("app/src/main/java/org/chimeramc/client/launcher/ui/activities/"
-                + "BaseActivity.java");
+        String base = read("app/src/main/java/org/chimeramc/client/ui/activities/BaseActivity.java");
         assertTrue("BaseActivity must consult shouldSkipNavBar() before hiding the bars",
                 base.contains("if (shouldSkipNavBar())"));
         assertTrue("BaseActivity must offer a way to show the bars again",

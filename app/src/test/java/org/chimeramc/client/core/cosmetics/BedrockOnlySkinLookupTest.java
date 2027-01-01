@@ -66,8 +66,7 @@ public class BedrockOnlySkinLookupTest {
     public void theSkinPathNeverReadsTheEntitlementsEndpoint() throws IOException {
         String service = read("app/src/main/java/org/chimeramc/client/core/cosmetics/"
                 + "AccountSkinService.java");
-        String auth = read("app/src/main/java/org/chimeramc/client/launcher/core/auth/"
-                + "MsftAuthManager.java");
+        String auth = read("app/src/main/java/org/chimeramc/client/core/auth/MsftAuthManager.java");
         for (String source : new String[] {service, auth}) {
             assertTrue("the skin path must not call the entitlements endpoint",
                     !source.contains("entitlements/mcstore"));
@@ -82,8 +81,7 @@ public class BedrockOnlySkinLookupTest {
         // constant; what matters here is that we go through the Java chain's Minecraft token rather
         // than reusing the Bedrock token, whose XSTS is authorised for multiplayer.minecraft.net
         // and is therefore rejected by api.minecraftservices.com.
-        String auth = read("app/src/main/java/org/chimeramc/client/launcher/core/auth/"
-                + "MsftAuthManager.java");
+        String auth = read("app/src/main/java/org/chimeramc/client/core/auth/MsftAuthManager.java");
         assertTrue("the bearer must be minted from the Java chain's Minecraft token",
                 auth.contains("JavaAuthManager"));
         assertTrue("and it must use that token's authorization header",

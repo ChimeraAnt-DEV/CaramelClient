@@ -24,8 +24,7 @@ public class BerryRuntimeWiringTest {
 
     @Test
     public void theSessionPumpsTheBerryRuntime() throws IOException {
-        String modManager = read("app/src/main/java/org/chimeramc/client/launcher/core/mods/"
-                + "ModManager.java");
+        String modManager = read("app/src/main/java/org/chimeramc/client/core/mods/ModManager.java");
         assertTrue("ModManager must own a one-shot BerryAPI attach pump",
                 modManager.contains("pumpBerryRuntime"));
         assertTrue("the pump must attach BerryAPI",
@@ -33,8 +32,7 @@ public class BerryRuntimeWiringTest {
         assertTrue("the pump must bind the world seam once attached",
                 modManager.contains("BerryApi.bindWorldSeam()"));
 
-        String activity = read("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                + "MinecraftActivity.kt");
+        String activity = read("app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt");
         assertTrue("the game frame tick must pump the BerryAPI runtime",
                 activity.contains("ModManager.pumpBerryRuntime()"));
     }
@@ -49,8 +47,7 @@ public class BerryRuntimeWiringTest {
      */
     @Test
     public void theAttachDoesNotRunFromOnCreate() throws IOException {
-        String activity = read("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                + "MinecraftActivity.kt");
+        String activity = read("app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt");
         int onCreate = activity.indexOf("override fun onCreate(");
         assertTrue("MinecraftActivity must still have an onCreate", onCreate >= 0);
         int onCreateEnd = activity.indexOf("\n    private fun applyHighRefreshRateMode", onCreate);

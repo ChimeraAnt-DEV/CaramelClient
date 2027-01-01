@@ -26,7 +26,7 @@ public class UpdateCheckFeedbackTest {
 
     @Test
     public void theCheckReportsEveryOutcome() throws IOException {
-        String updater = read("app/src/main/java/org/chimeramc/client/launcher/util/GithubReleaseUpdater.java");
+        String updater = read("app/src/main/java/org/chimeramc/client/util/GithubReleaseUpdater.java");
         assertTrue("the check must expose a result listener", updater.contains("interface ResultListener"));
         assertTrue("the outcomes must name all three endings", updater.contains("UP_TO_DATE")
                 && updater.contains("UPDATE_AVAILABLE") && updater.contains("FAILED"));

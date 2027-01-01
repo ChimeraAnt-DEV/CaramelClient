@@ -55,7 +55,7 @@ public class MenuEventContractTest {
         assertTrue("the native controller-state entry point must take the profile list",
                 read(MENU_JNI).contains("jobjectArray profiles"));
         assertTrue("the launcher must send the profile list",
-                read("app/src/main/java/org/chimeramc/client/launcher/preloader/PreloaderMenu.java")
+                read("app/src/main/java/org/chimeramc/client/preloader/PreloaderMenu.java")
                         .contains("String[] profileNames, int activeIndex"));
     }
 
@@ -67,7 +67,6 @@ public class MenuEventContractTest {
         assertTrue("the picked profile must be bound to the session's instance",
                 controller.contains("bindInstance(instance, type, slot)"));
         assertTrue("the session's instance id must come from the launch intent",
-                read("app/src/main/java/org/chimeramc/client/launcher/core/minecraft/"
-                        + "MinecraftActivity.kt").contains("setSessionInstanceId(storageProfileId)"));
+                read("app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftActivity.kt").contains("setSessionInstanceId(storageProfileId)"));
     }
 }

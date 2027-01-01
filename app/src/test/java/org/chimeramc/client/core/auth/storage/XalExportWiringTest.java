@@ -23,7 +23,7 @@ public class XalExportWiringTest {
 
     @Test
     public void aRefreshReExportsTheAccountTheGameIsReading() throws IOException {
-        String store = read("app/src/main/java/org/chimeramc/client/launcher/core/auth/MsftAccountStore.java");
+        String store = read("app/src/main/java/org/chimeramc/client/core/auth/MsftAccountStore.java");
         assertTrue("updateAuthMaterial must rewrite the exported copy after a refresh",
                 store.contains("XalExporter.refreshExportedAccount"));
     }
@@ -31,7 +31,7 @@ public class XalExportWiringTest {
     @Test
     public void everyLaunchExportsTheAccountTheGameWillRead() throws IOException {
         String preparer = read(
-                "app/src/main/java/org/chimeramc/client/launcher/core/minecraft/MinecraftRuntimePreparer.kt");
+                "app/src/main/java/org/chimeramc/client/core/minecraft/MinecraftRuntimePreparer.kt");
         assertTrue("a launch without a binding must still export the active account",
                 preparer.contains("XalExporter.exportActiveAccount"));
         assertTrue("a bound instance must export its own account",
@@ -40,7 +40,7 @@ public class XalExportWiringTest {
 
     @Test
     public void theRefreshRenewsEveryRelyingPartyTheExportWrites() throws IOException {
-        String auth = read("app/src/main/java/org/chimeramc/client/launcher/core/auth/MsftAuthManager.java");
+        String auth = read("app/src/main/java/org/chimeramc/client/core/auth/MsftAuthManager.java");
         assertTrue("the Realms relying party must be renewed",
                 auth.contains("getRealmsXstsToken().getUpToDate()")
                         || auth.contains("refreshBestEffort(\"Realms\""));
@@ -112,7 +112,7 @@ public class XalExportWiringTest {
 
     @Test
     public void aRefreshTakesTheGamesRotatedTokenBeforeRedeemingItsOwn() throws IOException {
-        String auth = read("app/src/main/java/org/chimeramc/client/launcher/core/auth/MsftAuthManager.java");
+        String auth = read("app/src/main/java/org/chimeramc/client/core/auth/MsftAuthManager.java");
         int method = auth.indexOf("public static boolean refreshStoredAccount");
         assertTrue("refreshStoredAccount must exist", method >= 0);
         int imported = auth.indexOf("XalExporter.importRefreshToken", method);
@@ -125,7 +125,7 @@ public class XalExportWiringTest {
     @Test
     public void theExportDoesNotClobberATokenTheGameRotated() throws IOException {
         String exporter = read(
-                "app/src/main/java/org/chimeramc/client/launcher/core/auth/storage/XalExporter.java");
+                "app/src/main/java/org/chimeramc/client/core/auth/storage/XalExporter.java");
         assertTrue("the exporter must import before it builds the bundle",
                 exporter.contains("importRefreshToken(ctx, account, authJson)"));
     }
